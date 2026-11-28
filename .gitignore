@@ -1,0 +1,25 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data & model artifacts (SPEC §12)
+data/raw/
+data/processed/
+models/**/*.onnx
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Harness core maintenance binary
+scripts/bin/harness
+scripts/bin/harness.exe
