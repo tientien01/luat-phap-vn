@@ -11,7 +11,7 @@ Accepted
 Git rules existed only inside the `tientien-mode` skill and the
 `.claude/settings.json` deny list, so other sessions and agents had no
 repository authority for branching, commits, or merging. The project has a
-single maintainer, a private GitHub remote (`origin`), and no CI yet
+single maintainer, a public GitHub remote (`origin`), and no CI yet
 (CI is planned in SPEC §8.5).
 
 ## Decision
