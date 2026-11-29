@@ -1,0 +1,81 @@
+# Evaluation
+
+> Part of [SPEC](../../SPEC.md). Section numbers (§) are global across the spec.
+
+## 11. Evaluation
+
+### 11.1. Benchmark `LuatGT-TemporalQA` (to be published on HuggingFace)
+Target ~300 questions (in Vietnamese), grouped:
+
+| Group | Count | Description |
+|---|---|---|
+| A. Current | 100 | Current fines |
+| B. Point-in-time | 80 | Past violation date; answer differs from current rules |
+| C. Cross-period comparison | 40 | "How has it changed over the years" |
+| D. Rules/concepts | 50 | Traffic Order & Safety Law, point deduction, statute of limitations... (~15 require both a rule and a penalty citation) |
+| E. Out-of-scope / traps | 30 | Off-domain questions, non-existent behaviors |
+
+Each sample: `question`, `as_of`, `gold_provision_ids`, `gold_answer` (with numbers), `category`, `vehicle_type`, `split`, `style` (see §11.4).
+
+Group-specific rules:
+- **B:** the gold answer must **differ** from the current rules; otherwise the question does not test temporal reasoning.
+- **E:** includes both off-domain questions and **false-premise traps** (in-domain behaviors with no corresponding provision).
+Labeling: LLM drafts from provisions → **100% human review** → stored in `eval/data/`.
+
+### 11.2. Metrics
+| Layer | Metric |
+|---|---|
+| Retrieval | Recall@5, Recall@10, MRR, **Temporal Precision** (share of retrieved chunks valid at `as_of`) |
+| Answer | **Fine Accuracy** (exact match on VND/months/points), Citation Precision/Recall, Faithfulness (LLM-as-judge), project-specific G-Eval criteria (§11.5) |
+| Refusal | Refusal precision/recall on group E |
+| System | Latency p50/p95, cost per query |
+| Data | Parser coverage (%), spot-check precision (%), rule–sanction link precision (stretch) |
+
+### 11.3. Baselines & ablation (results table in README)
+| # | Configuration |
+|---|---|
+| B0 | LLM without RAG (closed-book) |
+| B1 | Naive RAG: 512-token chunks, dense only, no temporal filter |
+| E1 | + Point-level chunks with context header |
+| E2 | + hybrid BM25 + dense (RRF) |
+| E3 | + temporal filter (`as_of`) |
+| E4 | + reference expansion |
+| E4b | + rule–sanction links (stretch; measured on group D dual-citation questions) |
+| E5 | + reranker |
+| E6 | + structured lookup |
+| E7 | + citation verification (full system) |
+
+**Core hypothesis:** B1 fails substantially on groups B and C by mixing documents from different periods; E3 strongly improves those groups. This is the project's headline result. If results do not confirm it, report honestly and analyze why.
+
+Results are always reported **per group (A–E)**, never only as an overall average, since aggregate scores hide the temporal failure mode.
+
+### 11.4. Methodology & pitfalls
+
+| Pitfall | Rule |
+|---|---|
+| Overfitting to the eval set | Stratified split by group: **dev ~200 / test ~100**. Tune prompts, thresholds and configs on dev only. Test is run **only for final reported results** (and at most once per milestone). |
+| Small samples (e.g. group C = 40) | Report **95% bootstrap confidence intervals** (1,000 resamples) per metric and group; treat differences inside overlapping CIs as inconclusive. |
+| LLM-as-judge bias | Prefer deterministic metrics (Fine Accuracy, Citation P/R). Faithfulness judge is calibrated against ~30 human-graded samples; report judge–human agreement. Judge model differs from the generation model where possible. |
+| Lexical leakage from LLM-drafted questions | **20–30% of questions written manually in colloquial language** (e.g. "bị thổi phạt đèn đỏ", "uống bia lái xe"), tagged `style: colloquial`; metrics also reported for this subset. |
+| Non-reproducible runs | Each run saves config, git commit hash, model IDs/deployments, prompt versions, `as_of` defaults and dataset version to `eval/reports/<run_id>/`. |
+| Answer number parsing | Fine Accuracy extracts numbers from answers with a deterministic parser (handles "800.000 đồng", "800 nghìn", "0,8 triệu"); parser has its own unit tests. |
+
+Sample schema additions: `split: dev | test`, `style: legal | colloquial`.
+
+CLI: `uv run python eval/run_eval.py --config E3 --split dev` → JSON report + markdown table (per group, with CIs).
+
+### 11.5. Evaluation framework: DeepEval
+Decision: **DeepEval** is the evaluation harness. RAGAS was the initial default but only covers generic RAG metrics; this project's core metrics are custom and benefit from DeepEval's custom-metric, G-Eval and pytest integration.
+
+| Metric | Implementation |
+|---|---|
+| Recall@k, MRR, Temporal Precision | Plain Python (retrieval-only, no LLM) |
+| Fine Accuracy, Citation P/R, Refusal P/R | DeepEval custom metrics (`BaseMetric` subclasses), deterministic |
+| Faithfulness | DeepEval built-in faithfulness metric; **fallback:** in-house judge (claim decomposition + per-claim verification, Vietnamese prompts) if calibration shows poor agreement on Vietnamese. Both may be compared in the calibration table. |
+| Project-specific criteria | **G-Eval**: (1) answer states the `as_of` date applied; (2) answer adds the more-favorable-law note when required (§4.4); (3) answer separates rule vs penalty when both are cited (§5.5); (4) disclaimer present |
+
+Rules:
+- Judge LLM: Azure OpenAI deployment, configured via `llm/` abstraction; judge model pinned and recorded per run (§11.4).
+- `DEEPEVAL_TELEMETRY_OPT_OUT` set in all environments; results stay local in `eval/reports/` (no cloud upload).
+- Pin the DeepEval version in `pyproject.toml`; re-check its API docs when starting M3.
+- Batch runs (`run_eval.py`) and CI smoke tests (`eval/tests/`, pytest) share the same metric implementations.
