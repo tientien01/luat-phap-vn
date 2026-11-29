@@ -2,10 +2,11 @@
 
 ## Project: LuatGT-RAG
 
-Temporal-aware Vietnamese traffic law RAG. **`SPEC.md` is the product authority**
-(requirements, user stories, acceptance criteria, stack, repo layout in §12).
-Read the relevant SPEC section before changing behavior; flag SPEC conflicts
-instead of silently diverging.
+Temporal-aware Vietnamese traffic law RAG. **`SPEC.md` and the files its index
+links are the product authority** (requirements, user stories, acceptance
+criteria, stack, repo layout in §12). `SPEC.md` maps each § to its file; read
+only the relevant one before changing behavior; flag SPEC conflicts instead of
+silently diverging.
 
 ### Commands (Python 3.12, uv — never `pip install`)
 
@@ -19,7 +20,7 @@ A change is done only when test and lint pass.
 
 ### Conventions
 
-- Code lives in `src/luatgt/`, tests in `tests/` (layout: SPEC §12).
+- Code lives in `src/luatgt/`, tests in `tests/` (layout: [SPEC §12](docs/architecture/repo-layout.md)).
 - Plans go in `docs/plans/active/` (from any planning tool, including ECC
   `/plan`); move to `docs/plans/completed/` after validation.
 - Lasting decisions go in `docs/decisions/` using `docs/templates/decision.md`.
