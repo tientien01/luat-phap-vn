@@ -25,6 +25,14 @@ A change is done only when test and lint pass.
 - Lasting decisions go in `docs/decisions/` using `docs/templates/decision.md`.
 - Never read or commit `.env*` files or credentials; `data/raw/` is gitignored.
 
+### Git (full rules: `docs/decisions/0001-git-workflow.md`)
+
+- Never commit to `main`. Branch `<type>/<slug>` from `main`, open a PR,
+  squash merge.
+- Commits: Conventional Commits, `<type>(<scope>): <summary>`, English,
+  imperative, ≤ 72 chars; pre-commit hooks must pass (never `--no-verify`).
+- Push, PR creation and merge need the user's explicit OK.
+
 <!-- HARNESS:BEGIN -->
 ## Harness
 

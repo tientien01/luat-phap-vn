@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Temporal-aware Vietnamese traffic law RAG"
 readme = "README.md"
 authors = [
-    { name = "Vo Ngoc Tien", email = "tientien04012005@gmail.com" }
+    { name = "Vo Ngoc Tien" }
 ]
 requires-python = ">=3.12"
 dependencies = []

@@ -1,0 +1,29 @@
+# vendored by repository-harness; edits would conflict with `harness update`
+# (paths from .harness-core/manifest.json; AGENTS.md is edited outside its HARNESS block)
+exclude: ^(\.agents/|\.harness-core/|docs/templates/|docs/patterns/|docs/WORKFLOW\.md$|docs/(.+/)?README\.md$)
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+
+  # Uses the project's ruff via uv, so hook and CI never drift in version.
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
