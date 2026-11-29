@@ -1,4 +1,7 @@
 {
+  "env": {
+    "GATEGUARD_BASH_ROUTINE_DISABLED": "1"
+  },
   "permissions": {
     "deny": [
       "Read(./.env)",
