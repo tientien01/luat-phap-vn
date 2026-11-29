@@ -58,7 +58,8 @@ calls, file paths, or secrets.
 
 Runs only when the user asks to improve the harness. Always Gate 1.
 
-1. Triage: mine this session's transcript into Accepted / Rejected / Backlog.
+1. Triage: mine this session's and recent transcripts
+   (`~/.claude/projects/<project>/*.jsonl`) into Accepted / Rejected / Backlog.
    Keep a lesson only if it recurred at least twice and will still hold in six
    months. No transcript evidence → stop and ask for the failing example.
 2. For each accepted lesson, follow `.agents/skills/improve-harness/SKILL.md`
