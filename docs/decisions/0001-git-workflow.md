@@ -58,13 +58,19 @@ Positive:
 Tradeoffs:
 
 - Branch-level commit history is only visible in the GitHub PR.
-- Enforcement today is local and optional: hooks can be skipped, and
-  `main` is not protected on GitHub (see Follow-Up).
+- Local hooks can be skipped; GitHub enforcement (below) is the backstop.
+
+## Enforcement (GitHub, 2026-11-29)
+
+- CI: `.github/workflows/ci.yml` runs ruff, mypy and pytest on every PR and
+  push to `main`.
+- Branch protection on `main`: PR required (0 approvals, solo maintainer),
+  status check `python` required and branch up to date with `main`, applies
+  to admins, linear history, no force-push, no deletion.
+- Repository: squash merge only (title/body from the PR), head branches
+  auto-deleted on merge.
 
 ## Follow-Up
 
-- GitHub settings: allow squash merge only; enable auto-delete of head branches.
-- Add CI (SPEC §8.5), then branch protection on `main` (requires PR + green
-  checks). Branch protection on a private repo may need GitHub Pro; unverified.
 - `.claude/settings.json` denies `git push --force:*`; whether that prefix also
   blocks `--force-with-lease` is unverified.
