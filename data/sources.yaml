@@ -51,7 +51,7 @@
   verified_validity_from: "congbao.chinhphu.vn + original Art. 20"
 
 - id: "23/2008/QH12"
-  source_url: "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/-luat-giao-thong-duong-bo.html"  # fallback: no file on vanban/congbao/vbpl (checked 2026-12-01); page unreachable since
+  source_url: "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/-luat-giao-thong-duong-bo.html"  # fallback: no file on vanban/congbao/vbpl (checked 2026-12-01); page unreachable since; served as .zip, file is the extracted .doc
   files:
     - path: "data/raw/23-2008-QH12.doc"
       sha256: "df9ea9c0300e99d10b6c08d183c49a289f39be091d4a7ffd2ad6c0530e035921"
