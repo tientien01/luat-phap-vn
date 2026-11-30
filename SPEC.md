@@ -1,7 +1,9 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.6 · Updated: 2026-11-29
+> Status: Draft v0.8 · Updated: 2026-12-01
+> Changelog v0.8: corpus validity verified; adds Law 118/2025 (amends 35/2024, 36/2024); provision-level staged effective dates and document relations tables; Decree 336/2025 confirmed not to amend 168/2024 (§3.1); official ministry portals allowed as a declared fallback source (§3.2).
+> Changelog v0.7: corpus adds Decree 238/2026 (amends 168/2024); Decree 100/2019 end-of-validity events (Decrees 336/2025, 81/2026); VBHN for cross-check only; manifest entries list one file per part (§3).
 > Changelog v0.6: split §2–§16 into files under `docs/`; this file is now the index (content unchanged).
 > Changelog v0.5: user stories with acceptance criteria (§2); measurable targets incl. non-functional (§1.5); unspecified vehicle type → list all vehicle types.
 > Changelog v0.4: Python environment and dependencies managed with uv (§8.6).

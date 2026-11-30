@@ -39,8 +39,10 @@ single maintainer, a public GitHub remote (`origin`), and no CI yet
 6. **Line endings.** `.gitattributes` stores text as LF.
 7. **Local checks.** pre-commit runs ruff lint + format and basic hygiene
    hooks on every commit. Never bypass with `--no-verify`.
-8. **Agents.** Agents may branch and commit locally after the user approves
-   the diff; push, PR creation and merge always need the user's explicit OK.
+8. **Agents.** On a feature branch, agents commit on their own after each
+   logical step once the repository checks pass, and report the commit
+   (amended 2026-11-30; previously each diff needed user approval). Push, PR
+   creation and merge always need the user's explicit OK.
 
 ## Alternatives Considered
 
@@ -48,8 +50,8 @@ single maintainer, a public GitHub remote (`origin`), and no CI yet
    reviewable PR record once CI exists.
 2. Merge commits or rebase merge. Rejected: noisy or branch-level commits on
    `main`; squash keeps one reviewed unit per commit.
-3. Commit-message linting hook. Deferred: the commit-approval gate covers it;
-   add to CI if messages drift.
+3. Commit-message linting hook. Deferred: squash merge makes the PR title
+   the only message on `main`; add to CI if messages drift.
 4. One PR per change (amended 2026-11-30). Rejected: waiting on CI and
    merge for every small change slowed solo milestone work; one PR per
    milestone keeps the CI gate on `main` with less overhead.

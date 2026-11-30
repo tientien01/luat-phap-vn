@@ -6,7 +6,7 @@
 
 | # | Timeline | Scope | Done when |
 |---|---|---|---|
-| M1 | Week 1 | Manually download ~10 documents from official sources into `sources.yaml`; verify document list & effective dates; Article/Clause/Point parser | 100% of Decree 168/2024 Articles parsed correctly (fixture tests) |
+| M1 | Week 1 | Manually download ~10 documents from official sources into `data/sources.yaml`; verify document list & effective dates; Article/Clause/Point parser | 100% of Decree 168/2024 Articles parsed correctly (fixture tests) |
 | M2 | Week 2 | Consolidate Decree 100 + 123; versions table; references; validation + coverage report | Consolidated text of one Article retrievable at 3 different dates; coverage report generated; spot-check precision recorded |
 | M3 | Week 3 | Eval set v1 (≥150 questions, dev/test split, ≥20% colloquial) + baselines B0, B1 | Baseline numbers with CIs available, before any improvement |
 | M4 | Week 4 | Hybrid + temporal filter + reference expansion + rerank (E1–E5) | Ablation table E1–E5 |
