@@ -4,7 +4,7 @@ Date: 2026-11-30
 
 ## Status
 
-Active (branch `feat/m1-parser`)
+Completed 2026-12-01 (PR #7, squash commit `bcb40b0`, tag `m1`)
 
 ## Outcome
 
@@ -96,7 +96,7 @@ Out of scope (M2+):
       against the raw files: Decree 336/2025 does not amend 168/2024; Law
       118/2025, not 112/2025, amends 35/2024 and 36/2024). Corpus §3.1,
       `verified_validity_from` and Law 118/2025 added.
-- [ ] User: confirm each `source_url` is the page actually downloaded from.
+- [x] User: confirm each `source_url` is the page actually downloaded from (2026-12-01).
 - [x] `fetch.py` + tests (`pyyaml` in group `ingest`; CI syncs that group).
 - [x] Text extraction for the chosen formats (`ingest/text.py`).
 - [x] `parse.py` + structural invariant checks.
@@ -125,7 +125,7 @@ Out of scope (M2+):
       Route both to `data/manual_review/` in M2. Amending decrees (123/2021,
       238/2026) parse only their own Articles; the quoted amendment
       commands are M2 work.
-- [ ] Tag `m1` after the PR is merged (ADR 0001 rule 5).
+- [x] Tag `m1` after the PR is merged (ADR 0001 rule 5).
 
 ## Decisions
 
@@ -187,4 +187,25 @@ uses committed fixture excerpts only.)
 
 ## Result
 
-Complete after implementation.
+Verified outcome (2026-12-01, CI green on PR #7):
+
+- Decree 168/2024 parses to Articles 1–55, 332 clauses, 909 points, 0
+  structural problems (whole-document test, local only: needs `data/raw/`).
+- 11 documents, 16 files in `data/sources.yaml`; `fetch` reports 0 hash
+  problems; 9/11 documents parse with 0 structural problems; the other two
+  are defects in the official texts (238/2026 Art. 8, 23/2008 Art. 68).
+- `uv run pytest`: 21 passed; ruff, ruff format, mypy clean.
+
+Limitations:
+
+- Clause/point text content is checked by eye on fixtures only; PDF sources
+  (46/2016, 35/2024, 15/2012) are checked by count and order, not text.
+- Article counts for 123/2021 and 67/2020 rest on the last Article being the
+  implementation Article, not on an independent heading scan.
+- Law 23/2008 comes from a ministry fallback page that is now unreachable.
+- Harness changes from this milestone are `pending fresh rerun`.
+
+Follow-up for M2: consolidation must derive provision-level effective dates
+(corpus §3.1 staged-dates table); route the two source defects to
+`data/manual_review/`; stale caches in `data/processed/` (old `docx/`,
+unhashed `.txt`) await the user's OK to delete.
