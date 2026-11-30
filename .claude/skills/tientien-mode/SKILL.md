@@ -103,9 +103,9 @@ a fixed split: Claude writes small and medium work itself.
   acting, and report it as "Codex: X (verified | not verified)".
 - Bounded loop: at most two review-fix rounds per task. Still failing or
   still disputed after that → report both positions to the user and stop.
-- Integration: merge a Codex branch into the feature branch only after
-  reading its diff and passing test, ruff and mypy. Push, PR and merge to
-  `main` still need the user's OK.
+- Integration: merging a Codex branch into the feature branch needs the
+  user's explicit OK (ADR 0001 rule 8), asked after reading its diff and
+  passing test, ruff and mypy. Push, PR and merge to `main` need it too.
 - Availability: the first time a session needs Codex, check readiness
   (`/codex:setup`). Not installed or not logged in → note "Codex
   unavailable" and continue Claude-only.
