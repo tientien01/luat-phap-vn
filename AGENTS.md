@@ -28,8 +28,8 @@ A change is done only when test and lint pass.
 
 ### Git (full rules: `docs/decisions/0001-git-workflow.md`)
 
-- Never commit to `main`. Branch `<type>/<slug>` from `main`, open a PR,
-  squash merge.
+- Never commit to `main`. One branch `<type>/<slug>` from `main` per
+  milestone; open a PR and squash merge only when the milestone is done.
 - Commits: Conventional Commits, `<type>(<scope>): <summary>`, English,
   imperative, ≤ 72 chars; pre-commit hooks must pass (never `--no-verify`).
 - Push, PR creation and merge need the user's explicit OK.
