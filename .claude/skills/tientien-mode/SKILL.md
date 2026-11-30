@@ -45,7 +45,8 @@ this file only picks the route, sets autonomy, and carries the repo's rules.
 | Design fork an experiment can settle | prototype the options, measure, then pick; don't ask the user |
 | Large or multi-phase work | `ecc:plan` → one file in `docs/plans/active/`; plan only, no code |
 | Pause or stop mid-task | `ecc:save-session` + update the active plan |
-| Review a diff | `ecc:code-review` + `ecc:python-reviewer` agent |
+| Review a diff | self-review per step; whole branch before a PR: ask the user to run `/codex:review --base main --background` (see Codex) |
+| Stuck after two failed fixes | `codex:codex-rescue` agent, diagnosis only (see Codex) |
 | Open a PR | `ecc:prp-pr` (ask first, it pushes) |
 | Resume earlier work | `ecc:resume-session`, then the plan in `docs/plans/active/` |
 | Agent repeats a mistake / "cải thiện harness" | see Harness improvement below |
@@ -71,6 +72,46 @@ Runs only when the user asks to improve the harness. Always Gate 1.
 4. Proof: the new check fails on the real past mistake and passes on correct
    code. Then report `pending fresh rerun`; never claim the harness improved
    without a rerun in a fresh session.
+
+## Codex (second model)
+
+Codex runs on the user's ChatGPT subscription; use it where an independent
+model pays off, never as a blocker. The user approved sending this repo's
+diffs to OpenAI for these uses (never `.env*` or credentials).
+
+| When | How | Who starts it |
+|---|---|---|
+| Milestone done, before the PR | `/codex:review --base main --background` | ask the user to type it (model cannot invoke) |
+| Contested design choice | `/codex:adversarial-review <focus>` | ask the user to type it |
+| Stuck after two failed fixes | `codex:codex-rescue` agent, `--fresh`, prompt says diagnose only, edit nothing | Claude, without asking |
+| Large, separable, mechanical work | `codex:codex-rescue` in its own git worktree; Claude reviews and merges | ask the user first, every time |
+
+Not for: small edits, docs, answering questions. Roles follow the task, not
+a fixed split: Claude writes small and medium work itself.
+
+- One writer per working tree: Claude edits; Codex only reviews, or writes
+  inside its own worktree (a sibling folder, e.g. `../i-dont-know-codex`,
+  on its own branch `codex/<slug>`).
+- Handoff: every Codex task states goal, file scope, constraints, the SPEC
+  file(s) that govern it, acceptance criteria, the test command, and the
+  branch plus base commit. Codex confirms `git rev-parse HEAD` matches the
+  base commit before starting.
+- Contract protection: no agent changes SPEC, acceptance criteria or tests
+  to make work pass (no deleted asserts, loosened checks or new skips). If
+  one seems wrong, stop and ask the user.
+- Codex findings are claims. Verify each with a test or the code before
+  acting, and report it as "Codex: X (verified | not verified)".
+- Bounded loop: at most two review-fix rounds per task. Still failing or
+  still disputed after that → report both positions to the user and stop.
+- Integration: merge a Codex branch into the feature branch only after
+  reading its diff and passing test, ruff and mypy. Push, PR and merge to
+  `main` still need the user's OK.
+- Availability: the first time a session needs Codex, check readiness
+  (`/codex:setup`). Not installed or not logged in → note "Codex
+  unavailable" and continue Claude-only.
+- Quota: there is no quota query. On a usage-limit or rate-limit error,
+  treat Codex as exhausted for the rest of the session, do not retry, fall
+  back to Claude-only, and tell the user in one line.
 
 ## Autonomy (hybrid)
 
