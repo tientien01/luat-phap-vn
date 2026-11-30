@@ -69,7 +69,7 @@
   verified_validity_from: "vbpl.vn (lược đồ) + VBHN 55/2026"
 
 - id: "35/2024/QH15"
-  source_url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/35-2024-qh15.pdf"
+  source_url: "https://vanban.chinhphu.vn/?pageid=27160&docid=211193"
   files:
     - path: "data/raw/35-2024-QH15.pdf"
       sha256: "debf33ad3b4781c04c143b3b684aaace3e4ecc24110d87ca551ab1cd0221c9fc"

@@ -73,7 +73,7 @@ cross-check consolidation output, never as corpus input. Amendments to
 | vbpl.vn (national legal database) | Primary: text + validity status | Unreachable from outside VN; check from a local machine |
 | thuvienphapluat.vn | **Not used as a data source.** Manual cross-check only | `Allow: /`, but returns 403 to bots; terms of use unverified; value-added content (validity annotations, consolidations) is the site's own work |
 
-Manifest `data/sources.yaml`, one entry per document. A document published in several parts (e.g. a Công báo text split across issues) lists one file per part, in reading order:
+Manifest `data/sources.yaml`, one entry per document. A document published in several parts (e.g. a Công báo text split across issues) lists one file per part, in reading order. `source_url` is the official page for the document (number, dates, attached files), not a direct file link; it must be the page the files were actually downloaded from:
 ```yaml
 - id: "168/2024/NĐ-CP"
   source_url: "https://..."
