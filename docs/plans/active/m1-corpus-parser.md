@@ -148,6 +148,9 @@ Out of scope (M2+):
   elsewhere, so a stray closing quote in the source cannot flip the state.
 - 2026-12-01: Add Law 118/2025/QH15 to the corpus; keep Decree 336/2025
   out (it only repeals parts of 100/2019) (user OK).
+- 2026-12-01: Law 23/2008 has no downloadable original on vanban, congbao
+  or vbpl; keep the file from moit.gov.vn (official ministry portal, page now
+  unreachable) and allow ministry portals as a declared fallback (user OK).
 - 2026-12-01: For M2 — effective dates vary below document level (168/2024
   Art. 53, 238/2026 Art. 18, 35/2024 Art. 85, 118/2025 Art. 11). The
   consolidation step must derive provision-level `valid_from` from each
