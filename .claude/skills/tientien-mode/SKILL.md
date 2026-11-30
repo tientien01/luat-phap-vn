@@ -19,9 +19,10 @@ this file only picks the route, sets autonomy, and carries the repo's rules.
   followed only by the goal, the scope (file paths), and the success check.
 - Behavior change: read the relevant `SPEC.md` section first. A SPEC conflict
   is reported, never silently resolved.
-- Done means `uv run pytest`, `uv run ruff check .` and
-  `uv run ruff format --check .` pass, plus `uv run mypy src` when `src/`
-  changed. Paste the result lines; a plan or checklist is not proof.
+- Done means: run `uv run ruff format .` first, then `uv run pytest`,
+  `uv run ruff check .` and `uv run ruff format --check .` pass, plus
+  `uv run mypy src` when `src/` changed. Paste the result lines; a plan or
+  checklist is not proof.
 - Work that spans sessions gets one file in `docs/plans/active/` from
   `docs/templates/exec-plan.md`. A lasting decision goes in `docs/decisions/`.
 - Never read `.env*` or credentials. Never use `pip install`; use `uv add`.
@@ -29,6 +30,21 @@ this file only picks the route, sets autonomy, and carries the repo's rules.
   the assumption down and test it directly before a third fix.
 - Explain the number: every eval or benchmark result comes with its baseline
   and what limits it. No baseline, no "better" claim.
+
+## Tool hygiene (Windows)
+
+- Vietnamese text: run ad-hoc Python with `python -X utf8` (`-I` ignores
+  `PYTHONIOENCODING`); never trust `grep` character classes for diacritics
+  (`[a-zđ]` misses `đ` in Git Bash) — check in Python instead.
+- First touch of a repo file trips the gateguard hook: state its facts
+  (who reads/calls it, effect, user's instruction) in the text before the
+  first Write/Edit, and send first-touch writes one file per call, never in
+  a parallel batch (a partly denied batch leaves half-applied changes).
+- Edits whose strings hold escapes (`﻿`, regex `\(`): use the Edit
+  tool, not a Python heredoc.
+- A change that grants the agent more autonomy (invoking tools unasked,
+  sending data out, skipping a gate) is not self-applied: print the exact
+  text for the user to paste.
 
 ## Routing
 
