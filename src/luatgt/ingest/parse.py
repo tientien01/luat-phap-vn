@@ -148,9 +148,10 @@ def check_structure(articles: list[Article], expected: int | None = None) -> lis
 
 
 def main() -> int:
-    from luatgt.ingest.fetch import load_manifest
+    from luatgt.ingest.fetch import load_manifest, utf8_stdio
     from luatgt.ingest.text import document_lines
 
+    utf8_stdio()
     failed = 0
     for doc in load_manifest():
         articles = parse(document_lines(doc))

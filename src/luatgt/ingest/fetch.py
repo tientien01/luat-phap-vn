@@ -4,6 +4,7 @@ Never discovers URLs. Re-downloading listed URLs is deferred (optional in §3.2)
 """
 
 import hashlib
+import io
 import re
 import sys
 from dataclasses import dataclass
@@ -14,6 +15,13 @@ import yaml
 
 MANIFEST = Path("data/sources.yaml")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def utf8_stdio() -> None:
+    """CLI output is Vietnamese; Windows consoles and pipes default to cp1252."""
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8")
 
 
 class ManifestError(ValueError):
@@ -98,6 +106,7 @@ def verify(docs: list[Document], root: Path = Path()) -> list[str]:
 
 
 def main() -> int:
+    utf8_stdio()
     docs = load_manifest()
     problems = verify(docs)
     for p in problems:

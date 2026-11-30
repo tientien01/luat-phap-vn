@@ -170,3 +170,39 @@ def test_style_inherited_numbering_fails_loudly(tmp_path: Path) -> None:
     d.save(str(path))
     with pytest.raises(ValueError, match="auto-numbered"):
         _docx_paragraphs(path)
+
+
+def test_cli_prints_vietnamese_on_a_cp1252_console(tmp_path: Path) -> None:
+    """Windows consoles and pipes default to cp1252; the CLI must not crash."""
+    import os
+    import subprocess
+    import sys
+
+    (tmp_path / "data/raw").mkdir(parents=True)
+    d = docx.Document()
+    d.add_paragraph("Điều 1. Phạm vi")
+    d.add_paragraph("1. Đường bộ.")
+    d.save(str(tmp_path / "data/raw/x.docx"))
+    (tmp_path / "data/sources.yaml").write_text(
+        """
+- id: "1/2024/NĐ-CP"
+  source_url: "https://example.invalid"
+  articles: 1
+  files:
+    - path: "data/raw/x.docx"
+      sha256: "{}"
+  downloaded_at: 2026-12-01
+  verified_validity_from: null
+""".format("0" * 64),
+        encoding="utf-8",
+    )
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+    run = subprocess.run(
+        [sys.executable, "-m", "luatgt.ingest.parse"],
+        check=False,
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+    )
+    assert run.returncode == 0, run.stderr.decode("utf-8", "replace")
+    assert "1/2024/NĐ-CP: 1 articles" in run.stdout.decode("utf-8")
