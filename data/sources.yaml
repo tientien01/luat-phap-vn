@@ -10,7 +10,7 @@
     - path: "data/raw/46-2016-ND-CP_part2.pdf"
       sha256: "07af224ee26f178c558321a869afff1590f2210a8bed09401a16837353e56af9"
   downloaded_at: 2026-11-30
-  verified_validity_from: null
+  verified_validity_from: "vbpl.vn (lược đồ)"
 
 - id: "100/2019/NĐ-CP"
   source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-100-2019-nd-cp-30341.htm"
@@ -20,7 +20,7 @@
     - path: "data/raw/100-2019-ND-CP_part2.doc"
       sha256: "a9bc37bf65de9eceadab6d186df9f14f2d77b38c9e8035bd746eff7632565d4d"
   downloaded_at: 2026-11-30
-  verified_validity_from: null
+  verified_validity_from: "vbpl.vn (lược đồ)"
 
 - id: "123/2021/NĐ-CP"
   source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-123-2021-nd-cp-36413.htm"
@@ -30,7 +30,7 @@
     - path: "data/raw/123-2021-ND-CP_part2.doc"
       sha256: "73875bec18f02a84af1fd46d2f9e5679f6f8616459323a864a8574eb7688ef1f"
   downloaded_at: 2026-11-30
-  verified_validity_from: null
+  verified_validity_from: "vbpl.vn (lược đồ)"
 
 - id: "168/2024/NĐ-CP"
   source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-168-2024-nd-cp-43733/54010.htm"
@@ -40,7 +40,7 @@
     - path: "data/raw/168-2024-ND-CP_part2.doc"
       sha256: "d5dc7fdb300a1d2bb2b51b5169792774387083075cfe80f8b8ca785683aadc75"
   downloaded_at: 2026-11-30
-  verified_validity_from: null
+  verified_validity_from: "xaydungchinhsach.chinhphu.vn full text + original Art. 53"
 
 - id: "238/2026/NĐ-CP"
   source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-238-2026-nd-cp-469913/66580.htm"
@@ -48,7 +48,7 @@
     - path: "data/raw/238-2026-ND-CP.docx"
       sha256: "e103437f9b4489db2b55ea005365c430c9b2711f5ae4bf2bab5c87de6f6c479a"
   downloaded_at: 2026-11-30
-  verified_validity_from: null
+  verified_validity_from: "congbao.chinhphu.vn + original Art. 20"
 
 - id: "23/2008/QH12"
   source_url: "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=81140"
@@ -56,7 +56,7 @@
     - path: "data/raw/23-2008-QH12.doc"
       sha256: "df9ea9c0300e99d10b6c08d183c49a289f39be091d4a7ffd2ad6c0530e035921"
   downloaded_at: 2026-11-30
-  verified_validity_from: null
+  verified_validity_from: "vbpl.vn (lược đồ)"
 
 - id: "36/2024/QH15"
   source_url: "https://congbao.chinhphu.vn/van-ban/luat-so-36-2024-qh15-42555.htm"
@@ -66,7 +66,7 @@
     - path: "data/raw/36-2024-QH15_part2.doc"
       sha256: "974dc25f6f46c34a60d14c878ab38a77fa731f8efc83cfa277e7b8d0cbf61cbe"
   downloaded_at: 2026-11-30
-  verified_validity_from: null
+  verified_validity_from: "vbpl.vn (lược đồ) + VBHN 55/2026"
 
 - id: "35/2024/QH15"
   source_url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/35-2024-qh15.pdf"
@@ -74,7 +74,7 @@
     - path: "data/raw/35-2024-QH15.pdf"
       sha256: "debf33ad3b4781c04c143b3b684aaace3e4ecc24110d87ca551ab1cd0221c9fc"
   downloaded_at: 2026-11-30
-  verified_validity_from: null
+  verified_validity_from: "VBHN 49/2026 + original Art. 85"
 
 - id: "15/2012/QH13"
   source_url: "https://congbao.chinhphu.vn/van-ban/luat-so-15-2012-qh13-915.htm"
@@ -82,7 +82,7 @@
     - path: "data/raw/15-2012-QH13.pdf"
       sha256: "f7976dbe499aa641266c631553b1b300d2c6059f09903a943037a112c8cf2fba"
   downloaded_at: 2026-11-30
-  verified_validity_from: null
+  verified_validity_from: "VBHN 171/2026"
 
 - id: "67/2020/QH14"
   source_url: "https://congbao.chinhphu.vn/van-ban/nghi-quyet-so-67-2020-qh14-32691.htm"
@@ -90,4 +90,12 @@
     - path: "data/raw/67-2020-QH14.doc"
       sha256: "2028354aca338c06f04a1484b7a2f1ab3896202f27c1c907e20e92a105bfb10d"
   downloaded_at: 2026-11-30
-  verified_validity_from: null
+  verified_validity_from: "vbpl.vn (văn bản gốc)"
+
+- id: "118/2025/QH15"
+  source_url: "https://vanban.chinhphu.vn/?pageid=27160&docid=216534&classid=1&typegroupid=3"
+  files:
+    - path: "data/raw/118-2025-QH15.docx"
+      sha256: "1ac1d3341302353e1160c162282459f3d6e32f6c256f463151ce628cc27e3c4f"
+  downloaded_at: 2026-12-01
+  verified_validity_from: "original Art. 11 + VBHN 49/2026, 55/2026"

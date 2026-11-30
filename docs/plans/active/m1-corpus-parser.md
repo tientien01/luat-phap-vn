@@ -92,8 +92,11 @@ Out of scope (M2+):
       100/2019, 168/2024, 23/2008, 36/2024, 35/2024, 15/2012).
 - [x] Write `data/sources.yaml` with hashes (2026-11-30: 10 documents,
       15 files, `python -m luatgt.ingest.fetch` reports 0 problems).
-- [ ] User: verify effective dates on vbpl.vn; fill `verified_validity_from`;
-      confirm each `source_url` is the page actually downloaded from.
+- [x] User: verify effective dates (2026-12-01; external review checked
+      against the raw files: Decree 336/2025 does not amend 168/2024; Law
+      118/2025, not 112/2025, amends 35/2024 and 36/2024). Corpus §3.1,
+      `verified_validity_from` and Law 118/2025 added.
+- [ ] User: confirm each `source_url` is the page actually downloaded from.
 - [x] `fetch.py` + tests (`pyyaml` in group `ingest`; CI syncs that group).
 - [x] Text extraction for the chosen formats (`ingest/text.py`).
 - [x] `parse.py` + structural invariant checks.
@@ -143,6 +146,13 @@ Out of scope (M2+):
 - 2026-11-30: Quoted amendment text is tracked per line. Curly quotes nest;
   a straight quote opens at line start or after a space and closes
   elsewhere, so a stray closing quote in the source cannot flip the state.
+- 2026-12-01: Add Law 118/2025/QH15 to the corpus; keep Decree 336/2025
+  out (it only repeals parts of 100/2019) (user OK).
+- 2026-12-01: For M2 — effective dates vary below document level (168/2024
+  Art. 53, 238/2026 Art. 18, 35/2024 Art. 85, 118/2025 Art. 11). The
+  consolidation step must derive provision-level `valid_from` from each
+  document's effective-date article; a per-document date gives wrong
+  answers (corpus §3.1 staged-dates table).
 - 2026-11-30: Text helpers live in `src/luatgt/ingest/text.py`, a module
   not listed in SPEC §12; parsing stays in `parse.py` as listed.
 
