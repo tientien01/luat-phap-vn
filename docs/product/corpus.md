@@ -6,14 +6,17 @@
 
 ### 3.1. Core documents for v1
 
+Decrees 336/2025/NĐ-CP (road activity penalties) and 81/2026/NĐ-CP (rail penalties) are not corpus documents; they are recorded only as the events that end Decree 100/2019's validity. Consolidated texts (VBHN) are used only to cross-check consolidation output, never as corpus input.
+
 > ⚠️ All document numbers and effective dates below **must be verified against vbpl.vn** during data collection (milestone M1). Also check for amending documents issued after 2024.
 
 | Document | Role | Validity (to verify) |
 |---|---|---|
 | Decree 46/2016/NĐ-CP | Road & rail traffic administrative penalties | 2016-08-01 → 2019-12-31 |
-| Decree 100/2019/NĐ-CP | Replaces Decree 46/2016 | 2020-01-01 → 2024-12-31 (road part) |
+| Decree 100/2019/NĐ-CP | Replaces Decree 46/2016 | 2020-01-01 → 2024-12-31 (road traffic order part, replaced by Decree 168/2024); remaining provisions repealed by Decree 336/2025 (2026-03-01) and Decree 81/2026 (2026-05-15) |
 | Decree 123/2021/NĐ-CP | Amends Decree 100/2019 (and others) | 2022-01-01 → |
 | Decree 168/2024/NĐ-CP | Road traffic order & safety penalties; license point deduction/restoration | 2025-01-01 → |
+| Decree 238/2026/NĐ-CP | Amends Decree 168/2024 | 2026-08-15 → |
 | Road Traffic Law 2008 (23/2008/QH12) | Original law (traffic rules) | 2009-07-01 → 2024-12-31 |
 | Law on Road Traffic Order and Safety 2024 (36/2024/QH15) | Replaces most of the 2008 law | 2025-01-01 → |
 | Road Law 2024 (35/2024/QH15) | Infrastructure, road management | 2025-01-01 → |
@@ -32,12 +35,13 @@
 | vbpl.vn (national legal database) | Primary: text + validity status | Unreachable from outside VN; check from a local machine |
 | thuvienphapluat.vn | **Not used as a data source.** Manual cross-check only | `Allow: /`, but returns 403 to bots; terms of use unverified; value-added content (validity annotations, consolidations) is the site's own work |
 
-Manifest `data/sources.yaml`, one entry per document:
+Manifest `data/sources.yaml`, one entry per document. A document published in several parts (e.g. a Công báo text split across issues) lists one file per part, in reading order:
 ```yaml
 - id: "168/2024/NĐ-CP"
   source_url: "https://..."
-  file: "data/raw/168-2024-ND-CP.docx"
-  sha256: "..."
+  files:
+    - path: "data/raw/168-2024-ND-CP.docx"
+      sha256: "..."
   downloaded_at: "2026-12-01"
   verified_validity_from: "vbpl.vn"   # where effective dates were verified
 ```
