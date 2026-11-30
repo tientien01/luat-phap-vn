@@ -75,9 +75,22 @@ This mode overrides the `orch-*` gates as follows.
   plan step, once test, ruff and mypy pass, commit with a conventional
   message (one step = one commit), then report the hash and message. Never
   commit to `main`; branch first.
-- **Always stop and ask** for: push, PR, force-push, deleting data
-  (`data/`, indexes, vector stores), messages to anyone outside the session,
-  and any open product decision `AGENTS.md` says to stop on.
+- **Ask gate** (before any question, in order): already answered by SPEC,
+  an ADR, the active plan's Decisions, or memory? → follow it. Can a test or
+  probe settle it? → run it. Cheap and reversible with git? → take the
+  recommended option. Only what survives all three reaches the user.
+- **PROCEED** (default for anything that passed the gate): do it, then log it
+  in the plan's `## Decisions` as `YYYY-MM-DD (auto): choice — reason`, so the
+  user reviews asynchronously and can revert.
+- **PARK** (needs the user but other work can continue): product scope, SPEC
+  or acceptance-criteria changes, data sources, deleting data, cost, anything
+  granting agent autonomy. Append it to the plan's `## Needs your input` with
+  options and a recommendation, set dependent steps aside, keep working on
+  independent ones. Report all parked questions together at the end.
+- **HALT** (stop and wait): push, PR, merge, force-push, tags, messages to
+  anyone outside the session, irreversible actions without a git safety net,
+  failing checks you cannot fix within the bounded loop, or nothing
+  independent left to do.
 - A change that grants the agent more autonomy (invoking tools unasked,
   sending data out, skipping a gate) is not self-applied: print the exact
   text for the user to paste.

@@ -44,6 +44,14 @@ changes the approach.
 
 Promote lasting product or architecture decisions into `docs/decisions/`.
 
+## Needs your input
+
+Questions parked for the user: date, question, options, recommendation, and
+what each one blocks. Answered items are checked and moved to Decisions.
+
+- [ ] YYYY-MM-DD — Question? Options: (a) …; (b) …. Recommend (a): reason.
+  Blocks: step or nothing.
+
 ## Validation
 
 - Focused proof:
