@@ -1,0 +1,41 @@
+# Codex (second model)
+
+Read when a route names Codex, before any Codex call.
+
+Codex runs on the user's ChatGPT subscription; use it where an independent
+model pays off, never as a blocker. The user approved sending this repo's
+diffs to OpenAI for these uses (never `.env*` or credentials).
+
+| When | How | Who starts it |
+|---|---|---|
+| Milestone done, before the PR | `/codex:review --base main --background` | ask the user to type it (model cannot invoke) |
+| Contested design choice | `/codex:adversarial-review <focus>` | ask the user to type it |
+| Stuck after two failed fixes | `codex:codex-rescue` agent, `--fresh`, prompt says diagnose only, edit nothing | Claude, without asking |
+| Large, separable, mechanical work | `codex:codex-rescue` in its own git worktree; Claude reviews and merges | ask the user first, every time |
+
+Not for: small edits, docs, answering questions. Roles follow the task, not
+a fixed split: Claude writes small and medium work itself.
+
+- One writer per working tree: Claude edits; Codex only reviews, or writes
+  inside its own worktree (a sibling folder, e.g. `../i-dont-know-codex`,
+  on its own branch `codex/<slug>`).
+- Handoff: every Codex task states goal, file scope, constraints, the SPEC
+  file(s) that govern it, acceptance criteria, the test command, and the
+  branch plus base commit. Codex confirms `git rev-parse HEAD` matches the
+  base commit before starting.
+- Contract protection: no agent changes SPEC, acceptance criteria or tests
+  to make work pass (no deleted asserts, loosened checks or new skips). If
+  one seems wrong, stop and ask the user.
+- Codex findings are claims. Verify each with a test or the code before
+  acting, and report it as "Codex: X (verified | not verified)".
+- Bounded loop: at most two review-fix rounds per task. Still failing or
+  still disputed after that → report both positions to the user and stop.
+- Integration: merging a Codex branch into the feature branch needs the
+  user's explicit OK (ADR 0001 rule 8), asked after reading its diff and
+  passing test, ruff and mypy. Push, PR and merge to `main` need it too.
+- Availability: the first time a session needs Codex, check readiness
+  (`/codex:setup`). Not installed or not logged in → note "Codex
+  unavailable" and continue Claude-only.
+- Quota: there is no quota query. On a usage-limit or rate-limit error,
+  treat Codex as exhausted for the rest of the session, do not retry, fall
+  back to Claude-only, and tell the user in one line.
