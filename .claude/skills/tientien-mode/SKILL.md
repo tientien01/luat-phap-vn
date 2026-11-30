@@ -80,9 +80,10 @@ This mode overrides the `orch-*` gates as follows.
   between implementation options. Choose, then state what you chose and why.
 - **Gate 1 (plan approval) only when** the change touches SPEC-governed
   behavior or the size tier is `large`. Otherwise skip it.
-- **Gate 2 (commit confirmation) always runs**: show the diff summary and the
-  proposed conventional messages, then wait for the user's OK before any
-  `git commit`. On `main`, branch first.
+- **Gate 2 (commit) is automatic on a feature branch**: after each logical
+  plan step, once test, ruff and mypy pass, commit with a conventional
+  message (one step = one commit), then report the hash and message. Never
+  commit to `main`; branch first.
 - **Always stop and ask** for: push, PR, force-push, deleting data
   (`data/`, indexes, vector stores), messages to anyone outside the session,
   and any open product decision `AGENTS.md` says to stop on.
