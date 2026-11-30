@@ -3,6 +3,7 @@
 import shutil
 from pathlib import Path
 
+import docx
 import pytest
 
 from luatgt.ingest.fetch import load_manifest
@@ -15,7 +16,13 @@ from luatgt.ingest.parse import (
     check_structure,
     parse,
 )
-from luatgt.ingest.text import _NOISE, normalize
+from luatgt.ingest.text import (
+    _NOISE,
+    _auto_numbered,
+    _docx_paragraphs,
+    normalize,
+    strip_continued_header,
+)
 
 REPO = Path(__file__).resolve().parents[1]
 FIX = REPO / "tests/fixtures/168-2024-ND-CP"
@@ -118,6 +125,48 @@ def test_whole_decree_168_parses() -> None:
     )
     arts = parse(document_lines(doc, REPO))
     assert [a.number for a in arts] == list(range(1, 56))
-    assert check_structure(arts) == []
+    assert check_structure(arts, doc.articles) == []
     assert arts[-1].text.startswith("Các Bộ trưởng")
     assert "Trần Hồng Hà" not in arts[-1].text  # signature block dropped
+
+
+def test_wrapped_article_title_joins_lowercase_continuation() -> None:
+    art52, *_, art55 = parse([_lines("articles52-55.txt")])
+    assert "ngày 30 tháng 12 năm 2019" in art52.title
+    assert art52.text == ""
+    assert art55.title == "Trách nhiệm thi hành"  # uppercase body stays body
+    assert art55.text.startswith("Các Bộ trưởng")
+
+
+def test_later_part_prose_continues_open_point() -> None:
+    first = ["Điều 1. Tiêu đề", "1. Khoản một:", "a) Điểm a bắt đầu"]
+    later = ["và kết thúc ở phần sau;", "2. Khoản hai."]
+    [art] = parse([first, later])
+    assert art.clauses[0].points[0].text == "Điểm a bắt đầu và kết thúc ở phần sau;"
+    assert [c.number for c in art.clauses] == [1, 2]
+
+
+def test_strip_continued_header() -> None:
+    head = ["VĂN BẢN QUY PHẠM PHÁP LUẬT", "CHÍNH PHỦ", "Nghị định số 1/2024/NĐ-CP"]
+    lines = [*head, "(Tiếp theo Công báo số 75 + 76)", "và phần còn lại;"]
+    assert strip_continued_header(lines, Path("x")) == ["và phần còn lại;"]
+    with pytest.raises(ValueError, match="marker"):
+        strip_continued_header(head, Path("x"))
+
+
+def test_empty_or_short_parse_is_a_problem() -> None:
+    assert check_structure([]) == ["No articles parsed"]
+    arts = [Article(1, "", None, None), Article(2, "", None, None)]
+    assert check_structure(arts, expected=2) == []
+    assert check_structure(arts, expected=3) == ["Parsed 2 articles, expected 3"]
+
+
+def test_style_inherited_numbering_fails_loudly(tmp_path: Path) -> None:
+    d = docx.Document()
+    plain = d.add_paragraph("Điều 1. Tiêu đề")
+    numbered = d.add_paragraph("Các chức danh có thẩm quyền", style="List Number")
+    assert not _auto_numbered(plain) and _auto_numbered(numbered)
+    path = tmp_path / "numbered.docx"
+    d.save(str(path))
+    with pytest.raises(ValueError, match="auto-numbered"):
+        _docx_paragraphs(path)

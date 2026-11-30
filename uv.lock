@@ -237,7 +237,10 @@ source = { editable = "." }
 dev = [
     { name = "mypy" },
     { name = "pre-commit" },
+    { name = "pypdf" },
     { name = "pytest" },
+    { name = "python-docx" },
+    { name = "pyyaml" },
     { name = "ruff" },
     { name = "types-pyyaml" },
 ]
@@ -253,7 +256,10 @@ ingest = [
 dev = [
     { name = "mypy", specifier = ">=2.4.1" },
     { name = "pre-commit", specifier = ">=4.7.0" },
+    { name = "pypdf", specifier = ">=7.2.0" },
     { name = "pytest", specifier = ">=9.2.0" },
+    { name = "python-docx", specifier = ">=1.2.0" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "ruff", specifier = ">=0.17.6" },
     { name = "types-pyyaml", specifier = ">=6.0.12.20261122" },
 ]

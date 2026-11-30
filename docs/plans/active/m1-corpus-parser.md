@@ -117,6 +117,7 @@ Out of scope (M2+):
       | 35/2024/QH15 | 86 | 388 | 383 | 0 |
       | 15/2012/QH13 | 142 | 432 | 418 | 0 |
       | 67/2020/QH14 | 3 | 75 | 62 | 0 |
+      | 118/2025/QH15 | 11 | 123 | 80 | 0 |
 
       Both problems are defects in the official text, confirmed in the raw
       files: 238/2026 Art. 8 cl. 3 quotes point `c)` without an opening
@@ -151,6 +152,16 @@ Out of scope (M2+):
 - 2026-12-01: Law 23/2008 has no downloadable original on vanban, congbao
   or vbpl; keep the file from moit.gov.vn (official ministry portal, page now
   unreachable) and allow ministry portals as a declared fallback (user OK).
+- 2026-12-01: Codex branch review (8 findings, all verified, all fixed):
+  parser test deps also in `dev` so plain `uv sync` + `uv run pytest` works
+  (CI back to plain `uv sync --frozen`); manifest `articles:` holds the
+  independently verified Article count (raw-file heading scan) and the
+  parser flags an empty or short parse; later parts drop only the Công báo
+  header up to "(Tiếp theo …)" (missing marker fails loudly) so leading
+  prose continues the open unit; `.doc` text cache is keyed by source hash;
+  DOCX numbering inherited from styles fails loudly; a lowercase line right
+  after "Điều N." extends the title (128 titles, mostly PDF wraps; longest
+  checked by hand); Codex-branch merges need the user's OK.
 - 2026-12-01: For M2 — effective dates vary below document level (168/2024
   Art. 53, 238/2026 Art. 18, 35/2024 Art. 85, 118/2025 Art. 11). The
   consolidation step must derive provision-level `valid_from` from each

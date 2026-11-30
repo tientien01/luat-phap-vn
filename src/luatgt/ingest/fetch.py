@@ -33,6 +33,7 @@ class Document:
     files: tuple[SourceFile, ...]
     downloaded_at: date
     verified_validity_from: str | None
+    articles: int | None = None  # verified Article count, checked by the parser
 
 
 def load_manifest(path: Path = MANIFEST) -> list[Document]:
@@ -55,9 +56,14 @@ def load_manifest(path: Path = MANIFEST) -> list[Document]:
                 ),
                 downloaded_at=entry["downloaded_at"],
                 verified_validity_from=entry["verified_validity_from"],
+                articles=entry.get("articles"),
             )
         except (KeyError, TypeError) as e:
             raise ManifestError(f"{where}: missing or malformed field {e}") from e
+        if doc.articles is not None and (
+            not isinstance(doc.articles, int) or doc.articles < 1
+        ):
+            raise ManifestError(f"{where}: articles must be a positive integer")
         if not isinstance(doc.downloaded_at, date):
             raise ManifestError(f"{where}: downloaded_at must be a YYYY-MM-DD date")
         for f in doc.files:

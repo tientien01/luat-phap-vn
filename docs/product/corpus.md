@@ -81,7 +81,7 @@ Manifest `data/sources.yaml`, one entry per document. A document published in se
   files:
     - path: "data/raw/168-2024-ND-CP.docx"
       sha256: "..."
-  downloaded_at: "2026-12-01"
+  downloaded_at: 2026-12-01
   verified_validity_from: "vbpl.vn"   # where effective dates were verified
 ```
 `ingest/fetch.py` only reads the manifest, checks file hashes and (optionally) re-downloads listed URLs. It never discovers new URLs.

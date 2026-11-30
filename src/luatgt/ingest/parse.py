@@ -61,18 +61,27 @@ def _join(a: str, b: str) -> str:
 
 
 def parse(parts: list[list[str]]) -> list[Article]:
-    """Build the Article tree. Each part's leading lines (title, preamble,
-    Công báo running header) are skipped until its first structural line."""
+    """Build the Article tree. Lines of the first part before its first
+    structural line (title, preamble) are skipped; later parts arrive with the
+    Công báo running header already removed (`text.document_lines`), so their
+    leading prose continues the open unit."""
     articles: list[Article] = []
     chapter: str | None = None
     section: str | None = None
     heading_title = False  # next plain lines extend a chapter/section title
+    article_title = False  # a lowercase line right after "Điều N." wraps its title
     quote_depth = 0
-    for part in parts:
-        start = next((i for i, ln in enumerate(part) if _is_structural(ln)), len(part))
+    for n, part in enumerate(parts):
+        start = (
+            0
+            if n
+            else next((i for i, ln in enumerate(part) if _is_structural(ln)), len(part))
+        )
         for line in part[start:]:
             in_quote = quote_depth > 0
             quote_depth = max(0, quote_depth + _quote_delta(line))
+            if not in_quote and _is_structural(line) and not ARTICLE.match(line):
+                article_title = False
             if not in_quote:
                 if m := CHAPTER.match(line):
                     chapter, section, heading_title = m[1], None, True
@@ -82,7 +91,7 @@ def parse(parts: list[list[str]]) -> list[Article]:
                     continue
                 if m := ARTICLE.match(line):
                     articles.append(Article(int(m[1]), m[2], chapter, section))
-                    heading_title = False
+                    heading_title, article_title = False, True
                     continue
                 if articles and (m := CLAUSE.match(line)):
                     articles[-1].clauses.append(Clause(int(m[1]), m[2]))
@@ -90,6 +99,10 @@ def parse(parts: list[list[str]]) -> list[Article]:
                 if articles and articles[-1].clauses and (m := POINT.match(line)):
                     articles[-1].clauses[-1].points.append(Point(m[1], m[2]))
                     continue
+            if article_title and articles and line[:1].islower():
+                articles[-1].title = _join(articles[-1].title, line)
+                continue
+            article_title = False
             if heading_title:
                 # shortcut: chapter/section titles are dropped, only their numbers kept;
                 # store titles when chunk headers (§5.2) need them.
@@ -107,9 +120,14 @@ def parse(parts: list[list[str]]) -> list[Article]:
     return articles
 
 
-def check_structure(articles: list[Article]) -> list[str]:
-    """Structural invariants from SPEC §5.4; one message per violation."""
+def check_structure(articles: list[Article], expected: int | None = None) -> list[str]:
+    """Structural invariants from SPEC §5.4; one message per violation.
+    `expected` is the independently verified Article count (manifest)."""
     problems: list[str] = []
+    if not articles:
+        problems.append("No articles parsed")
+    elif expected is not None and len(articles) != expected:
+        problems.append(f"Parsed {len(articles)} articles, expected {expected}")
     if [a.number for a in articles] != list(range(1, len(articles) + 1)):
         problems.append(
             f"Articles not contiguous from 1: {[a.number for a in articles]}"
@@ -136,7 +154,7 @@ def main() -> int:
     failed = 0
     for doc in load_manifest():
         articles = parse(document_lines(doc))
-        problems = check_structure(articles)
+        problems = check_structure(articles, doc.articles)
         n_cl = sum(len(a.clauses) for a in articles)
         n_pt = sum(len(c.points) for a in articles for c in a.clauses)
         print(
