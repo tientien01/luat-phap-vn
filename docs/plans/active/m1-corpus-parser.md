@@ -90,8 +90,11 @@ Out of scope (M2+):
 - [x] User: download the corpus into `data/raw/` (2026-11-30: all 10
       required documents present; Article headings contiguous in 46/2016,
       100/2019, 168/2024, 23/2008, 36/2024, 35/2024, 15/2012).
-- [ ] Write `data/sources.yaml` with hashes and verified dates.
-- [ ] `fetch.py` + tests.
+- [x] Write `data/sources.yaml` with hashes (2026-11-30: 10 documents,
+      15 files, `python -m luatgt.ingest.fetch` reports 0 problems).
+- [ ] User: verify effective dates on vbpl.vn; fill `verified_validity_from`;
+      confirm each `source_url` is the page actually downloaded from.
+- [x] `fetch.py` + tests (`pyyaml` in group `ingest`; CI syncs that group).
 - [ ] Text extraction for the chosen formats.
 - [ ] `parse.py` + structural invariant checks.
 - [ ] Decree 168 fixture tests: all Articles pass.

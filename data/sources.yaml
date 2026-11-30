@@ -1,0 +1,93 @@
+# v1 corpus manifest (SPEC §3.2). Files are downloaded by hand into data/raw/
+# (gitignored); `uv run python -m luatgt.ingest.fetch` checks they match.
+# verified_validity_from: where the effective dates were verified (null = not yet).
+
+- id: "46/2016/NĐ-CP"
+  source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-46-2016-nd-cp-19747.htm"
+  files:
+    - path: "data/raw/46-2016-ND-CP_part1.pdf"
+      sha256: "050cb3ae5e3bf360d355e67aba5d8d01e6ca7d56e88fa1c2e63cf45aff632985"
+    - path: "data/raw/46-2016-ND-CP_part2.pdf"
+      sha256: "07af224ee26f178c558321a869afff1590f2210a8bed09401a16837353e56af9"
+  downloaded_at: 2026-11-30
+  verified_validity_from: null
+
+- id: "100/2019/NĐ-CP"
+  source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-100-2019-nd-cp-30341.htm"
+  files:
+    - path: "data/raw/100-2019-ND-CP_part1.doc"
+      sha256: "5a6675b60139a87f9aad12413e67270cba20527ef216bd489ad216f7efddd310"
+    - path: "data/raw/100-2019-ND-CP_part2.doc"
+      sha256: "a9bc37bf65de9eceadab6d186df9f14f2d77b38c9e8035bd746eff7632565d4d"
+  downloaded_at: 2026-11-30
+  verified_validity_from: null
+
+- id: "123/2021/NĐ-CP"
+  source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-123-2021-nd-cp-36413.htm"
+  files:
+    - path: "data/raw/123-2021-ND-CP_part1.doc"
+      sha256: "c370f475fd65f7c1701075d36fe5ffb4d36fae2dd731ebc0f62b442c848a8aac"
+    - path: "data/raw/123-2021-ND-CP_part2.doc"
+      sha256: "73875bec18f02a84af1fd46d2f9e5679f6f8616459323a864a8574eb7688ef1f"
+  downloaded_at: 2026-11-30
+  verified_validity_from: null
+
+- id: "168/2024/NĐ-CP"
+  source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-168-2024-nd-cp-43733/54010.htm"
+  files:
+    - path: "data/raw/168-2024-ND-CP_part1.doc"
+      sha256: "d820247114d1578a376f1932fba877f9ea1a070d182e72bc4e71eae512aaf23a"
+    - path: "data/raw/168-2024-ND-CP_part2.doc"
+      sha256: "d5dc7fdb300a1d2bb2b51b5169792774387083075cfe80f8b8ca785683aadc75"
+  downloaded_at: 2026-11-30
+  verified_validity_from: null
+
+- id: "238/2026/NĐ-CP"
+  source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-238-2026-nd-cp-469913/66580.htm"
+  files:
+    - path: "data/raw/238-2026-ND-CP.docx"
+      sha256: "e103437f9b4489db2b55ea005365c430c9b2711f5ae4bf2bab5c87de6f6c479a"
+  downloaded_at: 2026-11-30
+  verified_validity_from: null
+
+- id: "23/2008/QH12"
+  source_url: "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=81140"
+  files:
+    - path: "data/raw/23-2008-QH12.doc"
+      sha256: "df9ea9c0300e99d10b6c08d183c49a289f39be091d4a7ffd2ad6c0530e035921"
+  downloaded_at: 2026-11-30
+  verified_validity_from: null
+
+- id: "36/2024/QH15"
+  source_url: "https://congbao.chinhphu.vn/van-ban/luat-so-36-2024-qh15-42555.htm"
+  files:
+    - path: "data/raw/36-2024-QH15_part1.doc"
+      sha256: "f18b2a6f5928711caf24d8524016fdb98511b6565ef2255c4dd8bdeaaa840b88"
+    - path: "data/raw/36-2024-QH15_part2.doc"
+      sha256: "974dc25f6f46c34a60d14c878ab38a77fa731f8efc83cfa277e7b8d0cbf61cbe"
+  downloaded_at: 2026-11-30
+  verified_validity_from: null
+
+- id: "35/2024/QH15"
+  source_url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/35-2024-qh15.pdf"
+  files:
+    - path: "data/raw/35-2024-QH15.pdf"
+      sha256: "debf33ad3b4781c04c143b3b684aaace3e4ecc24110d87ca551ab1cd0221c9fc"
+  downloaded_at: 2026-11-30
+  verified_validity_from: null
+
+- id: "15/2012/QH13"
+  source_url: "https://congbao.chinhphu.vn/van-ban/luat-so-15-2012-qh13-915.htm"
+  files:
+    - path: "data/raw/15-2012-QH13.pdf"
+      sha256: "f7976dbe499aa641266c631553b1b300d2c6059f09903a943037a112c8cf2fba"
+  downloaded_at: 2026-11-30
+  verified_validity_from: null
+
+- id: "67/2020/QH14"
+  source_url: "https://congbao.chinhphu.vn/van-ban/nghi-quyet-so-67-2020-qh14-32691.htm"
+  files:
+    - path: "data/raw/67-2020-QH14.doc"
+      sha256: "2028354aca338c06f04a1484b7a2f1ab3896202f27c1c907e20e92a105bfb10d"
+  downloaded_at: 2026-11-30
+  verified_validity_from: null
