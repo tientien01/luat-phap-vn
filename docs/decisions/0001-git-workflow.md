@@ -17,15 +17,18 @@ single maintainer, a public GitHub remote (`origin`), and no CI yet
 ## Decision
 
 1. **Branches.** `main` is always releasable. Every change, docs included,
-   goes on a short-lived branch `<type>/<slug>` (e.g. `feat/m1-parser`) cut
-   from an up-to-date `main`.
+   goes on a branch `<type>/<slug>` cut from an up-to-date `main`. During
+   milestone work, one branch lives for the whole milestone (e.g.
+   `feat/m1-parser`) and collects all of its commits.
 2. **Commits.** [Conventional Commits](https://www.conventionalcommits.org/):
    `<type>(<scope>): <summary>`, English, imperative, ≤ 72 characters.
    Types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `build`, `ci`,
    `perf`. Optional scope follows SPEC §12 modules: `ingest`, `retrieval`,
    `generation`, `eval`, `api`, `web`, `infra`, `data`. One logical change per
    commit on `main`; work-in-progress commits on a branch are fine.
-3. **Integration.** Push the branch, open a PR into `main`, **squash merge**
+3. **Integration.** Pushing the branch for backup is fine at any time. Open
+   a PR into `main` only when the milestone's "Done when" (SPEC §13) is met,
+   then **squash merge**
    (PR title becomes the commit message, so it follows rule 2), delete the
    branch. Once CI exists, merge only when it is green.
 4. **Sync.** `pull.rebase = true`. Rebase the branch onto `main` before
@@ -47,6 +50,9 @@ single maintainer, a public GitHub remote (`origin`), and no CI yet
    `main`; squash keeps one reviewed unit per commit.
 3. Commit-message linting hook. Deferred: the commit-approval gate covers it;
    add to CI if messages drift.
+4. One PR per change (amended 2026-11-30). Rejected: waiting on CI and
+   merge for every small change slowed solo milestone work; one PR per
+   milestone keeps the CI gate on `main` with less overhead.
 
 ## Consequences
 
