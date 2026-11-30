@@ -95,10 +95,32 @@ Out of scope (M2+):
 - [ ] User: verify effective dates on vbpl.vn; fill `verified_validity_from`;
       confirm each `source_url` is the page actually downloaded from.
 - [x] `fetch.py` + tests (`pyyaml` in group `ingest`; CI syncs that group).
-- [ ] Text extraction for the chosen formats.
-- [ ] `parse.py` + structural invariant checks.
-- [ ] Decree 168 fixture tests: all Articles pass.
-- [ ] Smoke-run the parser on the remaining documents; log the results here.
+- [x] Text extraction for the chosen formats (`ingest/text.py`).
+- [x] `parse.py` + structural invariant checks.
+- [x] Decree 168 fixture tests: all Articles pass. Whole-document test:
+      Articles 1–55, 332 clauses, 909 points, 0 structural problems.
+- [x] Smoke-run the parser on the remaining documents
+      (`uv run python -m luatgt.ingest.parse`, 2026-11-30):
+
+      | Document | Articles | Clauses | Points | Problems |
+      |---|---|---|---|---|
+      | 46/2016/NĐ-CP | 82 | 400 | 1010 | 0 |
+      | 100/2019/NĐ-CP | 86 | 442 | 1354 | 0 |
+      | 123/2021/NĐ-CP | 6 | 107 | 177 | 0 |
+      | 168/2024/NĐ-CP | 55 | 332 | 909 | 0 |
+      | 238/2026/NĐ-CP | 21 | 47 | 9 | 1 (source) |
+      | 23/2008/QH12 | 89 | 363 | 253 | 1 (source) |
+      | 36/2024/QH15 | 89 | 440 | 443 | 0 |
+      | 35/2024/QH15 | 86 | 388 | 383 | 0 |
+      | 15/2012/QH13 | 142 | 432 | 418 | 0 |
+      | 67/2020/QH14 | 3 | 75 | 62 | 0 |
+
+      Both problems are defects in the official text, confirmed in the raw
+      files: 238/2026 Art. 8 cl. 3 quotes point `c)` without an opening
+      quote; 23/2008 Art. 68 cl. 1 jumps from `d)` to `e)` (no `đ)`).
+      Route both to `data/manual_review/` in M2. Amending decrees (123/2021,
+      238/2026) parse only their own Articles; the quoted amendment
+      commands are M2 work.
 - [ ] Tag `m1` after the PR is merged (ADR 0001 rule 5).
 
 ## Decisions
@@ -111,16 +133,23 @@ Out of scope (M2+):
   input (user OK).
 - 2026-11-30: A document published in several parts gets one manifest file
   entry per part (`files:` list, reading order), named `<id>_part<N>`.
-- 2026-11-30: Text extraction (user chose option a). Convert legacy `.doc`
-  to `.docx` with headless LibreOffice into `data/processed/`, then read it
-  with `python-docx`. Read PDFs with `pypdf`. Originals in `data/raw/` stay
-  untouched so their manifest hashes remain valid.
+- 2026-11-30: Text extraction (user chose option a, LibreOffice). Evidence
+  changed the detail: `.docx` text drops Word auto-numbering (Decree 168
+  Art. 46 lost its "1."), so legacy `.doc` is exported to UTF-8 text with
+  `soffice --convert-to txt` into `data/processed/txt/`, which renders the
+  numbers. LibreOffice cannot load `238-2026-ND-CP.docx`, so native `.docx`
+  is read with `python-docx` and fails loudly on any auto-numbered
+  paragraph. PDFs use `pypdf`. Originals in `data/raw/` stay untouched.
+- 2026-11-30: Quoted amendment text is tracked per line. Curly quotes nest;
+  a straight quote opens at line start or after a space and closes
+  elsewhere, so a stray closing quote in the source cannot flip the state.
+- 2026-11-30: Text helpers live in `src/luatgt/ingest/text.py`, a module
+  not listed in SPEC §12; parsing stays in `parse.py` as listed.
 
 ## Open Questions
 
-1. **LibreOffice is not installed.** Install it locally (winget) or run the
-   conversion in a Docker container. CI never converts; it uses committed
-   fixture excerpts only.
+None. (LibreOffice installed by the user 2026-11-30; CI never converts and
+uses committed fixture excerpts only.)
 
 ## Validation
 

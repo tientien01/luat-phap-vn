@@ -1,0 +1,104 @@
+"""Turn a manifest document's files into normalized paragraph lines (SPEC §5.4).
+
+Legacy `.doc` files are exported once to UTF-8 text with headless LibreOffice
+into `data/processed/txt/` (the export renders Word auto-numbering, which the
+.docx text model drops). `data/raw/` stays untouched so hashes hold.
+"""
+
+import re
+import shutil
+import subprocess
+import unicodedata
+from pathlib import Path
+
+import docx
+from pypdf import PdfReader
+
+from luatgt.ingest.fetch import Document
+
+EXPORTED = Path("data/processed/txt")
+_WINDOWS_SOFFICE = Path("C:/Program Files/LibreOffice/program/soffice.com")
+# Công báo page furniture: running headers, page numbers, part continuations.
+_NOISE = re.compile(
+    r"^(\((Xem tiếp|Tiếp theo) Công báo.*\)|CÔNG BÁO/Số .*|\d{1,4}|"
+    r"\d{1,4} CÔNG BÁO/Số .*|.*CÔNG BÁO/Số [\d +]+/Ngày [\d-]+.*)$"
+)
+# Signature block after the last Article; everything from here on is dropped.
+_SIGNATURE = re.compile(r"^(TM\. |KT\. |CHỦ TỊCH QUỐC HỘI$|Nơi nhận:)")
+
+
+def normalize(line: str) -> str:
+    """NFC, BOM and non-breaking spaces removed, whitespace collapsed."""
+    line = unicodedata.normalize("NFC", line).replace("\ufeff", "").replace("\xa0", " ")
+    return " ".join(line.split())
+
+
+def _soffice() -> str:
+    found = shutil.which("soffice") or (
+        str(_WINDOWS_SOFFICE) if _WINDOWS_SOFFICE.exists() else None
+    )
+    if found is None:
+        raise RuntimeError(
+            "LibreOffice (soffice) not found; install it to read .doc files"
+        )
+    return found
+
+
+def export_text(src: Path, out_dir: Path = EXPORTED) -> Path:
+    """UTF-8 text export of a legacy .doc, made once and cached."""
+    out = out_dir / f"{src.stem}.txt"
+    if not out.exists():
+        out_dir.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            [
+                _soffice(),
+                "--headless",
+                "--convert-to",
+                "txt:Text (encoded):UTF8",
+                "--outdir",
+                str(out_dir),
+                str(src),
+            ],
+            check=True,
+            capture_output=True,
+        )
+        if not out.exists():
+            raise RuntimeError(f"LibreOffice could not export {src}")
+    return out
+
+
+def _docx_paragraphs(path: Path) -> list[str]:
+    paragraphs = docx.Document(str(path)).paragraphs
+    for p in paragraphs:
+        if p._p.pPr is not None and p._p.pPr.numPr is not None and p.text.strip():
+            # python-docx drops auto-numbers; a silent loss would merge clauses.
+            raise ValueError(
+                f"{path}: auto-numbered paragraph not supported: {p.text[:60]!r}"
+            )
+    return [p.text for p in paragraphs]
+
+
+def file_lines(path: Path, out_dir: Path = EXPORTED) -> list[str]:
+    """Non-empty normalized lines of one file, page noise and signature removed."""
+    if path.suffix == ".pdf":
+        raw = [
+            ln
+            for pg in PdfReader(path).pages
+            for ln in (pg.extract_text() or "").splitlines()
+        ]
+    elif path.suffix == ".docx":
+        raw = _docx_paragraphs(path)
+    else:
+        raw = export_text(path, out_dir).read_text(encoding="utf-8").splitlines()
+    lines: list[str] = []
+    for ln in map(normalize, raw):
+        if _SIGNATURE.match(ln):
+            break
+        if ln and not _NOISE.match(ln):
+            lines.append(ln)
+    return lines
+
+
+def document_lines(doc: Document, root: Path = Path()) -> list[list[str]]:
+    """Lines of each part, in manifest order."""
+    return [file_lines(root / f.path, root / EXPORTED) for f in doc.files]
