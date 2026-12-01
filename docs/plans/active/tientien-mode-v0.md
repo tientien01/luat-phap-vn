@@ -60,7 +60,7 @@ text only, no wording changes, so behavior drift can be diffed.
 - [x] 6. Skills `explain`, `root-cause`, `measure` from existing rules.
 - [x] 7. Hooks: `context_budget.py` → `hooks/scripts/` + Claude shim;
   session-start state loader with `AGENTS.md` fallback.
-- [ ] 8. Minimal `tt-doctor` script (router length, referenced paths exist,
+- [x] 8. Minimal `tt-doctor` script (router length, referenced paths exist,
   profile valid) wired into `scripts/check.sh`; fails on a planted break.
 - [ ] 9. Fresh session runs the first M3 task with the new mode; record
   friction.
@@ -86,6 +86,9 @@ text only, no wording changes, so behavior drift can be diffed.
 - 2026-12-01 (auto): no separate `hooks/claude-code.json` shim in v0;
   `.claude/settings.json` is the Claude shim. The copyable shim comes with
   the repo extraction, when a second project needs it.
+- 2026-12-01 (auto): tt-doctor uses PyYAML (already a dev dependency) and
+  runs last in `scripts/check.sh`; its planted-break tests caught a real bug
+  (hook path regex kept the JSON `\` escape, hidden on Windows).
 
 ## Needs your input
 
