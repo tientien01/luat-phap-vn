@@ -56,8 +56,8 @@ def _quote_delta(line: str) -> int:
     return opens - closes
 
 
-def _join(a: str, b: str) -> str:
-    return f"{a} {b}" if a else b
+def _join(a: str, b: str, sep: str = " ") -> str:
+    return f"{a}{sep}{b}" if a else b
 
 
 def parse(parts: list[list[str]]) -> list[Article]:
@@ -109,14 +109,16 @@ def parse(parts: list[list[str]]) -> list[Article]:
                 continue
             if not articles:
                 continue
+            # quoted lines keep their breaks so consolidation can re-parse them
+            sep = "\n" if in_quote else " "
             art = articles[-1]
             if not art.clauses:
-                art.text = _join(art.text, line)
+                art.text = _join(art.text, line, sep)
             elif art.clauses[-1].points:
                 pt = art.clauses[-1].points[-1]
-                pt.text = _join(pt.text, line)
+                pt.text = _join(pt.text, line, sep)
             else:
-                art.clauses[-1].text = _join(art.clauses[-1].text, line)
+                art.clauses[-1].text = _join(art.clauses[-1].text, line, sep)
     return articles
 
 

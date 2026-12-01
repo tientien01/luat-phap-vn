@@ -34,6 +34,7 @@ these per provision version, not per document):
 | 168/2024 Art. 53(2) | Point b cl. 1 Art. 32 (motorbike emissions) | Per environmental-protection law on emission inspection (no fixed date) |
 | 238/2026 Art. 18 (adds 168/2024 Art. 53(3)) | Driver-camera penalties: point l cl. 5 Art. 20, point b cl. 3 Art. 21, point b cl. 9a Art. 32 | 2028-01-01 |
 | 238/2026 Art. 18 (adds 168/2024 Art. 53(4)) | Passenger-cabin camera penalties: point n cl. 5 Art. 20, points k, l cl. 7 Art. 26 | 2029-01-01 (and per the law on cabin cameras) |
+| 36/2024 Art. 88(2) | Cl. 3 Art. 10 (children in cars) | 2026-01-01 |
 | 35/2024 Art. 85(2) | Points a, b cl. 2 Art. 42; Art. 43; Art. 50; cl. 1 Art. 84 | 2024-10-01 |
 | 118/2025 Art. 11(2) | Point a cl. 20 Art. 7 (amends 36/2024) | 2026-01-01 |
 
@@ -56,6 +57,9 @@ these per provision version, not per document):
 Not corpus documents: Decrees 336/2025/NĐ-CP (road activity penalties; it
 does not amend Decree 168/2024, verified in its text) and 81/2026/NĐ-CP (rail
 penalties) are recorded only as events ending Decree 100/2019's validity.
+Decree 336/2025 is in the manifest with `role: amendments-only`: only its
+Art. 25 repeals in 100/2019 are parsed; its own provisions are never answer
+content.
 Consolidated texts (VBHN 49/2026, 55/2026, 171/2026) are used only to
 cross-check consolidation output, never as corpus input. Amendments to
 15/2012 other than 67/2020 are out of v1 scope.
@@ -72,7 +76,7 @@ cross-check consolidation output, never as corpus input. Amendments to
 | congbao.chinhphu.vn (Official Gazette) | Primary: official published text | `Allow: /` |
 | vbpl.vn (national legal database) | Primary: text + validity status | Unreachable from outside VN; check from a local machine |
 | Official ministry portals (e.g. moit.gov.vn) | Fallback only, when no primary source offers the original file; the manifest entry says so | Not checked |
-| thuvienphapluat.vn | **Not used as a data source.** Manual cross-check only | `Allow: /`, but returns 403 to bots; terms of use unverified; value-added content (validity annotations, consolidations) is the site's own work |
+| thuvienphapluat.vn | **Not used as a data source.** Manual cross-check only. Exception: an official VBHN that no official portal offers may be downloaded by the user from here and used **locally** as a cross-check oracle (never corpus input, never in the manifest, never committed or redistributed; reports keep only provision ids and match status) | `Allow: /`, but returns 403 to bots; terms of use unverified; value-added content (validity annotations, consolidations) is the site's own work |
 
 Manifest `data/sources.yaml`, one entry per document. A document published in several parts (e.g. a Công báo text split across issues) lists one file per part, in reading order. `source_url` is the official page for the document (number, dates, attached files), not a direct file link; it must be the page the files were actually downloaded from:
 ```yaml
