@@ -124,7 +124,9 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
       2021-06-01, 2023-06-01, 2025-06-01). Full corpus: 100/2019 has 1963
       provisions, 2256 versions (374 from amendments), 1 problem (the
       123/2021 typo below). 336/2025 waits for its file.
-- [ ] 4. Internal references.
+- [x] 4. Internal references. Resolved within the same document: 46/2016
+      99.0%, 100/2019 99.4%, 168/2024 99.9%, Laws 35/36/15 and 23/2008
+      100% (counts by reference edge; precision not yet measured, step 7).
 - [ ] 5. `validate.py`, manual review YAML, coverage report.
 - [ ] 6. VBHN cross-check of the proof Article.
 - [ ] 7. User spot check; record precision; ship.
