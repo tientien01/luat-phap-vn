@@ -16,8 +16,8 @@ over anything here.
 - Read `.tientien/profile.yaml` (repo root), then `core/principles.md` and
   `core/autonomy.md` (paths relative to this folder). They hold for every
   route. No profile: ask once for the done command and authority files.
-- If no tientien state was injected at session start, read the active plan
-  in the profile's `plans` folder, if any.
+- Before resuming work, read the active plan for the task in the profile's
+  `plans` folder; injected session state only lists the plans.
 - First message: restate the goal and the smallest change that meets it, name
   the route you picked (table below) and the size tier, then proceed.
 - A route that names a file in this folder: read it before acting and copy

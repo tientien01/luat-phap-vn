@@ -1,8 +1,8 @@
 """SessionStart hook: inject tientien-mode state into the new session.
 
 Lists active plans (open steps, questions parked for the user) and the size
-of the friction log. Without this hook the router tells the agent to read
-the active plan itself, so the hook only saves that step. Stdlib only.
+of the friction log. It is an index only: the agent still reads the plan
+for the task before resuming. Stdlib only.
 """
 
 import json
@@ -19,7 +19,9 @@ def plans_dir(root: Path) -> Path:
     if profile.is_file():
         # shortcut: regex, not YAML, to stay stdlib-only; use yaml if `plans` nests
         found = re.search(
-            r"^plans:\s*([^\s#]+)", profile.read_text(encoding="utf-8"), re.MULTILINE
+            r"^plans:\s*[\"']?([^\s#\"']+)",
+            profile.read_text(encoding="utf-8"),
+            re.MULTILINE,
         )
         if found:
             return root / found.group(1)

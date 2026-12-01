@@ -64,5 +64,16 @@ def test_summarizes_plans_and_friction(tmp_path: Path) -> None:
     assert "friction.md: 2 entries" in context
 
 
+def test_quoted_plans_path(tmp_path: Path) -> None:
+    (tmp_path / ".tientien").mkdir()
+    (tmp_path / ".tientien" / "profile.yaml").write_text(
+        'plans: "work/plans"\n', encoding="utf-8"
+    )
+    (tmp_path / "work" / "plans").mkdir(parents=True)
+    (tmp_path / "work" / "plans" / "demo.md").write_text(PLAN, encoding="utf-8")
+
+    assert "work/plans/demo.md" in _run(tmp_path)
+
+
 def test_silent_without_state(tmp_path: Path) -> None:
     assert _run(tmp_path) == ""

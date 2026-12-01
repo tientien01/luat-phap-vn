@@ -10,6 +10,7 @@ Usage: doctor.py [repo_root] [--skill DIR]. Exit 1 and list problems on failure.
 """
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -21,8 +22,18 @@ SKILL_REF = re.compile(
     r"`((?:core|playbooks|references|skills|hooks|scripts)/[\w./-]+\.(?:md|py))`"
 )
 ROOT_REF = re.compile(r"`(\.tientien/[\w./-]+)`")
-HOOK_PATH = re.compile(r"\$CLAUDE_PROJECT_DIR/([^\"\\\s]+)")  # stop at JSON \"
-REQUIRED = ("done", "authority", "plans", "language", "bricks", "project_terms")
+HOOK_PATH = re.compile(r"\$CLAUDE_PROJECT_DIR/([^\"\s]+)")
+# workflow and templates back the router's fallback rows (no route fit, large work)
+REQUIRED = (
+    "done",
+    "authority",
+    "plans",
+    "language",
+    "bricks",
+    "project_terms",
+    "workflow",
+    "templates",
+)
 
 
 def portable_files(skill: Path) -> list[Path]:
@@ -58,7 +69,18 @@ def check(root: Path, skill: Path) -> list[str]:
         return [*problems, "missing .tientien/profile.yaml"]
     profile = yaml.safe_load(profile_path.read_text(encoding="utf-8")) or {}
     problems += [f"profile: missing `{key}`" for key in REQUIRED if key not in profile]
-    paths = [*profile.get("authority", []), *profile.get("templates", {}).values()]
+    for key, kind in (
+        ("authority", list),
+        ("project_terms", list),
+        ("templates", dict),
+    ):
+        if key in profile and not isinstance(profile[key], kind):
+            problems.append(f"profile: `{key}` must be a {kind.__name__}")
+            profile[key] = kind()
+    templates = profile.get("templates", {})
+    if "templates" in profile and "plan" not in templates:
+        problems.append("profile: missing `templates.plan`")
+    paths = [*profile.get("authority", []), *templates.values()]
     paths += [profile[k] for k in ("plans", "decisions", "workflow") if k in profile]
     problems += [
         f"profile: path not found `{p}`" for p in paths if not (root / p).exists()
@@ -75,7 +97,17 @@ def check(root: Path, skill: Path) -> list[str]:
 
     settings = root / ".claude" / "settings.json"
     if settings.is_file():
-        for ref in HOOK_PATH.findall(settings.read_text(encoding="utf-8")):
+        try:
+            config = json.loads(settings.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as err:
+            return [*problems, f"settings.json: invalid JSON ({err})"]
+        commands = [
+            hook.get("command", "")
+            for groups in config.get("hooks", {}).values()
+            for group in groups
+            for hook in group.get("hooks", [])
+        ]
+        for ref in HOOK_PATH.findall("\n".join(commands)):
             if not (root / ref).is_file():
                 problems.append(f"settings.json: hook script not found `{ref}`")
     return problems

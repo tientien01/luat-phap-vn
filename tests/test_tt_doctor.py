@@ -15,10 +15,15 @@ language: {chat: vi, files: en}
 authority: [AGENTS.md]
 done: make check
 plans: plans
+workflow: AGENTS.md
+templates: {plan: AGENTS.md}
 bricks: []
 project_terms: [acme]
 """
-SETTINGS = '{"hooks": {"Stop": [{"command": "python \\"$CLAUDE_PROJECT_DIR/h.py\\""}]}}'
+SETTINGS = (
+    '{"hooks": {"Stop": [{"hooks": [{"type": "command",'
+    ' "command": "python \\"$CLAUDE_PROJECT_DIR/h.py\\""}]}]}}'
+)
 
 
 def _run(root: Path, skill: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -28,6 +33,11 @@ def _run(root: Path, skill: Path | None = None) -> subprocess.CompletedProcess[s
     return subprocess.run(
         args, check=False, capture_output=True, text=True, encoding="utf-8"
     )
+
+
+def _profile(root: Path, old: str, new: str) -> None:
+    path = root / ".tientien" / "profile.yaml"
+    path.write_text(path.read_text(encoding="utf-8").replace(old, new))
 
 
 def _fixture(tmp: Path) -> tuple[Path, Path]:
@@ -70,6 +80,19 @@ def test_clean_fixture_passes(tmp_path: Path) -> None:
         ),
         (lambda r, s: (s / "worker.md").write_text("Run acme."), "term `acme`"),
         (lambda r, s: (r / "h.py").unlink(), "hook script not found `h.py`"),
+        (lambda r, s: _profile(r, "workflow: AGENTS.md\n", ""), "missing `workflow`"),
+        (
+            lambda r, s: _profile(r, "templates: {plan: AGENTS.md}", "templates: {}"),
+            "missing `templates.plan`",
+        ),
+        (
+            lambda r, s: _profile(r, "authority: [AGENTS.md]", "authority:"),
+            "`authority` must be a list",
+        ),
+        (
+            lambda r, s: (r / ".claude/settings.json").write_text(SETTINGS[:-1] + ",}"),
+            "settings.json: invalid JSON",
+        ),
     ],
 )
 def test_planted_break_fails(
