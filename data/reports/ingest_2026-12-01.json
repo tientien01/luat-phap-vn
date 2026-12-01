@@ -695,6 +695,41 @@
     "ok": null
    }
   ],
-  "precision": null
+  "precision": 0.94,
+  "ci95": [
+   0.838,
+   0.979
+  ],
+  "correct": 47,
+  "checked": 50,
+  "vbhn_precheck_match": 21,
+  "by_kind": {
+   "amended version": {
+    "ok": 20,
+    "wrong": 0
+   },
+   "original version": {
+    "ok": 12,
+    "wrong": 3
+   },
+   "reference": {
+    "ok": 15,
+    "wrong": 0
+   }
+  },
+  "wrong": [
+   {
+    "id": "168/2024/NĐ-CP#D21.K2.d",
+    "note": "Nội dung gốc và valid_from đúng; valid_to phải là 2026-08-15 do lệnh thay cụm từ tại NĐ 238/2026/NĐ-CP thay cụm từ giấy chứng nhận kiểm định tại điểm d khoản 2 Điều 21. Cần tạo phiên bản mới."
+   },
+   {
+    "id": "15/2012/QH13#D38.K3",
+    "note": "Nội dung mở đầu khoản và valid_from đúng; valid_to không thể null vì Điều 38 bị bãi bỏ theo Luật 88/2025/QH15 từ 2025-07-01."
+   },
+   {
+    "id": "15/2012/QH13#D131.K8",
+    "note": "Nội dung gốc đúng nhưng valid_from phải là 2014-01-01 theo khoản 1 Điều 141 Luật 15/2012/QH13 (quy định liên quan biện pháp xử lý hành chính do Tòa án quyết định); Điều 131 được sửa đổi toàn bộ theo khoản 66 Điều 1 Luật 67/2020/QH14 từ 2022-01-01, nên valid_to phải xét mốc này."
+   }
+  ]
  }
 }

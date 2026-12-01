@@ -854,7 +854,7 @@
   content: ''
   source: 'Sửa đổi tên Điều 66 như sau: “Điều 66. Xử phạt đối với lái tàu, phụ lái tàu, người trực tiếp
     điều khiển phương tiện giao thông đường sắt phục vụ dây chuyền công nghệ của doanh nghiệp”;'
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 100/2019/NĐ-CP#D80.K3.i

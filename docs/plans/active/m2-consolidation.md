@@ -253,7 +253,7 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
   consolidated (deferred chain); #25 15/2012#D38.K3 is repealed by Law
   88/2025 from 2025-07-01 per the user, a document not in the manifest
   (missing source, not an engine fault; corpus.md lists the relation).
-- [ ] 2026-12-01 — #14 (100/2019#D66, a title-only amendment) lost its
+- [x] 2026-12-01 — #14 (100/2019#D66, a title-only amendment) lost its
   grade: the sheet now shows `heading`, which holds the amended title
   (agent checked it equals the 123/2021 Art. 2 cl. 24(a) quote). User
   re-grades it, then the agent runs `--spot-check`. Blocks: precision.
@@ -268,8 +268,8 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 
 ## Result
 
-Draft, 2026-12-01, updated after the Codex review fixes (precision to be
-re-recorded after the re-grade). Roadmap §13 M2 "done when":
+2026-12-01, after the Codex review fixes and the full re-grade. Roadmap
+§13 M2 "done when":
 
 - Consolidated text of one Article at 3 dates: Decree 100/2019 Art. 6 on
   2021-06-01 (original), 2023-06-01 (as amended by 123/2021), 2025-06-01
@@ -278,8 +278,11 @@ re-recorded after the re-grade). Roadmap §13 M2 "done when":
 - Coverage report generated: `data/reports/ingest_2026-12-01.json`.
   100/2019: 1963 provisions, 2323 versions, 173 amendment commands, 98.3%
   applied; references resolved 99.7% (168/2024 99.9%, Laws 100%).
-- Spot-check precision: before the fixes 38/39 human-graded (97.4%, CI
-  86.8–99.5%) plus 11 VBHN-only text matches; to be re-recorded.
+- Spot-check precision recorded: 94.0% (47/50, all graded by a person,
+  95% CI 83.8–97.9%). Amended versions 20/20, references 15/15, original
+  versions 12/15. The 3 wrong are all original versions whose later
+  changes come from deferred chains (238/2026, 67/2020) or a document not
+  in the manifest (88/2025); none is an error in an applied amendment.
 - VBHN cross-check (03/VBHN-BGTVT, 2023-06-01): 1887/1894 provisions match
   exactly (99.6%); the rest are case or typo differences between the two
   official texts, and the one 123/2021 typo command.
