@@ -25,7 +25,8 @@ Rules that hold for every task, whatever the route. "Profile" means
   plan, and suggest `/clear` or a new session at that milestone.
 - Friction: when a signal listed in `.tientien/state/friction.md` happens
   (user correction, overridden decision, failed gate, ...), append one line
-  there. Never act on it mid-task; it feeds `playbooks/harness-improvement.md`.
+  there; in read-only work, report it in the reply instead. Never act on it
+  mid-task; it feeds `playbooks/harness-improvement.md`.
 - New lessons: encode them as a test, lint, hook or script first; otherwise
   add them to the playbook or reference they belong to. This file only gains
   a line when the rule applies to every task.

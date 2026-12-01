@@ -26,8 +26,9 @@ over anything here.
 ## Routing
 
 Pick the row, then use the first brick whose prefix (`ecc:` → `ecc`,
-`playbooks/codex.md` → `codex`) is in the profile's `bricks`. None
-available → the fallback, which needs no engine. Add the profile's `routes`
+`playbooks/codex.md` → `codex`) is in the profile's `bricks` and whose
+named skill or agent is listed in this session. None available → the
+fallback, which needs no engine. Add the profile's `routes`
 rows to this table.
 
 | Task | Brick (in order) | Fallback |

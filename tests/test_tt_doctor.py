@@ -44,6 +44,7 @@ def _fixture(tmp: Path) -> tuple[Path, Path]:
     skill = tmp / "skill"
     (skill / "core").mkdir(parents=True)
     (skill / "SKILL.md").write_text("Read `core/principles.md`.\n", encoding="utf-8")
+    (skill / "worker.md").write_text("Brief.\n", encoding="utf-8")
     (skill / "core" / "principles.md").write_text("Log to `.tientien/state/f.md`.\n")
     (tmp / ".tientien" / "state").mkdir(parents=True)
     (tmp / ".tientien" / "state" / "f.md").write_text("", encoding="utf-8")
@@ -63,6 +64,16 @@ def test_repo_is_healthy() -> None:
 
 def test_clean_fixture_passes(tmp_path: Path) -> None:
     root, skill = _fixture(tmp_path)
+    result = _run(root, skill)
+    assert result.returncode == 0, result.stdout
+
+
+def test_quoted_hook_path_with_space_passes(tmp_path: Path) -> None:
+    root, skill = _fixture(tmp_path)
+    (root / "my h.py").write_text("", encoding="utf-8")
+    (root / ".claude/settings.json").write_text(
+        SETTINGS.replace("h.py", "my h.py"), encoding="utf-8"
+    )
     result = _run(root, skill)
     assert result.returncode == 0, result.stdout
 
@@ -92,6 +103,30 @@ def test_clean_fixture_passes(tmp_path: Path) -> None:
         (
             lambda r, s: (r / ".claude/settings.json").write_text(SETTINGS[:-1] + ",}"),
             "settings.json: invalid JSON",
+        ),
+        (
+            lambda r, s: _profile(r, "language: {chat: vi, files: en}", "language: {}"),
+            "`language` needs `chat` and `files`",
+        ),
+        (
+            lambda r, s: _profile(r, "plans: plans", "plans: AGENTS.md"),
+            "`plans` must be a directory",
+        ),
+        (
+            lambda r, s: (
+                (r / "my plans").mkdir(),
+                _profile(r, "plans: plans", 'plans: "my plans"'),
+            ),
+            "session hook cannot read",
+        ),
+        (lambda r, s: (s / "worker.md").unlink(), "missing `worker.md`"),
+        (
+            lambda r, s: (r / ".claude/settings.json").write_text(
+                SETTINGS.replace(
+                    "$CLAUDE_PROJECT_DIR/h.py", "${CLAUDE_PROJECT_DIR}/x.py"
+                )
+            ),
+            "hook script not found `x.py`",
         ),
     ],
 )

@@ -22,7 +22,10 @@ SKILL_REF = re.compile(
     r"`((?:core|playbooks|references|skills|hooks|scripts)/[\w./-]+\.(?:md|py))`"
 )
 ROOT_REF = re.compile(r"`(\.tientien/[\w./-]+)`")
-HOOK_PATH = re.compile(r"\$CLAUDE_PROJECT_DIR/([^\"\s]+)")
+PROJECT_DIR = r"\$\{?CLAUDE_PROJECT_DIR\}?/"
+# quoted path (may hold spaces) or bare path; both `$VAR` and `${VAR}` forms
+HOOK_PATH = re.compile(rf'"{PROJECT_DIR}([^"]+)"|{PROJECT_DIR}(\S+)')
+HOOK_UNREADABLE = re.compile(r"[\s#'\"]")  # session_state.py's regex stops at these
 # workflow and templates back the router's fallback rows (no route fit, large work)
 REQUIRED = (
     "done",
@@ -80,12 +83,24 @@ def check(root: Path, skill: Path) -> list[str]:
     templates = profile.get("templates", {})
     if "templates" in profile and "plan" not in templates:
         problems.append("profile: missing `templates.plan`")
+    language = profile.get("language")
+    if "language" in profile and not (
+        isinstance(language, dict) and language.get("chat") and language.get("files")
+    ):
+        problems.append("profile: `language` needs `chat` and `files`")
+    plans = str(profile.get("plans", ""))
+    if HOOK_UNREADABLE.search(plans):
+        problems.append(f"profile: session hook cannot read `plans: {plans}`")
+    elif plans and (root / plans).is_file():
+        problems.append("profile: `plans` must be a directory")
     paths = [*profile.get("authority", []), *templates.values()]
     paths += [profile[k] for k in ("plans", "decisions", "workflow") if k in profile]
     problems += [
         f"profile: path not found `{p}`" for p in paths if not (root / p).exists()
     ]
 
+    if not (skill / "worker.md").is_file():
+        problems.append("missing `worker.md` (every subagent kickoff reads it)")
     for doc in portable_files(skill):
         if not doc.is_file():
             continue
@@ -107,7 +122,8 @@ def check(root: Path, skill: Path) -> list[str]:
             for group in groups
             for hook in group.get("hooks", [])
         ]
-        for ref in HOOK_PATH.findall("\n".join(commands)):
+        refs = [a or b for a, b in HOOK_PATH.findall("\n".join(commands))]
+        for ref in refs:
             if not (root / ref).is_file():
                 problems.append(f"settings.json: hook script not found `{ref}`")
     return problems
