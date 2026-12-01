@@ -245,10 +245,18 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 - [x] 2026-12-01 — Codex branch review run by the user (`--wait`; the
   `--background` run died with its launcher). Findings fixed above.
 - [x] 2026-12-01 — Answered (b): grade all 50 spot-check records.
-- [ ] 2026-12-01 — User grades the 24 ungraded records of
-  `data/reports/spot_check_2026-12-01.yaml` (#1, 9–12, 14, 16, 18–25,
-  27–29, 31, 32, 34, 35, 37, 46; 26 grades carried over), then the agent
-  runs `--spot-check`. Blocks: precision figure, push and PR.
+- [x] 2026-12-01 — User graded the 24 records: 3 wrong. Causes, checked
+  by the agent: #23 168/2024#D21.K2.d keeps no end date because 238/2026
+  amendments are not consolidated (deferred chain, source in corpus);
+  #27 15/2012#D131.K8 has the topic-exception start (known limitation,
+  user choice (a)) and no end date because 67/2020 amendments are not
+  consolidated (deferred chain); #25 15/2012#D38.K3 is repealed by Law
+  88/2025 from 2025-07-01 per the user, a document not in the manifest
+  (missing source, not an engine fault; corpus.md lists the relation).
+- [ ] 2026-12-01 — #14 (100/2019#D66, a title-only amendment) lost its
+  grade: the sheet now shows `heading`, which holds the amended title
+  (agent checked it equals the 123/2021 Art. 2 cl. 24(a) quote). User
+  re-grades it, then the agent runs `--spot-check`. Blocks: precision.
 
 ## Validation
 

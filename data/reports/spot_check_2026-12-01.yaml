@@ -104,7 +104,7 @@
     b) Thực hiện hành vi quy định tại điểm c khoản 5, điểm d khoản 7, điểm c khoản 8 bị tước quyền sử
     dụng Giấy phép lái xe được cấp mới nhất trong hệ thống thông tin quản lý Giấy phép lái xe từ 01 tháng
     đến 03 tháng.”.'
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 100/2019/NĐ-CP#D28.K6.p
@@ -661,7 +661,7 @@
     5. Ngoài việc bị áp dụng hình thức xử phạt, người thực hiện hành vi vi phạm quy định tại khoản 1,
     khoản 2, khoản 3 Điều này nếu gây hư hại cầu, đường còn bị áp dụng biện pháp khắc phục hậu quả: Buộc
     khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây ra.”.'
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 100/2019/NĐ-CP#D21.K3.b
@@ -768,7 +768,7 @@
     b) Thực hiện hành vi quy định tại điểm c khoản 5, điểm d khoản 7, điểm c khoản 8 bị tước quyền sử
     dụng Giấy phép lái xe được cấp mới nhất trong hệ thống thông tin quản lý Giấy phép lái xe từ 01 tháng
     đến 03 tháng.”.'
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 100/2019/NĐ-CP#D30.K13.d
@@ -809,7 +809,7 @@
     g) Giao phương tiện hoặc để cho người làm công, người đại diện điều khiển phương tiện thực hiện hành
     vi vi phạm quy định tại điểm c khoản 4 Điều 33 Nghị định này hoặc trực tiếp điều khiển phương tiện
     thực hiện hành vi vi phạm quy định tại điểm c khoản 4 Điều 33 Nghị định này.”;'
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 100/2019/NĐ-CP#D8.K4.đ
@@ -826,7 +826,7 @@
     e) Chở người ngồi trên xe đạp máy (kể cả xe đạp điện) không đội “mũ bảo hiểm cho người đi mô tô, xe
     máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách, trừ trường hợp
     chở người bệnh đi cấp cứu, trẻ em dưới 06 tuổi, áp giải người có hành vi vi phạm pháp luật.”.'
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 100/2019/NĐ-CP#D28.K10.b
@@ -849,6 +849,8 @@
   valid_from: '2022-01-01'
   valid_to: '2026-05-15'
   amended_by: 123/2021/NĐ-CP#D2.K24.a
+  heading: Xử phạt đối với lái tàu, phụ lái tàu, người trực tiếp điều khiển phương tiện giao thông đường
+    sắt phục vụ dây chuyền công nghệ của doanh nghiệp
   content: ''
   source: 'Sửa đổi tên Điều 66 như sau: “Điều 66. Xử phạt đối với lái tàu, phụ lái tàu, người trực tiếp
     điều khiển phương tiện giao thông đường sắt phục vụ dây chuyền công nghệ của doanh nghiệp”;'
@@ -975,7 +977,7 @@
     b) Thực hiện hành vi quy định tại điểm c khoản 5, điểm d khoản 7, điểm c khoản 8 bị tước quyền sử
     dụng Giấy phép lái xe được cấp mới nhất trong hệ thống thông tin quản lý Giấy phép lái xe từ 01 tháng
     đến 03 tháng.”.'
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 100/2019/NĐ-CP#D77.K4.a
@@ -1100,7 +1102,7 @@
     và các hành vi vi phạm tương ứng quy định tại Điều 28 (điểm đ, điểm o khoản 6), trong trường hợp cá
     nhân kinh doanh vận tải là người trực tiếp điều khiển phương tiện thì bị xử phạt theo quy định tại
     các điểm, khoản tương ứng của Điều 28 Nghị định này;”;'
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 100/2019/NĐ-CP#D16.K7
@@ -1227,7 +1229,7 @@
     b) Thực hiện hành vi quy định tại điểm a, điểm d khoản 3 Điều này buộc phải lắp đầy đủ thiết bị hoặc
     khôi phục lại tính năng kỹ thuật của thiết bị theo quy định, tháo bỏ những thiết bị lắp thêm không
     đúng quy định.”.'
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 100/2019/NĐ-CP#D30.K10.a
@@ -1248,7 +1250,7 @@
     b) Đưa phương tiện không có Giấy đăng ký xe tham gia giao thông hoặc có nhưng đã hết hạn sử dụng;
     đưa phương tiện có Giấy chứng nhận đăng ký xe tạm thời, phương tiện có phạm vi hoạt động hạn chế tham
     gia giao thông quá thời hạn, tuyến đường, phạm vi cho phép.”;'
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 100/2019/NĐ-CP#D46.K2.a
@@ -1257,7 +1259,7 @@
   amended_by: null
   content: Phát mệnh lệnh liên quan đến chạy tàu không đúng thẩm quyền;
   source: original text
-  ok: null
+  ok: true
   precheck: match
 - kind: version
   provision_id: 23/2008/QH12#D60.K1.c
@@ -1267,7 +1269,7 @@
   content: Người đủ 21 tuổi trở lên được lái xe ô tô tải, máy kéo có trọng tải từ 3.500 kg trở lên; lái
     xe hạng B2 kéo rơ moóc (FB2);
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
 - kind: version
   provision_id: 168/2024/NĐ-CP#D21.K2.d
@@ -1279,7 +1281,9 @@
     cho phép kéo theo được ghi trong giấy chứng nhận kiểm định an toàn kỹ thuật và bảo vệ môi trường của
     xe trên 10% đến 30%;
   source: original text
-  ok: null
+  ok: false
+  note: Nội dung gốc và valid_from đúng; valid_to phải là 2026-08-15 do lệnh thay cụm từ tại NĐ 238/2026/NĐ-CP
+    thay cụm từ giấy chứng nhận kiểm định tại điểm d khoản 2 Điều 21. Cần tạo phiên bản mới.
   precheck: n/a
 - kind: version
   provision_id: 36/2024/QH15#D82.K4
@@ -1291,7 +1295,7 @@
     cất sau khi cơ quan nhà nước có thẩm quyền điều tra, giải quyết vụ tai nạn giao thông đường bộ đồng
     ý cho chôn cất.
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
 - kind: version
   provision_id: 15/2012/QH13#D38.K3
@@ -1300,7 +1304,9 @@
   amended_by: null
   content: 'Chủ tịch Ủy ban nhân dân cấp tỉnh có quyền:'
   source: original text
-  ok: null
+  ok: false
+  note: Nội dung mở đầu khoản và valid_from đúng; valid_to không thể null vì Điều 38 bị bãi bỏ theo Luật
+    88/2025/QH15 từ 2025-07-01.
   precheck: n/a
 - kind: version
   provision_id: 100/2019/NĐ-CP#D6.K8.b
@@ -1318,7 +1324,10 @@
   amended_by: null
   content: Chính phủ quy định chi tiết Điều này.
   source: original text
-  ok: null
+  ok: false
+  note: Nội dung gốc đúng nhưng valid_from phải là 2014-01-01 theo khoản 1 Điều 141 Luật 15/2012/QH13
+    (quy định liên quan biện pháp xử lý hành chính do Tòa án quyết định); Điều 131 được sửa đổi toàn bộ
+    theo khoản 66 Điều 1 Luật 67/2020/QH14 từ 2022-01-01, nên valid_to phải xét mốc này.
   precheck: n/a
 - kind: version
   provision_id: 36/2024/QH15#D36.K1
@@ -1329,7 +1338,7 @@
     này; được gắn vào phương tiện giao thông đường bộ theo quy định của Luật này để phục vụ quản lý nhà
     nước.
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
 - kind: version
   provision_id: 35/2024/QH15#D57.K1
@@ -1338,7 +1347,7 @@
   amended_by: null
   content: 'Đơn vị kinh doanh vận tải hành khách bằng xe ô tô có trách nhiệm sau đây:'
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
 - kind: version
   provision_id: 46/2016/NĐ-CP#D16.K7.b
@@ -1359,7 +1368,7 @@
     hành vi vi phạm quy định tại điểm d khoản 3 Điều 22 của Nghị định này hoặc trực tiếp điều khiển phương
     tiện thực hiện hành vi vi phạm quy định tại điểm d khoản 3 Điều 22 của Nghị định này;
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
 - kind: version
   provision_id: 23/2008/QH12#D24.K1
@@ -1369,7 +1378,7 @@
   content: Tại nơi đường giao nhau không có báo hiệu đi theo vòng xuyến, phải nhường đường cho xe đi đến
     từ bên phải;
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
 - kind: version
   provision_id: 100/2019/NĐ-CP#D65.K2.a
@@ -1389,7 +1398,7 @@
   content: 'Trách nhiệm xây dựng đường nhánh, đường gom, đường bên kết nối với đường chính trong từng
     địa bàn, khu vực được quy định như sau:'
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
 - kind: version
   provision_id: 46/2016/NĐ-CP#D23.K5.i
@@ -1400,7 +1409,7 @@
     có mang theo Lệnh vận chuyển nhưng không ghi đầy đủ thông tin, không có xác nhận của bến xe hai đầu
     tuyến theo quy định;
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
 - kind: reference
   from: 168/2024/NĐ-CP#D6.K10.b
@@ -1420,7 +1429,7 @@
   phrase: Điều 24
   source: Phạt tiền đến 1% mức tiền phạt tối đa đối với lĩnh vực tương ứng quy định tại Điều 24 của Luật
     này nhưng không quá 500.000 đồng;
-  ok: null
+  ok: true
   precheck: n/a
 - kind: reference
   from: 100/2019/NĐ-CP#D80.K5.d
@@ -1510,7 +1519,7 @@
     45; các khoản 2, 3 và 4 Điều 46; Điều 47; khoản 3 và khoản 4 Điều 48; các khoản 2, 4 và 5 Điều 49;
     Điều 50 và Điều 51 của Luật này có thể giao cho cấp phó thực hiện thẩm quyền xử phạt vi phạm hành
     chính.
-  ok: null
+  ok: true
   precheck: n/a
 - kind: reference
   from: 100/2019/NĐ-CP#D78.K3

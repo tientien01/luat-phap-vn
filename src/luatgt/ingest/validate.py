@@ -114,6 +114,8 @@ def _sample(
             "valid_from": str(v.valid_from),
             "valid_to": str(v.valid_to) if v.valid_to else None,
             "amended_by": v.amended_by,
+            # an Article's title (a "Sửa đổi tên Điều" command changes only it)
+            **({"heading": v.heading} if v.heading else {}),
             "content": v.content,
             # what to compare against: the amending command, or the source file
             "source": text_of(v.amended_by) if v.amended_by else "original text",
