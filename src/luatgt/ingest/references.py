@@ -20,7 +20,7 @@ _GAP = re.compile(r"^[\s,;]*(?:\([^()]*\))?[\s,;]*(?:và|hoặc|của|tại)?[\s
 # này", "Điều này" and a bare "khoản 2" all mean this document.
 _EXTERNAL = re.compile(
     r"^\s*(?:của\s+)?(?:(?:Nghị định|Luật|Thông tư|Nghị quyết|Bộ luật) (?:số|[A-ZĐ])"
-    r"|Luật\b)"
+    r"|Luật\b(?!\s+này))"  # "Điều 13 của Luật này" is this law
 )
 
 

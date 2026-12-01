@@ -50,3 +50,17 @@ def test_other_documents_and_quotes_are_not_internal() -> None:
         _to("Sửa đổi như sau: “c) Thực hiện hành vi quy định tại khoản 6 Điều này;”")
         == []
     )
+
+
+def test_this_law_is_internal() -> None:
+    refs, ext = extract(
+        "36/2024/QH15", "36/2024/QH15#D5", "5", "quy định tại Điều 13 của Luật này"
+    )
+    assert [r.to_provision for r in refs] == ["36/2024/QH15#D13"] and ext == []
+    _, ext = extract(
+        "36/2024/QH15",
+        "36/2024/QH15#D5",
+        "5",
+        "theo Điều 6 của Luật Xử lý vi phạm hành chính",
+    )
+    assert len(ext) == 1

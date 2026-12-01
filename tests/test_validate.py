@@ -3,10 +3,13 @@
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from luatgt.ingest.consolidate import Consolidation, Version, doc_slug
 from luatgt.ingest.parse import Article, parse
 from luatgt.ingest.references import Reference
 from luatgt.ingest.validate import (
+    carry_grades,
     cross_check,
     reference_cycles,
     spot_check_summary,
@@ -76,8 +79,11 @@ def test_validate_report_and_review_on_fixtures() -> None:
         D100: parse([_lines("100-2019-ND-CP/article6.txt")]) + [_effective(84, 2020)],
         D123: parse([_lines("123-2021-ND-CP/article2.txt")]) + [_effective(4, 2022)],
     }
-    report, review = validate(parsed, {}, {D100: date(2026, 5, 15)})
+    report, review = validate(parsed, {D100: 86}, {D100: date(2026, 5, 15)})
     e = report["documents"][D100]
+    # 2 of 86 Articles parsed: coverage says so; each parsed Article is sound
+    assert e["article_coverage_pct"] == 2.3
+    assert 0 <= e["structure_ok_pct"] <= 100
     assert e["amendment_commands"] == 132  # 106 unit commands + 26 phrase sentences
     assert e["versions_from_amendments"] > 0 and e["temporal_problems"] == 0
     # commands aimed at Articles missing from the fixture are reported, not dropped
@@ -164,16 +170,33 @@ def test_wilson_interval_and_spot_check_summary() -> None:
         },
     ]
     s = spot_check_summary(records)
-    assert (s["correct"], s["checked"], s["vbhn_confirmed"]) == (2, 3, 1)
+    # a VBHN text match is not a graded record (it checks no validity dates)
+    assert (s["correct"], s["checked"], s["vbhn_text_match_only"]) == (1, 2, 1)
     assert s["wrong"] == [{"id": "b", "note": "wrong target"}]
     assert s["by_kind"] == {
         "amended version": {"ok": 1, "wrong": 0},
         "reference": {"ok": 0, "wrong": 1},
     }
     records[0]["ok"] = None
-    try:
+    with pytest.raises(ValueError, match="1 records still need"):
         spot_check_summary(records)
-    except ValueError as e:
-        assert "no ok" in str(e)
-    else:
-        raise AssertionError("unanswered record must be refused")
+
+
+def test_fresh_sheet_without_precheck_needs_every_grade() -> None:
+    fresh = [{"kind": "version", "provision_id": p, "ok": True} for p in "ab"]
+    assert spot_check_summary(fresh)["checked"] == 2
+    fresh[1]["ok"] = None
+    with pytest.raises(ValueError, match="still need"):
+        spot_check_summary(fresh)
+
+
+def test_grades_carry_over_only_to_identical_records() -> None:
+    old = [
+        {"kind": "version", "provision_id": "a", "content": "x", "ok": True},
+        {"kind": "version", "provision_id": "b", "content": "y", "ok": False},
+    ]
+    new = [
+        {"kind": "version", "provision_id": "a", "content": "x", "ok": None},
+        {"kind": "version", "provision_id": "b", "content": "changed", "ok": None},
+    ]
+    assert [r["ok"] for r in carry_grades(new, old)] == [True, None]

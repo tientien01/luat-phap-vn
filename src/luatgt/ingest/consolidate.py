@@ -357,19 +357,20 @@ def _date(m: re.Match[str]) -> date:
 
 def effective_dates(
     article: Article,
-) -> tuple[date | None, list[tuple[Target, date]], list[str]]:
+) -> tuple[date | None, list[tuple[Target, date | None]], list[str]]:
     """(document start, staged provision starts, unparsed staged sentences)
-    from an effective-date Article ("Hiệu lực thi hành")."""
+    from an effective-date Article ("Hiệu lực thi hành"). A staged start of
+    None means no fixed day (168/2024 Art. 53(2): "theo quy định của pháp luật
+    về bảo vệ môi trường"): the provision stays out of dated results."""
     start: date | None = None
-    staged: list[tuple[Target, date]] = []
+    staged: list[tuple[Target, date | None]] = []
     unparsed: list[str] = []
     for t in [article.text] + [c.text for c in article.clauses]:
         for m in _STAGED.finditer(t):
             targets, _ = parse_targets(m["t"])
             if m["other"]:
                 unparsed.append(m[0])
-            else:
-                staged += [(tg, _date(m)) for tg in targets]
+            staged += [(tg, None if m["other"] else _date(m)) for tg in targets]
         if start is None and (m2 := _IN_FORCE.search(_STAGED.sub("", t))):
             start = _date(m2)
             # "..., trừ quy định tại khoản 2 Điều này" points at a staged
@@ -419,10 +420,21 @@ def _within(pid: str, ancestor: str) -> bool:
     return pid == ancestor or pid.startswith(ancestor + ".")
 
 
-def _staged_start(pid: str, staged: dict[str, date], default: date) -> date:
-    """Latest staged date set on the provision or one of its ancestors."""
+def _staged_start(
+    pid: str, staged: dict[str, date | None], default: date
+) -> date | None:
+    """Latest staged date set on the provision or one of its ancestors; None
+    when one of them has no fixed start."""
     hits = [d for sid, d in staged.items() if pid == sid or pid.startswith(sid + ".")]
-    return max(hits, default=default)
+    if None in hits:
+        return None
+    return max((d for d in hits if d is not None), default=default)
+
+
+def _parent_id(doc_id: str, u: Unit) -> str | None:
+    if u.point:
+        return provision_id(doc_id, u.article, u.clause)
+    return provision_id(doc_id, u.article) if u.clause else None
 
 
 def consolidate(
@@ -430,11 +442,12 @@ def consolidate(
     start: date,
     end: date | None,
     events: list[Event],
-    staged: list[tuple[Target, date]] = (),  # type: ignore[assignment]
+    staged: list[tuple[Target, date | None]] = (),  # type: ignore[assignment]
 ) -> Consolidation:
     """Versions of every provision of one document: the original text from
     `start` (or its staged date), then each event's commands in date order,
-    all closed at `end` (the document's own end of validity)."""
+    all closed at `end` (the document's own end of validity). Several edits
+    on one day leave only that day's final text."""
     doc_id = base[0].document_id
     provs = {p.id: p for p in base}
     staged_ids = {_target_id(doc_id, t): d for t, d in staged}
@@ -455,19 +468,20 @@ def consolidate(
 
     def register(u: Unit) -> None:
         if u.id not in provs:
-            parent = (
-                provision_id(doc_id, u.article, u.clause)
-                if u.point
-                else provision_id(doc_id, u.article)
-                if u.clause
-                else None
-            )
             provs[u.id] = Provision(
-                u.id, doc_id, u.article, u.clause, u.point, parent, u.heading, u.text
+                u.id,
+                doc_id,
+                u.article,
+                u.clause,
+                u.point,
+                _parent_id(doc_id, u),
+                u.heading,
+                u.text,
             )
 
     for p in base:
-        add(p.id, p.heading, p.text, _staged_start(p.id, staged_ids, start), None)
+        if (since := _staged_start(p.id, staged_ids, start)) is not None:
+            add(p.id, p.heading, p.text, since, None)
 
     for ev in sorted(events, key=lambda e: e.when):
         for cmd in ev.commands:
@@ -484,24 +498,25 @@ def consolidate(
             if cmd.op == "phrase":
                 # the phrase may sit in the target or in one of its units
                 pat = re.compile(r"\s+".join(map(re.escape, cmd.part.split())))
-                hits = [
-                    k
-                    for t in tids
-                    for k in sorted(open_)
-                    if _within(k, t) and pat.search(open_[k].content)
-                ]
-                if not hits:
-                    problems.append(
-                        Unparsed(cmd.source, cmd.part, f"phrase not found in {tids}")
-                    )
-                    continue
-                for k in dict.fromkeys(hits):
-                    old = open_[k]
-                    new = cmd.block
-                    text = pat.sub(lambda _m, new=new: new, old.content)  # type: ignore[misc]
-                    text = re.sub(r"\s+([,;.])", r"\1", re.sub(r"\s{2,}", " ", text))
-                    close(k, ev.when, subtree=False)
-                    add(k, old.heading, text.strip(), ev.when, cmd.source)
+                for t in tids:  # a target without the phrase keeps its old text
+                    hits = [
+                        k
+                        for k in sorted(open_)
+                        if _within(k, t) and pat.search(open_[k].content)
+                    ]
+                    if not hits:
+                        problems.append(
+                            Unparsed(cmd.source, cmd.part, f"phrase not found in {t}")
+                        )
+                    for k in hits:
+                        old = open_[k]
+                        new = cmd.block
+                        text = pat.sub(lambda _m, new=new: new, old.content)  # type: ignore[misc]
+                        text = re.sub(
+                            r"\s+([,;.])", r"\1", re.sub(r"\s{2,}", " ", text)
+                        )
+                        close(k, ev.when, subtree=False)
+                        add(k, old.heading, text.strip(), ev.when, cmd.source)
             elif cmd.op == "repeal":
                 for t in tids:
                     close(t, ev.when)
@@ -511,6 +526,20 @@ def consolidate(
                     problems.append(
                         Unparsed(
                             cmd.source, cmd.block, f"inserted unit exists: {clash}"
+                        )
+                    )
+                    continue
+                new_ids = {u.id for u in units}
+                if orphans := [
+                    u.id
+                    for u in units
+                    if (pid := _parent_id(doc_id, u)) is not None
+                    and pid not in open_
+                    and pid not in new_ids
+                ]:
+                    problems.append(
+                        Unparsed(
+                            cmd.source, cmd.block, f"parent not in force: {orphans}"
                         )
                     )
                     continue
@@ -553,6 +582,9 @@ def consolidate(
     for pid in list(open_):
         if end is not None:
             close(pid, end, subtree=False)
+    # drop versions never in force: replaced the day they began, or staged
+    # to start after the document's end
+    versions = [v for v in versions if v.valid_to is None or v.valid_from < v.valid_to]
     return Consolidation(provs, versions, problems)
 
 
@@ -578,7 +610,7 @@ def run(
     of them. Returns per-document results and the commands that could not be
     parsed (phrase-level edits, unknown forms, unparsed staged dates)."""
     starts: dict[str, date] = {}
-    staged: dict[str, list[tuple[Target, date]]] = {}
+    staged: dict[str, list[tuple[Target, date | None]]] = {}
     unparsed: list[Unparsed] = []
     for doc_id, arts in parsed.items():
         eff = effective_article(arts)
@@ -607,15 +639,23 @@ def run(
             )
             by_date: dict[date, list[Command]] = {}
             for c in cmds:
-                by_date.setdefault(
-                    _staged_start(c.source, own, starts[doc_id]), []
-                ).append(c)
+                if (when := _staged_start(c.source, own, starts[doc_id])) is None:
+                    skipped[target].append(
+                        Unparsed(c.source, c.block, "amendment has no fixed start date")
+                    )
+                else:
+                    by_date.setdefault(when, []).append(c)
             events.setdefault(target, []).extend(
                 Event(d, tuple(cs)) for d, cs in by_date.items()
             )
     out = {
         doc_id: consolidate(
-            flatten(doc_id, arts),
+            # Articles amending documents outside the corpus (123/2021 on
+            # maritime decrees, 118/2025 on other laws) are out of scope §3.1
+            flatten(
+                doc_id,
+                [a for a in arts if amended_document(a) in (None, *parsed)],
+            ),
             starts[doc_id],
             ends.get(doc_id),
             events.get(doc_id, []),
@@ -687,19 +727,24 @@ def _order(p: Provision) -> tuple[tuple[int, str], tuple[int, str], int]:
 
 
 def article_text(cons: Consolidation, article_id: str, when: date) -> str | None:
-    """Consolidated text of one Article on `when`, or None if not in force."""
+    """Consolidated text of one Article on `when`, or None if nothing in it is
+    in force. Units staged earlier than their Article (35/2024 Art. 42(2)(a,b)
+    from 2024-10-01) show under the Article's title alone."""
     head = as_of(cons, article_id, when)
-    if head is None:
-        return None
-    lines = [f"Điều {cons.provisions[article_id].article}. {head.heading}".strip()]
-    if head.content:
-        lines.append(head.content)
+    body: list[str] = []
     subtree = [p for k, p in cons.provisions.items() if k.startswith(article_id + ".")]
     for p in sorted(subtree, key=_order):
         if v := as_of(cons, p.id, when):
             label = f"{p.point})" if p.point else f"{p.clause}."
-            lines.append(f"{label} {v.content}")
-    return "\n".join(lines)
+            body.append(f"{label} {v.content}")
+    if head is None and not body:
+        return None
+    prov = cons.provisions[article_id]
+    title = head.heading if head else prov.heading
+    lines = [f"Điều {prov.article}. {title}".strip()]
+    if head and head.content:
+        lines.append(head.content)
+    return "\n".join(lines + body)
 
 
 if __name__ == "__main__":

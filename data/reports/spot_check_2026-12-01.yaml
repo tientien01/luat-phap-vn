@@ -251,7 +251,8 @@
   source: 'Bổ sung khoản 7a vào sau khoản 7 Điều 23 như sau: “7a. Phạt tiền từ 10.000.000 đồng đến 12.000.0000
     đồng đối với người điều khiển xe thực hiện hành vi đón, trả hành khách trên đường cao tốc.”;'
   ok: true
-  note: Khớp source; chuỗi 12.000.0000 có dấu hiệu thừa một chữ số 0 trong nguồn. Giữ nguyên khi chấm độ trung thực, cần đối chiếu bản gốc hoặc đính chính trước khi sử dụng mức phạt.
+  note: Khớp source; chuỗi 12.000.0000 có dấu hiệu thừa một chữ số 0 trong nguồn. Giữ nguyên khi chấm
+    độ trung thực, cần đối chiếu bản gốc hoặc đính chính trước khi sử dụng mức phạt.
   precheck: match
   review: true
 - kind: version
@@ -1280,62 +1281,50 @@
   precheck: match
   review: false
 - kind: version
-  provision_id: 118/2025/QH15#D7.K10
-  valid_from: '2026-07-01'
-  valid_to: null
-  amended_by: null
-  content: 'Sửa đổi, bổ sung khoản 9 Điều 52 như sau: “9. Bộ trưởng Bộ Xây dựng quy định chi tiết điểm
-    b khoản 3 và điểm a khoản 4 Điều này; quy định về tải trọng, khổ giới hạn của đường bộ; quy định lưu
-    hành xe quá khổ giới hạn, xe quá tải trọng, xe bánh xích trên đường bộ; quy định trình tự, thủ tục
-    cấp giấy phép lưu hành cho xe quá tải trọng, xe quá khổ giới hạn, xe bánh xích.”.'
-  source: original text
-  ok: true
-  precheck: n/a
-  review: true
-- kind: version
-  provision_id: 23/2008/QH12#D43.K3
+  provision_id: 23/2008/QH12#D60.K1.c
   valid_from: '2009-07-01'
   valid_to: '2025-01-01'
   amended_by: null
-  content: Trong phạm vi đất hành lang an toàn đường bộ, ngoài việc thực hiện quy định tại khoản 2 Điều
-    này, được tạm thời sử dụng vào mục đích nông nghiệp, quảng cáo nhưng không được làm ảnh hưởng đến
-    an toàn công trình, an toàn giao thông đường bộ. Việc đặt biển quảng cáo trên đất hành lang an toàn
-    đường bộ phải được cơ quan quản lý đường bộ có thẩm quyền đồng ý bằng văn bản.
+  content: Người đủ 21 tuổi trở lên được lái xe ô tô tải, máy kéo có trọng tải từ 3.500 kg trở lên; lái
+    xe hạng B2 kéo rơ moóc (FB2);
   source: original text
-  ok: true
+  ok: null
   precheck: n/a
   review: true
 - kind: version
-  provision_id: 168/2024/NĐ-CP#D14.K2.d
+  provision_id: 168/2024/NĐ-CP#D21.K2.d
   valid_from: '2025-01-01'
   valid_to: null
   amended_by: null
-  content: Điều khiển xe không có bộ phận giảm thanh, giảm khói hoặc có nhưng không bảo đảm quy chuẩn
-    môi trường về khí thải, tiếng ồn;
+  content: Điều khiển xe kéo theo rơ moóc, sơ mi rơ moóc mà khối lượng toàn bộ (bao gồm khối lượng bản
+    thân rơ moóc, sơ mi rơ moóc và khối lượng hàng chuyên chở) của rơ moóc, sơ mi rơ moóc vượt khối lượng
+    cho phép kéo theo được ghi trong giấy chứng nhận kiểm định an toàn kỹ thuật và bảo vệ môi trường của
+    xe trên 10% đến 30%;
   source: original text
-  ok: true
+  ok: null
   precheck: n/a
   review: true
 - kind: version
-  provision_id: 36/2024/QH15#D65.K4.h
+  provision_id: 36/2024/QH15#D82.K4
   valid_from: '2025-01-01'
   valid_to: null
   amended_by: null
-  content: Phát hiện những bất cập về đường bộ, tổ chức giao thông đường bộ, nguyên nhân dẫn đến mất trật
-    tự, an toàn giao thông đường bộ, thông báo cho cơ quan chức năng hoặc báo cáo cấp có thẩm quyền kiến
-    nghị với cơ quan chức năng có biện pháp khắc phục;
+  content: Ủy ban nhân dân cấp xã nơi xảy ra vụ tai nạn giao thông đường bộ có người chết mà không rõ
+    tung tích, không có thân nhân hoặc thân nhân không có khả năng chôn cất có trách nhiệm tổ chức chôn
+    cất sau khi cơ quan nhà nước có thẩm quyền điều tra, giải quyết vụ tai nạn giao thông đường bộ đồng
+    ý cho chôn cất.
   source: original text
-  ok: true
+  ok: null
   precheck: n/a
   review: true
 - kind: version
-  provision_id: 15/2012/QH13#D11.K1
+  provision_id: 15/2012/QH13#D38.K3
   valid_from: '2013-07-01'
   valid_to: null
   amended_by: null
-  content: Thực hiện hành vi vi phạm hành chính trong tình thế cấp thiết;
+  content: 'Chủ tịch Ủy ban nhân dân cấp tỉnh có quyền:'
   source: original text
-  ok: true
+  ok: null
   precheck: n/a
   review: true
 - kind: version
@@ -1349,37 +1338,35 @@
   precheck: match
   review: true
 - kind: version
-  provision_id: 15/2012/QH13#D111.K1.b
+  provision_id: 15/2012/QH13#D131.K8
   valid_from: '2013-07-01'
   valid_to: null
   amended_by: null
-  content: Gia đình đang có khó khăn đặc biệt được Chủ tịch Ủy ban nhân dân cấp xã nơi người đó cư trú
-    xác nhận. Khi điều kiện hoãn chấp hành quyết định không còn thì quyết định được tiếp tục thi hành.
+  content: Chính phủ quy định chi tiết Điều này.
   source: original text
-  ok: false
-  note: Nội dung đúng nhưng valid_from phải là 2014-01-01 theo khoản 1 Điều 141 Luật 15/2012/QH13; Điều 111 liên quan đến biện pháp xử lý hành chính do Tòa án nhân dân quyết định. Nguồn https://vanban.chinhphu.vn/?docid=163070&pageid=27160
+  ok: null
   precheck: n/a
   review: true
 - kind: version
-  provision_id: 36/2024/QH15#D23.K1
+  provision_id: 36/2024/QH15#D36.K1
   valid_from: '2025-01-01'
   valid_to: null
   amended_by: null
-  content: Khi đến bến phà, cầu phao, các xe phải xếp hàng theo quy định, không làm cản trở giao thông.
+  content: Biển số xe do cơ quan nhà nước có thẩm quyền cấp theo quy định tại Điều 37 và Điều 39 của Luật
+    này; được gắn vào phương tiện giao thông đường bộ theo quy định của Luật này để phục vụ quản lý nhà
+    nước.
   source: original text
-  ok: true
+  ok: null
   precheck: n/a
   review: true
 - kind: version
-  provision_id: 35/2024/QH15#D41.K5
+  provision_id: 35/2024/QH15#D57.K1
   valid_from: '2025-01-01'
   valid_to: null
   amended_by: null
-  content: Đối với kết cấu hạ tầng đường bộ do Nhà nước đầu tư đã được bàn giao, đưa vào khai thác nhưng
-    chưa hoàn thành việc giao quản lý tài sản kết cấu hạ tầng đường bộ thì chi phí quy định tại khoản
-    1 Điều này được bố trí từ nguồn chi thường xuyên của ngân sách nhà nước.
+  content: 'Đơn vị kinh doanh vận tải hành khách bằng xe ô tô có trách nhiệm sau đây:'
   source: original text
-  ok: true
+  ok: null
   precheck: n/a
   review: true
 - kind: version
@@ -1394,26 +1381,26 @@
   precheck: n/a
   review: true
 - kind: version
-  provision_id: 168/2024/NĐ-CP#D26.K4.e
-  valid_from: '2026-01-01'
+  provision_id: 168/2024/NĐ-CP#D32.K14.d
+  valid_from: '2025-01-01'
   valid_to: null
   amended_by: null
-  content: Sử dụng xe ô tô kinh doanh vận tải chở trẻ em mầm non, học sinh tiểu học, xe ô tô kinh doanh
-    vận tải kết hợp với hoạt động đưa đón trẻ em mầm non, học sinh tiểu học không có dây đai an toàn phù
-    hợp với lứa tuổi hoặc không có ghế ngồi phù hợp với lứa tuổi theo quy định;
+  content: Giao phương tiện hoặc để cho người làm công, người đại diện điều khiển phương tiện thực hiện
+    hành vi vi phạm quy định tại điểm d khoản 3 Điều 22 của Nghị định này hoặc trực tiếp điều khiển phương
+    tiện thực hiện hành vi vi phạm quy định tại điểm d khoản 3 Điều 22 của Nghị định này;
   source: original text
-  ok: true
-  note: Đúng ngày hiệu lực riêng 2026-01-01 theo khoản 2 Điều 53 Nghị định 168/2024/NĐ-CP.
+  ok: null
   precheck: n/a
   review: true
 - kind: version
-  provision_id: 23/2008/QH12#D8.K6
+  provision_id: 23/2008/QH12#D24.K1
   valid_from: '2009-07-01'
   valid_to: '2025-01-01'
   amended_by: null
-  content: Đua xe, cổ vũ đua xe, tổ chức đua xe trái phép, lạng lách, đánh võng.
+  content: Tại nơi đường giao nhau không có báo hiệu đi theo vòng xuyến, phải nhường đường cho xe đi đến
+    từ bên phải;
   source: original text
-  ok: true
+  ok: null
   precheck: n/a
   review: true
 - kind: version
@@ -1428,26 +1415,26 @@
   precheck: match
   review: true
 - kind: version
-  provision_id: 35/2024/QH15#D21.K3
+  provision_id: 35/2024/QH15#D30.K4
   valid_from: '2025-01-01'
   valid_to: null
   amended_by: null
-  content: 'Trách nhiệm bảo vệ kết cấu hạ tầng đường bộ quy định như sau:'
+  content: 'Trách nhiệm xây dựng đường nhánh, đường gom, đường bên kết nối với đường chính trong từng
+    địa bàn, khu vực được quy định như sau:'
   source: original text
-  ok: true
+  ok: null
   precheck: n/a
   review: true
-- kind: reference
-  from: 46/2016/NĐ-CP#D12.K9
-  to: 46/2016/NĐ-CP#D12.K7
-  phrase: Khoản 1, Khoản 2, Khoản 3, Khoản 4, Khoản 5, Khoản 6, Khoản 7, Khoản 8 Điều này
-  source: 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi quy định tại Khoản
-    1, Khoản 2, Khoản 3, Khoản 4, Khoản 5, Khoản 6, Khoản 7, Khoản 8 Điều này còn bị áp dụng các biện
-    pháp khắc phục hậu quả sau đây: Buộc phải dỡ bỏ các công trình xây dựng trái phép, biển quảng cáo,
-    di dời cây trồng trái phép, thu dọn rác, vật tư, vật liệu, chất phế thải, hàng hóa, máy móc, thiết
-    bị, các loại vật dụng và khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây
-    ra.'
-  ok: true
+- kind: version
+  provision_id: 46/2016/NĐ-CP#D23.K5.i
+  valid_from: '2016-08-01'
+  valid_to: '2020-01-01'
+  amended_by: null
+  content: Vận chuyển hành khách theo tuyến cố định không có hoặc không mang theo Lệnh vận chuyển hoặc
+    có mang theo Lệnh vận chuyển nhưng không ghi đầy đủ thông tin, không có xác nhận của bến xe hai đầu
+    tuyến theo quy định;
+  source: original text
+  ok: null
   precheck: n/a
   review: true
 - kind: reference
@@ -1461,6 +1448,15 @@
     o, điểm p, khoản 3; điểm a, điểm c, điểm d khoản 4; điểm c, điểm d, điểm e, điểm h, điểm n, điểm o,
     điểm q khoản 5; điểm b khoản 7; điểm b, điểm c, điểm d khoản 9 Điều này.'
   ok: true
+  precheck: n/a
+  review: true
+- kind: reference
+  from: 15/2012/QH13#D46.K1.b
+  to: 15/2012/QH13#D24
+  phrase: Điều 24
+  source: Phạt tiền đến 1% mức tiền phạt tối đa đối với lĩnh vực tương ứng quy định tại Điều 24 của Luật
+    này nhưng không quá 500.000 đồng;
+  ok: null
   precheck: n/a
   review: true
 - kind: reference
@@ -1550,6 +1546,19 @@
   precheck: n/a
   review: true
 - kind: reference
+  from: 15/2012/QH13#D54.K1
+  to: 15/2012/QH13#D45.K2
+  phrase: khoản 2, 3 và 4 Điều 45
+  source: Người có thẩm quyền xử phạt vi phạm hành chính quy định tại Điều 38; các khoản 2, 3, 4, 5, 6
+    và 7 Điều 39; các khoản 2, 3 và 4 Điều 40; các khoản 3, 4, 5, 6 và 7 Điều 41; các khoản 2, 3, 4 và
+    5 Điều 42; các khoản 2, 3, 4 và 5 Điều 43; các khoản 2, 3, 4 và 5 Điều 44; các khoản 2, 3 và 4 Điều
+    45; các khoản 2, 3 và 4 Điều 46; Điều 47; khoản 3 và khoản 4 Điều 48; các khoản 2, 4 và 5 Điều 49;
+    Điều 50 và Điều 51 của Luật này có thể giao cho cấp phó thực hiện thẩm quyền xử phạt vi phạm hành
+    chính.
+  ok: null
+  precheck: n/a
+  review: true
+- kind: reference
   from: 100/2019/NĐ-CP#D78.K3
   to: 100/2019/NĐ-CP#D76.K6
   phrase: khoản 2, khoản 3 Điều 75; khoản 4, khoản 5, khoản 6 Điều 76; khoản 2, khoản 3, khoản 4, khoản
@@ -1594,20 +1603,6 @@
   source: 'Không thực hiện đúng quy định về biển số, quy định về kẻ chữ trên thành xe và cửa xe, trừ các
     hành vi vi phạm quy định tại: điểm g khoản 8 Điều này và các hành vi vi phạm quy định tại điểm a,
     điểm b, điểm c, điểm d, điểm đ khoản 2 Điều 28; điểm b khoản 3 Điều 37 Nghị định này;'
-  ok: true
-  precheck: n/a
-  review: true
-- kind: reference
-  from: 168/2024/NĐ-CP#D41.K5.a
-  to: 168/2024/NĐ-CP#D26.K7.a
-  phrase: Khoản 1; điểm a, điểm b, điểm c, điểm d, điểm e khoản 2; khoản 3; khoản 4; khoản 5; điểm a khoản
-    6; điểm a, điểm d, điểm g, điểm h khoản 7; điểm a, điểm b khoản 8 Điều 26; điểm a khoản 2; điểm i,
-    điểm l khoản 7; điểm b khoản 8; điểm a khoản 9; điểm c khoản 16; điểm a, điểm b khoản 17 Điều 32
-  source: Khoản 1; điểm a, điểm b, điểm c, điểm d, điểm e khoản 2; khoản 3; khoản 4; khoản 5; điểm a khoản
-    6; điểm a, điểm d, điểm g, điểm h khoản 7; điểm a, điểm b khoản 8 Điều 26; điểm a khoản 2; điểm i,
-    điểm l khoản 7; điểm b khoản 8; điểm a khoản 9; điểm c khoản 16; điểm a, điểm b khoản 17 Điều 32 khi
-    thực hiện công tác thanh tra, kiểm tra tại đơn vị vận tải, bến xe, bãi đỗ xe, trạm dừng nghỉ, đơn
-    vị thực hiện dịch vụ hỗ trợ vận tải;
   ok: true
   precheck: n/a
   review: true

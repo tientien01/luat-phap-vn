@@ -164,11 +164,19 @@ def validate(
             {"check": "structure", "item": doc_id, "reason": p, "text": ""}
             for p in structure
         ]
+        # an Article passes when no clause/point message names it; document-
+        # wide gaps (count mismatch, numbering) show up in coverage instead
+        bad = {m[1] for p in structure if (m := re.match(r"Article (\S+?)[: ]", p))}
+        expected = expected_articles.get(doc_id)
         entry: dict[str, Any] = {
             "articles": len(arts),
+            "articles_expected": expected,
+            "article_coverage_pct": round(100 * min(len(arts), expected) / expected, 1)
+            if expected
+            else None,
             "structure_problems": len(structure),
             "structure_ok_pct": round(
-                100 * (1 - len(structure) / max(len(arts), 1)), 1
+                100 * (1 - len(bad) / len(arts)) if arts else 0.0, 1
             ),
         }
         cons = results.get(doc_id)
@@ -386,15 +394,16 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def spot_check_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """§5.4 precision from the filled sheet. A record counts as correct when a
-    person marked it ok, or when it was not sent to a person because the
-    VBHN pre-check matched it."""
-    human = [r for r in records if r.get("review")]
-    if any(r.get("ok") is None for r in human):
-        raise ValueError("spot check: some records with review: true have no ok")
+    """§5.4 precision from the filled sheet, over the records a person graded.
+    Every record needs a grade unless the VBHN pre-check matched it and it was
+    not drawn for audit; such a match confirms the text on one day only, not
+    the validity dates, so it is counted apart and never as correct."""
     auto = [r for r in records if not r.get("review") and r.get("precheck") == "match"]
+    human = [r for r in records if not any(r is a for a in auto)]
+    if missing := sum(r.get("ok") is None for r in human):
+        raise ValueError(f"spot check: {missing} records still need ok: true/false")
     good_h = sum(r["ok"] is True for r in human)
-    n, k = len(human) + len(auto), good_h + len(auto)
+    n, k = len(human), good_h
     by_kind: dict[str, dict[str, int]] = {}
     for r in human:
         kind = (
@@ -411,10 +420,7 @@ def spot_check_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
         "ci95": wilson(k, n),
         "correct": k,
         "checked": n,
-        "human_checked": len(human),
-        "human_precision": round(good_h / len(human), 4) if human else None,
-        "human_ci95": wilson(good_h, len(human)),
-        "vbhn_confirmed": len(auto),
+        "vbhn_text_match_only": len(auto),
         "by_kind": by_kind,
         "wrong": [
             {"id": r.get("provision_id") or r.get("from"), "note": r.get("note", "")}
@@ -424,11 +430,38 @@ def spot_check_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+_GRADES = ("ok", "note", "precheck", "review")
+
+
+def _record_key(r: dict[str, Any]) -> str:
+    """What a grade was given for: the record minus its grade fields."""
+    return json.dumps({k: v for k, v in r.items() if k not in _GRADES}, sort_keys=True)
+
+
+def carry_grades(
+    records: list[dict[str, Any]], old: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """`records` with the grades of identical records in `old`; a changed or
+    new record starts ungraded."""
+    graded = {_record_key(r): r for r in old}
+    return [
+        r | {g: graded[key][g] for g in _GRADES if g in graded[key]}
+        if (key := _record_key(r)) in graded
+        else dict(r)
+        for r in records
+    ]
+
+
 def _spot_check_main(day: str) -> int:
     sheet = REPORTS / f"spot_check_{day}.yaml"
     report_path = REPORTS / f"ingest_{day}.json"
-    summary = spot_check_summary(yaml.safe_load(sheet.read_text(encoding="utf-8")))
+    records = yaml.safe_load(sheet.read_text(encoding="utf-8"))
     report = json.loads(report_path.read_text(encoding="utf-8"))
+    if [_record_key(r) for r in records] != [
+        _record_key(r) for r in report["spot_check"]["records"]
+    ]:
+        raise ValueError(f"{sheet} does not grade the sample in {report_path}")
+    summary = spot_check_summary(records)
     report["spot_check"] |= summary
     report_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
@@ -476,17 +509,18 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
     # the same 50 records as an editable checklist: set `ok: true/false`
+    # a re-run keeps the answers given for records that did not change
     sheet = REPORTS / f"spot_check_{report['date']}.yaml"
-    if not sheet.exists():  # never overwrite answers already given
-        sheet.write_text(
-            yaml.safe_dump(
-                report["spot_check"]["records"],
-                allow_unicode=True,
-                sort_keys=False,
-                width=100,
-            ),
-            encoding="utf-8",
-        )
+    old = yaml.safe_load(sheet.read_text(encoding="utf-8")) if sheet.exists() else []
+    sheet.write_text(
+        yaml.safe_dump(
+            carry_grades(report["spot_check"]["records"], old),
+            allow_unicode=True,
+            sort_keys=False,
+            width=100,
+        ),
+        encoding="utf-8",
+    )
     for doc_id, e in report["documents"].items():
         print(
             f"{doc_id}: structure {e['structure_ok_pct']}%, refs "

@@ -149,6 +149,7 @@ def test_effective_dates_match_spec_tables() -> None:
         (("6", "3", "m"), date(2026, 1, 1)),
         (("26", "4", "e"), date(2026, 1, 1)),
         (("27", "1", "b"), date(2026, 1, 1)),
+        (("32", "1", "b"), None),  # per emission-inspection law: no fixed day
     ]
     assert len(unparsed) == 1 and "điểm b khoản 1 Điều 32" in unparsed[0]
     [a123] = parse([_lines("123-2021-ND-CP/article4.txt")])
@@ -399,3 +400,67 @@ def test_topic_exception_in_effective_date_is_flagged() -> None:
         ]
     )
     assert effective_dates(law35)[2] == []
+
+
+# --- Codex review of the M2 branch: one regression test per confirmed finding ---
+
+
+def _base() -> list:  # type: ignore[type-arg]
+    return flatten(D100, parse([_lines("100-2019-ND-CP/article6.txt")]))
+
+
+def test_provision_without_fixed_start_is_never_in_force() -> None:
+    cons = consolidate(_base(), date(2020, 1, 1), None, [], [(("6", "3", None), None)])
+    assert as_of(cons, f"{D100}#D6.K3.a", date(2030, 1, 1)) is None
+    assert as_of(cons, f"{D100}#D6.K2.a", date(2030, 1, 1)) is not None
+
+
+def test_article_text_shows_units_staged_before_their_article() -> None:
+    # the document starts 2021-01-01; point a of clause 2 alone from 2020-06-01
+    cons = consolidate(
+        _base(), date(2021, 1, 1), None, [], [(("6", "2", "a"), date(2020, 6, 1))]
+    )
+    text = article_text(cons, f"{D100}#D6", date(2020, 7, 1))
+    assert text is not None and text.startswith("Điều 6. Xử phạt")
+    assert "\na) " in text and "\nb) " not in text
+    assert article_text(cons, f"{D100}#D6", date(2020, 1, 1)) is None
+
+
+def test_same_day_edits_leave_one_version() -> None:
+    k1 = next(p for p in _base() if p.id == f"{D100}#D6.K1")
+    old = k1.text.split(" đối với")[0].removeprefix("Phạt tiền từ ")
+    a = Command("phrase", (("6", "1", None),), old, "1 đồng đến 2 đồng", "x#1")
+    b = Command("phrase", (("6", "1", None),), "1 đồng", "3 đồng", "x#2")
+    cons = consolidate(
+        _base(), date(2020, 1, 1), None, [Event(date(2022, 1, 1), (a, b))]
+    )
+    vs = [v for v in cons.versions if v.provision_id == f"{D100}#D6.K1"]
+    assert len(vs) == 2 and all(
+        v.valid_to is None or v.valid_from < v.valid_to for v in vs
+    )
+    assert (
+        vs[-1].content.startswith("Phạt tiền từ 3 đồng") and vs[-1].amended_by == "x#2"
+    )
+
+
+def test_insert_into_missing_clause_is_reported() -> None:
+    ins = Command("insert", (("6", "99", "z"),), "", "c) Điểm mới;", "x#1")
+    cons = consolidate(
+        _base(), date(2020, 1, 1), None, [Event(date(2022, 1, 1), (ins,))]
+    )
+    [problem] = cons.problems
+    assert problem.reason.startswith("parent not in force")
+    assert f"{D100}#D6.K99.c" not in cons.provisions
+
+
+def test_phrase_missing_in_one_target_is_reported_for_that_target() -> None:
+    k1 = next(p for p in _base() if p.id == f"{D100}#D6.K1")
+    old = k1.text.split(" đối với")[0].removeprefix("Phạt tiền từ ")
+    cmd = Command("phrase", (("6", "1", None), ("6", "2", None)), old, "9 đồng", "x#1")
+    cons = consolidate(
+        _base(), date(2020, 1, 1), None, [Event(date(2022, 1, 1), (cmd,))]
+    )
+    after = as_of(cons, f"{D100}#D6.K1", date(2023, 1, 1))
+    assert after and "9 đồng" in after.content
+    [problem] = cons.problems
+    assert problem.reason == "phrase not found in 100/2019/NĐ-CP#D6.K2"

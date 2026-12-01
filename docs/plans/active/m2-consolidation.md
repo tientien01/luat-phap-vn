@@ -204,6 +204,25 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 - 2026-12-01: Spot check follows (b): the user downloads an official VBHN
   of Decree 100/2019 (as amended by 123/2021); the agent pre-checks the 50
   records against it; the user reviews mismatches plus 10 random records.
+- 2026-12-01 (auto): Codex branch review (`/codex:review --base main
+  --wait`, 11 findings) checked against the code; all 11 reproduced.
+  Fixed, each with a regression test that fails on the old code: a
+  provision with no fixed start (168/2024 Art. 32(1)(b)) gets no version;
+  `article_text` shows units staged before their Article; same-day edits
+  leave one version (removes 3 empty intervals in 100/2019); "Luật này"
+  is this law (about 230 false "other document" items leave the review
+  queues of 15/2012, 23/2008, 35/2024, 36/2024; laws still 100% resolved); Articles
+  amending documents outside the corpus are not exported (123/2021 Arts.
+  1, 3; 67/2020 Art. 2); an insert whose parent is missing is reported;
+  a phrase missing in one of several targets is reported for that
+  target; the spot-check sheet keeps grades only for unchanged records
+  and `--spot-check` refuses a sheet that grades another sample; a fresh
+  sheet with no VBHN pre-check needs every grade; structure % counts
+  Articles with problems, Article coverage is reported apart.
+- 2026-12-01 (auto): VBHN-only matches no longer count as correct in the
+  precision figure (they confirm text on one day, not validity dates);
+  reported as `vbhn_text_match_only`. This changes how the user-approved
+  option (b) is scored; see Needs your input.
 
 ## Needs your input
 
@@ -223,9 +242,16 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
   court-measure Articles with `valid_from` 2014-01-01 and add the row to
   SPEC §3.1. Recommend (a): no traffic-fine question falls in that window
   and the list needs legal judgment per Article. Blocks: nothing.
-- [ ] 2026-12-01 — Ask the user to run `/codex:review --base main
-  --background` for the branch review (milestone-ship step 2). Blocks:
-  push and PR.
+- [x] 2026-12-01 — Codex branch review run by the user (`--wait`; the
+  `--background` run died with its launcher). Findings fixed above.
+- [ ] 2026-12-01 — The fixes changed the consolidated data, so 13 of the 50
+  spot-check records are new or changed and need a grade (#22–25, 27–29,
+  31, 32, 34, 35, 37, 46); 26 grades carried over. Scoring: (a) precision
+  over the 39 human-graded records, the 11 VBHN-only matches reported
+  apart (implemented; below SPEC §5.4's 50); (b) the user also grades the
+  11 VBHN-only records, so all 50 are human-graded (24 to grade); (c)
+  revert to counting VBHN matches as correct. Recommend (b): it meets §5.4
+  as written. Blocks: precision figure, push and PR.
 
 ## Validation
 
@@ -237,20 +263,22 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 
 ## Result
 
-Draft, 2026-12-01 (before the Codex review). Roadmap §13 M2 "done when":
+Draft, 2026-12-01, updated after the Codex review fixes (precision to be
+re-recorded after the re-grade). Roadmap §13 M2 "done when":
 
 - Consolidated text of one Article at 3 dates: Decree 100/2019 Art. 6 on
   2021-06-01 (original), 2023-06-01 (as amended by 123/2021), 2025-06-01
   (none: repealed by 168/2024 Art. 52). Test
   `test_article_6_of_decree_100_at_three_dates`.
 - Coverage report generated: `data/reports/ingest_2026-12-01.json`.
-  100/2019: 1963 provisions, 2326 versions, 173 amendment commands, 98.3%
+  100/2019: 1963 provisions, 2323 versions, 173 amendment commands, 98.3%
   applied; references resolved 99.7% (168/2024 99.9%, Laws 100%).
-- Spot-check precision recorded: 98.0% (49/50, 95% CI 89.5–99.6%).
+- Spot-check precision: before the fixes 38/39 human-graded (97.4%, CI
+  86.8–99.5%) plus 11 VBHN-only text matches; to be re-recorded.
 - VBHN cross-check (03/VBHN-BGTVT, 2023-06-01): 1887/1894 provisions match
   exactly (99.6%); the rest are case or typo differences between the two
   official texts, and the one 123/2021 typo command.
-- `bash scripts/check.sh`: ruff clean, 59 tests pass, mypy clean.
+- `bash scripts/check.sh`: ruff clean, 67 tests pass, mypy clean.
 
 Limitations:
 
@@ -258,8 +286,12 @@ Limitations:
 - Amendments by 238/2026 → 168/2024, 118/2025 → 35/36/2024 and 67/2020 →
   15/2012 are not consolidated (238/2026 writes each Article as one
   command, which `amended_document` does not detect yet).
-- Topic-based staged dates (15/2012 Art. 141(1)) and "per the
-  environmental law" dates (168/2024 Art. 32(1)(b)) stay in manual review.
+- Topic-based staged dates (15/2012 Art. 141(1)) stay in manual review;
+  168/2024 Art. 32(1)(b) ("per the environmental law") has no version
+  until its start is set by hand.
+- 118/2025 Arts. 1–6, 9–10 (amending laws outside the corpus) are still
+  exported: their titles name laws, not numbers, so `amended_document`
+  cannot tell them apart; same fix as the deferred 118/2025 chain.
 - References: only same-document targets are resolved; precision of
   references rests on 15 human-checked records.
 - Phrase insertions ("Bổ sung cụm từ ... vào sau") can misplace a ";"

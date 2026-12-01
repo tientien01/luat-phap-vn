@@ -9,20 +9,8 @@
   text: ''
 - check: consolidation
   item: 336/2025/NĐ-CP#D25.K7
-  reason: phrase not found in ['100/2019/NĐ-CP#D74.K3a']
+  reason: phrase not found in 100/2019/NĐ-CP#D74.K3a
   text: điểm a khoản 2 Điều 16; điểm a khoản 6 Điều 23; điểm a khoản 2 Điều 32
-- check: temporal
-  item: 100/2019/NĐ-CP
-  reason: '100/2019/NĐ-CP#D4.K2.p: empty interval 2025-01-01..2025-01-01'
-  text: ''
-- check: temporal
-  item: 100/2019/NĐ-CP
-  reason: '100/2019/NĐ-CP#D4.K2.p: empty interval 2025-01-01..2025-01-01'
-  text: ''
-- check: temporal
-  item: 100/2019/NĐ-CP
-  reason: '100/2019/NĐ-CP#D12.K5.b: empty interval 2025-01-01..2025-01-01'
-  text: ''
 - check: references
   item: 100/2019/NĐ-CP#D5.K1.a
   reason: 'unresolved: 100/2019/NĐ-CP#D5.b'
