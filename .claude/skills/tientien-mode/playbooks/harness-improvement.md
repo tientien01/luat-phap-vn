@@ -2,7 +2,8 @@
 
 Runs only when the user asks to improve the harness. Always Gate 1.
 
-1. Triage: mine this session's and recent transcripts
+1. Triage: start from `.tientien/state/friction.md`, then mine this
+   session's and recent transcripts
    (`~/.claude/projects/<project>/*.jsonl`) into Accepted / Rejected / Backlog.
    Keep a lesson only if it recurred at least twice and will still hold in six
    months. No transcript evidence → stop and ask for the failing example.

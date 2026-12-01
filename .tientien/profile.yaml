@@ -1,0 +1,25 @@
+# tientien-mode project profile: everything project-specific the portable
+# core needs. Read by the tientien-mode router, worker.md and tt-doctor.
+project: LuatGT-RAG
+language:
+  chat: vi # replies to the user
+  files: en # code, docs, commit messages
+explain_level: fresher # fresher | junior | senior
+authority: # win over tientien-mode; a conflict is reported, never resolved
+  - AGENTS.md
+  - SPEC.md
+done: bash scripts/check.sh # formats, then ruff, pytest, mypy
+workflow: docs/WORKFLOW.md # inline fallback when no route fits
+plans: docs/plans/active
+decisions: docs/decisions
+templates:
+  plan: docs/templates/exec-plan.md
+  decision: docs/templates/decision.md
+tooling:
+  - Use uv (`uv run`, `uv add`); never `pip install`.
+bricks: [ecc, codex] # installed engines the router may route to
+routes: # project-only rows added to the router table
+  - task: Retrieval, chunking, embedding, temporal filtering
+    route: add `ecc:rag-pipeline-reviewer` agent to review; prove with `ecc:eval-harness`
+# tt-doctor fails if these appear in portable files (core, router, worker)
+project_terms: [LuatGT, luatgt, SPEC.md, scripts/check.sh, "uv "]

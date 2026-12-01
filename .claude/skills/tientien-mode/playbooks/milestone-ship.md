@@ -6,10 +6,13 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
 
 1. Plan: every Progress item checked or marked with a reason; draft `## Result`
    (verified outcome, limitations, follow-up).
-2. Review: ask the user to run `/codex:review --base main --background`
-   (`playbooks/codex.md`). Verify every finding, fix the real ones, at most
-   two rounds.
-3. Checks: `bash scripts/check.sh` passes; paste the result lines.
+2. Review: with `codex` in the profile's `bricks`, ask the user to run
+   `/codex:review --base main --background` (`playbooks/codex.md`);
+   otherwise run a read-only reviewer subagent on the branch diff. Verify
+   every finding, fix the real ones, at most two rounds.
+3. Checks: `bash scripts/check.sh` passes; paste the result lines. If the
+   diff is large or touches the profile's `authority` files, write the brief
+   from `skills/explain/SKILL.md` before step 4.
 4. HALT for the user's OK, then push and `gh pr create`. If `api.github.com`
    is unreachable, give `https://github.com/<owner>/<repo>/pull/new/<branch>`
    plus the title and body; do not retry in a loop.

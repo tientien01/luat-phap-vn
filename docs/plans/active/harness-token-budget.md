@@ -38,7 +38,8 @@ Out of scope: plugin or MCP changes, auto-compact settings.
 
 ## Approach
 
-1. `.claude/hooks/context_budget.py` reads the last assistant `usage` in
+1. `.claude/skills/tientien-mode/hooks/scripts/context_budget.py` (moved
+   from `.claude/hooks/` in tientien-mode v0) reads the last assistant `usage` in
    the transcript; past 400k it emits `systemMessage` (Stop) or
    `additionalContext` (UserPromptSubmit). Registered in
    `.claude/settings.json`.
