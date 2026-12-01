@@ -173,11 +173,13 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 
 ## Needs your input
 
-- [ ] 2026-12-01 — Download the official Decree 336/2025/NĐ-CP file into
-  `data/raw/` and tell me the path and the page URL you used (§3.2: manual
-  download from vanban.chinhphu.vn or congbao.chinhphu.vn). I then add the
-  manifest entry (amendments-only) and its Art. 25 repeals. Blocks: the
-  2026-03-01 repeals in 100/2019 only; nothing else.
+- [ ] 2026-12-01 — `data/raw/336-2025-ND-CP.docx` already exists (sha256
+  `0e6585d1…68ac0`, from the M1 check) but no record says which page it
+  came from. §3.2 needs the real `source_url`. Tell me the page URL (or
+  re-download from vanban.chinhphu.vn / congbao.chinhphu.vn and give that
+  URL). Its Art. 25 already parses: 8 repeal commands, 1 phrase-level part
+  to manual review, effective 2026-03-01. Blocks: the 2026-03-01 repeals
+  in 100/2019 only.
 - [ ] 2026-12-01 — SPEC §3.1 staged-dates table misses a row: Law
   36/2024 Art. 88(2) makes cl. 3 Art. 10 (child seats in cars) effective
   2026-01-01, not 2025-01-01 (read from the official text). Options: (a)

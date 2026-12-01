@@ -61,7 +61,10 @@ def flatten(doc_id: str, articles: list[Article]) -> list[Provision]:
 
 _TOKEN = re.compile(
     r"(?P<kind>[ĐđDd]iều|[Kk]hoản|[Đđ]iểm)\s+(?P<val>này|\d+[a-zđ]?|[a-zđ])(?!\w)"
-    r"|(?:,|\bvà)\s+(?P<bare>[a-zđ])(?!\w)"
+    # a bare label continues a list: "điểm a, b và c", "Điều 13, 14, 15",
+    # "khoản 9, 10"; a space also separates (336/2025 has "điểm a, b, đ đ, e")
+    r"|[,\s]\s*(?:và\s+)?(?P<bare>\d+[a-zđ]?|[a-zđ])(?!\w)"
+    r"(?!\s*(?:ngày|tháng|năm|giờ|đồng|tuổi|lần|km|mét|%))"  # "Điều 5, 10 ngày"
 )
 _KIND = {"điều": "Điều", "khoản": "khoản", "điểm": "điểm"}
 
@@ -78,10 +81,13 @@ def parse_targets(text: str, article: str | None = None) -> tuple[list[Target], 
     for m in _TOKEN.finditer(text):
         kind, val = _KIND.get((m["kind"] or "").lower(), ""), m["val"]
         if m["bare"]:
-            # "điểm a, b" only: a bare letter directly after a point
-            if prev != "điểm" or text[last_end : m.start()].strip(" ,"):
+            # only directly after a unit of the same kind: letters continue
+            # points, numbers continue clauses or Articles
+            val = m["bare"]
+            same = "điểm" if not val[0].isdigit() else prev
+            if same != prev or text[last_end : m.start()].strip(" ,"):
                 continue
-            kind, val = "điểm", m["bare"]
+            kind = same
         if kind == "Điều" and val == "này":
             if article is None:
                 continue
@@ -103,7 +109,7 @@ def parse_targets(text: str, article: str | None = None) -> tuple[list[Target], 
     if pend and article is not None:
         done += [(article, c, p) for c, p in pend]
         pend = []
-    return done, not pend
+    return list(dict.fromkeys(done)), not pend
 
 
 # --- quoted amendment text ---
@@ -261,6 +267,12 @@ def amendment_commands(
         r = parse_command(source, text)
         if isinstance(r, Command):
             cmds.append(r)
+            # "Bãi bỏ điểm b ...; cụm từ “...” quy định tại khoản 3a": the
+            # unit part applies, the phrase part needs a person
+            if r.op == "repeal" and "cụm từ" in text:
+                bad.append(
+                    Unparsed(source, text, "phrase-level edit (v1: manual review)")
+                )
         else:
             bad.append(r)
     return cmds, bad

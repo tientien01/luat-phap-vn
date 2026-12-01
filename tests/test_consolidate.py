@@ -228,3 +228,35 @@ def test_quoted_text_must_match_targets() -> None:
     [problem] = cons.problems
     assert problem.reason.startswith("quoted text does not match")
     assert as_of(cons, f"{D100}#D6.K5", date(2023, 1, 1)) is not None  # untouched
+
+
+def test_bare_labels_continue_lists() -> None:
+    # real phrasings from Decree 336/2025 Art. 25 (incl. its "đ đ" typo)
+    assert parse_targets("Điều 13, 14, 15")[0] == [
+        (x, None, None) for x in ("13", "14", "15")
+    ]
+    assert parse_targets("khoản 9, 10 Điều 12")[0] == [
+        ("12", "9", None),
+        ("12", "10", None),
+    ]
+    assert parse_targets("điểm a, b, đ đ, e, g, h, k và điểm l khoản 11 Điều 28")[
+        0
+    ] == [("28", "11", x) for x in "abđeghkl"]
+    assert parse_targets("điểm b khoản 1 Điều 5, 10 ngày")[0] == [("5", "1", "b")]
+
+
+def test_repeal_with_phrase_part_reports_the_phrase() -> None:
+    [art] = parse(
+        [
+            [
+                "Điều 25. Bãi bỏ một số điều, khoản, điểm của Nghị định số 100/2019/NĐ-CP",
+                (
+                    "7. Bãi bỏ điểm b khoản 8 Điều 74; cụm từ “điểm a khoản 2 Điều 16” "
+                    "quy định tại khoản 3a Điều 74."
+                ),
+            ]
+        ]
+    )
+    cmds, bad = amendment_commands("336/2025/NĐ-CP", art)
+    assert [c.targets for c in cmds] == [(("74", "8", "b"),)]
+    assert [b.reason for b in bad] == ["phrase-level edit (v1: manual review)"]
