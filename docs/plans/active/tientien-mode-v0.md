@@ -63,7 +63,9 @@ text only, no wording changes, so behavior drift can be diffed.
 - [x] 8. Minimal `tt-doctor` script (router length, referenced paths exist,
   profile valid) wired into `scripts/check.sh`; fails on a planted break.
 - [ ] 9. Fresh session runs the first M3 task with the new mode; record
-  friction.
+  friction. skip: follow-up after merge — M3 runs on its own branch from
+  `main`, so it needs v0 merged first; tracked together with
+  `harness-token-budget.md` step 4.
 
 ## Decisions
 
@@ -102,4 +104,23 @@ text only, no wording changes, so behavior drift can be diffed.
 
 ## Result
 
-Pending.
+Verified (steps 1-8, `bash scripts/check.sh` green incl. `tt-doctor`):
+
+- Generic rules live in `core/principles.md` and `core/autonomy.md`; project
+  specifics in `.tientien/profile.yaml`; `SKILL.md` routes capability →
+  brick → fallback.
+- Skills `explain`, `root-cause`, `measure`; hooks under
+  `hooks/scripts/` with a session-start state loader; `tt-doctor` catches a
+  planted break and runs in `scripts/check.sh`.
+
+Limitations:
+
+- Behavior drift after the router split is not yet proven by a real task
+  (step 9).
+- Playbooks and references still carry LuatGT names (portability check
+  covers core, `SKILL.md`, `worker.md` only).
+- Gateguard friction (19 denials) unresolved; needs a separate autonomy
+  proposal.
+
+Follow-up: step 9 in the first M3 session; then move this plan to
+`completed/`.
