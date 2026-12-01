@@ -348,6 +348,7 @@ class Consolidation:
     provisions: dict[str, Provision]
     versions: list[Version]
     problems: list[Unparsed]  # §5.4 Consolidation check failures
+    commands: int = 0  # amendment commands aimed at this document, parsed or not
 
 
 def _target_id(doc_id: str, t: Target) -> str:
@@ -505,6 +506,8 @@ def run(
         starts[doc_id], staged[doc_id] = start, st
         unparsed += [Unparsed(doc_id, s, "staged date not a fixed day") for s in odd]
     events: dict[str, list[Event]] = {}
+    skipped: dict[str, list[Unparsed]] = {}  # commands not parsed, by target
+    counts: dict[str, int] = {}
     for doc_id, arts in parsed.items():
         if doc_id not in starts:
             continue
@@ -514,7 +517,12 @@ def run(
             if target not in parsed:
                 continue  # amends a document outside the corpus
             cmds, bad = amendment_commands(doc_id, a)
-            unparsed += bad
+            skipped.setdefault(target, []).extend(bad)
+            counts[target] = (
+                counts.get(target, 0)
+                + len(cmds)
+                + len({b.source for b in bad} - {c.source for c in cmds})
+            )
             by_date: dict[date, list[Command]] = {}
             for c in cmds:
                 by_date.setdefault(
@@ -534,10 +542,18 @@ def run(
         for doc_id, arts in parsed.items()
         if doc_id in starts
     }
+    for doc_id, cons in out.items():
+        cons.problems = skipped.get(doc_id, []) + cons.problems
+        cons.commands = counts.get(doc_id, 0)
     return out, unparsed
 
 
 OUT = Path("data/processed/consolidated")
+
+
+def doc_slug(doc_id: str) -> str:
+    """ASCII file name for a document id, as in the manifest: 100-2019-ND-CP."""
+    return re.sub(r"[^A-Za-z0-9]+", "-", doc_id.replace("Đ", "D")).strip("-")
 
 
 def main() -> int:
@@ -551,7 +567,7 @@ def main() -> int:
     results, unparsed = run(parsed, {d.id: d.effective_to for d in docs})
     OUT.mkdir(parents=True, exist_ok=True)
     for doc_id, cons in results.items():
-        path = OUT / (re.sub(r"\W+", "-", doc_id).strip("-") + ".json")
+        path = OUT / (doc_slug(doc_id) + ".json")
         payload = {
             "document_id": doc_id,
             "provisions": [asdict(p) for p in cons.provisions.values()],

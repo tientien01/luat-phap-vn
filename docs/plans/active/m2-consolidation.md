@@ -127,7 +127,11 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 - [x] 4. Internal references. Resolved within the same document: 46/2016
       99.0%, 100/2019 99.4%, 168/2024 99.9%, Laws 35/36/15 and 23/2008
       100% (counts by reference edge; precision not yet measured, step 7).
-- [ ] 5. `validate.py`, manual review YAML, coverage report.
+- [x] 5. `validate.py`, manual review YAML, coverage report
+      (`data/reports/ingest_2026-12-01.json`). 100/2019: 165 amendment
+      commands, 81.2% applied (30 of 31 failures are phrase-level edits),
+      0 temporal problems, 99.7% references resolved, 1 reference cycle,
+      53 manual review items. Spot-check sample: 50 records, seed 20261201.
 - [ ] 6. VBHN cross-check of the proof Article.
 - [ ] 7. User spot check; record precision; ship.
 

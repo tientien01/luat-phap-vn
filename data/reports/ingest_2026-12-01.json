@@ -1,0 +1,618 @@
+{
+ "date": "2026-12-01",
+ "documents": {
+  "46/2016/NĐ-CP": {
+   "articles": 82,
+   "structure_problems": 0,
+   "structure_ok_pct": 100.0,
+   "provisions": 1492,
+   "versions": 1492,
+   "versions_from_amendments": 0,
+   "temporal_problems": 0,
+   "references": 1151,
+   "references_resolved_pct": 100.0,
+   "references_other_documents": 11,
+   "reference_cycles": 0,
+   "amendment_commands": 0,
+   "amendments_applied_pct": null,
+   "violations_extracted_pct": null,
+   "manual_review_items": 11
+  },
+  "100/2019/NĐ-CP": {
+   "articles": 86,
+   "structure_problems": 0,
+   "structure_ok_pct": 100.0,
+   "provisions": 1963,
+   "versions": 2256,
+   "versions_from_amendments": 374,
+   "temporal_problems": 0,
+   "references": 2057,
+   "references_resolved_pct": 99.7,
+   "references_other_documents": 15,
+   "reference_cycles": 1,
+   "amendment_commands": 165,
+   "amendments_applied_pct": 81.2,
+   "violations_extracted_pct": null,
+   "manual_review_items": 53
+  },
+  "123/2021/NĐ-CP": {
+   "articles": 6,
+   "structure_problems": 0,
+   "structure_ok_pct": 100.0,
+   "provisions": 290,
+   "versions": 290,
+   "versions_from_amendments": 0,
+   "temporal_problems": 0,
+   "references": 0,
+   "references_resolved_pct": null,
+   "references_other_documents": 0,
+   "reference_cycles": 0,
+   "amendment_commands": 0,
+   "amendments_applied_pct": null,
+   "violations_extracted_pct": null,
+   "manual_review_items": 0
+  },
+  "168/2024/NĐ-CP": {
+   "articles": 55,
+   "structure_problems": 0,
+   "structure_ok_pct": 100.0,
+   "provisions": 1296,
+   "versions": 1296,
+   "versions_from_amendments": 0,
+   "temporal_problems": 0,
+   "references": 1288,
+   "references_resolved_pct": 99.9,
+   "references_other_documents": 12,
+   "reference_cycles": 0,
+   "amendment_commands": 0,
+   "amendments_applied_pct": null,
+   "violations_extracted_pct": null,
+   "manual_review_items": 14
+  },
+  "238/2026/NĐ-CP": {
+   "articles": 21,
+   "structure_problems": 1,
+   "structure_ok_pct": 95.2,
+   "provisions": 77,
+   "versions": 77,
+   "versions_from_amendments": 0,
+   "temporal_problems": 0,
+   "references": 0,
+   "references_resolved_pct": null,
+   "references_other_documents": 0,
+   "reference_cycles": 0,
+   "amendment_commands": 0,
+   "amendments_applied_pct": null,
+   "violations_extracted_pct": null,
+   "manual_review_items": 1
+  },
+  "23/2008/QH12": {
+   "articles": 89,
+   "structure_problems": 1,
+   "structure_ok_pct": 98.9,
+   "provisions": 705,
+   "versions": 705,
+   "versions_from_amendments": 0,
+   "temporal_problems": 0,
+   "references": 26,
+   "references_resolved_pct": 100.0,
+   "references_other_documents": 11,
+   "reference_cycles": 0,
+   "amendment_commands": 0,
+   "amendments_applied_pct": null,
+   "violations_extracted_pct": null,
+   "manual_review_items": 12
+  },
+  "36/2024/QH15": {
+   "articles": 89,
+   "structure_problems": 0,
+   "structure_ok_pct": 100.0,
+   "provisions": 972,
+   "versions": 972,
+   "versions_from_amendments": 0,
+   "temporal_problems": 0,
+   "references": 100,
+   "references_resolved_pct": 100.0,
+   "references_other_documents": 40,
+   "reference_cycles": 0,
+   "amendment_commands": 0,
+   "amendments_applied_pct": null,
+   "violations_extracted_pct": null,
+   "manual_review_items": 40
+  },
+  "35/2024/QH15": {
+   "articles": 86,
+   "structure_problems": 0,
+   "structure_ok_pct": 100.0,
+   "provisions": 857,
+   "versions": 857,
+   "versions_from_amendments": 0,
+   "temporal_problems": 0,
+   "references": 119,
+   "references_resolved_pct": 100.0,
+   "references_other_documents": 26,
+   "reference_cycles": 0,
+   "amendment_commands": 0,
+   "amendments_applied_pct": null,
+   "violations_extracted_pct": null,
+   "manual_review_items": 26
+  },
+  "15/2012/QH13": {
+   "articles": 142,
+   "structure_problems": 0,
+   "structure_ok_pct": 100.0,
+   "provisions": 992,
+   "versions": 992,
+   "versions_from_amendments": 0,
+   "temporal_problems": 0,
+   "references": 182,
+   "references_resolved_pct": 100.0,
+   "references_other_documents": 152,
+   "reference_cycles": 0,
+   "amendment_commands": 0,
+   "amendments_applied_pct": null,
+   "violations_extracted_pct": null,
+   "manual_review_items": 152
+  },
+  "67/2020/QH14": {
+   "articles": 3,
+   "structure_problems": 0,
+   "structure_ok_pct": 100.0,
+   "provisions": 140,
+   "versions": 140,
+   "versions_from_amendments": 0,
+   "temporal_problems": 0,
+   "references": 0,
+   "references_resolved_pct": null,
+   "references_other_documents": 0,
+   "reference_cycles": 0,
+   "amendment_commands": 0,
+   "amendments_applied_pct": null,
+   "violations_extracted_pct": null,
+   "manual_review_items": 0
+  },
+  "118/2025/QH15": {
+   "articles": 11,
+   "structure_problems": 0,
+   "structure_ok_pct": 100.0,
+   "provisions": 214,
+   "versions": 214,
+   "versions_from_amendments": 0,
+   "temporal_problems": 0,
+   "references": 2,
+   "references_resolved_pct": 50.0,
+   "references_other_documents": 1,
+   "reference_cycles": 0,
+   "amendment_commands": 0,
+   "amendments_applied_pct": null,
+   "violations_extracted_pct": null,
+   "manual_review_items": 2
+  }
+ },
+ "spot_check": {
+  "seed": 20261201,
+  "records": [
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D21.K3.c",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K11",
+    "content": "Người điều khiển xe ô tô, máy kéo và các loại xe tương tự xe ô tô không mang theo Giấy chứng nhận kiểm định an toàn kỹ thuật và bảo vệ môi trường (đối với loại xe có quy định phải kiểm định, kể cả rơ moóc và sơ mi rơ moóc).",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D28.K6.p",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K15.e",
+    "content": "Không thực hiện việc cung cấp, cập nhật, truyền, lưu trữ, quản lý dữ liệu hình ảnh từ camera lắp trên xe ô tô theo quy định, không cung cấp tài khoản truy cập vào máy chủ của đơn vị cho cơ quan nhà nước có thẩm quyền theo quy định;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D21.K5",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K11",
+    "content": "Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng đối với người điều khiển xe mô tô hai bánh có dung tích xi lanh dưới 175 cm3 và các loại xe tương tự xe mô tô thực hiện một trong các hành vi vi phạm sau đây:",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D28.K2.e",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K15.a",
+    "content": "Không đánh số thứ tự ghế ngồi, giường nằm trên xe ô tô chở hành khách theo quy định;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D23.K7a",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K12.c",
+    "content": "Phạt tiền từ 10.000.000 đồng đến 12.000.0000 đồng đối với người điều khiển xe thực hiện hành vi đón, trả hành khách trên đường cao tốc.",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D21.K7.c",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K11",
+    "content": "Có Giấy phép lái xe quốc tế do các nước tham gia Công ước về Giao thông đường bộ năm 1968 cấp (trừ Giấy phép lái xe quốc tế do Việt Nam cấp) nhưng không mang theo Giấy phép lái xe quốc gia;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D16.K3.c",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K9",
+    "content": "Điều khiển xe không lắp đủ bánh lốp hoặc lắp bánh lốp không đúng kích cỡ hoặc không bảo đảm tiêu chuẩn kỹ thuật (kể cả rơ moóc và sơ mi rơ moóc);",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D16.K5.b",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K9",
+    "content": "Điều khiển xe không đủ hệ thống hãm hoặc có đủ hệ thống hãm nhưng không có tác dụng, không đúng tiêu chuẩn an toàn kỹ thuật (kể cả rơ moóc và sơ mi rơ moóc).",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D25.K4.c",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K14",
+    "content": "Thực hiện hành vi quy định tại điểm a khoản 3 Điều này bị tịch thu Giấy phép lưu hành đã hết giá trị sử dụng hoặc không do cơ quan có thẩm quyền cấp.",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D21.K3.b",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K11",
+    "content": "Người điều khiển xe ô tô, máy kéo và các loại xe tương tự xe ô tô không mang theo Giấy đăng ký xe (kể cả rơ moóc và sơ mi rơ moóc);",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D30.K13.d",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K17.p",
+    "content": "Giao phương tiện hoặc để cho người làm công, người đại diện điều khiển phương tiện thực hiện hành vi vi phạm quy định tại điểm d khoản 3 Điều 25 Nghị định này hoặc trực tiếp điều khiển phương tiện thực hiện hành vi vi phạm quy định tại điểm d khoản 3 Điều 25 Nghị định này;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D8.K4.đ",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K6",
+    "content": "Người điều khiển xe đạp máy (kể cả xe đạp điện) không đội “mũ bảo hiểm cho người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách khi tham gia giao thông trên đường bộ;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D66",
+    "valid_from": "2022-01-01",
+    "valid_to": "2026-05-15",
+    "amended_by": "123/2021/NĐ-CP#D2.K24.a",
+    "content": "",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D21.K8.c",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K11",
+    "content": "Sử dụng Giấy phép lái xe không hợp lệ (Giấy phép lái xe có số phôi ghi ở mặt sau không trùng với số phôi được cấp mới nhất trong hệ thống thông tin quản lý Giấy phép lái xe).",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D77.K4.a",
+    "valid_from": "2022-01-01",
+    "valid_to": "2026-05-15",
+    "amended_by": "123/2021/NĐ-CP#D2.K29",
+    "content": "Phạt cảnh cáo;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D80.K3.đ",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K30.đ",
+    "content": "Các hành vi vi phạm quy định về kích thước thùng xe, khoang chở hành lý (hầm xe), lắp thêm hoặc tháo bớt ghế, giường nằm trên xe ô tô quy định tại Điều 16 (điểm d khoản 3, điểm c khoản 4) và các hành vi vi phạm tương ứng quy định tại Điều 30 (điểm e, điểm g khoản 9), trong trường hợp chủ phương tiện là người trực tiếp điều khiển phương tiện thì bị xử phạt theo quy định tại các điểm, khoản tương ứng của Điều 30 Nghị định này;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D16.K7",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K9",
+    "content": "Phạt tiền từ 10.000.000 đồng đến 12.000.000 đồng đối với một trong các hành vi vi phạm sau đây:",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D30.K10.a",
+    "valid_from": "2022-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": "123/2021/NĐ-CP#D2.K17.n",
+    "content": "Giao phương tiện hoặc để cho người làm công, người đại diện điều khiển phương tiện thực hiện hành vi vi phạm quy định tại điểm a, điểm b khoản 6 Điều 24 Nghị định này hoặc trực tiếp điều khiển phương tiện thực hiện hành vi vi phạm quy định tại điểm a, điểm b khoản 6 Điều 24 Nghị định này;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D76.K2.a",
+    "valid_from": "2022-01-01",
+    "valid_to": "2026-05-15",
+    "amended_by": "123/2021/NĐ-CP#D2.K28",
+    "content": "Phạt cảnh cáo;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D77.K2.d",
+    "valid_from": "2022-01-01",
+    "valid_to": "2026-05-15",
+    "amended_by": "123/2021/NĐ-CP#D2.K29",
+    "content": "Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính có giá trị không vượt quá 75.000.000 đồng;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "23/2008/QH12#D43.K3",
+    "valid_from": "2009-07-01",
+    "valid_to": "2025-01-01",
+    "amended_by": null,
+    "content": "Trong phạm vi đất hành lang an toàn đường bộ, ngoài việc thực hiện quy định tại khoản 2 Điều này, được tạm thời sử dụng vào mục đích nông nghiệp, quảng cáo nhưng không được làm ảnh hưởng đến an toàn công trình, an toàn giao thông đường bộ. Việc đặt biển quảng cáo trên đất hành lang an toàn đường bộ phải được cơ quan quản lý đường bộ có thẩm quyền đồng ý bằng văn bản.",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "168/2024/NĐ-CP#D14.K2.d",
+    "valid_from": "2025-01-01",
+    "valid_to": null,
+    "amended_by": null,
+    "content": "Điều khiển xe không có bộ phận giảm thanh, giảm khói hoặc có nhưng không bảo đảm quy chuẩn môi trường về khí thải, tiếng ồn;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "36/2024/QH15#D65.K4.h",
+    "valid_from": "2025-01-01",
+    "valid_to": null,
+    "amended_by": null,
+    "content": "Phát hiện những bất cập về đường bộ, tổ chức giao thông đường bộ, nguyên nhân dẫn đến mất trật tự, an toàn giao thông đường bộ, thông báo cho cơ quan chức năng hoặc báo cáo cấp có thẩm quyền kiến nghị với cơ quan chức năng có biện pháp khắc phục;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "15/2012/QH13#D11.K1",
+    "valid_from": "2013-07-01",
+    "valid_to": null,
+    "amended_by": null,
+    "content": "Thực hiện hành vi vi phạm hành chính trong tình thế cấp thiết;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D6.K8.b",
+    "valid_from": "2020-01-01",
+    "valid_to": "2025-01-01",
+    "amended_by": null,
+    "content": "Điều khiển xe lạng lách hoặc đánh võng trên đường bộ trong, ngoài đô thị;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "15/2012/QH13#D111.K1.b",
+    "valid_from": "2013-07-01",
+    "valid_to": null,
+    "amended_by": null,
+    "content": "Gia đình đang có khó khăn đặc biệt được Chủ tịch Ủy ban nhân dân cấp xã nơi người đó cư trú xác nhận. Khi điều kiện hoãn chấp hành quyết định không còn thì quyết định được tiếp tục thi hành.",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "36/2024/QH15#D23.K1",
+    "valid_from": "2025-01-01",
+    "valid_to": null,
+    "amended_by": null,
+    "content": "Khi đến bến phà, cầu phao, các xe phải xếp hàng theo quy định, không làm cản trở giao thông.",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "35/2024/QH15#D41.K5",
+    "valid_from": "2025-01-01",
+    "valid_to": null,
+    "amended_by": null,
+    "content": "Đối với kết cấu hạ tầng đường bộ do Nhà nước đầu tư đã được bàn giao, đưa vào khai thác nhưng chưa hoàn thành việc giao quản lý tài sản kết cấu hạ tầng đường bộ thì chi phí quy định tại khoản 1 Điều này được bố trí từ nguồn chi thường xuyên của ngân sách nhà nước.",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "46/2016/NĐ-CP#D16.K7.b",
+    "valid_from": "2016-08-01",
+    "valid_to": "2020-01-01",
+    "amended_by": null,
+    "content": "Thực hiện hành vi quy định tại Điểm b Khoản 3, Điểm đ Khoản 4 Điều này buộc phải khôi phục lại tính năng kỹ thuật của thiết bị, lắp đầy đủ hoặc thay thế thiết bị đủ tiêu chuẩn an toàn kỹ thuật;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "168/2024/NĐ-CP#D26.K4.e",
+    "valid_from": "2026-01-01",
+    "valid_to": null,
+    "amended_by": null,
+    "content": "Sử dụng xe ô tô kinh doanh vận tải chở trẻ em mầm non, học sinh tiểu học, xe ô tô kinh doanh vận tải kết hợp với hoạt động đưa đón trẻ em mầm non, học sinh tiểu học không có dây đai an toàn phù hợp với lứa tuổi hoặc không có ghế ngồi phù hợp với lứa tuổi theo quy định;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "23/2008/QH12#D8.K6",
+    "valid_from": "2009-07-01",
+    "valid_to": "2025-01-01",
+    "amended_by": null,
+    "content": "Đua xe, cổ vũ đua xe, tổ chức đua xe trái phép, lạng lách, đánh võng.",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D65.K2.a",
+    "valid_from": "2020-01-01",
+    "valid_to": "2026-05-15",
+    "amended_by": null,
+    "content": "Vận chuyển hàng hóa trên mỗi toa xe vượt quá tải trọng cho phép chở của toa xe trên 5% đến 40%;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "35/2024/QH15#D21.K3",
+    "valid_from": "2025-01-01",
+    "valid_to": null,
+    "amended_by": null,
+    "content": "Trách nhiệm bảo vệ kết cấu hạ tầng đường bộ quy định như sau:",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "46/2016/NĐ-CP#D23.K5.i",
+    "valid_from": "2016-08-01",
+    "valid_to": "2020-01-01",
+    "amended_by": null,
+    "content": "Vận chuyển hành khách theo tuyến cố định không có hoặc không mang theo Lệnh vận chuyển hoặc có mang theo Lệnh vận chuyển nhưng không ghi đầy đủ thông tin, không có xác nhận của bến xe hai đầu tuyến theo quy định;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "36/2024/QH15#D75.K4.c",
+    "valid_from": "2025-01-01",
+    "valid_to": null,
+    "amended_by": null,
+    "content": "Hệ thống quản lý dữ liệu thiết bị giám sát hành trình và thiết bị ghi nhận hình ảnh người lái xe;",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "100/2019/NĐ-CP#D80.K5.d",
+    "to": "100/2019/NĐ-CP#D33.K1",
+    "phrase": "khoản 1, khoản 2, khoản 3, khoản 4, khoản 5, khoản 6 Điều 33",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "100/2019/NĐ-CP#D12.K6.đ",
+    "to": "100/2019/NĐ-CP#D12.K9.a",
+    "phrase": "điểm a khoản 9 Điều này",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "100/2019/NĐ-CP#D74.K5.n",
+    "to": "100/2019/NĐ-CP#D30.K13",
+    "phrase": "Điểm a, điểm b khoản 2; khoản 3; khoản 6; điểm a, điểm đ, điểm g, điểm h, điểm i, điểm k, điểm m khoản 7; khoản 8; khoản 9; khoản 10; khoản 11; khoản 12; khoản 13 Điều 30",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "168/2024/NĐ-CP#D41.K3.b",
+    "to": "168/2024/NĐ-CP#D7.K4.đ",
+    "phrase": "Điểm e, điểm g, điểm i, điểm k khoản 1; điểm a, điểm c, điểm d, điểm e, điểm g, điểm h, điểm i, điểm k khoản 2; điểm b, điểm c, điểm d, điểm e, điểm g, điểm k khoản 3; điểm b, điểm d, điểm đ khoản 4; điểm b, điểm c khoản 5; điểm a, điểm b, điểm c khoản 6; điểm a, điểm c, điểm d khoản 7; điểm b khoản 8; điểm a, điểm b, điểm d, điểm đ, điểm e, điểm g, điểm h, điểm i, điểm k khoản 9; khoản 11 Điều 7",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "46/2016/NĐ-CP#D70.K7",
+    "to": "46/2016/NĐ-CP#D53.K3",
+    "phrase": "Điểm c Khoản 5 Điều 47, Khoản 4 Điều 48, Khoản 3 Điều 50, Khoản 3 Điều 53, Khoản 3 Điều 54, Khoản 3 Điều 60",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "100/2019/NĐ-CP#D6.K3.i",
+    "to": "100/2019/NĐ-CP#D6.K5",
+    "phrase": "khoản 5, điểm b khoản 6 Điều này",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "168/2024/NĐ-CP#D41.K4.d",
+    "to": "168/2024/NĐ-CP#D9.K1.m",
+    "phrase": "Điểm a, điểm b, điểm c, điểm d, điểm đ, điểm e, điểm g, điểm h, điểm i, điểm k, điểm l, điểm m, điểm n, điểm o khoản 1; khoản 2; điểm a, điểm b, điểm c khoản 3; điểm d, điểm đ khoản 4 Điều 9",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "100/2019/NĐ-CP#D35.K6",
+    "to": "100/2019/NĐ-CP#D35.K5",
+    "phrase": "điểm b, điểm c khoản 2; điểm a khoản 3; điểm b khoản 4; khoản 5 Điều này",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "100/2019/NĐ-CP#D78.K3",
+    "to": "100/2019/NĐ-CP#D76.K6",
+    "phrase": "khoản 2, khoản 3 Điều 75; khoản 4, khoản 5, khoản 6 Điều 76; khoản 2, khoản 3, khoản 4, khoản 6 Điều 77",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "168/2024/NĐ-CP#D6.K5.i",
+    "to": "168/2024/NĐ-CP#D6.K11.đ",
+    "phrase": "điểm d khoản 9, điểm đ khoản 11 Điều này",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "100/2019/NĐ-CP#D12.K10.đ",
+    "to": "100/2019/NĐ-CP#D12.K6.đ",
+    "phrase": "điểm a khoản 5, điểm đ khoản 6, điểm b khoản 8, khoản 9 Điều này",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "100/2019/NĐ-CP#D30.K7.đ",
+    "to": "100/2019/NĐ-CP#D28.K2.b",
+    "phrase": "điểm a, điểm b, điểm c, điểm d, điểm đ khoản 2 Điều 28; điểm b khoản 3 Điều 37",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "168/2024/NĐ-CP#D42.K1.d",
+    "to": "168/2024/NĐ-CP#D3.K3.a",
+    "phrase": "điểm a, điểm b khoản 3 Điều 3",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "100/2019/NĐ-CP#D8.K5",
+    "to": "100/2019/NĐ-CP#D8.K3.b",
+    "phrase": "điểm a, điểm b khoản 3 Điều này",
+    "ok": null
+   },
+   {
+    "kind": "reference",
+    "from": "100/2019/NĐ-CP#D74.K3.a",
+    "to": "100/2019/NĐ-CP#D5.K3.r",
+    "phrase": "Điểm đ, điểm g khoản 1; điểm g, điểm h khoản 2; điểm b, điểm d, điểm đ, điểm e, điểm k, điểm r, điểm s khoản 3; điểm b, điểm d, điểm đ, điểm g, điểm i khoản 4; điểm b, điểm c, điểm h khoản 5; điểm c khoản 6; điểm b khoản 7; điểm c khoản 8; khoản 9; khoản 10 Điều 5",
+    "ok": null
+   }
+  ],
+  "precision": null
+ }
+}

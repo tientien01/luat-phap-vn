@@ -1,0 +1,252 @@
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K33.a
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bổ sung cụm từ “khoản 4a,” vào trước cụm từ “khoản 5” tại điểm d khoản 2, điểm e khoản 3 Điều
+    74;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K33.b
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bổ sung cụm từ “điểm d khoản 7;” vào sau cụm từ “khoản 6” tại điểm a khoản 5 Điều 74;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K33.c
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bổ sung cụm từ “điểm a” vào trước cụm từ “khoản 3” tại khoản 6 Điều 74; điểm đ khoản 1 Điều 79;
+    điểm b khoản 5 Điều 80.
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.a
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “điểm a, điểm b khoản 6; điểm a, điểm c khoản 7” bằng cụm từ “điểm a khoản 6; điểm
+    a, điểm c, điểm d khoản 7” tại điểm a khoản 1 Điều 5;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.b
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “điểm b khoản 6” bằng cụm từ “điểm d khoản 7” tại điểm h khoản 2, điểm e khoản 3,
+    điểm d khoản 4 Điều 5;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.c
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “điểm h, điểm i khoản 5” bằng cụm từ “điểm i khoản 5” tại điểm b khoản 11 Điều 5;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.d
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “1.000.000 đồng đến 2.000.000 đồng” bằng cụm từ “2.000.000 đồng đến 3.000.000 đồng”
+    tại tên khoản 4 Điều 5, khoản 5 Điều 7, khoản 7 Điều 47;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.đ
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “3.000.000 đồng đến 5.000.000 đồng” bằng cụm từ “4.000.000 đồng đến 6.000.000 đồng”
+    tại tên khoản 5 Điều 5, khoản 8 Điều 47;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.e
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “điểm d, điểm g, điểm i, điểm m khoản 3” bằng cụm từ “điểm a, điểm d, điểm g, điểm
+    i, điểm m khoản 3” tại điểm a khoản 1 Điều 6;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.g
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “600.000 đồng đến 1.000.000 đồng” bằng cụm từ “800.000 đồng đến 1.000.000 đồng” tại
+    khoản 4 Điều 6, khoản 5 Điều 47;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.h
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “điểm b khoản 6 Điều 33” bằng cụm từ “điểm b khoản 5 Điều 33” tại khoản 9 Điều 11;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.i
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “200.000 đồng đến 400.000 đồng” bằng cụm từ “300.000 đồng đến 400.000 đồng” tại tên
+    khoản 1 Điều 5, khoản 2 Điều 7, khoản 1 Điều 42, khoản 1 Điều 43, khoản 1 Điều 46;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.k
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “200.000 đồng đến 300.000 đồng” bằng cụm từ “300.000 đồng đến 400.000 đồng” tại tên
+    khoản 2 Điều 6, khoản 3 Điều 8, khoản 2 Điều 18, khoản 4 Điều 47;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.l
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “từ 200.000 đồng đến 300.000 đồng đối với cá nhân, từ 400.000 đồng đến 600.000 đồng
+    đối với tổ chức” bằng cụm từ “từ 300.000 đồng đến 400.000 đồng đối với cá nhân, từ 600.000 đồng đến
+    800.000 đồng đối với tổ chức” tại tên khoản 2 Điều 15;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.m
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “300.000 đồng đến 400.000 đồng” bằng cụm từ “800.000 đồng đến 1.000.000 đồng” tại
+    tên khoản 2 Điều 17, khoản 1 Điều 19;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.n
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “800.000 đồng đến 1.000.000 đồng” bằng cụm từ “2.000.000 đồng đến 3.000.000 đồng”
+    tại tên khoản 3 Điều 17;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.o
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “tổng mức phạt tiền tối đa không vượt quá 40.000.000 đồng” bằng cụm từ “tổng mức phạt
+    tiền tối đa không vượt quá 75.000.000 đồng” tại khoản 2, khoản 4 Điều 23;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.p
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “điểm a khoản 7” bằng cụm từ “khoản 7a” tại điểm đ, điểm e, điểm k khoản 5 Điều 23;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.q
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “có thiết kế từ từ 09 chỗ” bằng cụm từ “có thiết kế từ 09 chỗ” tại điểm c khoản 4
+    Điều 28;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.r
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “từ 7.000.000 đồng đến 10.000.000 đồng đối với cá nhân, từ 14.000.000 đồng đến 20.000.000
+    đồng đối với tổ chức” bằng cụm từ “từ 10.000.000 đồng đến 12.000.000 đồng đối với cá nhân, từ 20.000.000
+    đồng đến 24.000.000 đồng đối với tổ chức” tại tên khoản 7 Điều 28;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.s
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “tháo dỡ” bằng cụm từ “phá dỡ” tại điểm b khoản 1, điểm a khoản 2, điểm l khoản 3
+    Điều 4; điểm a khoản 12 Điều 11; điểm đ khoản 10 Điều 12; điểm a khoản 2 Điều 14; điểm g khoản 6 Điều
+    51; điểm b khoản 4 Điều 52; điểm d, điểm đ, điểm e, điểm g khoản 5 Điều 53; điểm đ khoản 2, điểm c
+    khoản 5 Điều 54;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K34.t
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Thay cụm từ “Đối với những hành vi vi phạm quy định về tải trọng, khổ giới hạn của phương tiện,
+    của cầu, đường được quy định tại Điều 24, Điều 28, Điều 30, Điều 33, Điều 65 của Nghị định này” bằng
+    cụm từ “Đối với các hành vi vi phạm quy định về chở người vượt quá quy định được phép chở của phương
+    tiện, vi phạm quy định về tải trọng, khổ giới hạn của phương tiện, của cầu, đường được quy định tại
+    Điều 23, Điều 24, Điều 28, Điều 30, Điều 33, Điều 65 của Nghị định này” tại tên khoản 5 Điều 80.
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K35.a
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bỏ cụm từ “công lập” tại điểm c khoản 2 Điều 2; bãi bỏ cụm từ “, tổ hợp tác” tại khoản 3 Điều
+    2;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K35.b
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bỏ cụm từ “hoặc tái phạm hành vi quy định tại điểm b khoản 7 Điều này,” tại điểm d khoản 11 Điều
+    5;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K35.c
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bỏ cụm từ “điểm đ,” tại điểm b khoản 10 Điều 6;
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K35.d
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bỏ cụm từ “kinh doanh vận tải, dịch vụ hỗ trợ vận tải” tại tên khoản 1 Điều 28.
+- check: consolidation
+  item: 168/2024/NĐ-CP#D52.K9.a
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bỏ cụm từ “camera”, cụm từ “dây an toàn” và cụm từ “thiết bị giám sát hành trình” tại điểm p khoản
+    2 Điều 4;
+- check: consolidation
+  item: 168/2024/NĐ-CP#D52.K9.b
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bỏ cụm từ “điểm a” tại điểm c khoản 1 Điều 4a;
+- check: consolidation
+  item: 168/2024/NĐ-CP#D52.K9.c
+  reason: 'phrase-level edit (v1: manual review)'
+  text: 'Bỏ cụm từ “Sử dụng trái phép lòng đường đô thị, hè phố để: Họp chợ; kinh doanh dịch vụ ăn uống;
+    bày, bán hàng hóa; sửa chữa phương tiện, máy móc, thiết bị; rửa xe; đặt, treo biển hiệu, biển quảng
+    cáo;” và cụm từ “, trừ các hành vi vi phạm quy định tại điểm d, điểm đ, điểm e, điểm g khoản 6; khoản
+    7; điểm a khoản 8 Điều này” tại điểm b khoản 5 Điều 12;'
+- check: consolidation
+  item: 168/2024/NĐ-CP#D52.K9.d
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bỏ cụm từ “Điều 9, Điều 10, Điều 11,” tại điểm đ khoản 3, cụm từ “Điều 32, Điều 34;” tại điểm
+    k khoản 3, cụm từ “điểm a khoản 2 Điều 16; điểm a khoản 6 Điều 23; điểm a khoản 2 Điều 32” tại khoản
+    3a và cụm từ “Điểm a khoản 1,” tại điểm g khoản 4 Điều 74.
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K26.k
+  reason: 'quoted text does not match targets [''100/2019/NĐ-CP#D74.K5'']: [''100/2019/NĐ-CP#D74.K5.l'']'
+  text: l) Điểm a, điểm b khoản 1; điểm a, điểm b, điểm d, điểm đ khoản 2; khoản 3; khoản 4; khoản 5;
+    khoản 6; khoản 7; điểm a, điểm b khoản 8; khoản 8a Điều 24;
+- check: references
+  item: 100/2019/NĐ-CP#D5.K1.a
+  reason: 'unresolved: 100/2019/NĐ-CP#D5.b'
+  text: điểm a, điểm d, điểm g, điểm h, điểm i, điểm k khoản 2; điểm a, điểm d, điểm đ, điểm e, điểm k,
+    điểm l, điểm o, điểm r, điểm s khoản 3; điểm b, điểm c, điểm d, điểm đ
+- check: references
+  item: 100/2019/NĐ-CP#D5.K1.a
+  reason: 'unresolved: 100/2019/NĐ-CP#D5.c'
+  text: điểm a, điểm d, điểm g, điểm h, điểm i, điểm k khoản 2; điểm a, điểm d, điểm đ, điểm e, điểm k,
+    điểm l, điểm o, điểm r, điểm s khoản 3; điểm b, điểm c, điểm d, điểm đ
+- check: references
+  item: 100/2019/NĐ-CP#D5.K1.a
+  reason: 'unresolved: 100/2019/NĐ-CP#D5.d'
+  text: điểm a, điểm d, điểm g, điểm h, điểm i, điểm k khoản 2; điểm a, điểm d, điểm đ, điểm e, điểm k,
+    điểm l, điểm o, điểm r, điểm s khoản 3; điểm b, điểm c, điểm d, điểm đ
+- check: references
+  item: 100/2019/NĐ-CP#D5.K1.a
+  reason: 'unresolved: 100/2019/NĐ-CP#D5.đ'
+  text: điểm a, điểm d, điểm g, điểm h, điểm i, điểm k khoản 2; điểm a, điểm d, điểm đ, điểm e, điểm k,
+    điểm l, điểm o, điểm r, điểm s khoản 3; điểm b, điểm c, điểm d, điểm đ
+- check: references
+  item: 100/2019/NĐ-CP#D74.K2.b
+  reason: 'unresolved: 100/2019/NĐ-CP#D74.K6.đ'
+  text: điểm đ khoản 6
+- check: references
+  item: 100/2019/NĐ-CP#D82.K1.d
+  reason: 'unresolved: 100/2019/NĐ-CP#D8.K4.g'
+  text: Điểm q khoản 1; điểm e khoản 3; điểm a, điểm c, điểm d, điểm đ (trong trường hợp người vi phạm
+    là người dưới 16 tuổi và điều khiển phương tiện), điểm g (trong trường hợp người vi phạm là người
+    dưới 16 tuổi và điều khiển phương tiện) khoản 4 Điều 8
+- check: references
+  item: 100/2019/NĐ-CP#D4.K4
+  reason: 'other document (v1: manual)'
+  text: khoản 2 Điều 28 của Luật Xử lý vi phạm hành chính.
+- check: references
+  item: 100/2019/NĐ-CP#D23.K6.d
+  reason: 'other document (v1: manual)'
+  text: khoản 1 Điều 65 của Luật giao thông đường bộ;
+- check: references
+  item: 100/2019/NĐ-CP#D24.K5.b
+  reason: 'other document (v1: manual)'
+  text: khoản 1 Điều 65 của Luật Giao thông đường bộ;
+- check: references
+  item: 100/2019/NĐ-CP#D30.K5.đ
+  reason: 'other document (v1: manual)'
+  text: khoản 1 Điều 58 của Luật Giao thông đường bộ điều khiển
+- check: references
+  item: 100/2019/NĐ-CP#D30.K8.h
+  reason: 'other document (v1: manual)'
+  text: Điều 62 của Luật Giao thông đường bộ điều khiển
+- check: references
+  item: 100/2019/NĐ-CP#D78.K1
+  reason: 'other document (v1: manual)'
+  text: Điều 52 của Luật Xử lý vi phạm hành chính.
+- check: references
+  item: 100/2019/NĐ-CP#D80.K7
+  reason: 'other document (v1: manual)'
+  text: khoản 1 Điều 66 Luật Xử lý vi phạm hành chính nhưng tối
+- check: references
+  item: 100/2019/NĐ-CP#D82.K1
+  reason: 'other document (v1: manual)'
+  text: 'khoản 2 Điều 125 của Luật Xử lý vi phạm hành chính:'
+- check: references
+  item: 100/2019/NĐ-CP#D82.K2
+  reason: 'other document (v1: manual)'
+  text: 'khoản 6, khoản 8 Điều 125 của Luật Xử lý vi phạm hành chính. Khi '
+- check: references
+  item: 100/2019/NĐ-CP#D82.K2
+  reason: 'other document (v1: manual)'
+  text: 'khoản 6 Điều 125 của Luật Xử lý vi phạm hành chính, nếu '
+- check: references
+  item: 100/2019/NĐ-CP#D83.K3
+  reason: 'other document (v1: manual)'
+  text: khoản 2 Điều 64 Luật Xử lý vi phạm hành chính.
+- check: references
+  item: 100/2019/NĐ-CP#D80.K7
+  reason: 'other document (v1: manual)'
+  text: khoản 1 Điều 66 Luật Xử lý vi phạm hành chính (được sửa
+- check: references
+  item: 100/2019/NĐ-CP#D82.K1
+  reason: 'other document (v1: manual)'
+  text: khoản 2, khoản 8 Điều 125 Luật Xử lý vi phạm hành chính (được sửa
+- check: references
+  item: 100/2019/NĐ-CP#D82.K2
+  reason: 'other document (v1: manual)'
+  text: khoản 6, khoản 8 Điều 125 của Luật Xử lý vi phạm hành chính (được
+- check: references
+  item: 100/2019/NĐ-CP#D82.K2
+  reason: 'other document (v1: manual)'
+  text: 'khoản 6 Điều 125 của Luật Xử lý vi phạm hành chính, nếu '
+- check: references
+  item: 100/2019/NĐ-CP#D35.K3
+  reason: 'cycle: 100/2019/NĐ-CP#D35.K3 -> 100/2019/NĐ-CP#D35.K2.c -> 100/2019/NĐ-CP#D35.K3'
+  text: ''
