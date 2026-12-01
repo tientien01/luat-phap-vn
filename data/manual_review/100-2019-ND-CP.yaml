@@ -152,10 +152,20 @@
     k khoản 3, cụm từ “điểm a khoản 2 Điều 16; điểm a khoản 6 Điều 23; điểm a khoản 2 Điều 32” tại khoản
     3a và cụm từ “Điểm a khoản 1,” tại điểm g khoản 4 Điều 74.
 - check: consolidation
+  item: 336/2025/NĐ-CP#D25.K7
+  reason: 'phrase-level edit (v1: manual review)'
+  text: Bãi bỏ điểm b, c, d, e, g khoản 2; điểm đ, e, k khoản 3; điểm g, h khoản 4; điểm e, m, o khoản
+    5; điểm b khoản 8 Điều 74; cụm từ “điểm a khoản 2 Điều 16; điểm a khoản 6 Điều 23; điểm a khoản 2
+    Điều 32” quy định tại khoản 3a Điều 74.
+- check: consolidation
   item: 123/2021/NĐ-CP#D2.K26.k
   reason: 'quoted text does not match targets [''100/2019/NĐ-CP#D74.K5'']: [''100/2019/NĐ-CP#D74.K5.l'']'
   text: l) Điểm a, điểm b khoản 1; điểm a, điểm b, điểm d, điểm đ khoản 2; khoản 3; khoản 4; khoản 5;
     khoản 6; khoản 7; điểm a, điểm b khoản 8; khoản 8a Điều 24;
+- check: consolidation
+  item: 336/2025/NĐ-CP#D25.K5
+  reason: 'target not in force: [''100/2019/NĐ-CP#D28.K6.c'']'
+  text: ''
 - check: references
   item: 100/2019/NĐ-CP#D5.K1.a
   reason: 'unresolved: 100/2019/NĐ-CP#D5.b'

@@ -115,3 +115,14 @@
       sha256: "1ac1d3341302353e1160c162282459f3d6e32f6c256f463151ce628cc27e3c4f"
   downloaded_at: 2026-12-01
   verified_validity_from: "original Art. 11 + VBHN 49/2026, 55/2026"
+
+# Not a corpus document (SPEC §3.1): only its Art. 25 repeals in 100/2019 are used.
+- id: "336/2025/NĐ-CP"
+  role: "amendments-only"
+  source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-336-2025-nd-cp-467811.htm"
+  articles: 28
+  files:
+    - path: "data/raw/336-2025-ND-CP.docx"
+      sha256: "0e6585d10d892f4d55fcfbbf3d5704a929f783b655b57d8e00a1415ce4368ac0"
+  downloaded_at: 2026-12-01
+  verified_validity_from: "original Art. 26"

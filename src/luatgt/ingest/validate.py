@@ -136,9 +136,10 @@ def validate(
     parsed: dict[str, list[Article]],
     expected_articles: dict[str, int | None],
     ends: dict[str, date | None],
+    sources_only: frozenset[str] = frozenset(),
 ) -> tuple[dict[str, Any], dict[str, list[dict[str, str]]]]:
     """(coverage report, manual review items per document)."""
-    results, unparsed = run(parsed, ends)
+    results, unparsed = run(parsed, ends, sources_only)
     review: dict[str, list[dict[str, str]]] = {d: [] for d in parsed}
     for u in unparsed:
         review.setdefault(u.source.split("#")[0], []).append(
@@ -266,6 +267,7 @@ def main() -> int:
         parsed,
         {d.id: d.articles for d in manifest},
         {d.id: d.effective_to for d in manifest},
+        frozenset(d.id for d in manifest if d.role == "amendments-only"),
     )
     REVIEW.mkdir(parents=True, exist_ok=True)
     REPORTS.mkdir(parents=True, exist_ok=True)

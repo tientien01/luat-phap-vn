@@ -30,10 +30,10 @@
    "references_resolved_pct": 99.7,
    "references_other_documents": 15,
    "reference_cycles": 1,
-   "amendment_commands": 165,
-   "amendments_applied_pct": 81.2,
+   "amendment_commands": 173,
+   "amendments_applied_pct": 80.9,
    "violations_extracted_pct": null,
-   "manual_review_items": 53
+   "manual_review_items": 55
   },
   "123/2021/NĐ-CP": {
    "articles": 6,
@@ -187,6 +187,13 @@
    "amendments_applied_pct": null,
    "violations_extracted_pct": null,
    "manual_review_items": 2
+  },
+  "336/2025/NĐ-CP": {
+   "articles": 28,
+   "structure_problems": 0,
+   "structure_ok_pct": 100.0,
+   "violations_extracted_pct": null,
+   "manual_review_items": 0
   }
  },
  "spot_check": {

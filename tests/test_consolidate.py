@@ -22,6 +22,7 @@ from luatgt.ingest.consolidate import (
     effective_dates,
     flatten,
     parse_targets,
+    run,
 )
 from luatgt.ingest.parse import parse
 
@@ -260,3 +261,34 @@ def test_repeal_with_phrase_part_reports_the_phrase() -> None:
     cmds, bad = amendment_commands("336/2025/NĐ-CP", art)
     assert [c.targets for c in cmds] == [(("74", "8", "b"),)]
     assert [b.reason for b in bad] == ["phrase-level edit (v1: manual review)"]
+
+
+def test_amendments_only_document_repeals_but_is_not_consolidated() -> None:
+    d336 = "336/2025/NĐ-CP"
+    parsed = {
+        D100: parse([_lines("100-2019-ND-CP/article6.txt")])
+        + parse(
+            [
+                [
+                    "Điều 84. Hiệu lực thi hành",
+                    "Nghị định này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2020.",
+                ]
+            ]
+        ),
+        d336: parse(
+            [
+                [
+                    "Điều 25. Bãi bỏ một số điều, khoản, điểm của Nghị định số 100/2019/NĐ-CP",
+                    "1. Bãi bỏ điểm a, b khoản 2 Điều 6.",
+                    "Điều 26. Hiệu lực thi hành",
+                    "1. Nghị định này có hiệu lực thi hành từ ngày 01 tháng 3 năm 2026.",
+                ]
+            ]
+        ),
+    }
+    results, _ = run(parsed, {D100: date(2026, 5, 15)}, frozenset({d336}))
+    assert set(results) == {D100}
+    cons = results[D100]
+    assert as_of(cons, f"{D100}#D6.K2.a", date(2026, 2, 28)) is not None
+    assert as_of(cons, f"{D100}#D6.K2.a", date(2026, 3, 1)) is None
+    assert as_of(cons, f"{D100}#D6.K2.c", date(2026, 3, 1)) is not None

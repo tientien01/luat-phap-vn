@@ -123,7 +123,7 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 - [x] 3. Version builder + 3-date proof (Decree 100/2019 Art. 6 at
       2021-06-01, 2023-06-01, 2025-06-01). Full corpus: 100/2019 has 1963
       provisions, 2256 versions (374 from amendments), 1 problem (the
-      123/2021 typo below). 336/2025 waits for its file.
+      123/2021 typo below). 336/2025 Art. 25 repeals apply from 2026-03-01.
 - [x] 4. Internal references. Resolved within the same document: 46/2016
       99.0%, 100/2019 99.4%, 168/2024 99.9%, Laws 35/36/15 and 23/2008
       100% (counts by reference edge; precision not yet measured, step 7).
@@ -179,30 +179,21 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 - 2026-12-01 (auto): the date of a command is its amending document's
   start, or a staged date set on the command's own provision.
 
+- 2026-12-01: 336/2025 manifest entry added (role amendments-only,
+  source_url given by the user, 28 Articles by a raw docx heading scan).
+  100/2019 now has 173 amendment commands, 80.9% applied. 336/2025 Art.
+  25(5) repeals point c cl. 6 Art. 28, already repealed by 168/2024: an
+  overlap in the official texts, reported in manual review.
+- 2026-12-01: SPEC §3.1 gets the 36/2024 Art. 88(2) staged-date row and the
+  336/2025 role note; SPEC v0.9 (user chose a).
+- 2026-12-01: Spot check follows (b): the user downloads an official VBHN
+  of Decree 100/2019 (as amended by 123/2021); the agent pre-checks the 50
+  records against it; the user reviews mismatches plus 10 random records.
+
 ## Needs your input
 
-- [ ] 2026-12-01 — `data/raw/336-2025-ND-CP.docx` already exists (sha256
-  `0e6585d1…68ac0`, from the M1 check) but no record says which page it
-  came from. §3.2 needs the real `source_url`. Tell me the page URL (or
-  re-download from vanban.chinhphu.vn / congbao.chinhphu.vn and give that
-  URL). Its Art. 25 already parses: 8 repeal commands, 1 phrase-level part
-  to manual review, effective 2026-03-01. Blocks: the 2026-03-01 repeals
-  in 100/2019 only.
-- [ ] 2026-12-01 — SPEC §3.1 staged-dates table misses a row: Law
-  36/2024 Art. 88(2) makes cl. 3 Art. 10 (child seats in cars) effective
-  2026-01-01, not 2025-01-01 (read from the official text). Options: (a)
-  add the row to §3.1 and the SPEC changelog; (b) leave SPEC as is. Recommend
-  (a): §3.1 says it lists the staged dates; code already follows the text.
-  Blocks: nothing.
-- [ ] 2026-12-01 — The spot-check plan (user chose b: "agent pre-checks
-  against VBHN, user reviews mismatches + 10") assumed a VBHN of Decree
-  100/2019; none is in `data/raw/`. Options: (a) you check all 50 records
-  in `data/reports/spot_check_2026-12-01.yaml` (each shows the record and
-  its source text side by side); (b) download an official VBHN of Decree
-  100/2019 (as amended by 123/2021, from vbpl.vn or the issuing ministry)
-  into `data/raw/` with its URL, then I pre-check and you review only the
-  mismatches + 10 random records. Recommend (b) if a VBHN is easy to find:
-  it also unblocks step 6; otherwise (a). Blocks: steps 6 and 7.
+- [ ] 2026-12-01 — Put the VBHN of Decree 100/2019 into `data/raw/` and
+  give its page URL (user chose b). Blocks: steps 6 and 7.
 
 ## Validation
 

@@ -45,6 +45,9 @@ class Document:
     # exclusive end of the whole document, when set by a document outside the
     # corpus (e.g. 100/2019 fully repealed by 81/2026); SPEC §3.1
     effective_to: date | None = None
+    # "corpus" (answers come from it) or "amendments-only" (only its commands
+    # on corpus documents are used, e.g. 336/2025 Art. 25 repeals in 100/2019)
+    role: str = "corpus"
 
 
 def load_manifest(path: Path = MANIFEST) -> list[Document]:
@@ -69,6 +72,7 @@ def load_manifest(path: Path = MANIFEST) -> list[Document]:
                 verified_validity_from=entry["verified_validity_from"],
                 articles=entry.get("articles"),
                 effective_to=entry.get("effective_to"),
+                role=entry.get("role", "corpus"),
             )
         except (KeyError, TypeError) as e:
             raise ManifestError(f"{where}: missing or malformed field {e}") from e
@@ -80,6 +84,8 @@ def load_manifest(path: Path = MANIFEST) -> list[Document]:
             raise ManifestError(f"{where}: downloaded_at must be a YYYY-MM-DD date")
         if doc.effective_to is not None and not isinstance(doc.effective_to, date):
             raise ManifestError(f"{where}: effective_to must be a YYYY-MM-DD date")
+        if doc.role not in ("corpus", "amendments-only"):
+            raise ManifestError(f"{where}: role must be corpus or amendments-only")
         for f in doc.files:
             if not _SHA256.fullmatch(f.sha256):
                 raise ManifestError(

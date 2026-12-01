@@ -489,7 +489,9 @@ def as_of(cons: Consolidation, pid: str, when: date) -> Version | None:
 
 
 def run(
-    parsed: dict[str, list[Article]], ends: dict[str, date | None]
+    parsed: dict[str, list[Article]],
+    ends: dict[str, date | None],
+    sources_only: frozenset[str] = frozenset(),
 ) -> tuple[dict[str, Consolidation], list[Unparsed]]:
     """Consolidate every document in `parsed` with the amendments found in all
     of them. Returns per-document results and the commands that could not be
@@ -540,7 +542,7 @@ def run(
             staged[doc_id],
         )
         for doc_id, arts in parsed.items()
-        if doc_id in starts
+        if doc_id in starts and doc_id not in sources_only  # amendments-only docs
     }
     for doc_id, cons in out.items():
         cons.problems = skipped.get(doc_id, []) + cons.problems
@@ -564,7 +566,11 @@ def main() -> int:
     utf8_stdio()
     docs = load_manifest()
     parsed = {d.id: parse(document_lines(d)) for d in docs}
-    results, unparsed = run(parsed, {d.id: d.effective_to for d in docs})
+    results, unparsed = run(
+        parsed,
+        {d.id: d.effective_to for d in docs},
+        frozenset(d.id for d in docs if d.role == "amendments-only"),
+    )
     OUT.mkdir(parents=True, exist_ok=True)
     for doc_id, cons in results.items():
         path = OUT / (doc_slug(doc_id) + ".json")

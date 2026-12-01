@@ -34,6 +34,7 @@ these per provision version, not per document):
 | 168/2024 Art. 53(2) | Point b cl. 1 Art. 32 (motorbike emissions) | Per environmental-protection law on emission inspection (no fixed date) |
 | 238/2026 Art. 18 (adds 168/2024 Art. 53(3)) | Driver-camera penalties: point l cl. 5 Art. 20, point b cl. 3 Art. 21, point b cl. 9a Art. 32 | 2028-01-01 |
 | 238/2026 Art. 18 (adds 168/2024 Art. 53(4)) | Passenger-cabin camera penalties: point n cl. 5 Art. 20, points k, l cl. 7 Art. 26 | 2029-01-01 (and per the law on cabin cameras) |
+| 36/2024 Art. 88(2) | Cl. 3 Art. 10 (children in cars) | 2026-01-01 |
 | 35/2024 Art. 85(2) | Points a, b cl. 2 Art. 42; Art. 43; Art. 50; cl. 1 Art. 84 | 2024-10-01 |
 | 118/2025 Art. 11(2) | Point a cl. 20 Art. 7 (amends 36/2024) | 2026-01-01 |
 
@@ -56,6 +57,9 @@ these per provision version, not per document):
 Not corpus documents: Decrees 336/2025/NĐ-CP (road activity penalties; it
 does not amend Decree 168/2024, verified in its text) and 81/2026/NĐ-CP (rail
 penalties) are recorded only as events ending Decree 100/2019's validity.
+Decree 336/2025 is in the manifest with `role: amendments-only`: only its
+Art. 25 repeals in 100/2019 are parsed; its own provisions are never answer
+content.
 Consolidated texts (VBHN 49/2026, 55/2026, 171/2026) are used only to
 cross-check consolidation output, never as corpus input. Amendments to
 15/2012 other than 67/2020 are out of v1 scope.
