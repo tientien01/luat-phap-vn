@@ -4,11 +4,14 @@ A provision is an Article, Clause or Point; its id follows SPEC §6:
 `<document id>#D<article>[.K<clause>[.<point>]]`, e.g. `100/2019/NĐ-CP#D6.K5.a`.
 """
 
+import json
 import re
-from dataclasses import dataclass
+import sys
+from dataclasses import asdict, dataclass
 from datetime import date
+from pathlib import Path
 
-from luatgt.ingest.parse import Article
+from luatgt.ingest.parse import POINT_ORDER, Article
 
 # (article, clause, point); None = the whole unit above it
 Target = tuple[str, str | None, str | None]
@@ -305,3 +308,285 @@ def effective_dates(
         if start is None and (m2 := _IN_FORCE.search(_STAGED.sub("", t))):
             start = _date(m2)
     return start, staged, unparsed
+
+
+# --- versions (SPEC §4.2, §4.3) ---
+
+
+@dataclass
+class Version:
+    provision_id: str
+    heading: str
+    content: str
+    valid_from: date
+    valid_to: date | None  # exclusive; None = still valid
+    amended_by: str | None  # amending provision id that created this version
+
+
+@dataclass(frozen=True)
+class Event:
+    """Commands of one amending document that take effect on one date."""
+
+    when: date
+    commands: tuple[Command, ...]
+
+
+@dataclass
+class Consolidation:
+    provisions: dict[str, Provision]
+    versions: list[Version]
+    problems: list[Unparsed]  # §5.4 Consolidation check failures
+
+
+def _target_id(doc_id: str, t: Target) -> str:
+    return provision_id(doc_id, *t)
+
+
+def _within(pid: str, ancestor: str) -> bool:
+    return pid == ancestor or pid.startswith(ancestor + ".")
+
+
+def _staged_start(pid: str, staged: dict[str, date], default: date) -> date:
+    """Latest staged date set on the provision or one of its ancestors."""
+    hits = [d for sid, d in staged.items() if pid == sid or pid.startswith(sid + ".")]
+    return max(hits, default=default)
+
+
+def consolidate(
+    base: list[Provision],
+    start: date,
+    end: date | None,
+    events: list[Event],
+    staged: list[tuple[Target, date]] = (),  # type: ignore[assignment]
+) -> Consolidation:
+    """Versions of every provision of one document: the original text from
+    `start` (or its staged date), then each event's commands in date order,
+    all closed at `end` (the document's own end of validity)."""
+    doc_id = base[0].document_id
+    provs = {p.id: p for p in base}
+    staged_ids = {_target_id(doc_id, t): d for t, d in staged}
+    versions: list[Version] = []
+    open_: dict[str, Version] = {}
+    problems: list[Unparsed] = []
+
+    def add(pid: str, heading: str, content: str, when: date, by: str | None) -> None:
+        v = Version(pid, heading, content, when, None, by)
+        versions.append(v)
+        open_[pid] = v
+
+    def close(pid: str, when: date, subtree: bool = True) -> None:
+        for k in [
+            k for k in open_ if k == pid or (subtree and k.startswith(pid + "."))
+        ]:
+            open_.pop(k).valid_to = when
+
+    def register(u: Unit) -> None:
+        if u.id not in provs:
+            parent = (
+                provision_id(doc_id, u.article, u.clause)
+                if u.point
+                else provision_id(doc_id, u.article)
+                if u.clause
+                else None
+            )
+            provs[u.id] = Provision(
+                u.id, doc_id, u.article, u.clause, u.point, parent, u.heading, u.text
+            )
+
+    for p in base:
+        add(p.id, p.heading, p.text, _staged_start(p.id, staged_ids, start), None)
+
+    for ev in sorted(events, key=lambda e: e.when):
+        for cmd in ev.commands:
+            tids = [_target_id(doc_id, t) for t in cmd.targets]
+            if cmd.op != "insert" and (missing := [t for t in tids if t not in open_]):
+                # each missing target is a problem; the others still apply
+                problems.append(
+                    Unparsed(cmd.source, cmd.block, f"target not in force: {missing}")
+                )
+                tids = [t for t in tids if t in open_]
+                if not tids:
+                    continue
+            a, c, _ = cmd.targets[0]
+            if cmd.op == "repeal":
+                for t in tids:
+                    close(t, ev.when)
+            elif cmd.op == "insert":
+                units = block_units(doc_id, cmd.block, a, c)
+                if clash := [u.id for u in units if u.id in open_]:
+                    problems.append(
+                        Unparsed(
+                            cmd.source, cmd.block, f"inserted unit exists: {clash}"
+                        )
+                    )
+                    continue
+                for u in units:
+                    register(u)
+                    add(u.id, u.heading, u.text, ev.when, cmd.source)
+            elif cmd.part:  # intro or title: replace the unit's own text only
+                [t] = tids
+                old = open_[t]
+                first = block_units(doc_id, cmd.block, a, c)[0]
+                close(t, ev.when, subtree=False)
+                if cmd.part == "title" and c is None:
+                    title = first.heading or first.text
+                    add(t, title, old.content, ev.when, cmd.source)
+                else:
+                    add(t, old.heading, first.text, ev.when, cmd.source)
+            else:
+                units = block_units(doc_id, cmd.block, a, c)
+                # The quoted text must restate exactly the targeted units; a
+                # mismatch (e.g. "Sửa đổi l khoản 5" missing "điểm" in 123/2021)
+                # would otherwise replace a whole clause.
+                ids = {u.id for u in units}
+                outside = [
+                    u.id for u in units if not any(_within(u.id, t) for t in tids)
+                ]
+                if not set(tids) <= ids or outside:
+                    problems.append(
+                        Unparsed(
+                            cmd.source,
+                            cmd.block,
+                            f"quoted text does not match targets {tids}: {sorted(ids)}",
+                        )
+                    )
+                    continue
+                for t in tids:
+                    close(t, ev.when)
+                for u in units:
+                    register(u)
+                    add(u.id, u.heading, u.text, ev.when, cmd.source)
+    for pid in list(open_):
+        if end is not None:
+            close(pid, end, subtree=False)
+    return Consolidation(provs, versions, problems)
+
+
+def as_of(cons: Consolidation, pid: str, when: date) -> Version | None:
+    """The version valid on `when` (SPEC §4.2): valid_from ≤ when < valid_to."""
+    hits = [
+        v
+        for v in cons.versions
+        if v.provision_id == pid
+        and v.valid_from <= when
+        and (v.valid_to is None or when < v.valid_to)
+    ]
+    assert len(hits) <= 1, f"{pid}: {len(hits)} versions valid on {when}"
+    return hits[0] if hits else None
+
+
+def run(
+    parsed: dict[str, list[Article]], ends: dict[str, date | None]
+) -> tuple[dict[str, Consolidation], list[Unparsed]]:
+    """Consolidate every document in `parsed` with the amendments found in all
+    of them. Returns per-document results and the commands that could not be
+    parsed (phrase-level edits, unknown forms, unparsed staged dates)."""
+    starts: dict[str, date] = {}
+    staged: dict[str, list[tuple[Target, date]]] = {}
+    unparsed: list[Unparsed] = []
+    for doc_id, arts in parsed.items():
+        eff = effective_article(arts)
+        start, st, odd = effective_dates(eff) if eff else (None, [], [])
+        if start is None:
+            unparsed.append(Unparsed(doc_id, "", "no effective date found"))
+            continue
+        starts[doc_id], staged[doc_id] = start, st
+        unparsed += [Unparsed(doc_id, s, "staged date not a fixed day") for s in odd]
+    events: dict[str, list[Event]] = {}
+    for doc_id, arts in parsed.items():
+        if doc_id not in starts:
+            continue
+        own = {_target_id(doc_id, t): d for t, d in staged[doc_id]}
+        for a in arts:
+            target = amended_document(a)
+            if target not in parsed:
+                continue  # amends a document outside the corpus
+            cmds, bad = amendment_commands(doc_id, a)
+            unparsed += bad
+            by_date: dict[date, list[Command]] = {}
+            for c in cmds:
+                by_date.setdefault(
+                    _staged_start(c.source, own, starts[doc_id]), []
+                ).append(c)
+            events.setdefault(target, []).extend(
+                Event(d, tuple(cs)) for d, cs in by_date.items()
+            )
+    out = {
+        doc_id: consolidate(
+            flatten(doc_id, arts),
+            starts[doc_id],
+            ends.get(doc_id),
+            events.get(doc_id, []),
+            staged[doc_id],
+        )
+        for doc_id, arts in parsed.items()
+        if doc_id in starts
+    }
+    return out, unparsed
+
+
+OUT = Path("data/processed/consolidated")
+
+
+def main() -> int:
+    from luatgt.ingest.fetch import load_manifest, utf8_stdio
+    from luatgt.ingest.parse import parse
+    from luatgt.ingest.text import document_lines
+
+    utf8_stdio()
+    docs = load_manifest()
+    parsed = {d.id: parse(document_lines(d)) for d in docs}
+    results, unparsed = run(parsed, {d.id: d.effective_to for d in docs})
+    OUT.mkdir(parents=True, exist_ok=True)
+    for doc_id, cons in results.items():
+        path = OUT / (re.sub(r"\W+", "-", doc_id).strip("-") + ".json")
+        payload = {
+            "document_id": doc_id,
+            "provisions": [asdict(p) for p in cons.provisions.values()],
+            "versions": [asdict(v) for v in cons.versions],
+            "problems": [asdict(p) for p in cons.problems],
+        }
+        path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=1, default=str),
+            encoding="utf-8",
+        )
+        amended = sum(v.amended_by is not None for v in cons.versions)
+        print(
+            f"{doc_id}: {len(cons.provisions)} provisions, {len(cons.versions)} "
+            f"versions ({amended} from amendments), {len(cons.problems)} problems"
+        )
+    print(f"unparsed commands/dates: {len(unparsed)}")
+    return 0
+
+
+def _order(p: Provision) -> tuple[tuple[int, str], tuple[int, str], int]:
+    """Legal reading order: 4 < 4a < 5; points a < b < ... < đ < e."""
+
+    def num(label: str | None) -> tuple[int, str]:
+        if label is None:
+            return (-1, "")
+        m = re.match(r"(\d+)(.*)", label)
+        return (int(m[1]), m[2]) if m else (10**6, label)
+
+    pt = -1 if p.point is None else POINT_ORDER.find(p.point)
+    return num(p.article), num(p.clause), pt
+
+
+def article_text(cons: Consolidation, article_id: str, when: date) -> str | None:
+    """Consolidated text of one Article on `when`, or None if not in force."""
+    head = as_of(cons, article_id, when)
+    if head is None:
+        return None
+    lines = [f"Điều {cons.provisions[article_id].article}. {head.heading}".strip()]
+    if head.content:
+        lines.append(head.content)
+    subtree = [p for k, p in cons.provisions.items() if k.startswith(article_id + ".")]
+    for p in sorted(subtree, key=_order):
+        if v := as_of(cons, p.id, when):
+            label = f"{p.point})" if p.point else f"{p.clause}."
+            lines.append(f"{label} {v.content}")
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

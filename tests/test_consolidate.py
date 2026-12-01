@@ -1,5 +1,6 @@
 """Consolidation tests on real Decree 100/2019, 123/2021, 168/2024 excerpts."""
 
+import itertools
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -8,9 +9,15 @@ import pytest
 
 from luatgt.ingest.consolidate import (
     Command,
+    Consolidation,
+    Event,
+    Version,
     amended_document,
     amendment_commands,
+    article_text,
+    as_of,
     block_units,
+    consolidate,
     effective_article,
     effective_dates,
     flatten,
@@ -155,3 +162,69 @@ def test_effective_dates_law_phrasings() -> None:
         ("84", "1", None),
     ]
     assert {d for _, d in staged} == {date(2024, 10, 1)}
+
+
+def _decree_100_article_6() -> Consolidation:
+    base = flatten(D100, parse([_lines("100-2019-ND-CP/article6.txt")]))
+    [a123] = parse([_lines("123-2021-ND-CP/article2.txt")])
+    a168 = parse([_lines("168-2024-ND-CP/articles52-55.txt")])[0]
+    c123, _ = amendment_commands("123/2021/NĐ-CP", a123)
+    c168, _ = amendment_commands("168/2024/NĐ-CP", a168)
+    events = [
+        Event(date(2022, 1, 1), tuple(c123)),
+        Event(date(2025, 1, 1), tuple(c168)),
+    ]
+    return consolidate(base, date(2020, 1, 1), date(2026, 5, 15), events)
+
+
+# Roadmap §13 M2 done-when: one Article retrievable at 3 different dates.
+def test_article_6_of_decree_100_at_three_dates() -> None:
+    cons = _decree_100_article_6()
+    art = f"{D100}#D6"
+    original = article_text(cons, art, date(2021, 6, 1))
+    amended = article_text(cons, art, date(2023, 6, 1))
+    assert original and amended and original != amended
+    # 123/2021 rewrote clause 5 into a list of points and added points n, o to clause 3
+    assert "\na) Đi ngược chiều" not in original.split("\n5. ")[1].split("\n6. ")[0]
+    assert "\na) Đi ngược chiều của đường một chiều" in amended
+    k3 = amended.split("\n3. ")[1].split("\n4. ")[0]
+    assert k3.index("\nm) ") < k3.index("\nn) ") < k3.index("\no) ")
+    # 123/2021 repealed points i, k of clause 2
+    assert as_of(cons, f"{D100}#D6.K2.i", date(2021, 6, 1)) is not None
+    assert as_of(cons, f"{D100}#D6.K2.i", date(2023, 6, 1)) is None
+    # 168/2024 Art. 52 repealed Article 6 from 2025-01-01
+    assert article_text(cons, art, date(2025, 6, 1)) is None
+    assert as_of(cons, f"{D100}#D6.K5.a", date(2024, 12, 31)) is not None
+
+
+def test_versions_never_overlap() -> None:
+    cons = _decree_100_article_6()
+    by_pid: dict[str, list[Version]] = {}
+    for v in cons.versions:
+        by_pid.setdefault(v.provision_id, []).append(v)
+    for vs in by_pid.values():
+        vs.sort(key=lambda v: v.valid_from)
+        for a, b in itertools.pairwise(vs):
+            assert a.valid_to is not None and a.valid_to <= b.valid_from
+        assert all(v.valid_to is None or v.valid_from < v.valid_to for v in vs)
+
+
+def test_staged_start_applies_to_subtree() -> None:
+    base = flatten(D100, parse([_lines("100-2019-ND-CP/article6.txt")]))
+    cons = consolidate(
+        base, date(2020, 1, 1), None, [], staged=[(("6", "3", None), date(2021, 1, 1))]
+    )
+    assert as_of(cons, f"{D100}#D6.K3.a", date(2020, 6, 1)) is None
+    assert as_of(cons, f"{D100}#D6.K3.a", date(2021, 6, 1)) is not None
+    assert as_of(cons, f"{D100}#D6.K2.a", date(2020, 6, 1)) is not None
+
+
+def test_quoted_text_must_match_targets() -> None:
+    # 123/2021 Art. 2 cl. 26 point k reads "Sửa đổi l khoản 5 Điều 74" ("điểm"
+    # missing): the target parses as the whole clause 5 but the quote is point l.
+    base = flatten(D100, parse([_lines("100-2019-ND-CP/article6.txt")]))
+    typo = Command("amend", (("6", "5", None),), "", "l) Văn bản mới;", "x#D2.K26.k")
+    cons = consolidate(base, date(2020, 1, 1), None, [Event(date(2022, 1, 1), (typo,))])
+    [problem] = cons.problems
+    assert problem.reason.startswith("quoted text does not match")
+    assert as_of(cons, f"{D100}#D6.K5", date(2023, 1, 1)) is not None  # untouched

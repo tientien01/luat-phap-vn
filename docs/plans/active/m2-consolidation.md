@@ -114,9 +114,16 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 
 ## Progress
 
-- [ ] 1. Provision ids and flat export.
-- [ ] 2. Amendment command parser (123/2021).
-- [ ] 3. Version builder + 3-date proof.
+- [x] 1. Provision ids and flat export (`57d4a29`).
+- [x] 2. Amendment command parser (123/2021) and effective dates (`92aa057`).
+      123/2021 Art. 2 → 100/2019: 80 amend, 16 insert, 10 repeal, 26
+      phrase-level edits to manual review. 168/2024 Art. 52 → 100/2019: 13
+      amend, 1 insert, 15 repeal, 4 phrase-level. Effective dates of all 11
+      documents match §3.1, plus one row §3.1 lacks (see Needs your input).
+- [x] 3. Version builder + 3-date proof (Decree 100/2019 Art. 6 at
+      2021-06-01, 2023-06-01, 2025-06-01). Full corpus: 100/2019 has 1963
+      provisions, 2256 versions (374 from amendments), 1 problem (the
+      123/2021 typo below). 336/2025 waits for its file.
 - [ ] 4. Internal references.
 - [ ] 5. `validate.py`, manual review YAML, coverage report.
 - [ ] 6. VBHN cross-check of the proof Article.
@@ -142,9 +149,39 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 - 2026-12-01: Spot check: the agent pre-checks the 50 samples against VBHN;
   the user reviews mismatches plus 10 random samples (user chose b).
 
+- 2026-12-01: 336/2025 is added to the manifest as an amendments-only
+  source; only its Art. 25 (repeals in 100/2019) is used, its own
+  provisions stay out of the answer corpus (user chose a).
+- 2026-12-01 (auto): parser joins lines inside a quotation with a newline
+  (not a space) so quoted amendment text re-parses into clauses and points;
+  M1 corpus counts unchanged.
+- 2026-12-01 (auto): phrase-level edits ("Thay/Bỏ/Bổ sung cụm từ") are not
+  applied in v1; each goes to manual review and counts as not applied.
+- 2026-12-01 (auto): whole-document end dates set by non-corpus documents
+  live in the manifest as `effective_to` (46/2016, 100/2019, 23/2008), not
+  in a separate `data/validity.yaml`; one place for document metadata.
+- 2026-12-01 (auto): an amend whose quoted text does not restate exactly
+  its targets is not applied and goes to manual review. Found because
+  123/2021 Art. 2 cl. 26(k) reads "Sửa đổi l khoản 5 Điều 74" (missing
+  "điểm"), which otherwise replaced all of clause 5 with one point.
+- 2026-12-01 (auto): a command with some missing targets still applies to
+  the others; each missing target is a reported problem.
+- 2026-12-01 (auto): the date of a command is its amending document's
+  start, or a staged date set on the command's own provision.
+
 ## Needs your input
 
-None.
+- [ ] 2026-12-01 — Download the official Decree 336/2025/NĐ-CP file into
+  `data/raw/` and tell me the path and the page URL you used (§3.2: manual
+  download from vanban.chinhphu.vn or congbao.chinhphu.vn). I then add the
+  manifest entry (amendments-only) and its Art. 25 repeals. Blocks: the
+  2026-03-01 repeals in 100/2019 only; nothing else.
+- [ ] 2026-12-01 — SPEC §3.1 staged-dates table misses a row: Law
+  36/2024 Art. 88(2) makes cl. 3 Art. 10 (child seats in cars) effective
+  2026-01-01, not 2025-01-01 (read from the official text). Options: (a)
+  add the row to §3.1 and the SPEC changelog; (b) leave SPEC as is. Recommend
+  (a): §3.1 says it lists the staged dates; code already follows the text.
+  Blocks: nothing.
 
 ## Validation
 

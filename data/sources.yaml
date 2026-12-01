@@ -2,6 +2,7 @@
 # (gitignored); `uv run python -m luatgt.ingest.fetch` checks they match.
 # verified_validity_from: where the effective dates were verified (null = not yet).
 # articles: Article count verified independently of the parser (see M1 plan).
+# effective_to: end of the whole document when a non-corpus document sets it.
 
 - id: "46/2016/NĐ-CP"
   source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-46-2016-nd-cp-19747.htm"
@@ -13,6 +14,7 @@
       sha256: "07af224ee26f178c558321a869afff1590f2210a8bed09401a16837353e56af9"
   downloaded_at: 2026-11-30
   verified_validity_from: "vbpl.vn (lược đồ)"
+  effective_to: 2020-01-01  # replaced by 100/2019; SPEC §3.1
 
 - id: "100/2019/NĐ-CP"
   source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-100-2019-nd-cp-30341.htm"
@@ -24,6 +26,7 @@
       sha256: "a9bc37bf65de9eceadab6d186df9f14f2d77b38c9e8035bd746eff7632565d4d"
   downloaded_at: 2026-11-30
   verified_validity_from: "vbpl.vn (lược đồ)"
+  effective_to: 2026-05-15  # fully repealed by 81/2026 (not in corpus); SPEC §3.1
 
 - id: "123/2021/NĐ-CP"
   source_url: "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-123-2021-nd-cp-36413.htm"
@@ -64,6 +67,7 @@
       sha256: "df9ea9c0300e99d10b6c08d183c49a289f39be091d4a7ffd2ad6c0530e035921"
   downloaded_at: 2026-11-30
   verified_validity_from: "vbpl.vn (lược đồ)"
+  effective_to: 2025-01-01  # replaced by 35/2024 and 36/2024; SPEC §3.1
 
 - id: "36/2024/QH15"
   source_url: "https://congbao.chinhphu.vn/van-ban/luat-so-36-2024-qh15-42555.htm"

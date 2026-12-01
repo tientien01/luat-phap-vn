@@ -42,6 +42,9 @@ class Document:
     downloaded_at: date
     verified_validity_from: str | None
     articles: int | None = None  # verified Article count, checked by the parser
+    # exclusive end of the whole document, when set by a document outside the
+    # corpus (e.g. 100/2019 fully repealed by 81/2026); SPEC §3.1
+    effective_to: date | None = None
 
 
 def load_manifest(path: Path = MANIFEST) -> list[Document]:
@@ -65,6 +68,7 @@ def load_manifest(path: Path = MANIFEST) -> list[Document]:
                 downloaded_at=entry["downloaded_at"],
                 verified_validity_from=entry["verified_validity_from"],
                 articles=entry.get("articles"),
+                effective_to=entry.get("effective_to"),
             )
         except (KeyError, TypeError) as e:
             raise ManifestError(f"{where}: missing or malformed field {e}") from e
@@ -74,6 +78,8 @@ def load_manifest(path: Path = MANIFEST) -> list[Document]:
             raise ManifestError(f"{where}: articles must be a positive integer")
         if not isinstance(doc.downloaded_at, date):
             raise ManifestError(f"{where}: downloaded_at must be a YYYY-MM-DD date")
+        if doc.effective_to is not None and not isinstance(doc.effective_to, date):
+            raise ManifestError(f"{where}: effective_to must be a YYYY-MM-DD date")
         for f in doc.files:
             if not _SHA256.fullmatch(f.sha256):
                 raise ManifestError(
