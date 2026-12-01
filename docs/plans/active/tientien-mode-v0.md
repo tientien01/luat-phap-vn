@@ -51,9 +51,9 @@ text only, no wording changes, so behavior drift can be diffed.
 - [x] 1. Commit design doc and this plan.
 - [x] 2. Move generic rules from `SKILL.md` into `core/principles.md` and
   `core/autonomy.md` (move only).
-- [ ] 3. Move LuatGT specifics into `.tientien/profile.yaml`; core has no
+- [x] 3. Move LuatGT specifics into `.tientien/profile.yaml`; core has no
   `SPEC.md` / `uv` / `luatgt` names.
-- [ ] 4. Capability routing: capability → preferred brick → fallback
+- [x] 4. Capability routing: capability → preferred brick → fallback
   playbook; `SKILL.md` <= 100 lines.
 - [ ] 5. State files `.tientien/state/{decisions,inbox,friction}.md`; plan
   stays in `docs/plans/active/`.
@@ -71,6 +71,11 @@ text only, no wording changes, so behavior drift can be diffed.
   its own repo at the end of v0 (user agreed).
 - 2026-12-01: branch `feat/tientien-mode-v0` from `main`; `chore/m2-cleanup`
   (plan move) gets its own PR first (user agreed).
+- 2026-12-01 (auto): steps 3 and 4 share one commit — both rewrite the same
+  routing table; splitting would mean writing it twice.
+- 2026-12-01 (auto): portability check covers `core/`, `SKILL.md` and
+  `worker.md` only; playbooks and references keep project names until they
+  move (v1+), since they are loaded only on their route.
 
 ## Needs your input
 

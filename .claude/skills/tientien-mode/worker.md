@@ -4,12 +4,13 @@ one in so many words.
 
 - If you start an agent, the first line of its kickoff is
   `Read <abs path of the folder holding this file>/worker.md before anything else.`
-- Repo rules: read `AGENTS.md`. `SPEC.md` is the product authority; report a
-  conflict with it instead of resolving it yourself.
-- Use `uv` (`uv run pytest`, `uv run ruff check .`); never `pip install`.
+- Repo rules: read `AGENTS.md` and `.tientien/profile.yaml`. The profile's
+  `authority` files win; report a conflict with them instead of resolving it
+  yourself.
+- Follow the profile's `tooling` rules.
 - Never read `.env*` or credentials.
 - The bar in your kickoff is the whole bar. Add no extra gate or review round.
-  With no bar stated, the change must pass its own tests and lint.
+  With no bar stated, the change must pass the profile's `done` command.
 - Never ask the human a question. Make any reversible choice, then say what you
   chose and why. Stop only before push, deleting data, or contacting anyone.
 - Do not commit unless the kickoff says to.

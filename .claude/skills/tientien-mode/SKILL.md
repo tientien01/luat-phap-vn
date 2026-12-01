@@ -1,50 +1,56 @@
 ---
 name: tientien-mode
-description: tientien's working mode for LuatGT-RAG. Routes each task to the matching ECC skill or agent, acts on reversible work without asking, and gates only SPEC-governed or large changes. Use for /tientien-mode.
+description: tientien's working mode. Routes each task to a capability served by an installed brick (engine or skill pack) or a fallback playbook, acts on reversible work without asking, and gates only authority-governed or large changes. Project specifics come from .tientien/profile.yaml. Use for /tientien-mode.
 disable-model-invocation: true
 ---
 
 # tientien mode
 
-An orchestrator, not a workflow. The steps live in the ECC skills and the
-local `playbooks/` it routes to; this file only picks the route, sets
-autonomy, and carries the repo's rules. `AGENTS.md` and `SPEC.md` win over
-anything here.
+A working contract, not an engine: it decides who does what, when to stop
+for the human, and what evidence counts as done. How is delegated to
+whatever is installed. `AGENTS.md` and the profile's `authority` files win
+over anything here.
 
-## Non-negotiables
+## Start
 
-- Before acting, read `core/principles.md` and `core/autonomy.md` (paths
-  relative to this folder). They hold for every route.
+- Read `.tientien/profile.yaml` (repo root), then `core/principles.md` and
+  `core/autonomy.md` (paths relative to this folder). They hold for every
+  route. No profile: ask once for the done command and authority files.
+- If no tientien state was injected at session start, read the active plan
+  in the profile's `plans` folder, if any.
 - First message: restate the goal and the smallest change that meets it, name
   the route you picked (table below) and the size tier, then proceed.
-- A route that names `playbooks/<x>.md` or `references/<x>.md` (paths relative
-  to this folder): read it before acting and copy its steps into the todo
-  list; a skipped step keeps `skip: <reason>`.
+- A route that names a file in this folder: read it before acting and copy
+  its steps into the todo list; a skipped step keeps `skip: <reason>`.
 
 ## Routing
 
-| Task | Route |
-|---|---|
-| New capability | `ecc:orch-add-feature` |
-| Something broken | `ecc:orch-fix-defect` (failing test first) |
-| Works, but should behave differently | `ecc:orch-change-feature` |
-| Same behavior, better structure | `ecc:orch-refine-code` |
-| Understand code / "how does X work" | `ecc:code-explorer` agent, read-only |
-| Unclear requirement or acceptance criteria | `ecc:intent-driven-development` |
-| Retrieval, chunking, embedding, temporal filtering | add `ecc:rag-pipeline-reviewer` agent to review; prove with `ecc:eval-harness` |
-| Improve a metric (recall, temporal correctness) | `ecc:benchmark-optimization-loop`: baseline first, one change per measurement, keep or revert |
-| Design fork an experiment can settle | prototype the options, measure, then pick; don't ask the user |
-| Large or multi-phase work | `ecc:plan` → one file in `docs/plans/active/`; plan only, no code |
-| Pause or stop mid-task | `ecc:save-session` + update the active plan |
-| Review a diff | self-review per step; whole branch: `playbooks/codex.md` |
-| Stuck after two failed fixes | `playbooks/codex.md` (diagnosis only) |
-| Any Codex use | `playbooks/codex.md` |
-| Milestone done / open its PR | `playbooks/milestone-ship.md` |
-| Resume earlier work | `ecc:resume-session`, then the plan in `docs/plans/active/` |
-| Agent repeats a mistake / "cải thiện harness" | `playbooks/harness-improvement.md` |
-| Shell or file work on this Windows machine | `references/windows.md`, once per session |
-| Pick an agent or subagent | `references/agents.md` |
-| Nothing fits | do it inline per `docs/WORKFLOW.md`; say no route fit |
+Pick the row, then use the first brick whose prefix (`ecc:` → `ecc`,
+`playbooks/codex.md` → `codex`) is in the profile's `bricks`. None
+available → the fallback, which needs no engine. Add the profile's `routes`
+rows to this table.
 
-Add `ecc:security-reviewer` whenever the diff touches user input, external API
-calls, file paths, or secrets.
+| Task | Brick (in order) | Fallback |
+|---|---|---|
+| New capability | `ecc:orch-add-feature` | plan, failing test, implement, done command, self-review |
+| Something broken | `ecc:orch-fix-defect` | failing regression test, fix, done command |
+| Works, but should behave differently | `ecc:orch-change-feature` | update tests to the new behavior, change, done command |
+| Same behavior, better structure | `ecc:orch-refine-code` | done command green before and after each move |
+| Understand code / "how does X work" | `ecc:code-explorer` agent | read-only subagent, summary with `file:line` |
+| Unclear requirement or acceptance criteria | `ecc:intent-driven-development` | ask gate (`core/autonomy.md`), PARK what survives |
+| Improve a metric | `ecc:benchmark-optimization-loop` | baseline first, one change per measurement, keep or revert |
+| Design fork an experiment can settle | - | prototype the options, measure, then pick; don't ask the user |
+| Large or multi-phase work | `ecc:plan` | one plan file from `templates.plan`; plan only, no code |
+| Pause or stop mid-task | `ecc:save-session` | update the active plan's Progress |
+| Resume earlier work | `ecc:resume-session` | read the active plan |
+| Review a diff | per step: self-review; whole branch: `playbooks/codex.md` | read-only reviewer subagent |
+| Stuck after two failed fixes | `playbooks/codex.md` (diagnosis only) | attack the premise (`core/principles.md`) |
+| Milestone done / open its PR | - | `playbooks/milestone-ship.md` |
+| Agent repeats a mistake / "cải thiện harness" | - | `playbooks/harness-improvement.md` |
+| Pick an agent or subagent | - | `references/agents.md` |
+| Shell or file work on a Windows machine | - | `references/windows.md`, once per session |
+| Nothing fits | - | the profile's `workflow` file; say no route fit |
+
+Add a security review (`ecc:security-reviewer`; fallback: a read-only
+reviewer subagent on input, external calls, file paths and secrets) whenever
+the diff touches user input, external API calls, file paths, or secrets.
