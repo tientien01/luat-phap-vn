@@ -37,14 +37,15 @@ rows to this table.
 | Works, but should behave differently | `ecc:orch-change-feature` | update tests to the new behavior, change, done command |
 | Same behavior, better structure | `ecc:orch-refine-code` | done command green before and after each move |
 | Understand code / "how does X work" | `ecc:code-explorer` agent | read-only subagent, summary with `file:line` |
+| Explain for the human / before shipping a large diff | - | `skills/explain/SKILL.md` |
 | Unclear requirement or acceptance criteria | `ecc:intent-driven-development` | ask gate (`core/autonomy.md`), PARK what survives |
-| Improve a metric | `ecc:benchmark-optimization-loop` | baseline first, one change per measurement, keep or revert |
+| Improve a metric | `ecc:benchmark-optimization-loop` | `skills/measure/SKILL.md` |
 | Design fork an experiment can settle | - | prototype the options, measure, then pick; don't ask the user |
 | Large or multi-phase work | `ecc:plan` | one plan file from `templates.plan`; plan only, no code |
 | Pause or stop mid-task | `ecc:save-session` | update the active plan's Progress |
 | Resume earlier work | `ecc:resume-session` | read the active plan |
 | Review a diff | per step: self-review; whole branch: `playbooks/codex.md` | read-only reviewer subagent |
-| Stuck after two failed fixes | `playbooks/codex.md` (diagnosis only) | attack the premise (`core/principles.md`) |
+| Stuck after two failed fixes | - | `skills/root-cause/SKILL.md`; its second opinion is `playbooks/codex.md` (diagnosis only) when `codex` is a brick |
 | Milestone done / open its PR | - | `playbooks/milestone-ship.md` |
 | Agent repeats a mistake / "cải thiện harness" | - | `playbooks/harness-improvement.md` |
 | Pick an agent or subagent | - | `references/agents.md` |

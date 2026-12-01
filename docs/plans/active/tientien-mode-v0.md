@@ -57,7 +57,7 @@ text only, no wording changes, so behavior drift can be diffed.
   playbook; `SKILL.md` <= 100 lines.
 - [x] 5. State files `.tientien/state/{decisions,inbox,friction}.md`; plan
   stays in `docs/plans/active/`.
-- [ ] 6. Skills `explain`, `root-cause`, `measure` from existing rules.
+- [x] 6. Skills `explain`, `root-cause`, `measure` from existing rules.
 - [ ] 7. Hooks: `context_budget.py` → `hooks/scripts/` + Claude shim;
   session-start state loader with `AGENTS.md` fallback.
 - [ ] 8. Minimal `tt-doctor` script (router length, referenced paths exist,
@@ -79,6 +79,10 @@ text only, no wording changes, so behavior drift can be diffed.
 - 2026-12-01 (auto): step 5 creates only `.tientien/state/friction.md`;
   decisions and parked questions stay in the plan's sections (one home each,
   no duplicate log).
+- 2026-12-01 (auto): skills live in `skills/<name>/SKILL.md` inside the
+  tientien-mode folder and are reached through router rows, not runtime
+  discovery; root-cause now runs before Codex (Codex is its step-5 second
+  opinion), since the premise check is cheaper.
 
 ## Needs your input
 
