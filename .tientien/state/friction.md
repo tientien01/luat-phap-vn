@@ -9,3 +9,4 @@ should have passed the ask gate, no route fit, a token or time overrun.
 Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule or playbook`
 
 - 2026-12-01 | gate friction | gateguard denied the first Write of each new or untouched file (8 denials while building v0), each costing a resend | `references/windows.md` gateguard note; hook config
+- 2026-12-02 | gate friction | v0 build total: 19 gateguard denials across steps 1-8, roughly one per first-touched file; facts stated before a call never counted | gateguard config (candidate for `tt-improve`; autonomy change, needs the user)
