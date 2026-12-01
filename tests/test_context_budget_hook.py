@@ -5,7 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-HOOK = Path(__file__).resolve().parents[1] / ".claude" / "hooks" / "context_budget.py"
+HOOKS = Path(__file__).resolve().parents[1] / ".claude/skills/tientien-mode/hooks"
+HOOK = HOOKS / "scripts" / "context_budget.py"
 
 
 def _run(event: dict[str, str]) -> str:

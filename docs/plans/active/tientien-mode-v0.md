@@ -58,7 +58,7 @@ text only, no wording changes, so behavior drift can be diffed.
 - [x] 5. State files `.tientien/state/{decisions,inbox,friction}.md`; plan
   stays in `docs/plans/active/`.
 - [x] 6. Skills `explain`, `root-cause`, `measure` from existing rules.
-- [ ] 7. Hooks: `context_budget.py` → `hooks/scripts/` + Claude shim;
+- [x] 7. Hooks: `context_budget.py` → `hooks/scripts/` + Claude shim;
   session-start state loader with `AGENTS.md` fallback.
 - [ ] 8. Minimal `tt-doctor` script (router length, referenced paths exist,
   profile valid) wired into `scripts/check.sh`; fails on a planted break.
@@ -83,6 +83,9 @@ text only, no wording changes, so behavior drift can be diffed.
   tientien-mode folder and are reached through router rows, not runtime
   discovery; root-cause now runs before Codex (Codex is its step-5 second
   opinion), since the premise check is cheaper.
+- 2026-12-01 (auto): no separate `hooks/claude-code.json` shim in v0;
+  `.claude/settings.json` is the Claude shim. The copyable shim comes with
+  the repo extraction, when a second project needs it.
 
 ## Needs your input
 
