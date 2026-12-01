@@ -50,7 +50,10 @@ Out of scope: plugin or MCP changes, auto-compact settings.
 - [x] 1. Hook + `tests/test_context_budget_hook.py`; pipe-tested on the M2
       transcript (warns at 233k) and below budget (silent).
 - [x] 2. Token-budget rule in `.claude/skills/tientien-mode/SKILL.md`.
-- [ ] 3. Fresh rerun: next milestone session, compare turns and median
+- [x] 3. Agent roles: `.claude/skills/tientien-mode/references/agents.md`
+      (Gate 1 approved), one Non-negotiable and one route in `SKILL.md`;
+      no `AGENTS.md` line (user choice).
+- [ ] 4. Fresh rerun: next milestone session, compare turns and median
       context with the baseline above.
 
 ## Decisions
@@ -58,6 +61,10 @@ Out of scope: plugin or MCP changes, auto-compact settings.
 - 2026-12-01: user approved Gate 1 and asked for a warning hook.
 - 2026-12-01 (auto): threshold 200k, about 5x a fresh session; raised to 400k by the user (200k too tight); warn on
   every stop past it (no snooze) — the user asked for a warning.
+
+- 2026-12-01: agent roles follow pstack patterns (context guard,
+  interrogate review, arena); "Claude writes, Codex reviews" stays
+  provisional until the M3 arena experiment.
 
 ## Needs your input
 

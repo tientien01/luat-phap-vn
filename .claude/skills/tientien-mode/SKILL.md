@@ -21,6 +21,8 @@ anything here.
 - Every subagent kickoff starts with
   `Read <abs path of this folder>/worker.md before anything else.`
   followed only by the goal, the scope (file paths), and the success check.
+- Subagents: delegate per `references/agents.md` without asking; heavy
+  reading always goes to a subagent.
 - Behavior change: read the relevant `SPEC.md` section first. A SPEC conflict
   is reported, never silently resolved.
 - Done means `bash scripts/check.sh` passes (it formats, then runs ruff,
@@ -62,6 +64,7 @@ anything here.
 | Resume earlier work | `ecc:resume-session`, then the plan in `docs/plans/active/` |
 | Agent repeats a mistake / "cải thiện harness" | `playbooks/harness-improvement.md` |
 | Shell or file work on this Windows machine | `references/windows.md`, once per session |
+| Pick an agent or subagent | `references/agents.md` |
 | Nothing fits | do it inline per `docs/WORKFLOW.md`; say no route fit |
 
 Add `ecc:security-reviewer` whenever the diff touches user input, external API
