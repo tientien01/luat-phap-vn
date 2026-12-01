@@ -55,7 +55,7 @@ text only, no wording changes, so behavior drift can be diffed.
   `SPEC.md` / `uv` / `luatgt` names.
 - [x] 4. Capability routing: capability → preferred brick → fallback
   playbook; `SKILL.md` <= 100 lines.
-- [ ] 5. State files `.tientien/state/{decisions,inbox,friction}.md`; plan
+- [x] 5. State files `.tientien/state/{decisions,inbox,friction}.md`; plan
   stays in `docs/plans/active/`.
 - [ ] 6. Skills `explain`, `root-cause`, `measure` from existing rules.
 - [ ] 7. Hooks: `context_budget.py` → `hooks/scripts/` + Claude shim;
@@ -76,6 +76,9 @@ text only, no wording changes, so behavior drift can be diffed.
 - 2026-12-01 (auto): portability check covers `core/`, `SKILL.md` and
   `worker.md` only; playbooks and references keep project names until they
   move (v1+), since they are loaded only on their route.
+- 2026-12-01 (auto): step 5 creates only `.tientien/state/friction.md`;
+  decisions and parked questions stay in the plan's sections (one home each,
+  no duplicate log).
 
 ## Needs your input
 
