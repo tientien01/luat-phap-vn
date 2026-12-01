@@ -6,7 +6,13 @@ from pathlib import Path
 from luatgt.ingest.consolidate import Consolidation, Version, doc_slug
 from luatgt.ingest.parse import Article, parse
 from luatgt.ingest.references import Reference
-from luatgt.ingest.validate import reference_cycles, temporal_problems, validate
+from luatgt.ingest.validate import (
+    cross_check,
+    reference_cycles,
+    temporal_problems,
+    validate,
+    vbhn_units,
+)
 
 FIX = Path(__file__).resolve().parent / "fixtures"
 D100, D123 = "100/2019/NĐ-CP", "123/2021/NĐ-CP"
@@ -70,14 +76,61 @@ def test_validate_report_and_review_on_fixtures() -> None:
     }
     report, review = validate(parsed, {}, {D100: date(2026, 5, 15)})
     e = report["documents"][D100]
-    assert e["amendment_commands"] == 132  # 106 parsed + 26 phrase-level
+    assert e["amendment_commands"] == 132  # 106 unit commands + 26 phrase sentences
     assert e["versions_from_amendments"] > 0 and e["temporal_problems"] == 0
     # commands aimed at Articles missing from the fixture are reported, not dropped
     checks = {i["check"] for i in review[D100]}
     assert {"consolidation", "structure"} <= checks
     reasons = [i["reason"] for i in review[D100] if i["check"] == "consolidation"]
-    assert sum(r.startswith("phrase-level") for r in reasons) == 26
+    # most targets are Articles missing from the fixture: reported, not dropped
+    assert (
+        sum(r.startswith(("phrase not found", "target not in force")) for r in reasons)
+        > 20
+    )
     assert any(r.startswith("target not in force") for r in reasons)
     sample = report["spot_check"]["records"]
     assert sample and all(r["ok"] is None for r in sample)
     assert report["spot_check"]["precision"] is None
+
+
+def test_vbhn_units_drop_headings_footnotes_and_repealed() -> None:
+    lines = [
+        "Điều 1. Phạm vi điều chỉnh",
+        "1. Nghị định này quy định[1] về xử phạt.",
+        "Mục 2. VI PHẠM QUY ĐỊNH VỀ KẾT CẤU HẠ TẦNG",
+        "Điều 4a. Hành vi đã kết thúc",
+        "5.[19] Phạt tiền từ 1.000.000 đồng:",
+        "a) Đi ngược chiều;",
+        "b)[20] (được bãi bỏ)",
+        "Điều 83. Bãi bỏ[44] (được bãi bỏ)",
+        "[1] Footnote text that must not leak into Article 83.",
+    ]
+    units = vbhn_units(lines)
+    assert units["D1.K1"] == "Nghị định này quy định về xử phạt"
+    assert units["D4a.K5"] == "Phạt tiền từ 1.000.000 đồng"
+    assert "D4a.K5.b" not in units and "D83" not in units
+    assert all("VI PHẠM" not in t and "Footnote" not in t for t in units.values())
+
+
+def test_cross_check_statuses() -> None:
+    from luatgt.ingest.consolidate import Provision
+
+    p = Provision(f"{D100}#D1.K1", D100, "1", "1", None, f"{D100}#D1", "", "")
+    q = Provision(f"{D100}#D1.K2", D100, "1", "2", None, f"{D100}#D1", "", "")
+    cons = Consolidation(
+        {p.id: p, q.id: q},
+        [
+            Version(
+                p.id, "", "Phạt tiền từ 300.000 đồng;", date(2020, 1, 1), None, None
+            ),
+            Version(q.id, "", "Văn bản khác hẳn", date(2020, 1, 1), None, None),
+        ],
+        [],
+    )
+    vbhn = {"D1.K1": "Phạt tiền từ 300.000 đồng", "D1.K2": "Một nội dung", "D1.K3": "x"}
+    got = cross_check(cons, vbhn, date(2023, 6, 1))
+    assert {k: v["status"] for k, v in got["items"].items()} == {
+        "D1.K1": "match",
+        "D1.K2": "differs",
+        "D1.K3": "only_vbhn",
+    }

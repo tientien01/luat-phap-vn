@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.9 · Updated: 2026-12-01
+> Status: Draft v0.10 · Updated: 2026-12-01
+> Changelog v0.10: an official VBHN missing from every official portal (03/VBHN-BGTVT for Decree 100/2019) may come from thuvienphapluat.vn, used locally as a cross-check oracle only, never committed (§3.2).
 > Changelog v0.9: staged-dates table adds Law 36/2024 Art. 88(2) (cl. 3 Art. 10 from 2026-01-01), found by the M2 effective-date parser; Decree 336/2025 joins the manifest as an amendments-only source for its Art. 25 repeals (§3.1).
 > Changelog v0.8: corpus validity verified; adds Law 118/2025 (amends 35/2024, 36/2024); provision-level staged effective dates and document relations tables; Decree 336/2025 confirmed not to amend 168/2024 (§3.1); official ministry portals allowed as a declared fallback source (§3.2).
 > Changelog v0.7: corpus adds Decree 238/2026 (amends 168/2024); Decree 100/2019 end-of-validity events (Decrees 336/2025, 81/2026); VBHN for cross-check only; manifest entries list one file per part (§3).

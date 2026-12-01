@@ -132,12 +132,19 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
       commands, 81.2% applied (30 of 31 failures are phrase-level edits),
       0 temporal problems, 99.7% references resolved, 1 reference cycle,
       53 manual review items. Spot-check sample: 50 records, seed 20261201.
-- [ ] 6. VBHN cross-check of the proof Article. Blocked: the three VBHN in
-      `data/raw/` consolidate Laws 35/2024, 36/2024 and 15/2012, not
-      Decree 100/2019 (see Needs your input).
-- [ ] 7. User spot check; record precision; ship. Sheet ready:
-      `data/reports/spot_check_2026-12-01.yaml` (50 records, each with its
-      source text; set `ok: true/false`).
+- [x] 6. VBHN cross-check (03/VBHN-BGTVT = 100/2019 + 123/2021, local
+      file per SPEC §3.2 exception) on 2023-06-01, all 1894 provisions:
+      before phrase edits 1814 match / 52 near / 28 differ / 1 only-VBHN;
+      after 1887 match (99.6%) / 6 near (case or typo differences between
+      the two official texts) / 1 differs (point l cl. 5 Art. 74: the
+      123/2021 typo command, kept in manual review). Report:
+      `data/reports/vbhn_check_100-2019-ND-CP_2026-12-01.json` (ids and
+      statuses only). 100/2019 amendments applied: 98.3% (170/173).
+- [ ] 7. User spot check; record precision; ship. Sheet:
+      `data/reports/spot_check_2026-12-01.yaml`. VBHN pre-check: 21
+      versions match, 0 mismatch, 29 not checkable (versions not valid on
+      2023-06-01, references). Records with `review: true` (29 + 10 random
+      matches = 39) need `ok: true/false` from the user.
 
 ## Decisions
 
@@ -165,8 +172,14 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 - 2026-12-01 (auto): parser joins lines inside a quotation with a newline
   (not a space) so quoted amendment text re-parses into clauses and points;
   M1 corpus counts unchanged.
-- 2026-12-01 (auto): phrase-level edits ("Thay/Bỏ/Bổ sung cụm từ") are not
-  applied in v1; each goes to manual review and counts as not applied.
+- 2026-12-01 (auto, superseded the same day): phrase-level edits were left
+  to manual review. The VBHN cross-check showed they change fine amounts
+  (e.g. 123/2021 Art. 2 cl. 34(m): Art. 17 cl. 2 from 300–400k to 800k–1m
+  VND), so they are now applied: the old phrase is replaced in the target
+  or its units; a phrase not found goes to manual review.
+- 2026-12-01: SPEC §3.2 exception (user chose 1): a VBHN missing from all
+  official portals may come from thuvienphapluat.vn for local cross-check
+  only; never committed, reports keep ids and statuses only. SPEC v0.10.
 - 2026-12-01 (auto): whole-document end dates set by non-corpus documents
   live in the manifest as `effective_to` (46/2016, 100/2019, 23/2008), not
   in a separate `data/validity.yaml`; one place for document metadata.
@@ -192,8 +205,13 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 
 ## Needs your input
 
-- [ ] 2026-12-01 — Put the VBHN of Decree 100/2019 into `data/raw/` and
-  give its page URL (user chose b). Blocks: steps 6 and 7.
+- [x] 2026-12-01 — VBHN of Decree 100/2019: user downloaded 03/VBHN-BGTVT
+  from thuvienphapluat.vn (no official portal had it); used under the SPEC
+  §3.2 exception above.
+- [ ] 2026-12-01 — Spot check: set `ok: true/false` on the 39 records with
+  `review: true` in `data/reports/spot_check_2026-12-01.yaml`, then tell
+  me. I compute precision with its confidence interval and record it in
+  the report. Blocks: step 7 (ship).
 
 ## Validation
 

@@ -1,0 +1,5701 @@
+{
+ "as_of": "2023-06-01",
+ "counts": {
+  "match": 1887,
+  "near": 6,
+  "differs": 1
+ },
+ "items": {
+  "D1": {
+   "status": "match"
+  },
+  "D1.K1": {
+   "status": "match"
+  },
+  "D1.K2": {
+   "status": "match"
+  },
+  "D10": {
+   "status": "match"
+  },
+  "D10.K1": {
+   "status": "match"
+  },
+  "D10.K1.a": {
+   "status": "match"
+  },
+  "D10.K1.b": {
+   "status": "match"
+  },
+  "D10.K1.c": {
+   "status": "match"
+  },
+  "D10.K1.d": {
+   "status": "match"
+  },
+  "D10.K1.e": {
+   "status": "match"
+  },
+  "D10.K1.g": {
+   "status": "match"
+  },
+  "D10.K1.h": {
+   "status": "match"
+  },
+  "D10.K1.đ": {
+   "status": "match"
+  },
+  "D10.K2": {
+   "status": "match"
+  },
+  "D10.K2.a": {
+   "status": "match"
+  },
+  "D10.K2.b": {
+   "status": "match"
+  },
+  "D10.K2.c": {
+   "status": "match"
+  },
+  "D10.K3": {
+   "status": "match"
+  },
+  "D11": {
+   "status": "match"
+  },
+  "D11.K1": {
+   "status": "match"
+  },
+  "D11.K10": {
+   "status": "match"
+  },
+  "D11.K10.a": {
+   "status": "match"
+  },
+  "D11.K10.b": {
+   "status": "match"
+  },
+  "D11.K10.c": {
+   "status": "match"
+  },
+  "D11.K11": {
+   "status": "match"
+  },
+  "D11.K12": {
+   "status": "match"
+  },
+  "D11.K12.a": {
+   "status": "match"
+  },
+  "D11.K12.b": {
+   "status": "match"
+  },
+  "D11.K2": {
+   "status": "match"
+  },
+  "D11.K2.a": {
+   "status": "match"
+  },
+  "D11.K2.b": {
+   "status": "match"
+  },
+  "D11.K2.c": {
+   "status": "match"
+  },
+  "D11.K2.d": {
+   "status": "match"
+  },
+  "D11.K4": {
+   "status": "match"
+  },
+  "D11.K5": {
+   "status": "match"
+  },
+  "D11.K6": {
+   "status": "match"
+  },
+  "D11.K6.a": {
+   "status": "match"
+  },
+  "D11.K6.b": {
+   "status": "match"
+  },
+  "D11.K7": {
+   "status": "match"
+  },
+  "D11.K7.a": {
+   "status": "match"
+  },
+  "D11.K7.b": {
+   "status": "match"
+  },
+  "D11.K8": {
+   "status": "match"
+  },
+  "D11.K9": {
+   "status": "match"
+  },
+  "D12": {
+   "status": "match"
+  },
+  "D12.K1": {
+   "status": "match"
+  },
+  "D12.K1.a": {
+   "status": "match"
+  },
+  "D12.K1.b": {
+   "status": "match"
+  },
+  "D12.K10": {
+   "status": "match"
+  },
+  "D12.K10.a": {
+   "status": "match"
+  },
+  "D12.K10.b": {
+   "status": "match"
+  },
+  "D12.K10.c": {
+   "status": "match"
+  },
+  "D12.K10.d": {
+   "status": "match"
+  },
+  "D12.K10.đ": {
+   "status": "match"
+  },
+  "D12.K2": {
+   "status": "match"
+  },
+  "D12.K2.a": {
+   "status": "match"
+  },
+  "D12.K2.b": {
+   "status": "match"
+  },
+  "D12.K2.c": {
+   "status": "match"
+  },
+  "D12.K2.d": {
+   "status": "match"
+  },
+  "D12.K2.đ": {
+   "status": "match"
+  },
+  "D12.K3": {
+   "status": "match"
+  },
+  "D12.K3.a": {
+   "status": "match"
+  },
+  "D12.K3.b": {
+   "status": "match"
+  },
+  "D12.K3.c": {
+   "status": "match"
+  },
+  "D12.K3.d": {
+   "status": "match"
+  },
+  "D12.K3.e": {
+   "status": "match"
+  },
+  "D12.K3.đ": {
+   "status": "match"
+  },
+  "D12.K4": {
+   "status": "match"
+  },
+  "D12.K5": {
+   "status": "match"
+  },
+  "D12.K5.a": {
+   "status": "match"
+  },
+  "D12.K5.b": {
+   "status": "match"
+  },
+  "D12.K5.c": {
+   "status": "match"
+  },
+  "D12.K5.d": {
+   "status": "match"
+  },
+  "D12.K6": {
+   "status": "match"
+  },
+  "D12.K6.a": {
+   "status": "match"
+  },
+  "D12.K6.b": {
+   "status": "match"
+  },
+  "D12.K6.c": {
+   "status": "match"
+  },
+  "D12.K6.d": {
+   "status": "match"
+  },
+  "D12.K6.e": {
+   "status": "match"
+  },
+  "D12.K6.g": {
+   "status": "match"
+  },
+  "D12.K6.h": {
+   "status": "match"
+  },
+  "D12.K6.i": {
+   "status": "match"
+  },
+  "D12.K6.đ": {
+   "status": "match"
+  },
+  "D12.K7": {
+   "status": "match"
+  },
+  "D12.K8": {
+   "status": "match"
+  },
+  "D12.K8.a": {
+   "status": "match"
+  },
+  "D12.K8.b": {
+   "status": "match"
+  },
+  "D12.K9": {
+   "status": "match"
+  },
+  "D12.K9.a": {
+   "status": "match"
+  },
+  "D12.K9.b": {
+   "status": "match"
+  },
+  "D13": {
+   "status": "match"
+  },
+  "D13.K1": {
+   "status": "match"
+  },
+  "D13.K2": {
+   "status": "match"
+  },
+  "D13.K2.a": {
+   "status": "match"
+  },
+  "D13.K2.b": {
+   "status": "match"
+  },
+  "D13.K2.c": {
+   "status": "match"
+  },
+  "D13.K2.d": {
+   "status": "match"
+  },
+  "D13.K3": {
+   "status": "match"
+  },
+  "D13.K3.a": {
+   "status": "match"
+  },
+  "D13.K3.b": {
+   "status": "match"
+  },
+  "D13.K4": {
+   "status": "match"
+  },
+  "D13.K4.a": {
+   "status": "match"
+  },
+  "D13.K4.b": {
+   "status": "match"
+  },
+  "D13.K5": {
+   "status": "match"
+  },
+  "D13.K5.a": {
+   "status": "match"
+  },
+  "D13.K5.b": {
+   "status": "match"
+  },
+  "D13.K5.c": {
+   "status": "match"
+  },
+  "D13.K6": {
+   "status": "match"
+  },
+  "D13.K7": {
+   "status": "match"
+  },
+  "D13.K7.a": {
+   "status": "match"
+  },
+  "D13.K7.b": {
+   "status": "match"
+  },
+  "D13.K7.c": {
+   "status": "match"
+  },
+  "D14": {
+   "status": "match"
+  },
+  "D14.K1": {
+   "status": "match"
+  },
+  "D14.K1.a": {
+   "status": "match"
+  },
+  "D14.K1.b": {
+   "status": "match"
+  },
+  "D14.K2": {
+   "status": "match"
+  },
+  "D14.K2.a": {
+   "status": "match"
+  },
+  "D14.K2.b": {
+   "status": "match"
+  },
+  "D15": {
+   "status": "match"
+  },
+  "D15.K1": {
+   "status": "match"
+  },
+  "D15.K1.a": {
+   "status": "match"
+  },
+  "D15.K1.b": {
+   "status": "match"
+  },
+  "D15.K10": {
+   "status": "match"
+  },
+  "D15.K10.a": {
+   "status": "match"
+  },
+  "D15.K10.b": {
+   "status": "match"
+  },
+  "D15.K2": {
+   "status": "match"
+  },
+  "D15.K2.a": {
+   "status": "match"
+  },
+  "D15.K2.b": {
+   "status": "match"
+  },
+  "D15.K3": {
+   "status": "match"
+  },
+  "D15.K3.a": {
+   "status": "match"
+  },
+  "D15.K3.b": {
+   "status": "match"
+  },
+  "D15.K3.c": {
+   "status": "match"
+  },
+  "D15.K3.d": {
+   "status": "match"
+  },
+  "D15.K4": {
+   "status": "match"
+  },
+  "D15.K4.a": {
+   "status": "match"
+  },
+  "D15.K4.b": {
+   "status": "match"
+  },
+  "D15.K4.c": {
+   "status": "match"
+  },
+  "D15.K4.d": {
+   "status": "match"
+  },
+  "D15.K4a": {
+   "status": "match"
+  },
+  "D15.K5": {
+   "status": "match"
+  },
+  "D15.K5.a": {
+   "status": "match"
+  },
+  "D15.K5.b": {
+   "status": "match"
+  },
+  "D15.K5.c": {
+   "status": "match"
+  },
+  "D15.K5.d": {
+   "status": "match"
+  },
+  "D15.K5.đ": {
+   "status": "match"
+  },
+  "D15.K6": {
+   "status": "match"
+  },
+  "D15.K6.a": {
+   "status": "match"
+  },
+  "D15.K6.b": {
+   "status": "match"
+  },
+  "D15.K7": {
+   "status": "match"
+  },
+  "D15.K7.a": {
+   "status": "match"
+  },
+  "D15.K7.b": {
+   "status": "match"
+  },
+  "D15.K8": {
+   "status": "match"
+  },
+  "D15.K8.a": {
+   "status": "match"
+  },
+  "D15.K8.b": {
+   "status": "match"
+  },
+  "D15.K9": {
+   "status": "match"
+  },
+  "D15.K9.a": {
+   "status": "match"
+  },
+  "D15.K9.b": {
+   "status": "match"
+  },
+  "D16": {
+   "status": "match"
+  },
+  "D16.K1": {
+   "status": "match"
+  },
+  "D16.K2": {
+   "status": "match"
+  },
+  "D16.K2.a": {
+   "status": "match"
+  },
+  "D16.K2.b": {
+   "status": "match"
+  },
+  "D16.K2.c": {
+   "status": "match"
+  },
+  "D16.K3": {
+   "status": "match"
+  },
+  "D16.K3.a": {
+   "status": "match"
+  },
+  "D16.K3.b": {
+   "status": "match"
+  },
+  "D16.K3.c": {
+   "status": "match"
+  },
+  "D16.K3.d": {
+   "status": "match"
+  },
+  "D16.K4": {
+   "status": "match"
+  },
+  "D16.K4.a": {
+   "status": "match"
+  },
+  "D16.K4.b": {
+   "status": "match"
+  },
+  "D16.K4.c": {
+   "status": "match"
+  },
+  "D16.K4.d": {
+   "status": "match"
+  },
+  "D16.K5": {
+   "status": "match"
+  },
+  "D16.K5.a": {
+   "status": "match"
+  },
+  "D16.K5.b": {
+   "status": "match"
+  },
+  "D16.K6": {
+   "status": "match"
+  },
+  "D16.K6.a": {
+   "status": "match"
+  },
+  "D16.K6.b": {
+   "status": "match"
+  },
+  "D16.K6.c": {
+   "status": "match"
+  },
+  "D16.K6.d": {
+   "status": "match"
+  },
+  "D16.K7": {
+   "status": "match"
+  },
+  "D16.K7.a": {
+   "status": "match"
+  },
+  "D16.K7.b": {
+   "status": "match"
+  },
+  "D16.K7.c": {
+   "status": "match"
+  },
+  "D16.K8": {
+   "status": "match"
+  },
+  "D16.K8.a": {
+   "status": "match"
+  },
+  "D16.K8.b": {
+   "status": "match"
+  },
+  "D16.K8.c": {
+   "status": "match"
+  },
+  "D16.K8.d": {
+   "status": "match"
+  },
+  "D16.K8.đ": {
+   "status": "match"
+  },
+  "D16.K9": {
+   "status": "match"
+  },
+  "D16.K9.a": {
+   "status": "match"
+  },
+  "D16.K9.b": {
+   "status": "match"
+  },
+  "D17": {
+   "status": "match"
+  },
+  "D17.K1": {
+   "status": "match"
+  },
+  "D17.K1.a": {
+   "status": "match"
+  },
+  "D17.K1.c": {
+   "status": "match"
+  },
+  "D17.K1.d": {
+   "status": "match"
+  },
+  "D17.K1.e": {
+   "status": "match"
+  },
+  "D17.K1.g": {
+   "status": "match"
+  },
+  "D17.K1.h": {
+   "status": "match"
+  },
+  "D17.K1.đ": {
+   "status": "match"
+  },
+  "D17.K2": {
+   "status": "match"
+  },
+  "D17.K2.a": {
+   "status": "match"
+  },
+  "D17.K2.b": {
+   "status": "match"
+  },
+  "D17.K2.c": {
+   "status": "match"
+  },
+  "D17.K2.d": {
+   "status": "match"
+  },
+  "D17.K3": {
+   "status": "match"
+  },
+  "D17.K3.a": {
+   "status": "match"
+  },
+  "D17.K3.b": {
+   "status": "match"
+  },
+  "D17.K4": {
+   "status": "match"
+  },
+  "D17.K4.a": {
+   "status": "match"
+  },
+  "D17.K4.b": {
+   "status": "match"
+  },
+  "D17.K4.c": {
+   "status": "match"
+  },
+  "D17.K4.d": {
+   "status": "match"
+  },
+  "D17.K4.đ": {
+   "status": "match"
+  },
+  "D18": {
+   "status": "match"
+  },
+  "D18.K1": {
+   "status": "match"
+  },
+  "D18.K2": {
+   "status": "match"
+  },
+  "D18.K2.a": {
+   "status": "match"
+  },
+  "D18.K2.b": {
+   "status": "match"
+  },
+  "D19": {
+   "status": "match"
+  },
+  "D19.K1": {
+   "status": "match"
+  },
+  "D19.K1.a": {
+   "status": "match"
+  },
+  "D19.K1.b": {
+   "status": "match"
+  },
+  "D19.K1.c": {
+   "status": "match"
+  },
+  "D19.K1.d": {
+   "status": "match"
+  },
+  "D19.K1.đ": {
+   "status": "match"
+  },
+  "D19.K2": {
+   "status": "match"
+  },
+  "D19.K2.a": {
+   "status": "match"
+  },
+  "D19.K2.b": {
+   "status": "match"
+  },
+  "D19.K2.c": {
+   "status": "match"
+  },
+  "D19.K2.d": {
+   "status": "match"
+  },
+  "D19.K2.e": {
+   "status": "match"
+  },
+  "D19.K2.đ": {
+   "status": "match"
+  },
+  "D19.K3": {
+   "status": "match"
+  },
+  "D19.K3.a": {
+   "status": "match"
+  },
+  "D19.K3.b": {
+   "status": "match"
+  },
+  "D19.K3.c": {
+   "status": "match"
+  },
+  "D19.K3.d": {
+   "status": "match"
+  },
+  "D19.K4": {
+   "status": "match"
+  },
+  "D2": {
+   "status": "match"
+  },
+  "D2.K1": {
+   "status": "match"
+  },
+  "D2.K2": {
+   "status": "match"
+  },
+  "D2.K2.a": {
+   "status": "match"
+  },
+  "D2.K2.b": {
+   "status": "match"
+  },
+  "D2.K2.c": {
+   "status": "match"
+  },
+  "D2.K2.d": {
+   "status": "match"
+  },
+  "D2.K2.e": {
+   "status": "match"
+  },
+  "D2.K2.g": {
+   "status": "match"
+  },
+  "D2.K2.h": {
+   "status": "match"
+  },
+  "D2.K2.i": {
+   "status": "match"
+  },
+  "D2.K2.đ": {
+   "status": "match"
+  },
+  "D2.K3": {
+   "status": "match"
+  },
+  "D2.K4": {
+   "status": "match"
+  },
+  "D20": {
+   "status": "match"
+  },
+  "D20.K1": {
+   "status": "match"
+  },
+  "D20.K2": {
+   "status": "match"
+  },
+  "D20.K2.a": {
+   "status": "match"
+  },
+  "D20.K2.b": {
+   "status": "match"
+  },
+  "D20.K2.c": {
+   "status": "match"
+  },
+  "D20.K3": {
+   "status": "match"
+  },
+  "D20.K4": {
+   "status": "match"
+  },
+  "D20.K5": {
+   "status": "match"
+  },
+  "D20.K6": {
+   "status": "match"
+  },
+  "D21": {
+   "status": "match"
+  },
+  "D21.K1": {
+   "status": "match"
+  },
+  "D21.K10": {
+   "status": "match"
+  },
+  "D21.K10.a": {
+   "status": "match"
+  },
+  "D21.K10.b": {
+   "status": "match"
+  },
+  "D21.K2": {
+   "status": "match"
+  },
+  "D21.K2.a": {
+   "status": "match"
+  },
+  "D21.K2.b": {
+   "status": "match"
+  },
+  "D21.K2.c": {
+   "status": "match"
+  },
+  "D21.K3": {
+   "status": "match"
+  },
+  "D21.K3.a": {
+   "status": "match"
+  },
+  "D21.K3.b": {
+   "status": "match"
+  },
+  "D21.K3.c": {
+   "status": "match"
+  },
+  "D21.K4": {
+   "status": "match"
+  },
+  "D21.K4.a": {
+   "status": "match"
+  },
+  "D21.K4.b": {
+   "status": "match"
+  },
+  "D21.K5": {
+   "status": "match"
+  },
+  "D21.K5.a": {
+   "status": "match"
+  },
+  "D21.K5.b": {
+   "status": "match"
+  },
+  "D21.K5.c": {
+   "status": "match"
+  },
+  "D21.K6": {
+   "status": "match"
+  },
+  "D21.K7": {
+   "status": "match"
+  },
+  "D21.K7.a": {
+   "status": "match"
+  },
+  "D21.K7.b": {
+   "status": "match"
+  },
+  "D21.K7.c": {
+   "status": "match"
+  },
+  "D21.K7.d": {
+   "status": "match"
+  },
+  "D21.K8": {
+   "status": "match"
+  },
+  "D21.K8.a": {
+   "status": "match"
+  },
+  "D21.K8.b": {
+   "status": "match"
+  },
+  "D21.K8.c": {
+   "status": "match"
+  },
+  "D21.K9": {
+   "status": "match"
+  },
+  "D21.K9.a": {
+   "status": "match"
+  },
+  "D21.K9.b": {
+   "status": "match"
+  },
+  "D22": {
+   "status": "match"
+  },
+  "D22.K1": {
+   "status": "match"
+  },
+  "D22.K1.a": {
+   "status": "match"
+  },
+  "D22.K1.b": {
+   "status": "match"
+  },
+  "D22.K1.c": {
+   "status": "match"
+  },
+  "D22.K1.d": {
+   "status": "match"
+  },
+  "D22.K2": {
+   "status": "match"
+  },
+  "D23": {
+   "status": "match"
+  },
+  "D23.K1": {
+   "status": "match"
+  },
+  "D23.K1.a": {
+   "status": "match"
+  },
+  "D23.K1.b": {
+   "status": "match"
+  },
+  "D23.K2": {
+   "status": "match"
+  },
+  "D23.K3": {
+   "status": "match"
+  },
+  "D23.K3.a": {
+   "status": "match"
+  },
+  "D23.K3.b": {
+   "status": "match"
+  },
+  "D23.K3.c": {
+   "status": "match"
+  },
+  "D23.K3.d": {
+   "status": "match"
+  },
+  "D23.K3.e": {
+   "status": "match"
+  },
+  "D23.K3.g": {
+   "status": "match"
+  },
+  "D23.K3.h": {
+   "status": "match"
+  },
+  "D23.K3.i": {
+   "status": "match"
+  },
+  "D23.K3.k": {
+   "status": "match"
+  },
+  "D23.K3.l": {
+   "status": "match"
+  },
+  "D23.K3.m": {
+   "status": "match"
+  },
+  "D23.K3.n": {
+   "status": "match"
+  },
+  "D23.K3.o": {
+   "status": "match"
+  },
+  "D23.K3.p": {
+   "status": "match"
+  },
+  "D23.K3.đ": {
+   "status": "match"
+  },
+  "D23.K4": {
+   "status": "match"
+  },
+  "D23.K5": {
+   "status": "match"
+  },
+  "D23.K5.a": {
+   "status": "match"
+  },
+  "D23.K5.b": {
+   "status": "match"
+  },
+  "D23.K5.c": {
+   "status": "match"
+  },
+  "D23.K5.d": {
+   "status": "match"
+  },
+  "D23.K5.e": {
+   "status": "match"
+  },
+  "D23.K5.h": {
+   "status": "match"
+  },
+  "D23.K5.i": {
+   "status": "match"
+  },
+  "D23.K5.k": {
+   "status": "match"
+  },
+  "D23.K5.l": {
+   "status": "match"
+  },
+  "D23.K5.m": {
+   "status": "match"
+  },
+  "D23.K5.n": {
+   "status": "match"
+  },
+  "D23.K5.o": {
+   "status": "match"
+  },
+  "D23.K5.p": {
+   "status": "match"
+  },
+  "D23.K5.q": {
+   "status": "match"
+  },
+  "D23.K5.đ": {
+   "status": "match"
+  },
+  "D23.K6": {
+   "status": "match"
+  },
+  "D23.K6.a": {
+   "status": "match"
+  },
+  "D23.K6.b": {
+   "status": "match"
+  },
+  "D23.K6.c": {
+   "status": "match"
+  },
+  "D23.K6.d": {
+   "status": "match"
+  },
+  "D23.K6.e": {
+   "status": "match"
+  },
+  "D23.K6.đ": {
+   "status": "match"
+  },
+  "D23.K7": {
+   "status": "match"
+  },
+  "D23.K7.b": {
+   "status": "match"
+  },
+  "D23.K7a": {
+   "status": "match"
+  },
+  "D23.K8": {
+   "status": "match"
+  },
+  "D23.K8.a": {
+   "status": "match"
+  },
+  "D23.K8.b": {
+   "status": "match"
+  },
+  "D23.K8.c": {
+   "status": "match"
+  },
+  "D23.K8.d": {
+   "status": "match"
+  },
+  "D23.K9": {
+   "status": "match"
+  },
+  "D23.K9.a": {
+   "status": "match"
+  },
+  "D23.K9.b": {
+   "status": "match"
+  },
+  "D24": {
+   "status": "match"
+  },
+  "D24.K1": {
+   "status": "match"
+  },
+  "D24.K1.a": {
+   "status": "match"
+  },
+  "D24.K1.b": {
+   "status": "match"
+  },
+  "D24.K1.c": {
+   "status": "match"
+  },
+  "D24.K2": {
+   "status": "match"
+  },
+  "D24.K2.a": {
+   "status": "match"
+  },
+  "D24.K2.b": {
+   "status": "match"
+  },
+  "D24.K2.c": {
+   "status": "match"
+  },
+  "D24.K2.d": {
+   "status": "match"
+  },
+  "D24.K2.đ": {
+   "status": "match"
+  },
+  "D24.K3": {
+   "status": "match"
+  },
+  "D24.K3.b": {
+   "status": "match"
+  },
+  "D24.K3.c": {
+   "status": "match"
+  },
+  "D24.K4": {
+   "status": "match"
+  },
+  "D24.K4.a": {
+   "status": "match"
+  },
+  "D24.K4.b": {
+   "status": "match"
+  },
+  "D24.K4.c": {
+   "status": "match"
+  },
+  "D24.K5": {
+   "status": "match"
+  },
+  "D24.K5.a": {
+   "status": "match"
+  },
+  "D24.K5.b": {
+   "status": "match"
+  },
+  "D24.K5.c": {
+   "status": "match"
+  },
+  "D24.K5.d": {
+   "status": "match"
+  },
+  "D24.K6": {
+   "status": "match"
+  },
+  "D24.K6.a": {
+   "status": "match"
+  },
+  "D24.K6.b": {
+   "status": "match"
+  },
+  "D24.K6.d": {
+   "status": "match"
+  },
+  "D24.K7": {
+   "status": "match"
+  },
+  "D24.K7.a": {
+   "status": "match"
+  },
+  "D24.K7.b": {
+   "status": "match"
+  },
+  "D24.K8": {
+   "status": "match"
+  },
+  "D24.K8.a": {
+   "status": "match"
+  },
+  "D24.K8.b": {
+   "status": "match"
+  },
+  "D24.K8.c": {
+   "status": "match"
+  },
+  "D24.K8a": {
+   "status": "match"
+  },
+  "D24.K9": {
+   "status": "match"
+  },
+  "D24.K9.a": {
+   "status": "match"
+  },
+  "D24.K9.b": {
+   "status": "match"
+  },
+  "D24.K9.c": {
+   "status": "match"
+  },
+  "D24.K9.d": {
+   "status": "match"
+  },
+  "D25": {
+   "status": "match"
+  },
+  "D25.K1": {
+   "status": "match"
+  },
+  "D25.K1.a": {
+   "status": "match"
+  },
+  "D25.K1.b": {
+   "status": "match"
+  },
+  "D25.K2": {
+   "status": "match"
+  },
+  "D25.K3": {
+   "status": "match"
+  },
+  "D25.K3.a": {
+   "status": "match"
+  },
+  "D25.K3.b": {
+   "status": "match"
+  },
+  "D25.K3.c": {
+   "status": "match"
+  },
+  "D25.K3.d": {
+   "status": "match"
+  },
+  "D25.K4": {
+   "status": "match"
+  },
+  "D25.K4.a": {
+   "status": "match"
+  },
+  "D25.K4.b": {
+   "status": "match"
+  },
+  "D25.K4.c": {
+   "status": "match"
+  },
+  "D25.K5": {
+   "status": "match"
+  },
+  "D26": {
+   "status": "match"
+  },
+  "D26.K1": {
+   "status": "match"
+  },
+  "D26.K1.a": {
+   "status": "match"
+  },
+  "D26.K1.b": {
+   "status": "match"
+  },
+  "D26.K2": {
+   "status": "match"
+  },
+  "D26.K3": {
+   "status": "match"
+  },
+  "D26.K4": {
+   "status": "match"
+  },
+  "D27": {
+   "status": "match"
+  },
+  "D27.K1": {
+   "status": "match"
+  },
+  "D27.K2": {
+   "status": "match"
+  },
+  "D28": {
+   "status": "match"
+  },
+  "D28.K1": {
+   "status": "match"
+  },
+  "D28.K1.a": {
+   "status": "match"
+  },
+  "D28.K1.b": {
+   "status": "match"
+  },
+  "D28.K10": {
+   "status": "match"
+  },
+  "D28.K10.a": {
+   "status": "match"
+  },
+  "D28.K10.b": {
+   "status": "match"
+  },
+  "D28.K10.c": {
+   "status": "match"
+  },
+  "D28.K10.d": {
+   "status": "match"
+  },
+  "D28.K10.đ": {
+   "status": "match"
+  },
+  "D28.K11": {
+   "status": "match"
+  },
+  "D28.K11.a": {
+   "status": "match"
+  },
+  "D28.K11.b": {
+   "status": "match"
+  },
+  "D28.K11.c": {
+   "status": "match"
+  },
+  "D28.K11.d": {
+   "status": "match"
+  },
+  "D28.K11.e": {
+   "status": "match"
+  },
+  "D28.K11.g": {
+   "status": "match"
+  },
+  "D28.K11.h": {
+   "status": "match"
+  },
+  "D28.K11.i": {
+   "status": "match"
+  },
+  "D28.K11.k": {
+   "status": "match"
+  },
+  "D28.K11.l": {
+   "status": "match"
+  },
+  "D28.K11.đ": {
+   "status": "match"
+  },
+  "D28.K2": {
+   "status": "match"
+  },
+  "D28.K2.a": {
+   "status": "match"
+  },
+  "D28.K2.b": {
+   "status": "match"
+  },
+  "D28.K2.c": {
+   "status": "match"
+  },
+  "D28.K2.d": {
+   "status": "match"
+  },
+  "D28.K2.e": {
+   "status": "match"
+  },
+  "D28.K2.g": {
+   "status": "match"
+  },
+  "D28.K2.h": {
+   "status": "match"
+  },
+  "D28.K2.i": {
+   "status": "match"
+  },
+  "D28.K2.đ": {
+   "status": "match"
+  },
+  "D28.K3": {
+   "status": "match"
+  },
+  "D28.K3.a": {
+   "status": "match"
+  },
+  "D28.K3.b": {
+   "status": "match"
+  },
+  "D28.K3.c": {
+   "status": "match"
+  },
+  "D28.K4": {
+   "status": "match"
+  },
+  "D28.K4.a": {
+   "status": "match"
+  },
+  "D28.K4.b": {
+   "status": "match"
+  },
+  "D28.K4.c": {
+   "status": "match"
+  },
+  "D28.K4.d": {
+   "status": "match"
+  },
+  "D28.K4.e": {
+   "status": "match"
+  },
+  "D28.K4.g": {
+   "status": "match"
+  },
+  "D28.K4.h": {
+   "status": "match"
+  },
+  "D28.K4.i": {
+   "status": "match"
+  },
+  "D28.K4.k": {
+   "status": "match"
+  },
+  "D28.K4.l": {
+   "status": "match"
+  },
+  "D28.K4.m": {
+   "status": "match"
+  },
+  "D28.K4.n": {
+   "status": "match"
+  },
+  "D28.K4.o": {
+   "status": "match"
+  },
+  "D28.K4.p": {
+   "status": "match"
+  },
+  "D28.K4.q": {
+   "status": "match"
+  },
+  "D28.K4.r": {
+   "status": "match"
+  },
+  "D28.K4.s": {
+   "status": "match"
+  },
+  "D28.K4.t": {
+   "status": "near",
+   "similarity": 0.997
+  },
+  "D28.K4.đ": {
+   "status": "match"
+  },
+  "D28.K5": {
+   "status": "match"
+  },
+  "D28.K6": {
+   "status": "match"
+  },
+  "D28.K6.a": {
+   "status": "match"
+  },
+  "D28.K6.b": {
+   "status": "match"
+  },
+  "D28.K6.c": {
+   "status": "match"
+  },
+  "D28.K6.d": {
+   "status": "match"
+  },
+  "D28.K6.e": {
+   "status": "match"
+  },
+  "D28.K6.g": {
+   "status": "match"
+  },
+  "D28.K6.h": {
+   "status": "match"
+  },
+  "D28.K6.i": {
+   "status": "match"
+  },
+  "D28.K6.k": {
+   "status": "match"
+  },
+  "D28.K6.l": {
+   "status": "match"
+  },
+  "D28.K6.m": {
+   "status": "match"
+  },
+  "D28.K6.n": {
+   "status": "match"
+  },
+  "D28.K6.o": {
+   "status": "match"
+  },
+  "D28.K6.p": {
+   "status": "match"
+  },
+  "D28.K6.q": {
+   "status": "match"
+  },
+  "D28.K6.đ": {
+   "status": "match"
+  },
+  "D28.K7": {
+   "status": "match"
+  },
+  "D28.K7.a": {
+   "status": "match"
+  },
+  "D28.K7.b": {
+   "status": "match"
+  },
+  "D28.K7.c": {
+   "status": "match"
+  },
+  "D28.K7.d": {
+   "status": "match"
+  },
+  "D28.K7.e": {
+   "status": "match"
+  },
+  "D28.K7.g": {
+   "status": "match"
+  },
+  "D28.K7.h": {
+   "status": "match"
+  },
+  "D28.K7.i": {
+   "status": "match"
+  },
+  "D28.K7.k": {
+   "status": "match"
+  },
+  "D28.K7.đ": {
+   "status": "match"
+  },
+  "D28.K8": {
+   "status": "match"
+  },
+  "D28.K8.a": {
+   "status": "match"
+  },
+  "D28.K8.b": {
+   "status": "match"
+  },
+  "D28.K8.c": {
+   "status": "match"
+  },
+  "D28.K8.d": {
+   "status": "match"
+  },
+  "D28.K9": {
+   "status": "match"
+  },
+  "D28.K9.a": {
+   "status": "match"
+  },
+  "D28.K9.b": {
+   "status": "match"
+  },
+  "D29": {
+   "status": "match"
+  },
+  "D29.K1": {
+   "status": "match"
+  },
+  "D29.K2": {
+   "status": "match"
+  },
+  "D29.K3": {
+   "status": "match"
+  },
+  "D29.K4": {
+   "status": "match"
+  },
+  "D3": {
+   "status": "match"
+  },
+  "D3.K1": {
+   "status": "match"
+  },
+  "D3.K1.a": {
+   "status": "match"
+  },
+  "D3.K1.b": {
+   "status": "match"
+  },
+  "D3.K1.c": {
+   "status": "match"
+  },
+  "D3.K1.d": {
+   "status": "match"
+  },
+  "D3.K1.e": {
+   "status": "match"
+  },
+  "D3.K1.đ": {
+   "status": "match"
+  },
+  "D3.K2": {
+   "status": "match"
+  },
+  "D3.K2.a": {
+   "status": "match"
+  },
+  "D3.K2.b": {
+   "status": "match"
+  },
+  "D3.K2.c": {
+   "status": "match"
+  },
+  "D3.K2.d": {
+   "status": "match"
+  },
+  "D3.K2.e": {
+   "status": "match"
+  },
+  "D3.K2.g": {
+   "status": "match"
+  },
+  "D3.K2.h": {
+   "status": "match"
+  },
+  "D3.K2.i": {
+   "status": "match"
+  },
+  "D3.K2.đ": {
+   "status": "match"
+  },
+  "D30": {
+   "status": "match"
+  },
+  "D30.K1": {
+   "status": "match"
+  },
+  "D30.K10": {
+   "status": "match"
+  },
+  "D30.K10.a": {
+   "status": "match"
+  },
+  "D30.K10.b": {
+   "status": "match"
+  },
+  "D30.K11": {
+   "status": "match"
+  },
+  "D30.K12": {
+   "status": "match"
+  },
+  "D30.K12.a": {
+   "status": "match"
+  },
+  "D30.K12.b": {
+   "status": "match"
+  },
+  "D30.K12.c": {
+   "status": "match"
+  },
+  "D30.K13": {
+   "status": "match"
+  },
+  "D30.K13.a": {
+   "status": "match"
+  },
+  "D30.K13.b": {
+   "status": "match"
+  },
+  "D30.K13.c": {
+   "status": "match"
+  },
+  "D30.K13.d": {
+   "status": "match"
+  },
+  "D30.K13.e": {
+   "status": "match"
+  },
+  "D30.K13.g": {
+   "status": "match"
+  },
+  "D30.K13.đ": {
+   "status": "match"
+  },
+  "D30.K14": {
+   "status": "match"
+  },
+  "D30.K15": {
+   "status": "match"
+  },
+  "D30.K15.a": {
+   "status": "match"
+  },
+  "D30.K15.b": {
+   "status": "match"
+  },
+  "D30.K15.c": {
+   "status": "match"
+  },
+  "D30.K15.d": {
+   "status": "match"
+  },
+  "D30.K15.e": {
+   "status": "match"
+  },
+  "D30.K15.g": {
+   "status": "match"
+  },
+  "D30.K15.h": {
+   "status": "match"
+  },
+  "D30.K15.i": {
+   "status": "match"
+  },
+  "D30.K15.k": {
+   "status": "match"
+  },
+  "D30.K15.l": {
+   "status": "match"
+  },
+  "D30.K15.đ": {
+   "status": "match"
+  },
+  "D30.K16": {
+   "status": "match"
+  },
+  "D30.K16.a": {
+   "status": "match"
+  },
+  "D30.K16.b": {
+   "status": "match"
+  },
+  "D30.K16.c": {
+   "status": "match"
+  },
+  "D30.K16.d": {
+   "status": "match"
+  },
+  "D30.K16.e": {
+   "status": "match"
+  },
+  "D30.K16.g": {
+   "status": "match"
+  },
+  "D30.K16.đ": {
+   "status": "match"
+  },
+  "D30.K2": {
+   "status": "match"
+  },
+  "D30.K2.a": {
+   "status": "match"
+  },
+  "D30.K2.c": {
+   "status": "match"
+  },
+  "D30.K3": {
+   "status": "match"
+  },
+  "D30.K4": {
+   "status": "match"
+  },
+  "D30.K4.a": {
+   "status": "match"
+  },
+  "D30.K4.b": {
+   "status": "match"
+  },
+  "D30.K4a": {
+   "status": "match"
+  },
+  "D30.K5": {
+   "status": "match"
+  },
+  "D30.K5.a": {
+   "status": "match"
+  },
+  "D30.K5.b": {
+   "status": "match"
+  },
+  "D30.K5.c": {
+   "status": "match"
+  },
+  "D30.K5.d": {
+   "status": "match"
+  },
+  "D30.K5.e": {
+   "status": "match"
+  },
+  "D30.K5.g": {
+   "status": "match"
+  },
+  "D30.K5.h": {
+   "status": "match"
+  },
+  "D30.K5.i": {
+   "status": "match"
+  },
+  "D30.K5.k": {
+   "status": "match"
+  },
+  "D30.K5.đ": {
+   "status": "match"
+  },
+  "D30.K6": {
+   "status": "match"
+  },
+  "D30.K7": {
+   "status": "match"
+  },
+  "D30.K7.a": {
+   "status": "match"
+  },
+  "D30.K7.b": {
+   "status": "match"
+  },
+  "D30.K7.c": {
+   "status": "match"
+  },
+  "D30.K7.d": {
+   "status": "match"
+  },
+  "D30.K7.e": {
+   "status": "match"
+  },
+  "D30.K7.g": {
+   "status": "match"
+  },
+  "D30.K7.h": {
+   "status": "match"
+  },
+  "D30.K7.i": {
+   "status": "match"
+  },
+  "D30.K7.l": {
+   "status": "match"
+  },
+  "D30.K7.m": {
+   "status": "match"
+  },
+  "D30.K8": {
+   "status": "match"
+  },
+  "D30.K8.a": {
+   "status": "match"
+  },
+  "D30.K8.b": {
+   "status": "match"
+  },
+  "D30.K8.c": {
+   "status": "match"
+  },
+  "D30.K8.d": {
+   "status": "match"
+  },
+  "D30.K8.e": {
+   "status": "match"
+  },
+  "D30.K8.g": {
+   "status": "match"
+  },
+  "D30.K8.h": {
+   "status": "match"
+  },
+  "D30.K8.i": {
+   "status": "match"
+  },
+  "D30.K8.đ": {
+   "status": "match"
+  },
+  "D30.K9": {
+   "status": "match"
+  },
+  "D30.K9.a": {
+   "status": "match"
+  },
+  "D30.K9.b": {
+   "status": "match"
+  },
+  "D30.K9.c": {
+   "status": "match"
+  },
+  "D30.K9.d": {
+   "status": "match"
+  },
+  "D30.K9.e": {
+   "status": "match"
+  },
+  "D30.K9.g": {
+   "status": "match"
+  },
+  "D30.K9.h": {
+   "status": "match"
+  },
+  "D30.K9.i": {
+   "status": "match"
+  },
+  "D30.K9.đ": {
+   "status": "match"
+  },
+  "D31": {
+   "status": "match"
+  },
+  "D31.K1": {
+   "status": "match"
+  },
+  "D31.K1.a": {
+   "status": "match"
+  },
+  "D31.K1.b": {
+   "status": "match"
+  },
+  "D31.K2": {
+   "status": "match"
+  },
+  "D31.K3": {
+   "status": "match"
+  },
+  "D31.K4": {
+   "status": "match"
+  },
+  "D31.K4.a": {
+   "status": "match"
+  },
+  "D31.K4.b": {
+   "status": "match"
+  },
+  "D31.K5": {
+   "status": "match"
+  },
+  "D31.K6": {
+   "status": "match"
+  },
+  "D32": {
+   "status": "match"
+  },
+  "D32.K1": {
+   "status": "match"
+  },
+  "D32.K1.a": {
+   "status": "match"
+  },
+  "D32.K1.b": {
+   "status": "match"
+  },
+  "D32.K2": {
+   "status": "match"
+  },
+  "D32.K2.a": {
+   "status": "match"
+  },
+  "D32.K2.b": {
+   "status": "match"
+  },
+  "D32.K3": {
+   "status": "match"
+  },
+  "D32.K4": {
+   "status": "match"
+  },
+  "D33": {
+   "status": "match"
+  },
+  "D33.K1": {
+   "status": "match"
+  },
+  "D33.K2": {
+   "status": "match"
+  },
+  "D33.K3": {
+   "status": "match"
+  },
+  "D33.K3.a": {
+   "status": "match"
+  },
+  "D33.K3.b": {
+   "status": "match"
+  },
+  "D33.K3.c": {
+   "status": "match"
+  },
+  "D33.K4": {
+   "status": "match"
+  },
+  "D33.K4.a": {
+   "status": "match"
+  },
+  "D33.K4.b": {
+   "status": "match"
+  },
+  "D33.K4.c": {
+   "status": "match"
+  },
+  "D33.K5": {
+   "status": "match"
+  },
+  "D33.K5.a": {
+   "status": "match"
+  },
+  "D33.K5.b": {
+   "status": "match"
+  },
+  "D33.K6": {
+   "status": "match"
+  },
+  "D33.K6.a": {
+   "status": "near",
+   "similarity": 0.987
+  },
+  "D33.K6.b": {
+   "status": "match"
+  },
+  "D33.K6.c": {
+   "status": "match"
+  },
+  "D33.K7": {
+   "status": "match"
+  },
+  "D34": {
+   "status": "match"
+  },
+  "D34.K1": {
+   "status": "match"
+  },
+  "D34.K1.a": {
+   "status": "match"
+  },
+  "D34.K1.b": {
+   "status": "match"
+  },
+  "D34.K2": {
+   "status": "match"
+  },
+  "D34.K3": {
+   "status": "match"
+  },
+  "D34.K4": {
+   "status": "match"
+  },
+  "D34.K4.a": {
+   "status": "match"
+  },
+  "D34.K4.b": {
+   "status": "match"
+  },
+  "D35": {
+   "status": "match"
+  },
+  "D35.K1": {
+   "status": "match"
+  },
+  "D35.K1.a": {
+   "status": "match"
+  },
+  "D35.K1.b": {
+   "status": "match"
+  },
+  "D35.K2": {
+   "status": "match"
+  },
+  "D35.K2.a": {
+   "status": "match"
+  },
+  "D35.K2.b": {
+   "status": "match"
+  },
+  "D35.K2.c": {
+   "status": "match"
+  },
+  "D35.K3": {
+   "status": "match"
+  },
+  "D35.K3.a": {
+   "status": "match"
+  },
+  "D35.K3.b": {
+   "status": "match"
+  },
+  "D35.K3.c": {
+   "status": "match"
+  },
+  "D35.K4": {
+   "status": "match"
+  },
+  "D35.K4.a": {
+   "status": "match"
+  },
+  "D35.K4.b": {
+   "status": "match"
+  },
+  "D35.K5": {
+   "status": "match"
+  },
+  "D35.K6": {
+   "status": "match"
+  },
+  "D36": {
+   "status": "match"
+  },
+  "D36.K1": {
+   "status": "match"
+  },
+  "D36.K1.a": {
+   "status": "match"
+  },
+  "D36.K1.b": {
+   "status": "match"
+  },
+  "D36.K2": {
+   "status": "match"
+  },
+  "D36.K2.a": {
+   "status": "match"
+  },
+  "D36.K2.b": {
+   "status": "match"
+  },
+  "D36.K3": {
+   "status": "match"
+  },
+  "D36.K3.a": {
+   "status": "match"
+  },
+  "D36.K3.b": {
+   "status": "match"
+  },
+  "D36.K4": {
+   "status": "match"
+  },
+  "D37": {
+   "status": "match"
+  },
+  "D37.K1": {
+   "status": "match"
+  },
+  "D37.K1.a": {
+   "status": "match"
+  },
+  "D37.K1.b": {
+   "status": "match"
+  },
+  "D37.K1.c": {
+   "status": "match"
+  },
+  "D37.K1.d": {
+   "status": "match"
+  },
+  "D37.K1.e": {
+   "status": "match"
+  },
+  "D37.K1.đ": {
+   "status": "match"
+  },
+  "D37.K2": {
+   "status": "match"
+  },
+  "D37.K2.a": {
+   "status": "match"
+  },
+  "D37.K2.b": {
+   "status": "match"
+  },
+  "D37.K2.c": {
+   "status": "match"
+  },
+  "D37.K2.d": {
+   "status": "match"
+  },
+  "D37.K3": {
+   "status": "match"
+  },
+  "D37.K3.a": {
+   "status": "match"
+  },
+  "D37.K3.b": {
+   "status": "match"
+  },
+  "D37.K3.c": {
+   "status": "match"
+  },
+  "D37.K3.d": {
+   "status": "match"
+  },
+  "D37.K3.e": {
+   "status": "match"
+  },
+  "D37.K3.g": {
+   "status": "match"
+  },
+  "D37.K3.h": {
+   "status": "match"
+  },
+  "D37.K3.i": {
+   "status": "match"
+  },
+  "D37.K3.k": {
+   "status": "match"
+  },
+  "D37.K3.đ": {
+   "status": "match"
+  },
+  "D37.K4": {
+   "status": "match"
+  },
+  "D37.K4.a": {
+   "status": "match"
+  },
+  "D37.K4.b": {
+   "status": "match"
+  },
+  "D37.K4.c": {
+   "status": "match"
+  },
+  "D37.K4.d": {
+   "status": "match"
+  },
+  "D37.K4.e": {
+   "status": "match"
+  },
+  "D37.K4.g": {
+   "status": "match"
+  },
+  "D37.K4.h": {
+   "status": "match"
+  },
+  "D37.K4.i": {
+   "status": "match"
+  },
+  "D37.K4.k": {
+   "status": "match"
+  },
+  "D37.K4.l": {
+   "status": "match"
+  },
+  "D37.K4.đ": {
+   "status": "match"
+  },
+  "D37.K5": {
+   "status": "match"
+  },
+  "D37.K5.a": {
+   "status": "match"
+  },
+  "D37.K5.b": {
+   "status": "match"
+  },
+  "D37.K5.c": {
+   "status": "match"
+  },
+  "D37.K5.d": {
+   "status": "match"
+  },
+  "D37.K5.e": {
+   "status": "match"
+  },
+  "D37.K5.g": {
+   "status": "match"
+  },
+  "D37.K5.h": {
+   "status": "match"
+  },
+  "D37.K5.i": {
+   "status": "match"
+  },
+  "D37.K5.k": {
+   "status": "match"
+  },
+  "D37.K5.đ": {
+   "status": "match"
+  },
+  "D37.K6": {
+   "status": "match"
+  },
+  "D37.K7": {
+   "status": "match"
+  },
+  "D37.K7.a": {
+   "status": "match"
+  },
+  "D37.K7.b": {
+   "status": "match"
+  },
+  "D37.K7.c": {
+   "status": "match"
+  },
+  "D37.K8": {
+   "status": "match"
+  },
+  "D37.K9": {
+   "status": "match"
+  },
+  "D37.K9.a": {
+   "status": "match"
+  },
+  "D37.K9.b": {
+   "status": "match"
+  },
+  "D37.K9.c": {
+   "status": "match"
+  },
+  "D37.K9.d": {
+   "status": "match"
+  },
+  "D37.K9.đ": {
+   "status": "match"
+  },
+  "D38": {
+   "status": "match"
+  },
+  "D38.K1": {
+   "status": "match"
+  },
+  "D38.K1.a": {
+   "status": "match"
+  },
+  "D38.K1.b": {
+   "status": "match"
+  },
+  "D38.K1.c": {
+   "status": "match"
+  },
+  "D38.K2": {
+   "status": "match"
+  },
+  "D38.K2.a": {
+   "status": "match"
+  },
+  "D38.K2.b": {
+   "status": "match"
+  },
+  "D38.K2.c": {
+   "status": "match"
+  },
+  "D38.K2.d": {
+   "status": "match"
+  },
+  "D38.K2.e": {
+   "status": "match"
+  },
+  "D38.K2.đ": {
+   "status": "match"
+  },
+  "D38.K3": {
+   "status": "match"
+  },
+  "D38.K3.a": {
+   "status": "near",
+   "similarity": 0.981
+  },
+  "D38.K3.b": {
+   "status": "match"
+  },
+  "D38.K3.c": {
+   "status": "match"
+  },
+  "D38.K3.d": {
+   "status": "match"
+  },
+  "D38.K4": {
+   "status": "match"
+  },
+  "D38.K4.a": {
+   "status": "match"
+  },
+  "D38.K4.b": {
+   "status": "match"
+  },
+  "D39": {
+   "status": "match"
+  },
+  "D39.K1": {
+   "status": "match"
+  },
+  "D39.K1.a": {
+   "status": "match"
+  },
+  "D39.K1.b": {
+   "status": "match"
+  },
+  "D39.K2": {
+   "status": "match"
+  },
+  "D39.K2.a": {
+   "status": "match"
+  },
+  "D39.K2.b": {
+   "status": "match"
+  },
+  "D39.K3": {
+   "status": "match"
+  },
+  "D39.K3.a": {
+   "status": "match"
+  },
+  "D39.K3.b": {
+   "status": "match"
+  },
+  "D39.K3.c": {
+   "status": "match"
+  },
+  "D39.K3.d": {
+   "status": "match"
+  },
+  "D39.K4": {
+   "status": "match"
+  },
+  "D4": {
+   "status": "match"
+  },
+  "D4.K1": {
+   "status": "match"
+  },
+  "D4.K1.a": {
+   "status": "match"
+  },
+  "D4.K1.b": {
+   "status": "match"
+  },
+  "D4.K1.c": {
+   "status": "match"
+  },
+  "D4.K1.d": {
+   "status": "match"
+  },
+  "D4.K1.e": {
+   "status": "match"
+  },
+  "D4.K1.đ": {
+   "status": "match"
+  },
+  "D4.K2": {
+   "status": "match"
+  },
+  "D4.K2.a": {
+   "status": "match"
+  },
+  "D4.K2.b": {
+   "status": "match"
+  },
+  "D4.K2.c": {
+   "status": "match"
+  },
+  "D4.K2.d": {
+   "status": "match"
+  },
+  "D4.K2.e": {
+   "status": "match"
+  },
+  "D4.K2.g": {
+   "status": "match"
+  },
+  "D4.K2.h": {
+   "status": "match"
+  },
+  "D4.K2.i": {
+   "status": "match"
+  },
+  "D4.K2.k": {
+   "status": "match"
+  },
+  "D4.K2.l": {
+   "status": "match"
+  },
+  "D4.K2.m": {
+   "status": "match"
+  },
+  "D4.K2.n": {
+   "status": "match"
+  },
+  "D4.K2.o": {
+   "status": "match"
+  },
+  "D4.K2.p": {
+   "status": "match"
+  },
+  "D4.K2.q": {
+   "status": "match"
+  },
+  "D4.K2.r": {
+   "status": "match"
+  },
+  "D4.K2.s": {
+   "status": "match"
+  },
+  "D4.K2.t": {
+   "status": "match"
+  },
+  "D4.K2.u": {
+   "status": "match"
+  },
+  "D4.K2.v": {
+   "status": "match"
+  },
+  "D4.K2.x": {
+   "status": "match"
+  },
+  "D4.K2.y": {
+   "status": "match"
+  },
+  "D4.K2.đ": {
+   "status": "match"
+  },
+  "D4.K3": {
+   "status": "match"
+  },
+  "D4.K3.a": {
+   "status": "match"
+  },
+  "D4.K3.b": {
+   "status": "match"
+  },
+  "D4.K3.c": {
+   "status": "match"
+  },
+  "D4.K3.d": {
+   "status": "match"
+  },
+  "D4.K3.e": {
+   "status": "match"
+  },
+  "D4.K3.g": {
+   "status": "match"
+  },
+  "D4.K3.h": {
+   "status": "match"
+  },
+  "D4.K3.i": {
+   "status": "match"
+  },
+  "D4.K3.k": {
+   "status": "match"
+  },
+  "D4.K3.l": {
+   "status": "match"
+  },
+  "D4.K3.m": {
+   "status": "match"
+  },
+  "D4.K3.n": {
+   "status": "match"
+  },
+  "D4.K3.o": {
+   "status": "match"
+  },
+  "D4.K3.p": {
+   "status": "match"
+  },
+  "D4.K3.q": {
+   "status": "match"
+  },
+  "D4.K3.r": {
+   "status": "match"
+  },
+  "D4.K3.s": {
+   "status": "match"
+  },
+  "D4.K3.t": {
+   "status": "match"
+  },
+  "D4.K3.u": {
+   "status": "match"
+  },
+  "D4.K3.v": {
+   "status": "match"
+  },
+  "D4.K3.x": {
+   "status": "match"
+  },
+  "D4.K3.y": {
+   "status": "match"
+  },
+  "D4.K3.đ": {
+   "status": "match"
+  },
+  "D4.K4": {
+   "status": "match"
+  },
+  "D40": {
+   "status": "match"
+  },
+  "D40.K1": {
+   "status": "match"
+  },
+  "D40.K1.a": {
+   "status": "match"
+  },
+  "D40.K1.b": {
+   "status": "match"
+  },
+  "D40.K1.c": {
+   "status": "match"
+  },
+  "D40.K1.d": {
+   "status": "match"
+  },
+  "D40.K2": {
+   "status": "match"
+  },
+  "D40.K3": {
+   "status": "match"
+  },
+  "D40.K3.a": {
+   "status": "match"
+  },
+  "D40.K3.b": {
+   "status": "match"
+  },
+  "D40.K4": {
+   "status": "match"
+  },
+  "D40.K4.a": {
+   "status": "match"
+  },
+  "D40.K4.b": {
+   "status": "match"
+  },
+  "D40.K5": {
+   "status": "match"
+  },
+  "D40.K5.a": {
+   "status": "match"
+  },
+  "D40.K5.b": {
+   "status": "match"
+  },
+  "D40.K6": {
+   "status": "match"
+  },
+  "D40.K7": {
+   "status": "match"
+  },
+  "D41": {
+   "status": "match"
+  },
+  "D41.K1": {
+   "status": "match"
+  },
+  "D41.K1.a": {
+   "status": "match"
+  },
+  "D41.K1.b": {
+   "status": "match"
+  },
+  "D41.K1.c": {
+   "status": "match"
+  },
+  "D41.K1.d": {
+   "status": "match"
+  },
+  "D41.K1.e": {
+   "status": "match"
+  },
+  "D41.K1.g": {
+   "status": "match"
+  },
+  "D41.K1.h": {
+   "status": "match"
+  },
+  "D41.K1.i": {
+   "status": "match"
+  },
+  "D41.K1.đ": {
+   "status": "match"
+  },
+  "D41.K2": {
+   "status": "match"
+  },
+  "D41.K3": {
+   "status": "match"
+  },
+  "D41.K3.a": {
+   "status": "match"
+  },
+  "D41.K3.b": {
+   "status": "match"
+  },
+  "D41.K4": {
+   "status": "match"
+  },
+  "D41.K4.a": {
+   "status": "match"
+  },
+  "D41.K4.b": {
+   "status": "match"
+  },
+  "D42": {
+   "status": "match"
+  },
+  "D42.K1": {
+   "status": "match"
+  },
+  "D42.K2": {
+   "status": "match"
+  },
+  "D42.K3": {
+   "status": "match"
+  },
+  "D42.K3.a": {
+   "status": "match"
+  },
+  "D42.K3.b": {
+   "status": "match"
+  },
+  "D42.K3.c": {
+   "status": "match"
+  },
+  "D42.K3.d": {
+   "status": "match"
+  },
+  "D42.K3.đ": {
+   "status": "match"
+  },
+  "D42.K4": {
+   "status": "match"
+  },
+  "D42.K4.a": {
+   "status": "match"
+  },
+  "D42.K4.b": {
+   "status": "match"
+  },
+  "D42.K5": {
+   "status": "match"
+  },
+  "D43": {
+   "status": "match"
+  },
+  "D43.K1": {
+   "status": "match"
+  },
+  "D43.K1.a": {
+   "status": "match"
+  },
+  "D43.K1.b": {
+   "status": "match"
+  },
+  "D43.K1.c": {
+   "status": "match"
+  },
+  "D43.K2": {
+   "status": "match"
+  },
+  "D43.K3": {
+   "status": "match"
+  },
+  "D43.K4": {
+   "status": "match"
+  },
+  "D43.K4.a": {
+   "status": "match"
+  },
+  "D43.K4.b": {
+   "status": "match"
+  },
+  "D43.K4.c": {
+   "status": "match"
+  },
+  "D43.K4.d": {
+   "status": "match"
+  },
+  "D43.K4.e": {
+   "status": "match"
+  },
+  "D43.K4.g": {
+   "status": "match"
+  },
+  "D43.K4.đ": {
+   "status": "match"
+  },
+  "D44": {
+   "status": "match"
+  },
+  "D44.K1": {
+   "status": "near",
+   "similarity": 0.993
+  },
+  "D44.K1.a": {
+   "status": "match"
+  },
+  "D44.K1.b": {
+   "status": "match"
+  },
+  "D44.K2": {
+   "status": "match"
+  },
+  "D44.K3": {
+   "status": "match"
+  },
+  "D44.K3.a": {
+   "status": "match"
+  },
+  "D44.K3.b": {
+   "status": "match"
+  },
+  "D44.K3.c": {
+   "status": "match"
+  },
+  "D44.K3.d": {
+   "status": "match"
+  },
+  "D44.K4": {
+   "status": "match"
+  },
+  "D45": {
+   "status": "match"
+  },
+  "D45.K1": {
+   "status": "match"
+  },
+  "D45.K2": {
+   "status": "match"
+  },
+  "D45.K2.a": {
+   "status": "match"
+  },
+  "D45.K2.b": {
+   "status": "match"
+  },
+  "D45.K3": {
+   "status": "match"
+  },
+  "D46": {
+   "status": "match"
+  },
+  "D46.K1": {
+   "status": "match"
+  },
+  "D46.K2": {
+   "status": "match"
+  },
+  "D46.K2.a": {
+   "status": "match"
+  },
+  "D46.K2.b": {
+   "status": "match"
+  },
+  "D46.K2.c": {
+   "status": "match"
+  },
+  "D46.K2.d": {
+   "status": "match"
+  },
+  "D46.K3": {
+   "status": "match"
+  },
+  "D47": {
+   "status": "match"
+  },
+  "D47.K1": {
+   "status": "match"
+  },
+  "D47.K10": {
+   "status": "match"
+  },
+  "D47.K11": {
+   "status": "match"
+  },
+  "D47.K2": {
+   "status": "match"
+  },
+  "D47.K3": {
+   "status": "match"
+  },
+  "D47.K4": {
+   "status": "match"
+  },
+  "D47.K5": {
+   "status": "match"
+  },
+  "D47.K6": {
+   "status": "match"
+  },
+  "D47.K7": {
+   "status": "match"
+  },
+  "D47.K8": {
+   "status": "match"
+  },
+  "D47.K9": {
+   "status": "match"
+  },
+  "D47.K9.a": {
+   "status": "match"
+  },
+  "D47.K9.b": {
+   "status": "match"
+  },
+  "D48": {
+   "status": "match"
+  },
+  "D48.K1": {
+   "status": "match"
+  },
+  "D48.K2": {
+   "status": "match"
+  },
+  "D48.K3": {
+   "status": "match"
+  },
+  "D48.K4": {
+   "status": "match"
+  },
+  "D48.K4.a": {
+   "status": "match"
+  },
+  "D48.K4.b": {
+   "status": "match"
+  },
+  "D48.K4.c": {
+   "status": "match"
+  },
+  "D48.K4.d": {
+   "status": "match"
+  },
+  "D48.K4.e": {
+   "status": "match"
+  },
+  "D48.K4.đ": {
+   "status": "match"
+  },
+  "D48.K5": {
+   "status": "match"
+  },
+  "D48.K5.a": {
+   "status": "match"
+  },
+  "D48.K5.b": {
+   "status": "match"
+  },
+  "D48.K5.c": {
+   "status": "match"
+  },
+  "D48.K5.d": {
+   "status": "match"
+  },
+  "D48.K6": {
+   "status": "match"
+  },
+  "D48.K6.a": {
+   "status": "match"
+  },
+  "D48.K6.b": {
+   "status": "match"
+  },
+  "D48.K6.c": {
+   "status": "match"
+  },
+  "D48.K7": {
+   "status": "match"
+  },
+  "D48.K7.a": {
+   "status": "match"
+  },
+  "D48.K7.b": {
+   "status": "match"
+  },
+  "D48.K7.c": {
+   "status": "match"
+  },
+  "D48.K7.d": {
+   "status": "match"
+  },
+  "D48.K7.đ": {
+   "status": "match"
+  },
+  "D49": {
+   "status": "match"
+  },
+  "D49.K1": {
+   "status": "match"
+  },
+  "D49.K1.a": {
+   "status": "match"
+  },
+  "D49.K1.b": {
+   "status": "match"
+  },
+  "D49.K1.c": {
+   "status": "match"
+  },
+  "D49.K1.d": {
+   "status": "match"
+  },
+  "D49.K1.e": {
+   "status": "match"
+  },
+  "D49.K1.đ": {
+   "status": "match"
+  },
+  "D49.K2": {
+   "status": "match"
+  },
+  "D49.K2.a": {
+   "status": "match"
+  },
+  "D49.K2.b": {
+   "status": "match"
+  },
+  "D49.K3": {
+   "status": "match"
+  },
+  "D49.K3.a": {
+   "status": "match"
+  },
+  "D49.K3.b": {
+   "status": "match"
+  },
+  "D49.K3.c": {
+   "status": "match"
+  },
+  "D49.K4": {
+   "status": "match"
+  },
+  "D49.K4.a": {
+   "status": "match"
+  },
+  "D49.K4.b": {
+   "status": "match"
+  },
+  "D49.K4.c": {
+   "status": "match"
+  },
+  "D49.K5": {
+   "status": "match"
+  },
+  "D49.K6": {
+   "status": "match"
+  },
+  "D49.K7": {
+   "status": "match"
+  },
+  "D49.K7.a": {
+   "status": "match"
+  },
+  "D49.K7.b": {
+   "status": "match"
+  },
+  "D49.K8": {
+   "status": "match"
+  },
+  "D49.K8.a": {
+   "status": "match"
+  },
+  "D49.K8.b": {
+   "status": "match"
+  },
+  "D49.K8.c": {
+   "status": "match"
+  },
+  "D49.K8.d": {
+   "status": "match"
+  },
+  "D49.K8.e": {
+   "status": "match"
+  },
+  "D49.K8.đ": {
+   "status": "match"
+  },
+  "D4a": {
+   "status": "match"
+  },
+  "D4a.K1": {
+   "status": "match"
+  },
+  "D4a.K1.a": {
+   "status": "match"
+  },
+  "D4a.K1.b": {
+   "status": "match"
+  },
+  "D4a.K1.c": {
+   "status": "match"
+  },
+  "D4a.K2": {
+   "status": "match"
+  },
+  "D5": {
+   "status": "match"
+  },
+  "D5.K1": {
+   "status": "match"
+  },
+  "D5.K1.a": {
+   "status": "match"
+  },
+  "D5.K1.b": {
+   "status": "match"
+  },
+  "D5.K1.c": {
+   "status": "match"
+  },
+  "D5.K1.d": {
+   "status": "match"
+  },
+  "D5.K1.e": {
+   "status": "match"
+  },
+  "D5.K1.g": {
+   "status": "match"
+  },
+  "D5.K1.đ": {
+   "status": "match"
+  },
+  "D5.K10": {
+   "status": "match"
+  },
+  "D5.K10.a": {
+   "status": "match"
+  },
+  "D5.K10.b": {
+   "status": "match"
+  },
+  "D5.K10.c": {
+   "status": "match"
+  },
+  "D5.K10.d": {
+   "status": "match"
+  },
+  "D5.K11": {
+   "status": "match"
+  },
+  "D5.K11.a": {
+   "status": "match"
+  },
+  "D5.K11.b": {
+   "status": "match"
+  },
+  "D5.K11.c": {
+   "status": "match"
+  },
+  "D5.K11.d": {
+   "status": "match"
+  },
+  "D5.K11.e": {
+   "status": "match"
+  },
+  "D5.K11.g": {
+   "status": "match"
+  },
+  "D5.K11.h": {
+   "status": "match"
+  },
+  "D5.K11.đ": {
+   "status": "match"
+  },
+  "D5.K2": {
+   "status": "match"
+  },
+  "D5.K2.a": {
+   "status": "match"
+  },
+  "D5.K2.b": {
+   "status": "match"
+  },
+  "D5.K2.c": {
+   "status": "match"
+  },
+  "D5.K2.d": {
+   "status": "match"
+  },
+  "D5.K2.e": {
+   "status": "match"
+  },
+  "D5.K2.g": {
+   "status": "match"
+  },
+  "D5.K2.h": {
+   "status": "match"
+  },
+  "D5.K2.i": {
+   "status": "match"
+  },
+  "D5.K2.k": {
+   "status": "match"
+  },
+  "D5.K2.đ": {
+   "status": "match"
+  },
+  "D5.K3": {
+   "status": "match"
+  },
+  "D5.K3.a": {
+   "status": "match"
+  },
+  "D5.K3.b": {
+   "status": "match"
+  },
+  "D5.K3.c": {
+   "status": "match"
+  },
+  "D5.K3.d": {
+   "status": "match"
+  },
+  "D5.K3.e": {
+   "status": "match"
+  },
+  "D5.K3.g": {
+   "status": "match"
+  },
+  "D5.K3.h": {
+   "status": "match"
+  },
+  "D5.K3.i": {
+   "status": "match"
+  },
+  "D5.K3.k": {
+   "status": "match"
+  },
+  "D5.K3.l": {
+   "status": "match"
+  },
+  "D5.K3.m": {
+   "status": "match"
+  },
+  "D5.K3.n": {
+   "status": "match"
+  },
+  "D5.K3.o": {
+   "status": "match"
+  },
+  "D5.K3.p": {
+   "status": "match"
+  },
+  "D5.K3.q": {
+   "status": "match"
+  },
+  "D5.K3.r": {
+   "status": "match"
+  },
+  "D5.K3.s": {
+   "status": "match"
+  },
+  "D5.K3.đ": {
+   "status": "match"
+  },
+  "D5.K4": {
+   "status": "match"
+  },
+  "D5.K4.a": {
+   "status": "match"
+  },
+  "D5.K4.b": {
+   "status": "match"
+  },
+  "D5.K4.c": {
+   "status": "match"
+  },
+  "D5.K4.d": {
+   "status": "match"
+  },
+  "D5.K4.e": {
+   "status": "match"
+  },
+  "D5.K4.g": {
+   "status": "match"
+  },
+  "D5.K4.h": {
+   "status": "match"
+  },
+  "D5.K4.i": {
+   "status": "match"
+  },
+  "D5.K4.đ": {
+   "status": "match"
+  },
+  "D5.K5": {
+   "status": "match"
+  },
+  "D5.K5.a": {
+   "status": "match"
+  },
+  "D5.K5.b": {
+   "status": "match"
+  },
+  "D5.K5.c": {
+   "status": "match"
+  },
+  "D5.K5.d": {
+   "status": "match"
+  },
+  "D5.K5.e": {
+   "status": "match"
+  },
+  "D5.K5.g": {
+   "status": "match"
+  },
+  "D5.K5.i": {
+   "status": "match"
+  },
+  "D5.K5.đ": {
+   "status": "match"
+  },
+  "D5.K6": {
+   "status": "match"
+  },
+  "D5.K6.a": {
+   "status": "match"
+  },
+  "D5.K6.b": {
+   "status": "match"
+  },
+  "D5.K6.c": {
+   "status": "match"
+  },
+  "D5.K7": {
+   "status": "match"
+  },
+  "D5.K7.a": {
+   "status": "match"
+  },
+  "D5.K7.b": {
+   "status": "match"
+  },
+  "D5.K7.c": {
+   "status": "match"
+  },
+  "D5.K7.d": {
+   "status": "match"
+  },
+  "D5.K8": {
+   "status": "match"
+  },
+  "D5.K8.a": {
+   "status": "match"
+  },
+  "D5.K8.b": {
+   "status": "match"
+  },
+  "D5.K8.c": {
+   "status": "match"
+  },
+  "D5.K9": {
+   "status": "match"
+  },
+  "D50": {
+   "status": "match"
+  },
+  "D50.K1": {
+   "status": "match"
+  },
+  "D50.K1.a": {
+   "status": "match"
+  },
+  "D50.K1.b": {
+   "status": "match"
+  },
+  "D50.K2": {
+   "status": "match"
+  },
+  "D51": {
+   "status": "match"
+  },
+  "D51.K1": {
+   "status": "match"
+  },
+  "D51.K2": {
+   "status": "match"
+  },
+  "D51.K2.a": {
+   "status": "match"
+  },
+  "D51.K2.b": {
+   "status": "match"
+  },
+  "D51.K2.c": {
+   "status": "match"
+  },
+  "D51.K2.d": {
+   "status": "match"
+  },
+  "D51.K2.e": {
+   "status": "match"
+  },
+  "D51.K2.g": {
+   "status": "match"
+  },
+  "D51.K2.đ": {
+   "status": "match"
+  },
+  "D51.K3": {
+   "status": "match"
+  },
+  "D51.K3.a": {
+   "status": "match"
+  },
+  "D51.K3.b": {
+   "status": "match"
+  },
+  "D51.K3.c": {
+   "status": "match"
+  },
+  "D51.K4": {
+   "status": "match"
+  },
+  "D51.K4.a": {
+   "status": "match"
+  },
+  "D51.K4.b": {
+   "status": "match"
+  },
+  "D51.K4.c": {
+   "status": "match"
+  },
+  "D51.K4.d": {
+   "status": "match"
+  },
+  "D51.K5": {
+   "status": "match"
+  },
+  "D51.K6": {
+   "status": "match"
+  },
+  "D51.K6.a": {
+   "status": "match"
+  },
+  "D51.K6.b": {
+   "status": "match"
+  },
+  "D51.K6.c": {
+   "status": "match"
+  },
+  "D51.K6.d": {
+   "status": "match"
+  },
+  "D51.K6.e": {
+   "status": "match"
+  },
+  "D51.K6.g": {
+   "status": "match"
+  },
+  "D51.K6.đ": {
+   "status": "match"
+  },
+  "D52": {
+   "status": "match"
+  },
+  "D52.K1": {
+   "status": "match"
+  },
+  "D52.K2": {
+   "status": "match"
+  },
+  "D52.K2.a": {
+   "status": "match"
+  },
+  "D52.K2.b": {
+   "status": "match"
+  },
+  "D52.K2.c": {
+   "status": "match"
+  },
+  "D52.K2.d": {
+   "status": "match"
+  },
+  "D52.K2.đ": {
+   "status": "match"
+  },
+  "D52.K3": {
+   "status": "match"
+  },
+  "D52.K4": {
+   "status": "match"
+  },
+  "D52.K4.a": {
+   "status": "match"
+  },
+  "D52.K4.b": {
+   "status": "match"
+  },
+  "D52.K4.c": {
+   "status": "match"
+  },
+  "D53": {
+   "status": "match"
+  },
+  "D53.K1": {
+   "status": "match"
+  },
+  "D53.K1.a": {
+   "status": "match"
+  },
+  "D53.K1.b": {
+   "status": "match"
+  },
+  "D53.K2": {
+   "status": "match"
+  },
+  "D53.K3": {
+   "status": "match"
+  },
+  "D53.K3.a": {
+   "status": "match"
+  },
+  "D53.K3.b": {
+   "status": "match"
+  },
+  "D53.K3.c": {
+   "status": "match"
+  },
+  "D53.K3.d": {
+   "status": "match"
+  },
+  "D53.K4": {
+   "status": "match"
+  },
+  "D53.K4.a": {
+   "status": "match"
+  },
+  "D53.K4.b": {
+   "status": "match"
+  },
+  "D53.K5": {
+   "status": "match"
+  },
+  "D53.K5.a": {
+   "status": "match"
+  },
+  "D53.K5.b": {
+   "status": "match"
+  },
+  "D53.K5.c": {
+   "status": "match"
+  },
+  "D53.K5.d": {
+   "status": "match"
+  },
+  "D53.K5.e": {
+   "status": "match"
+  },
+  "D53.K5.g": {
+   "status": "match"
+  },
+  "D53.K5.đ": {
+   "status": "match"
+  },
+  "D54": {
+   "status": "match"
+  },
+  "D54.K1": {
+   "status": "match"
+  },
+  "D54.K1.a": {
+   "status": "match"
+  },
+  "D54.K1.b": {
+   "status": "match"
+  },
+  "D54.K1.c": {
+   "status": "match"
+  },
+  "D54.K2": {
+   "status": "match"
+  },
+  "D54.K2.a": {
+   "status": "match"
+  },
+  "D54.K2.b": {
+   "status": "match"
+  },
+  "D54.K2.c": {
+   "status": "match"
+  },
+  "D54.K2.d": {
+   "status": "match"
+  },
+  "D54.K2.đ": {
+   "status": "match"
+  },
+  "D54.K3": {
+   "status": "match"
+  },
+  "D54.K4": {
+   "status": "match"
+  },
+  "D54.K5": {
+   "status": "match"
+  },
+  "D54.K5.a": {
+   "status": "match"
+  },
+  "D54.K5.b": {
+   "status": "match"
+  },
+  "D54.K5.c": {
+   "status": "match"
+  },
+  "D55": {
+   "status": "match"
+  },
+  "D55.K1": {
+   "status": "match"
+  },
+  "D55.K1.a": {
+   "status": "match"
+  },
+  "D55.K1.b": {
+   "status": "match"
+  },
+  "D55.K1.c": {
+   "status": "match"
+  },
+  "D55.K1.d": {
+   "status": "match"
+  },
+  "D55.K1.e": {
+   "status": "match"
+  },
+  "D55.K1.g": {
+   "status": "match"
+  },
+  "D55.K1.h": {
+   "status": "match"
+  },
+  "D55.K1.i": {
+   "status": "match"
+  },
+  "D55.K1.k": {
+   "status": "match"
+  },
+  "D55.K1.l": {
+   "status": "match"
+  },
+  "D55.K1.đ": {
+   "status": "match"
+  },
+  "D55.K2": {
+   "status": "match"
+  },
+  "D55.K2.a": {
+   "status": "match"
+  },
+  "D55.K2.b": {
+   "status": "match"
+  },
+  "D55.K3": {
+   "status": "match"
+  },
+  "D55.K3.a": {
+   "status": "match"
+  },
+  "D55.K3.b": {
+   "status": "match"
+  },
+  "D55.K3.c": {
+   "status": "match"
+  },
+  "D55.K3.d": {
+   "status": "match"
+  },
+  "D55.K4": {
+   "status": "match"
+  },
+  "D55.K4.a": {
+   "status": "match"
+  },
+  "D55.K4.b": {
+   "status": "match"
+  },
+  "D56": {
+   "status": "match"
+  },
+  "D56.K1": {
+   "status": "match"
+  },
+  "D56.K1.a": {
+   "status": "match"
+  },
+  "D56.K1.b": {
+   "status": "match"
+  },
+  "D56.K1.c": {
+   "status": "match"
+  },
+  "D56.K1.d": {
+   "status": "match"
+  },
+  "D56.K1.e": {
+   "status": "match"
+  },
+  "D56.K1.g": {
+   "status": "match"
+  },
+  "D56.K1.h": {
+   "status": "match"
+  },
+  "D56.K1.i": {
+   "status": "match"
+  },
+  "D56.K1.k": {
+   "status": "match"
+  },
+  "D56.K1.đ": {
+   "status": "match"
+  },
+  "D56.K2": {
+   "status": "match"
+  },
+  "D56.K2.a": {
+   "status": "match"
+  },
+  "D56.K2.b": {
+   "status": "match"
+  },
+  "D56.K2.c": {
+   "status": "match"
+  },
+  "D56.K3": {
+   "status": "match"
+  },
+  "D56.K4": {
+   "status": "match"
+  },
+  "D56.K5": {
+   "status": "match"
+  },
+  "D56.K6": {
+   "status": "match"
+  },
+  "D56.K6.a": {
+   "status": "match"
+  },
+  "D56.K6.b": {
+   "status": "match"
+  },
+  "D56.K6.c": {
+   "status": "match"
+  },
+  "D56.K6.d": {
+   "status": "match"
+  },
+  "D56.K6.e": {
+   "status": "match"
+  },
+  "D56.K6.đ": {
+   "status": "match"
+  },
+  "D57": {
+   "status": "match"
+  },
+  "D57.K1": {
+   "status": "match"
+  },
+  "D57.K2": {
+   "status": "match"
+  },
+  "D57.K2.a": {
+   "status": "match"
+  },
+  "D57.K2.b": {
+   "status": "match"
+  },
+  "D57.K2.c": {
+   "status": "match"
+  },
+  "D57.K2.d": {
+   "status": "match"
+  },
+  "D58": {
+   "status": "match"
+  },
+  "D58.K1": {
+   "status": "match"
+  },
+  "D58.K2": {
+   "status": "match"
+  },
+  "D58.K2.a": {
+   "status": "match"
+  },
+  "D58.K2.b": {
+   "status": "match"
+  },
+  "D58.K2.c": {
+   "status": "match"
+  },
+  "D58.K2.d": {
+   "status": "match"
+  },
+  "D58.K2.đ": {
+   "status": "match"
+  },
+  "D58.K3": {
+   "status": "match"
+  },
+  "D58.K4": {
+   "status": "match"
+  },
+  "D58.K5": {
+   "status": "match"
+  },
+  "D59": {
+   "status": "match"
+  },
+  "D59.K1": {
+   "status": "match"
+  },
+  "D59.K1.a": {
+   "status": "match"
+  },
+  "D59.K1.b": {
+   "status": "match"
+  },
+  "D59.K2": {
+   "status": "match"
+  },
+  "D6": {
+   "status": "match"
+  },
+  "D6.K1": {
+   "status": "match"
+  },
+  "D6.K1.a": {
+   "status": "match"
+  },
+  "D6.K1.b": {
+   "status": "match"
+  },
+  "D6.K1.c": {
+   "status": "match"
+  },
+  "D6.K1.d": {
+   "status": "match"
+  },
+  "D6.K1.e": {
+   "status": "match"
+  },
+  "D6.K1.g": {
+   "status": "match"
+  },
+  "D6.K1.h": {
+   "status": "match"
+  },
+  "D6.K1.i": {
+   "status": "match"
+  },
+  "D6.K1.k": {
+   "status": "match"
+  },
+  "D6.K1.l": {
+   "status": "match"
+  },
+  "D6.K1.m": {
+   "status": "match"
+  },
+  "D6.K1.n": {
+   "status": "match"
+  },
+  "D6.K1.o": {
+   "status": "match"
+  },
+  "D6.K1.p": {
+   "status": "match"
+  },
+  "D6.K1.q": {
+   "status": "match"
+  },
+  "D6.K1.đ": {
+   "status": "match"
+  },
+  "D6.K10": {
+   "status": "match"
+  },
+  "D6.K10.a": {
+   "status": "match"
+  },
+  "D6.K10.b": {
+   "status": "match"
+  },
+  "D6.K10.c": {
+   "status": "match"
+  },
+  "D6.K10.d": {
+   "status": "match"
+  },
+  "D6.K10.e": {
+   "status": "match"
+  },
+  "D6.K10.g": {
+   "status": "match"
+  },
+  "D6.K10.đ": {
+   "status": "match"
+  },
+  "D6.K2": {
+   "status": "match"
+  },
+  "D6.K2.a": {
+   "status": "match"
+  },
+  "D6.K2.b": {
+   "status": "match"
+  },
+  "D6.K2.c": {
+   "status": "match"
+  },
+  "D6.K2.d": {
+   "status": "match"
+  },
+  "D6.K2.e": {
+   "status": "match"
+  },
+  "D6.K2.g": {
+   "status": "match"
+  },
+  "D6.K2.h": {
+   "status": "match"
+  },
+  "D6.K2.l": {
+   "status": "match"
+  },
+  "D6.K2.m": {
+   "status": "match"
+  },
+  "D6.K2.đ": {
+   "status": "match"
+  },
+  "D6.K3": {
+   "status": "match"
+  },
+  "D6.K3.a": {
+   "status": "match"
+  },
+  "D6.K3.b": {
+   "status": "match"
+  },
+  "D6.K3.c": {
+   "status": "match"
+  },
+  "D6.K3.d": {
+   "status": "match"
+  },
+  "D6.K3.e": {
+   "status": "match"
+  },
+  "D6.K3.g": {
+   "status": "match"
+  },
+  "D6.K3.h": {
+   "status": "match"
+  },
+  "D6.K3.i": {
+   "status": "match"
+  },
+  "D6.K3.k": {
+   "status": "match"
+  },
+  "D6.K3.l": {
+   "status": "match"
+  },
+  "D6.K3.m": {
+   "status": "match"
+  },
+  "D6.K3.n": {
+   "status": "match"
+  },
+  "D6.K3.o": {
+   "status": "match"
+  },
+  "D6.K3.đ": {
+   "status": "match"
+  },
+  "D6.K4": {
+   "status": "match"
+  },
+  "D6.K4.a": {
+   "status": "match"
+  },
+  "D6.K4.b": {
+   "status": "match"
+  },
+  "D6.K4.c": {
+   "status": "match"
+  },
+  "D6.K4.d": {
+   "status": "match"
+  },
+  "D6.K4.e": {
+   "status": "match"
+  },
+  "D6.K4.g": {
+   "status": "match"
+  },
+  "D6.K4.h": {
+   "status": "match"
+  },
+  "D6.K5": {
+   "status": "match"
+  },
+  "D6.K5.a": {
+   "status": "match"
+  },
+  "D6.K5.b": {
+   "status": "match"
+  },
+  "D6.K6": {
+   "status": "match"
+  },
+  "D6.K6.a": {
+   "status": "match"
+  },
+  "D6.K6.b": {
+   "status": "match"
+  },
+  "D6.K6.c": {
+   "status": "match"
+  },
+  "D6.K7": {
+   "status": "match"
+  },
+  "D6.K7.a": {
+   "status": "match"
+  },
+  "D6.K7.b": {
+   "status": "match"
+  },
+  "D6.K7.c": {
+   "status": "match"
+  },
+  "D6.K8": {
+   "status": "match"
+  },
+  "D6.K8.a": {
+   "status": "match"
+  },
+  "D6.K8.b": {
+   "status": "match"
+  },
+  "D6.K8.c": {
+   "status": "match"
+  },
+  "D6.K8.d": {
+   "status": "match"
+  },
+  "D6.K8.e": {
+   "status": "match"
+  },
+  "D6.K8.g": {
+   "status": "match"
+  },
+  "D6.K8.h": {
+   "status": "match"
+  },
+  "D6.K8.i": {
+   "status": "match"
+  },
+  "D6.K8.đ": {
+   "status": "match"
+  },
+  "D6.K9": {
+   "status": "match"
+  },
+  "D60": {
+   "status": "match"
+  },
+  "D60.K1": {
+   "status": "match"
+  },
+  "D60.K1.a": {
+   "status": "match"
+  },
+  "D60.K1.b": {
+   "status": "match"
+  },
+  "D60.K1.c": {
+   "status": "match"
+  },
+  "D60.K1.d": {
+   "status": "match"
+  },
+  "D60.K1.đ": {
+   "status": "match"
+  },
+  "D60.K2": {
+   "status": "match"
+  },
+  "D60.K3": {
+   "status": "match"
+  },
+  "D60.K3.a": {
+   "status": "match"
+  },
+  "D60.K3.b": {
+   "status": "match"
+  },
+  "D60.K3.c": {
+   "status": "match"
+  },
+  "D60.K3.d": {
+   "status": "match"
+  },
+  "D60.K3.đ": {
+   "status": "match"
+  },
+  "D61": {
+   "status": "match"
+  },
+  "D61.K1": {
+   "status": "match"
+  },
+  "D61.K1.a": {
+   "status": "match"
+  },
+  "D61.K1.b": {
+   "status": "match"
+  },
+  "D61.K1.c": {
+   "status": "match"
+  },
+  "D61.K2": {
+   "status": "match"
+  },
+  "D61.K3": {
+   "status": "match"
+  },
+  "D61.K3.a": {
+   "status": "match"
+  },
+  "D61.K3.b": {
+   "status": "match"
+  },
+  "D61.K4": {
+   "status": "match"
+  },
+  "D61.K4.a": {
+   "status": "match"
+  },
+  "D61.K4.b": {
+   "status": "match"
+  },
+  "D61.K4.c": {
+   "status": "match"
+  },
+  "D61.K4.d": {
+   "status": "match"
+  },
+  "D62": {
+   "status": "match"
+  },
+  "D62.K1": {
+   "status": "match"
+  },
+  "D62.K2": {
+   "status": "match"
+  },
+  "D62.K3": {
+   "status": "match"
+  },
+  "D63": {
+   "status": "match"
+  },
+  "D63.K1": {
+   "status": "match"
+  },
+  "D63.K2": {
+   "status": "match"
+  },
+  "D63.K3": {
+   "status": "match"
+  },
+  "D63.K3.a": {
+   "status": "match"
+  },
+  "D63.K3.b": {
+   "status": "match"
+  },
+  "D63.K3.c": {
+   "status": "match"
+  },
+  "D64": {
+   "status": "match"
+  },
+  "D64.K1": {
+   "status": "match"
+  },
+  "D64.K2": {
+   "status": "match"
+  },
+  "D64.K2.a": {
+   "status": "match"
+  },
+  "D64.K2.b": {
+   "status": "match"
+  },
+  "D64.K2.c": {
+   "status": "match"
+  },
+  "D64.K2.d": {
+   "status": "match"
+  },
+  "D64.K2.đ": {
+   "status": "match"
+  },
+  "D64.K3": {
+   "status": "match"
+  },
+  "D64.K4": {
+   "status": "match"
+  },
+  "D65": {
+   "status": "match"
+  },
+  "D65.K1": {
+   "status": "match"
+  },
+  "D65.K2": {
+   "status": "match"
+  },
+  "D65.K2.a": {
+   "status": "match"
+  },
+  "D65.K2.b": {
+   "status": "match"
+  },
+  "D65.K2.c": {
+   "status": "match"
+  },
+  "D65.K3": {
+   "status": "match"
+  },
+  "D65.K3.a": {
+   "status": "match"
+  },
+  "D65.K3.b": {
+   "status": "match"
+  },
+  "D65.K4": {
+   "status": "match"
+  },
+  "D65.K4.a": {
+   "status": "match"
+  },
+  "D65.K4.b": {
+   "status": "match"
+  },
+  "D65.K5": {
+   "status": "match"
+  },
+  "D66": {
+   "status": "match"
+  },
+  "D66.K1": {
+   "status": "match"
+  },
+  "D66.K2": {
+   "status": "match"
+  },
+  "D66.K2.a": {
+   "status": "match"
+  },
+  "D66.K2.b": {
+   "status": "match"
+  },
+  "D66.K2.c": {
+   "status": "match"
+  },
+  "D66.K2.d": {
+   "status": "match"
+  },
+  "D66.K2.đ": {
+   "status": "match"
+  },
+  "D66.K3": {
+   "status": "match"
+  },
+  "D66.K3.a": {
+   "status": "match"
+  },
+  "D66.K3.b": {
+   "status": "match"
+  },
+  "D66.K3.c": {
+   "status": "match"
+  },
+  "D66.K4": {
+   "status": "match"
+  },
+  "D66.K5": {
+   "status": "match"
+  },
+  "D66.K5.a": {
+   "status": "match"
+  },
+  "D66.K5.b": {
+   "status": "match"
+  },
+  "D66.K6": {
+   "status": "match"
+  },
+  "D66.K7": {
+   "status": "match"
+  },
+  "D66.K7.a": {
+   "status": "match"
+  },
+  "D66.K7.b": {
+   "status": "match"
+  },
+  "D66.K7.c": {
+   "status": "match"
+  },
+  "D66.K8": {
+   "status": "match"
+  },
+  "D66.K8.a": {
+   "status": "match"
+  },
+  "D66.K8.b": {
+   "status": "match"
+  },
+  "D66.K8.c": {
+   "status": "match"
+  },
+  "D66.K8.d": {
+   "status": "match"
+  },
+  "D66.K9": {
+   "status": "match"
+  },
+  "D67": {
+   "status": "match"
+  },
+  "D67.K1": {
+   "status": "match"
+  },
+  "D67.K1.a": {
+   "status": "match"
+  },
+  "D67.K1.b": {
+   "status": "match"
+  },
+  "D67.K2": {
+   "status": "match"
+  },
+  "D67.K2.a": {
+   "status": "match"
+  },
+  "D67.K2.b": {
+   "status": "match"
+  },
+  "D68": {
+   "status": "match"
+  },
+  "D68.K1": {
+   "status": "match"
+  },
+  "D68.K1.a": {
+   "status": "match"
+  },
+  "D68.K1.b": {
+   "status": "match"
+  },
+  "D68.K2": {
+   "status": "match"
+  },
+  "D68.K3": {
+   "status": "match"
+  },
+  "D68.K4": {
+   "status": "match"
+  },
+  "D69": {
+   "status": "match"
+  },
+  "D69.K1": {
+   "status": "match"
+  },
+  "D69.K2": {
+   "status": "match"
+  },
+  "D69.K2.a": {
+   "status": "match"
+  },
+  "D69.K2.b": {
+   "status": "match"
+  },
+  "D7": {
+   "status": "match"
+  },
+  "D7.K1": {
+   "status": "match"
+  },
+  "D7.K1.a": {
+   "status": "match"
+  },
+  "D7.K1.b": {
+   "status": "match"
+  },
+  "D7.K1.c": {
+   "status": "match"
+  },
+  "D7.K10": {
+   "status": "match"
+  },
+  "D7.K10.a": {
+   "status": "match"
+  },
+  "D7.K10.b": {
+   "status": "match"
+  },
+  "D7.K10.c": {
+   "status": "match"
+  },
+  "D7.K10.d": {
+   "status": "match"
+  },
+  "D7.K10.e": {
+   "status": "match"
+  },
+  "D7.K10.đ": {
+   "status": "match"
+  },
+  "D7.K2": {
+   "status": "match"
+  },
+  "D7.K2.a": {
+   "status": "match"
+  },
+  "D7.K2.b": {
+   "status": "match"
+  },
+  "D7.K2.c": {
+   "status": "match"
+  },
+  "D7.K2.d": {
+   "status": "match"
+  },
+  "D7.K2.e": {
+   "status": "match"
+  },
+  "D7.K2.g": {
+   "status": "match"
+  },
+  "D7.K2.h": {
+   "status": "match"
+  },
+  "D7.K2.đ": {
+   "status": "match"
+  },
+  "D7.K3": {
+   "status": "match"
+  },
+  "D7.K3.a": {
+   "status": "match"
+  },
+  "D7.K3.b": {
+   "status": "match"
+  },
+  "D7.K3.c": {
+   "status": "match"
+  },
+  "D7.K3.d": {
+   "status": "match"
+  },
+  "D7.K3.e": {
+   "status": "match"
+  },
+  "D7.K3.g": {
+   "status": "match"
+  },
+  "D7.K3.h": {
+   "status": "match"
+  },
+  "D7.K3.i": {
+   "status": "match"
+  },
+  "D7.K3.đ": {
+   "status": "match"
+  },
+  "D7.K4": {
+   "status": "match"
+  },
+  "D7.K4.a": {
+   "status": "match"
+  },
+  "D7.K4.b": {
+   "status": "match"
+  },
+  "D7.K4.c": {
+   "status": "match"
+  },
+  "D7.K4.d": {
+   "status": "match"
+  },
+  "D7.K4.e": {
+   "status": "match"
+  },
+  "D7.K4.g": {
+   "status": "match"
+  },
+  "D7.K4.đ": {
+   "status": "match"
+  },
+  "D7.K5": {
+   "status": "match"
+  },
+  "D7.K5.a": {
+   "status": "match"
+  },
+  "D7.K5.b": {
+   "status": "match"
+  },
+  "D7.K5.c": {
+   "status": "match"
+  },
+  "D7.K5.d": {
+   "status": "match"
+  },
+  "D7.K5.đ": {
+   "status": "match"
+  },
+  "D7.K6": {
+   "status": "match"
+  },
+  "D7.K6.a": {
+   "status": "match"
+  },
+  "D7.K6.b": {
+   "status": "match"
+  },
+  "D7.K6.c": {
+   "status": "match"
+  },
+  "D7.K7": {
+   "status": "match"
+  },
+  "D7.K7.a": {
+   "status": "match"
+  },
+  "D7.K7.b": {
+   "status": "match"
+  },
+  "D7.K8": {
+   "status": "match"
+  },
+  "D7.K8.a": {
+   "status": "match"
+  },
+  "D7.K8.b": {
+   "status": "match"
+  },
+  "D7.K8.c": {
+   "status": "match"
+  },
+  "D7.K9": {
+   "status": "match"
+  },
+  "D7.K9.a": {
+   "status": "match"
+  },
+  "D7.K9.b": {
+   "status": "match"
+  },
+  "D7.K9.c": {
+   "status": "match"
+  },
+  "D7.K9.d": {
+   "status": "match"
+  },
+  "D70": {
+   "status": "match"
+  },
+  "D70.K1": {
+   "status": "match"
+  },
+  "D70.K1.a": {
+   "status": "match"
+  },
+  "D70.K1.b": {
+   "status": "match"
+  },
+  "D70.K1.c": {
+   "status": "match"
+  },
+  "D70.K1.d": {
+   "status": "match"
+  },
+  "D70.K2": {
+   "status": "match"
+  },
+  "D70.K2.a": {
+   "status": "match"
+  },
+  "D70.K2.b": {
+   "status": "match"
+  },
+  "D70.K2.c": {
+   "status": "match"
+  },
+  "D70.K2.d": {
+   "status": "match"
+  },
+  "D71": {
+   "status": "match"
+  },
+  "D71.K1": {
+   "status": "match"
+  },
+  "D71.K1.a": {
+   "status": "match"
+  },
+  "D71.K1.b": {
+   "status": "match"
+  },
+  "D71.K1.c": {
+   "status": "match"
+  },
+  "D71.K1.d": {
+   "status": "match"
+  },
+  "D71.K2": {
+   "status": "match"
+  },
+  "D71.K3": {
+   "status": "match"
+  },
+  "D71.K3.a": {
+   "status": "match"
+  },
+  "D71.K3.b": {
+   "status": "match"
+  },
+  "D71.K3.c": {
+   "status": "match"
+  },
+  "D71.K3.d": {
+   "status": "match"
+  },
+  "D71.K3.e": {
+   "status": "match"
+  },
+  "D71.K3.g": {
+   "status": "match"
+  },
+  "D71.K3.đ": {
+   "status": "match"
+  },
+  "D71.K4": {
+   "status": "match"
+  },
+  "D71.K4.a": {
+   "status": "match"
+  },
+  "D71.K4.b": {
+   "status": "match"
+  },
+  "D71.K4.c": {
+   "status": "match"
+  },
+  "D72": {
+   "status": "match"
+  },
+  "D72.K1": {
+   "status": "match"
+  },
+  "D72.K2": {
+   "status": "match"
+  },
+  "D72.K2.a": {
+   "status": "match"
+  },
+  "D72.K2.b": {
+   "status": "match"
+  },
+  "D72.K3": {
+   "status": "match"
+  },
+  "D72.K3.a": {
+   "status": "match"
+  },
+  "D72.K3.b": {
+   "status": "match"
+  },
+  "D72.K3.c": {
+   "status": "match"
+  },
+  "D72.K4": {
+   "status": "match"
+  },
+  "D72.K4.a": {
+   "status": "match"
+  },
+  "D72.K4.b": {
+   "status": "match"
+  },
+  "D72.K4.c": {
+   "status": "match"
+  },
+  "D72.K5": {
+   "status": "match"
+  },
+  "D73": {
+   "status": "match"
+  },
+  "D73.K1": {
+   "status": "match"
+  },
+  "D73.K1.a": {
+   "status": "match"
+  },
+  "D73.K1.b": {
+   "status": "match"
+  },
+  "D73.K1.c": {
+   "status": "match"
+  },
+  "D73.K2": {
+   "status": "match"
+  },
+  "D73.K2.a": {
+   "status": "match"
+  },
+  "D73.K2.b": {
+   "status": "match"
+  },
+  "D73.K2.c": {
+   "status": "match"
+  },
+  "D73.K2.d": {
+   "status": "match"
+  },
+  "D73.K2.e": {
+   "status": "match"
+  },
+  "D73.K2.đ": {
+   "status": "match"
+  },
+  "D73.K3": {
+   "status": "match"
+  },
+  "D73.K4": {
+   "status": "match"
+  },
+  "D73.K5": {
+   "status": "match"
+  },
+  "D74": {
+   "status": "match"
+  },
+  "D74.K1": {
+   "status": "match"
+  },
+  "D74.K2": {
+   "status": "match"
+  },
+  "D74.K2.a": {
+   "status": "match"
+  },
+  "D74.K2.b": {
+   "status": "match"
+  },
+  "D74.K2.c": {
+   "status": "match"
+  },
+  "D74.K2.d": {
+   "status": "match"
+  },
+  "D74.K2.e": {
+   "status": "match"
+  },
+  "D74.K2.g": {
+   "status": "match"
+  },
+  "D74.K2.h": {
+   "status": "match"
+  },
+  "D74.K2.i": {
+   "status": "match"
+  },
+  "D74.K2.k": {
+   "status": "match"
+  },
+  "D74.K2.l": {
+   "status": "match"
+  },
+  "D74.K2.m": {
+   "status": "match"
+  },
+  "D74.K2.n": {
+   "status": "match"
+  },
+  "D74.K2.o": {
+   "status": "match"
+  },
+  "D74.K2.p": {
+   "status": "match"
+  },
+  "D74.K2.q": {
+   "status": "match"
+  },
+  "D74.K2.r": {
+   "status": "match"
+  },
+  "D74.K2.s": {
+   "status": "match"
+  },
+  "D74.K2.t": {
+   "status": "match"
+  },
+  "D74.K2.đ": {
+   "status": "match"
+  },
+  "D74.K3": {
+   "status": "match"
+  },
+  "D74.K3.a": {
+   "status": "match"
+  },
+  "D74.K3.b": {
+   "status": "match"
+  },
+  "D74.K3.c": {
+   "status": "match"
+  },
+  "D74.K3.d": {
+   "status": "match"
+  },
+  "D74.K3.e": {
+   "status": "match"
+  },
+  "D74.K3.g": {
+   "status": "match"
+  },
+  "D74.K3.h": {
+   "status": "match"
+  },
+  "D74.K3.i": {
+   "status": "match"
+  },
+  "D74.K3.k": {
+   "status": "match"
+  },
+  "D74.K3.l": {
+   "status": "match"
+  },
+  "D74.K3.đ": {
+   "status": "match"
+  },
+  "D74.K3a": {
+   "status": "match"
+  },
+  "D74.K4": {
+   "status": "match"
+  },
+  "D74.K4.a": {
+   "status": "match"
+  },
+  "D74.K4.b": {
+   "status": "match"
+  },
+  "D74.K4.c": {
+   "status": "match"
+  },
+  "D74.K4.d": {
+   "status": "match"
+  },
+  "D74.K4.e": {
+   "status": "match"
+  },
+  "D74.K4.g": {
+   "status": "match"
+  },
+  "D74.K4.h": {
+   "status": "match"
+  },
+  "D74.K4.i": {
+   "status": "match"
+  },
+  "D74.K4.k": {
+   "status": "match"
+  },
+  "D74.K4.l": {
+   "status": "match"
+  },
+  "D74.K4.m": {
+   "status": "match"
+  },
+  "D74.K4.n": {
+   "status": "match"
+  },
+  "D74.K4.đ": {
+   "status": "match"
+  },
+  "D74.K5": {
+   "status": "match"
+  },
+  "D74.K5.a": {
+   "status": "near",
+   "similarity": 0.996
+  },
+  "D74.K5.b": {
+   "status": "match"
+  },
+  "D74.K5.c": {
+   "status": "match"
+  },
+  "D74.K5.d": {
+   "status": "match"
+  },
+  "D74.K5.e": {
+   "status": "match"
+  },
+  "D74.K5.g": {
+   "status": "match"
+  },
+  "D74.K5.h": {
+   "status": "match"
+  },
+  "D74.K5.i": {
+   "status": "match"
+  },
+  "D74.K5.k": {
+   "status": "match"
+  },
+  "D74.K5.l": {
+   "status": "differs",
+   "similarity": 0.965
+  },
+  "D74.K5.m": {
+   "status": "match"
+  },
+  "D74.K5.n": {
+   "status": "match"
+  },
+  "D74.K5.o": {
+   "status": "match"
+  },
+  "D74.K5.p": {
+   "status": "match"
+  },
+  "D74.K5.q": {
+   "status": "match"
+  },
+  "D74.K5.r": {
+   "status": "match"
+  },
+  "D74.K5.đ": {
+   "status": "match"
+  },
+  "D74.K6": {
+   "status": "match"
+  },
+  "D74.K7": {
+   "status": "match"
+  },
+  "D74.K7.a": {
+   "status": "match"
+  },
+  "D74.K7.b": {
+   "status": "match"
+  },
+  "D74.K7.c": {
+   "status": "match"
+  },
+  "D74.K7.d": {
+   "status": "match"
+  },
+  "D74.K7.e": {
+   "status": "match"
+  },
+  "D74.K7.g": {
+   "status": "match"
+  },
+  "D74.K7.h": {
+   "status": "match"
+  },
+  "D74.K7.i": {
+   "status": "match"
+  },
+  "D74.K7.k": {
+   "status": "match"
+  },
+  "D74.K7.l": {
+   "status": "match"
+  },
+  "D74.K7.m": {
+   "status": "match"
+  },
+  "D74.K7.đ": {
+   "status": "match"
+  },
+  "D74.K8": {
+   "status": "match"
+  },
+  "D74.K8.a": {
+   "status": "match"
+  },
+  "D74.K8.b": {
+   "status": "match"
+  },
+  "D74.K8.c": {
+   "status": "match"
+  },
+  "D74.K8.d": {
+   "status": "match"
+  },
+  "D74.K8.e": {
+   "status": "match"
+  },
+  "D74.K8.g": {
+   "status": "match"
+  },
+  "D74.K8.đ": {
+   "status": "match"
+  },
+  "D75": {
+   "status": "match"
+  },
+  "D75.K1": {
+   "status": "match"
+  },
+  "D75.K1.a": {
+   "status": "match"
+  },
+  "D75.K1.b": {
+   "status": "match"
+  },
+  "D75.K1.c": {
+   "status": "match"
+  },
+  "D75.K1.d": {
+   "status": "match"
+  },
+  "D75.K2": {
+   "status": "match"
+  },
+  "D75.K2.a": {
+   "status": "match"
+  },
+  "D75.K2.b": {
+   "status": "match"
+  },
+  "D75.K2.c": {
+   "status": "match"
+  },
+  "D75.K2.d": {
+   "status": "match"
+  },
+  "D75.K2.đ": {
+   "status": "match"
+  },
+  "D75.K3": {
+   "status": "match"
+  },
+  "D75.K3.a": {
+   "status": "match"
+  },
+  "D75.K3.b": {
+   "status": "match"
+  },
+  "D75.K3.c": {
+   "status": "match"
+  },
+  "D75.K3.d": {
+   "status": "match"
+  },
+  "D75.K3.đ": {
+   "status": "match"
+  },
+  "D76": {
+   "status": "match"
+  },
+  "D76.K1": {
+   "status": "match"
+  },
+  "D76.K1.a": {
+   "status": "match"
+  },
+  "D76.K1.b": {
+   "status": "match"
+  },
+  "D76.K2": {
+   "status": "match"
+  },
+  "D76.K2.a": {
+   "status": "match"
+  },
+  "D76.K2.b": {
+   "status": "match"
+  },
+  "D76.K3": {
+   "status": "match"
+  },
+  "D76.K3.a": {
+   "status": "match"
+  },
+  "D76.K3.b": {
+   "status": "match"
+  },
+  "D76.K3.c": {
+   "status": "match"
+  },
+  "D76.K3.d": {
+   "status": "match"
+  },
+  "D76.K4": {
+   "status": "match"
+  },
+  "D76.K4.a": {
+   "status": "match"
+  },
+  "D76.K4.b": {
+   "status": "match"
+  },
+  "D76.K4.c": {
+   "status": "match"
+  },
+  "D76.K4.d": {
+   "status": "match"
+  },
+  "D76.K4.đ": {
+   "status": "match"
+  },
+  "D76.K5": {
+   "status": "match"
+  },
+  "D76.K5.a": {
+   "status": "match"
+  },
+  "D76.K5.b": {
+   "status": "match"
+  },
+  "D76.K5.c": {
+   "status": "match"
+  },
+  "D76.K5.d": {
+   "status": "match"
+  },
+  "D76.K5.đ": {
+   "status": "match"
+  },
+  "D76.K6": {
+   "status": "match"
+  },
+  "D76.K6.a": {
+   "status": "match"
+  },
+  "D76.K6.b": {
+   "status": "match"
+  },
+  "D76.K6.c": {
+   "status": "match"
+  },
+  "D76.K6.d": {
+   "status": "match"
+  },
+  "D76.K6.đ": {
+   "status": "match"
+  },
+  "D77": {
+   "status": "match"
+  },
+  "D77.K1": {
+   "status": "match"
+  },
+  "D77.K1.a": {
+   "status": "match"
+  },
+  "D77.K1.b": {
+   "status": "match"
+  },
+  "D77.K1.c": {
+   "status": "match"
+  },
+  "D77.K1.d": {
+   "status": "match"
+  },
+  "D77.K2": {
+   "status": "match"
+  },
+  "D77.K2.a": {
+   "status": "match"
+  },
+  "D77.K2.b": {
+   "status": "match"
+  },
+  "D77.K2.c": {
+   "status": "match"
+  },
+  "D77.K2.d": {
+   "status": "match"
+  },
+  "D77.K2.đ": {
+   "status": "match"
+  },
+  "D77.K3": {
+   "status": "match"
+  },
+  "D77.K3.a": {
+   "status": "match"
+  },
+  "D77.K3.b": {
+   "status": "match"
+  },
+  "D77.K3.c": {
+   "status": "match"
+  },
+  "D77.K3.d": {
+   "status": "match"
+  },
+  "D77.K3.đ": {
+   "status": "match"
+  },
+  "D77.K4": {
+   "status": "match"
+  },
+  "D77.K4.a": {
+   "status": "match"
+  },
+  "D77.K4.b": {
+   "status": "match"
+  },
+  "D77.K4.c": {
+   "status": "match"
+  },
+  "D77.K4.d": {
+   "status": "match"
+  },
+  "D77.K4.đ": {
+   "status": "match"
+  },
+  "D77.K5": {
+   "status": "match"
+  },
+  "D77.K5.a": {
+   "status": "match"
+  },
+  "D77.K5.b": {
+   "status": "match"
+  },
+  "D77.K6": {
+   "status": "match"
+  },
+  "D77.K6.a": {
+   "status": "match"
+  },
+  "D77.K6.b": {
+   "status": "match"
+  },
+  "D77.K6.c": {
+   "status": "match"
+  },
+  "D77.K6.d": {
+   "status": "match"
+  },
+  "D77.K6.đ": {
+   "status": "match"
+  },
+  "D78": {
+   "status": "match"
+  },
+  "D78.K1": {
+   "status": "match"
+  },
+  "D78.K2": {
+   "status": "match"
+  },
+  "D78.K3": {
+   "status": "match"
+  },
+  "D79": {
+   "status": "match"
+  },
+  "D79.K1": {
+   "status": "match"
+  },
+  "D79.K1.a": {
+   "status": "match"
+  },
+  "D79.K1.b": {
+   "status": "match"
+  },
+  "D79.K1.c": {
+   "status": "match"
+  },
+  "D79.K1.d": {
+   "status": "match"
+  },
+  "D79.K1.đ": {
+   "status": "match"
+  },
+  "D79.K2": {
+   "status": "match"
+  },
+  "D79.K2.a": {
+   "status": "match"
+  },
+  "D79.K2.b": {
+   "status": "match"
+  },
+  "D79.K2.c": {
+   "status": "match"
+  },
+  "D8": {
+   "status": "match"
+  },
+  "D8.K1": {
+   "status": "match"
+  },
+  "D8.K1.a": {
+   "status": "match"
+  },
+  "D8.K1.b": {
+   "status": "match"
+  },
+  "D8.K1.c": {
+   "status": "match"
+  },
+  "D8.K1.d": {
+   "status": "match"
+  },
+  "D8.K1.e": {
+   "status": "match"
+  },
+  "D8.K1.g": {
+   "status": "match"
+  },
+  "D8.K1.h": {
+   "status": "match"
+  },
+  "D8.K1.i": {
+   "status": "match"
+  },
+  "D8.K1.k": {
+   "status": "match"
+  },
+  "D8.K1.l": {
+   "status": "match"
+  },
+  "D8.K1.m": {
+   "status": "match"
+  },
+  "D8.K1.n": {
+   "status": "match"
+  },
+  "D8.K1.o": {
+   "status": "match"
+  },
+  "D8.K1.p": {
+   "status": "match"
+  },
+  "D8.K1.q": {
+   "status": "match"
+  },
+  "D8.K1.đ": {
+   "status": "match"
+  },
+  "D8.K2": {
+   "status": "match"
+  },
+  "D8.K2.a": {
+   "status": "match"
+  },
+  "D8.K2.b": {
+   "status": "match"
+  },
+  "D8.K2.c": {
+   "status": "match"
+  },
+  "D8.K2.d": {
+   "status": "match"
+  },
+  "D8.K2.đ": {
+   "status": "match"
+  },
+  "D8.K3": {
+   "status": "match"
+  },
+  "D8.K3.a": {
+   "status": "match"
+  },
+  "D8.K3.b": {
+   "status": "match"
+  },
+  "D8.K3.c": {
+   "status": "match"
+  },
+  "D8.K3.e": {
+   "status": "match"
+  },
+  "D8.K4": {
+   "status": "match"
+  },
+  "D8.K4.a": {
+   "status": "match"
+  },
+  "D8.K4.b": {
+   "status": "match"
+  },
+  "D8.K4.c": {
+   "status": "match"
+  },
+  "D8.K4.d": {
+   "status": "match"
+  },
+  "D8.K4.e": {
+   "status": "match"
+  },
+  "D8.K4.đ": {
+   "status": "match"
+  },
+  "D8.K5": {
+   "status": "match"
+  },
+  "D80": {
+   "status": "match"
+  },
+  "D80.K1": {
+   "status": "match"
+  },
+  "D80.K10": {
+   "status": "match"
+  },
+  "D80.K12": {
+   "status": "match"
+  },
+  "D80.K13": {
+   "status": "match"
+  },
+  "D80.K2": {
+   "status": "match"
+  },
+  "D80.K3": {
+   "status": "match"
+  },
+  "D80.K3.a": {
+   "status": "match"
+  },
+  "D80.K3.b": {
+   "status": "match"
+  },
+  "D80.K3.c": {
+   "status": "match"
+  },
+  "D80.K3.d": {
+   "status": "match"
+  },
+  "D80.K3.e": {
+   "status": "match"
+  },
+  "D80.K3.g": {
+   "status": "match"
+  },
+  "D80.K3.h": {
+   "status": "match"
+  },
+  "D80.K3.i": {
+   "status": "match"
+  },
+  "D80.K3.k": {
+   "status": "match"
+  },
+  "D80.K3.l": {
+   "status": "match"
+  },
+  "D80.K3.m": {
+   "status": "match"
+  },
+  "D80.K3.n": {
+   "status": "match"
+  },
+  "D80.K3.đ": {
+   "status": "match"
+  },
+  "D80.K4": {
+   "status": "match"
+  },
+  "D80.K5": {
+   "status": "match"
+  },
+  "D80.K5.a": {
+   "status": "match"
+  },
+  "D80.K5.b": {
+   "status": "match"
+  },
+  "D80.K5.c": {
+   "status": "match"
+  },
+  "D80.K5.d": {
+   "status": "match"
+  },
+  "D80.K5.e": {
+   "status": "match"
+  },
+  "D80.K5.đ": {
+   "status": "match"
+  },
+  "D80.K6": {
+   "status": "match"
+  },
+  "D80.K6.a": {
+   "status": "match"
+  },
+  "D80.K6.b": {
+   "status": "match"
+  },
+  "D80.K6.c": {
+   "status": "match"
+  },
+  "D80.K6.d": {
+   "status": "match"
+  },
+  "D80.K6.e": {
+   "status": "match"
+  },
+  "D80.K6.g": {
+   "status": "match"
+  },
+  "D80.K6.đ": {
+   "status": "match"
+  },
+  "D80.K7": {
+   "status": "match"
+  },
+  "D80.K8": {
+   "status": "match"
+  },
+  "D80.K8.a": {
+   "status": "match"
+  },
+  "D80.K8.b": {
+   "status": "match"
+  },
+  "D80.K9": {
+   "status": "match"
+  },
+  "D81": {
+   "status": "match"
+  },
+  "D81.K1": {
+   "status": "match"
+  },
+  "D81.K1.a": {
+   "status": "match"
+  },
+  "D81.K1.b": {
+   "status": "match"
+  },
+  "D81.K1.c": {
+   "status": "match"
+  },
+  "D81.K1.d": {
+   "status": "match"
+  },
+  "D81.K1.e": {
+   "status": "match"
+  },
+  "D81.K1.g": {
+   "status": "match"
+  },
+  "D81.K1.h": {
+   "status": "match"
+  },
+  "D81.K1.i": {
+   "status": "match"
+  },
+  "D81.K1.k": {
+   "status": "match"
+  },
+  "D81.K1.đ": {
+   "status": "match"
+  },
+  "D81.K2": {
+   "status": "match"
+  },
+  "D81.K3": {
+   "status": "match"
+  },
+  "D81.K3.a": {
+   "status": "match"
+  },
+  "D81.K3.b": {
+   "status": "match"
+  },
+  "D81.K3.c": {
+   "status": "match"
+  },
+  "D81.K4": {
+   "status": "match"
+  },
+  "D81.K5": {
+   "status": "match"
+  },
+  "D81.K6": {
+   "status": "match"
+  },
+  "D81.K6.a": {
+   "status": "match"
+  },
+  "D81.K6.b": {
+   "status": "match"
+  },
+  "D82": {
+   "status": "match"
+  },
+  "D82.K1": {
+   "status": "match"
+  },
+  "D82.K1.a": {
+   "status": "match"
+  },
+  "D82.K1.b": {
+   "status": "match"
+  },
+  "D82.K1.c": {
+   "status": "match"
+  },
+  "D82.K1.d": {
+   "status": "match"
+  },
+  "D82.K1.e": {
+   "status": "match"
+  },
+  "D82.K1.g": {
+   "status": "match"
+  },
+  "D82.K1.h": {
+   "status": "match"
+  },
+  "D82.K1.i": {
+   "status": "match"
+  },
+  "D82.K1.k": {
+   "status": "match"
+  },
+  "D82.K1.l": {
+   "status": "match"
+  },
+  "D82.K1.đ": {
+   "status": "match"
+  },
+  "D82.K2": {
+   "status": "match"
+  },
+  "D82.K3": {
+   "status": "match"
+  },
+  "D82.K3.a": {
+   "status": "match"
+  },
+  "D82.K3.b": {
+   "status": "match"
+  },
+  "D82.K3.c": {
+   "status": "match"
+  },
+  "D82.K4": {
+   "status": "match"
+  },
+  "D84": {
+   "status": "match"
+  },
+  "D84.K1": {
+   "status": "match"
+  },
+  "D84.K2": {
+   "status": "match"
+  },
+  "D85": {
+   "status": "match"
+  },
+  "D86": {
+   "status": "near",
+   "similarity": 0.99
+  },
+  "D9": {
+   "status": "match"
+  },
+  "D9.K1": {
+   "status": "match"
+  },
+  "D9.K1.a": {
+   "status": "match"
+  },
+  "D9.K1.b": {
+   "status": "match"
+  },
+  "D9.K1.c": {
+   "status": "match"
+  },
+  "D9.K1.d": {
+   "status": "match"
+  },
+  "D9.K1.đ": {
+   "status": "match"
+  },
+  "D9.K2": {
+   "status": "match"
+  }
+ },
+ "document_id": "100/2019/NĐ-CP",
+ "vbhn_file": "03_VBHN-BGTVT_555197.docx"
+}

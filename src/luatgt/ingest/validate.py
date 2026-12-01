@@ -8,8 +8,11 @@ dropped silently: each item names the failing check and the reason.
 
 import json
 import random
+import re
 import sys
+import unicodedata
 from datetime import date
+from difflib import SequenceMatcher
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -20,6 +23,8 @@ from luatgt.ingest.consolidate import (
     Consolidation,
     Version,
     amended_document,
+    as_of,
+    block_units,
     doc_slug,
     run,
 )
@@ -255,12 +260,132 @@ def validate(
     return report, review
 
 
-def main() -> int:
+# --- cross-check against a consolidated text (VBHN), SPEC §3.1/§3.2 ---
+
+_FOOTNOTE_MARK = re.compile(r"\[\d+\]")
+# "Chương II", "Mục 2", and one-line "Mục 2. VI PHẠM QUY ĐỊNH ..." headings
+_HEADING = re.compile(r"^(Chương [IVXLC]+|Mục \d+)(\.\s.*)?$")
+_REPEALED = re.compile(r"\(?(được )?bãi bỏ\)?\.?$", re.IGNORECASE)
+
+
+def _norm(text: str) -> str:
+    # "Ð" (U+00D0, Icelandic Eth) appears for "Đ" in the 100/2019 source text
+    text = unicodedata.normalize("NFC", _FOOTNOTE_MARK.sub("", text)).replace("Ð", "Đ")
+    return re.sub(r"\s+", " ", text).strip().strip(";.,:”“\"' ")
+
+
+def vbhn_units(lines: list[str]) -> dict[str, str]:
+    """Provision suffix ("D6.K5.a") -> normalized text of a VBHN. Chapter and
+    section headings, footnotes and "(được bãi bỏ)" units are left out."""
+    start = next(i for i, ln in enumerate(lines) if ln.startswith("Điều 1."))
+    body: list[str] = []
+    for ln in lines[start:]:
+        if re.match(r"^\[\d+\]", ln):  # footnotes start after the last Article
+            break
+        if _HEADING.match(ln) or (ln.isupper() and len(ln) > 3):
+            continue
+        body.append(_FOOTNOTE_MARK.sub("", ln))
+    out: dict[str, str] = {}
+    for u in block_units("VBHN", "\n".join(body), "0"):
+        text = _norm(f"{u.heading} | {u.text}" if u.clause is None else u.text)
+        # "h) (được bãi bỏ)" or "Điều 83. ... (được bãi bỏ)"
+        own = u.text if u.clause is not None or u.text else u.heading
+        if not (_REPEALED.fullmatch(_norm(u.text)) or _REPEALED.search(_norm(own))):
+            out[u.id.split("#", 1)[1]] = text
+    return out
+
+
+def cross_check(
+    cons: Consolidation, vbhn: dict[str, str], when: date
+) -> dict[str, Any]:
+    """Compare the consolidated text on `when` with a VBHN, provision by
+    provision. Returns counts and per-id status, never the VBHN text."""
+    ours: dict[str, str] = {}
+    for pid, p in cons.provisions.items():
+        v = as_of(cons, pid, when)
+        if v is not None:
+            key = pid.split("#", 1)[1]
+            ours[key] = _norm(
+                f"{v.heading} | {v.content}" if p.clause is None else v.content
+            )
+    items: dict[str, dict[str, Any]] = {}
+    for key in sorted(set(ours) | set(vbhn)):
+        if key not in vbhn:
+            items[key] = {"status": "only_ours"}
+        elif key not in ours:
+            items[key] = {"status": "only_vbhn"}
+        elif ours[key] == vbhn[key]:
+            items[key] = {"status": "match"}
+        else:
+            ratio = SequenceMatcher(None, ours[key], vbhn[key]).ratio()
+            items[key] = {
+                "status": "near" if ratio >= 0.97 else "differs",
+                "similarity": round(ratio, 3),
+            }
+    counts: dict[str, int] = {}
+    for it in items.values():
+        counts[it["status"]] = counts.get(it["status"], 0) + 1
+    return {"as_of": str(when), "counts": counts, "items": items}
+
+
+def _vbhn_main(path: Path, doc_id: str, when: date) -> int:
+    from luatgt.ingest.fetch import load_manifest
+    from luatgt.ingest.parse import parse
+    from luatgt.ingest.text import EXPORTED, document_lines, file_lines
+
+    manifest = load_manifest()
+    parsed = {d.id: parse(document_lines(d)) for d in manifest}
+    results, _ = run(
+        parsed,
+        {d.id: d.effective_to for d in manifest},
+        frozenset(d.id for d in manifest if d.role == "amendments-only"),
+    )
+    check = cross_check(results[doc_id], vbhn_units(file_lines(path, EXPORTED)), when)
+    check |= {"document_id": doc_id, "vbhn_file": path.name}
+    out = REPORTS / f"vbhn_check_{doc_slug(doc_id)}_{date.today()}.json"
+    out.write_text(
+        json.dumps(check, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
+    # pre-check the spot-check sheet: versions valid on `when` get a status
+    sheet = REPORTS / f"spot_check_{date.today()}.yaml"
+    if sheet.exists():
+        records = yaml.safe_load(sheet.read_text(encoding="utf-8"))
+        for r in records:
+            covers = (
+                r["kind"] == "version"
+                and r["provision_id"].startswith(doc_id + "#")
+                and r["valid_from"] <= str(when)
+                and (r["valid_to"] is None or str(when) < r["valid_to"])
+            )
+            key = r["provision_id"].split("#", 1)[1] if covers else None
+            r["precheck"] = check["items"].get(key, {}).get("status") if key else "n/a"
+        # a person reviews every record the VBHN could not confirm, plus 10
+        # confirmed ones drawn at random (the plan's spot-check decision)
+        matched = [i for i, r in enumerate(records) if r["precheck"] == "match"]
+        audit = set(random.Random(SAMPLE_SEED).sample(matched, min(10, len(matched))))
+        for i, r in enumerate(records):
+            r["review"] = r["precheck"] != "match" or i in audit
+        sheet.write_text(
+            yaml.safe_dump(records, allow_unicode=True, sort_keys=False, width=100),
+            encoding="utf-8",
+        )
+    print(f"{doc_id} vs {path.name} on {when}: {check['counts']}")
+    print(f"report: {out}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
     from luatgt.ingest.fetch import load_manifest, utf8_stdio
     from luatgt.ingest.parse import parse
     from luatgt.ingest.text import document_lines
 
     utf8_stdio()
+    args = sys.argv[1:] if argv is None else argv
+    if args[:1] == ["--vbhn"]:
+        # --vbhn PATH [DOC_ID] [YYYY-MM-DD]: local cross-check (SPEC §3.2)
+        doc_id = args[2] if len(args) > 2 else "100/2019/NĐ-CP"
+        when = date.fromisoformat(args[3]) if len(args) > 3 else date(2023, 6, 1)
+        return _vbhn_main(Path(args[1]), doc_id, when)
     manifest = load_manifest()
     parsed = {d.id: parse(document_lines(d)) for d in manifest}
     report, review = validate(

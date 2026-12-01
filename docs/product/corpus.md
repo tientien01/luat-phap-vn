@@ -76,7 +76,7 @@ cross-check consolidation output, never as corpus input. Amendments to
 | congbao.chinhphu.vn (Official Gazette) | Primary: official published text | `Allow: /` |
 | vbpl.vn (national legal database) | Primary: text + validity status | Unreachable from outside VN; check from a local machine |
 | Official ministry portals (e.g. moit.gov.vn) | Fallback only, when no primary source offers the original file; the manifest entry says so | Not checked |
-| thuvienphapluat.vn | **Not used as a data source.** Manual cross-check only | `Allow: /`, but returns 403 to bots; terms of use unverified; value-added content (validity annotations, consolidations) is the site's own work |
+| thuvienphapluat.vn | **Not used as a data source.** Manual cross-check only. Exception: an official VBHN that no official portal offers may be downloaded by the user from here and used **locally** as a cross-check oracle (never corpus input, never in the manifest, never committed or redistributed; reports keep only provision ids and match status) | `Allow: /`, but returns 403 to bots; terms of use unverified; value-added content (validity annotations, consolidations) is the site's own work |
 
 Manifest `data/sources.yaml`, one entry per document. A document published in several parts (e.g. a Công báo text split across issues) lists one file per part, in reading order. `source_url` is the official page for the document (number, dates, attached files), not a direct file link; it must be the page the files were actually downloaded from:
 ```yaml

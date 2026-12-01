@@ -23,17 +23,17 @@
    "structure_problems": 0,
    "structure_ok_pct": 100.0,
    "provisions": 1963,
-   "versions": 2256,
-   "versions_from_amendments": 374,
-   "temporal_problems": 0,
-   "references": 2057,
+   "versions": 2326,
+   "versions_from_amendments": 444,
+   "temporal_problems": 3,
+   "references": 2073,
    "references_resolved_pct": 99.7,
    "references_other_documents": 15,
    "reference_cycles": 1,
    "amendment_commands": 173,
-   "amendments_applied_pct": 80.9,
+   "amendments_applied_pct": 98.3,
    "violations_extracted_pct": null,
-   "manual_review_items": 55
+   "manual_review_items": 28
   },
   "123/2021/NĐ-CP": {
    "articles": 6,
@@ -321,12 +321,32 @@
    },
    {
     "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D28.K10.b",
+    "valid_from": "2025-01-01",
+    "valid_to": "2026-03-01",
+    "amended_by": "168/2024/NĐ-CP#D52.K3",
+    "content": "Thực hiện hành vi vi phạm quy định tại điểm i, điểm k khoản 4; điểm h khoản 6; điểm b khoản 7 Điều này bị tước quyền sử dụng giấy phép kinh doanh vận tải từ 01 tháng đến 03 tháng;",
+    "source": "Sửa đổi, bổ sung điểm a, điểm b khoản 10 Điều 28 như sau: “a) Thực hiện hành vi vi phạm quy định tại điểm a, điểm b, điểm d, điểm đ, điểm h, điểm l, điểm o, điểm p, điểm r, điểm s, điểm t khoản 4; điểm d, điểm i, điểm k, điểm l, điểm n, điểm q khoản 6; điểm e khoản 7 Điều này bị tước quyền sử dụng phù hiệu từ 01 tháng đến 03 tháng (nếu có hoặc đã được cấp) đối với xe vi phạm;\nb) Thực hiện hành vi vi phạm quy định tại điểm i, điểm k khoản 4; điểm h khoản 6; điểm b khoản 7 Điều này bị tước quyền sử dụng giấy phép kinh doanh vận tải từ 01 tháng đến 03 tháng;”.",
+    "ok": null
+   },
+   {
+    "kind": "version",
     "provision_id": "100/2019/NĐ-CP#D66",
     "valid_from": "2022-01-01",
     "valid_to": "2026-05-15",
     "amended_by": "123/2021/NĐ-CP#D2.K24.a",
     "content": "",
     "source": "Sửa đổi tên Điều 66 như sau: “Điều 66. Xử phạt đối với lái tàu, phụ lái tàu, người trực tiếp điều khiển phương tiện giao thông đường sắt phục vụ dây chuyền công nghệ của doanh nghiệp”;",
+    "ok": null
+   },
+   {
+    "kind": "version",
+    "provision_id": "100/2019/NĐ-CP#D80.K3.i",
+    "valid_from": "2025-01-01",
+    "valid_to": "2026-03-01",
+    "amended_by": "168/2024/NĐ-CP#D52.K6.a",
+    "content": "Các hành vi vi phạm quy định về giá cước quy định tại Điều 23 (điểm l khoản 3), Điều 31 (khoản 2, khoản 3) và các hành vi vi phạm tương ứng quy định tại Điều 28 (điểm d khoản 6), trong trường hợp cá nhân kinh doanh vận tải là người trực tiếp điều khiển phương tiện hoặc là nhân viên phục vụ trên xe thì bị xử phạt theo quy định tại điểm d khoản 6 Điều 28 của Nghị định này;",
+    "source": "Sửa đổi, bổ sung điểm i khoản 3 Điều 80 như sau: “i) Các hành vi vi phạm quy định về giá cước quy định tại Điều 23 (điểm l khoản 3), Điều 31 (khoản 2, khoản 3) và các hành vi vi phạm tương ứng quy định tại Điều 28 (điểm d khoản 6), trong trường hợp cá nhân kinh doanh vận tải là người trực tiếp điều khiển phương tiện hoặc là nhân viên phục vụ trên xe thì bị xử phạt theo quy định tại điểm d khoản 6 Điều 28 của Nghị định này;”;",
     "ok": null
    },
    {
@@ -381,22 +401,22 @@
    },
    {
     "kind": "version",
-    "provision_id": "100/2019/NĐ-CP#D76.K2.a",
-    "valid_from": "2022-01-01",
+    "provision_id": "100/2019/NĐ-CP#D46.K2.a",
+    "valid_from": "2020-01-01",
     "valid_to": "2026-05-15",
-    "amended_by": "123/2021/NĐ-CP#D2.K28",
-    "content": "Phạt cảnh cáo;",
-    "source": "Sửa đổi Điều 76 như sau: “Điều 76. Thẩm quyền xử phạt của Công an nhân dân\n1. Chiến sĩ Công an nhân dân đang thi hành công vụ có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 500.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ, đường sắt.\n2. Thủ trưởng đơn vị Cảnh sát cơ động cấp đại đội, Trưởng trạm, Đội trưởng của người quy định tại khoản 1 Điều này có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 1.500.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ, đường sắt.\n3. Trưởng Công an cấp xã, Trưởng đồn Công an, Trưởng trạm Công an cửa khẩu, khu chế xuất, Tiểu đoàn trưởng Tiểu đoàn Cảnh sát cơ động có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 2.500.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ, đường sắt;\nc) Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính có giá trị không vượt quá 5.000.000 đồng;\nd) Áp dụng biện pháp khắc phục hậu quả quy định tại các điểm a và điểm c khoản 1 Điều 4 của Nghị định này.\n4. Trưởng Công an cấp huyện; Trưởng phòng nghiệp vụ thuộc Cục Cảnh sát giao thông; Trưởng phòng nghiệp vụ thuộc Cục Cảnh sát quản lý hành chính về trật tự xã hội, Trưởng phòng nghiệp vụ thuộc Cục Cảnh sát phòng cháy, chữa cháy và cứu nạn, cứu hộ; Trưởng phòng Công an cấp tỉnh gồm Trưởng phòng Cảnh sát quản lý hành chính về trật tự xã hội, Trưởng phòng Cảnh sát giao thông, Trưởng phòng Cảnh sát giao thông đường bộ - đường sắt, Trưởng phòng Cảnh sát giao thông đường bộ, Trưởng phòng Cảnh sát cơ động, Trưởng phòng Cảnh sát phòng cháy, chữa cháy và cứu nạn, cứu hộ, Trung đoàn trưởng Trung đoàn Cảnh sát cơ động có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 15.000.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ, đường sắt;\nc) Tước quyền sử dụng giấy phép, chứng chỉ hành nghề có thời hạn hoặc đình chỉ hoạt động có thời hạn;\nd) Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính có giá trị không vượt quá 30.000.000 đồng;\nđ) Áp dụng biện pháp khắc phục hậu quả quy định tại các điểm a, điểm c và điểm e khoản 1 Điều 4 Nghị định này.\n5. Giám đốc Công an cấp tỉnh có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 37.500.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ, đường sắt;\nc) Tước quyền sử dụng giấy phép, chứng chỉ hành nghề có thời hạn hoặc đình chỉ hoạt động có thời hạn;\nd) Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính;\nđ) Áp dụng các biện pháp khắc phục hậu quả quy định tại các điểm a, điểm c, điểm đ và điểm e khoản 1 Điều 4 Nghị định này.\n6. Cục trưởng Cục Cảnh sát giao thông, Cục trưởng Cục Cảnh sát quản lý hành chính về trật tự xã hội, Cục trưởng Cục Cảnh sát phòng cháy, chữa cháy và cứu nạn, cứu hộ, Tư lệnh Cảnh sát cơ động có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 75.000.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ, đường sắt;\nc) Tước quyền sử dụng giấy phép, chứng chỉ hành nghề có thời hạn hoặc đình chỉ hoạt động có thời hạn;\nd) Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính;\nđ) Áp dụng các biện pháp khắc phục hậu quả quy định tại các điểm a, điểm c, điểm đ và điểm e khoản 1 Điều 4 Nghị định này.”.",
+    "amended_by": null,
+    "content": "Phát mệnh lệnh liên quan đến chạy tàu không đúng thẩm quyền;",
+    "source": "original text",
     "ok": null
    },
    {
     "kind": "version",
-    "provision_id": "100/2019/NĐ-CP#D77.K2.d",
-    "valid_from": "2022-01-01",
-    "valid_to": "2026-05-15",
-    "amended_by": "123/2021/NĐ-CP#D2.K29",
-    "content": "Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính có giá trị không vượt quá 75.000.000 đồng;",
-    "source": "Sửa đổi Điều 77 như sau: “Điều 77. Thẩm quyền xử phạt của Thanh tra chuyên ngành, Cảng vụ hàng hải, Cảng vụ hàng không, Cảng vụ đường thủy nội địa\n1. Thanh tra viên, người được giao thực hiện nhiệm vụ thanh tra chuyên ngành đang thi hành công vụ có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 500.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ, đường sắt;\nc) Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính có giá trị không vượt quá 1.000.000 đồng;\nd) Áp dụng các biện pháp khắc phục hậu quả quy định tại các điểm a và điểm c khoản 1 Điều 4 Nghị định này.\n2. Chánh Thanh tra Sở Giao thông vận tải, Chánh Thanh tra Sở Tài nguyên và Môi trường, Chánh Thanh tra Cục Hàng không Việt Nam, Chánh Thanh tra Cục Hàng hải Việt Nam, Thủ trưởng cơ quan quản lý đường bộ ở khu vực thuộc Tổng cục Đường bộ Việt Nam, Trưởng đoàn thanh tra chuyên ngành của Sở Giao thông vận tải, Trưởng đoàn thanh tra chuyên ngành của Sở Tài nguyên và Môi trường, Trưởng đoàn thanh tra chuyên ngành của Tổng cục Môi trường, Trưởng đoàn thanh tra chuyên ngành của Tổng cục Đường bộ Việt Nam, Trưởng đoàn thanh tra chuyên ngành của Cục Đường sắt Việt Nam, Trưởng đoàn thanh tra chuyên ngành của cơ quan quản lý đường bộ ở khu vực thuộc Tổng cục Đường bộ Việt Nam có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 37.500.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ, đường sắt;\nc) Tước quyền sử dụng giấy phép, chứng chỉ hành nghề có thời hạn hoặc đình chỉ hoạt động có thời hạn;\nd) Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính có giá trị không vượt quá 75.000.000 đồng;\nđ) Áp dụng các biện pháp khắc phục hậu quả quy định tại khoản 1 Điều 4 Nghị định này.\n3. Trưởng đoàn thanh tra chuyên ngành của Bộ Giao thông vận tải, Trưởng đoàn thanh tra chuyên ngành của Bộ Tài nguyên và Môi trường có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 52.500.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ, đường sắt;\nc) Tước quyền, sử dụng giấy phép, chứng chỉ hành nghề có thời hạn hoặc đình chỉ hoạt động có thời hạn;\nd) Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính có giá trị không vượt quá 105.000.000 đồng;\nđ) Áp dụng các biện pháp khắc phục hậu quả quy định tại khoản 1 Điều 4 Nghị định này.\n4. Chánh Thanh tra Bộ Giao thông vận tải, Chánh Thanh tra Bộ Tài nguyên và Môi trường, Tổng cục trưởng Tổng cục Môi trường, Tổng cục trưởng Tổng cục Đường bộ Việt Nam, Cục trưởng Cục Đường sắt Việt Nam, Cục trưởng Cục Hàng hải Việt Nam, Cục trưởng Cục Hàng không Việt Nam, Cục trưởng Cục Đường thủy nội địa Việt Nam có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 75.000.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ, đường sắt;\nc) Tước quyền sử dụng giấy phép, chứng chỉ hành nghề có thời hạn hoặc đình chỉ hoạt động có thời hạn;\nd) Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính;\nđ) Áp dụng các biện pháp khắc phục hậu quả quy định tại khoản 1 Điều 4 Nghị định này.\n5. Trưởng đại diện Cảng vụ hàng hải, Trưởng đại diện Cảng vụ hàng không, Trưởng đại diện Cảng vụ đường thủy nội địa có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 10.000.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ.\n6. Giám đốc Cảng vụ hàng hải, Giám đốc Cảng vụ hàng không, Giám đốc Cảng vụ đường thủy nội địa có quyền:\na) Phạt cảnh cáo;\nb) Phạt tiền đến 50.000.000 đồng đối với hành vi vi phạm trong lĩnh vực giao thông đường bộ;\nc) Tước quyền sử dụng giấy phép, chứng chỉ hành nghề có thời hạn hoặc đình chỉ hoạt động có thời hạn;\nd) Tịch thu tang vật, phương tiện được sử dụng để vi phạm hành chính;\nđ) Áp dụng các biện pháp khắc phục hậu quả quy định tại các điểm a, điểm b, điểm c, điểm đ và điểm e khoản 1 Điều 4 Nghị định này.”.",
+    "provision_id": "118/2025/QH15#D7.K10",
+    "valid_from": "2026-07-01",
+    "valid_to": null,
+    "amended_by": null,
+    "content": "Sửa đổi, bổ sung khoản 9 Điều 52 như sau: “9. Bộ trưởng Bộ Xây dựng quy định chi tiết điểm b khoản 3 và điểm a khoản 4 Điều này; quy định về tải trọng, khổ giới hạn của đường bộ; quy định lưu hành xe quá khổ giới hạn, xe quá tải trọng, xe bánh xích trên đường bộ; quy định trình tự, thủ tục cấp giấy phép lưu hành cho xe quá tải trọng, xe quá khổ giới hạn, xe bánh xích.”.",
+    "source": "original text",
     "ok": null
    },
    {
@@ -530,23 +550,19 @@
     "ok": null
    },
    {
-    "kind": "version",
-    "provision_id": "46/2016/NĐ-CP#D23.K5.i",
-    "valid_from": "2016-08-01",
-    "valid_to": "2020-01-01",
-    "amended_by": null,
-    "content": "Vận chuyển hành khách theo tuyến cố định không có hoặc không mang theo Lệnh vận chuyển hoặc có mang theo Lệnh vận chuyển nhưng không ghi đầy đủ thông tin, không có xác nhận của bến xe hai đầu tuyến theo quy định;",
-    "source": "original text",
+    "kind": "reference",
+    "from": "46/2016/NĐ-CP#D12.K9",
+    "to": "46/2016/NĐ-CP#D12.K7",
+    "phrase": "Khoản 1, Khoản 2, Khoản 3, Khoản 4, Khoản 5, Khoản 6, Khoản 7, Khoản 8 Điều này",
+    "source": "Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi quy định tại Khoản 1, Khoản 2, Khoản 3, Khoản 4, Khoản 5, Khoản 6, Khoản 7, Khoản 8 Điều này còn bị áp dụng các biện pháp khắc phục hậu quả sau đây: Buộc phải dỡ bỏ các công trình xây dựng trái phép, biển quảng cáo, di dời cây trồng trái phép, thu dọn rác, vật tư, vật liệu, chất phế thải, hàng hóa, máy móc, thiết bị, các loại vật dụng và khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây ra.",
     "ok": null
    },
    {
-    "kind": "version",
-    "provision_id": "36/2024/QH15#D75.K4.c",
-    "valid_from": "2025-01-01",
-    "valid_to": null,
-    "amended_by": null,
-    "content": "Hệ thống quản lý dữ liệu thiết bị giám sát hành trình và thiết bị ghi nhận hình ảnh người lái xe;",
-    "source": "original text",
+    "kind": "reference",
+    "from": "168/2024/NĐ-CP#D6.K10.b",
+    "to": "168/2024/NĐ-CP#D6.K1.d",
+    "phrase": "điểm a, điểm b, điểm c, điểm d, điểm đ khoản 1; điểm c khoản 2; điểm b, điểm g, điểm h, điểm n, điểm o, điểm p, khoản 3; điểm a, điểm c, điểm d khoản 4; điểm c, điểm d, điểm e, điểm h, điểm n, điểm o, điểm q khoản 5; điểm b khoản 7; điểm b, điểm c, điểm d khoản 9 Điều này",
+    "source": "Vi phạm quy định tại một trong các điểm, khoản sau của Điều này mà gây tai nạn giao thông: điểm a, điểm b, điểm c, điểm d, điểm đ khoản 1; điểm c khoản 2; điểm b, điểm g, điểm h, điểm n, điểm o, điểm p, khoản 3; điểm a, điểm c, điểm d khoản 4; điểm c, điểm d, điểm e, điểm h, điểm n, điểm o, điểm q khoản 5; điểm b khoản 7; điểm b, điểm c, điểm d khoản 9 Điều này.",
     "ok": null
    },
    {
@@ -576,7 +592,7 @@
    {
     "kind": "reference",
     "from": "168/2024/NĐ-CP#D41.K3.b",
-    "to": "168/2024/NĐ-CP#D7.K4.đ",
+    "to": "168/2024/NĐ-CP#D7.K2.a",
     "phrase": "Điểm e, điểm g, điểm i, điểm k khoản 1; điểm a, điểm c, điểm d, điểm e, điểm g, điểm h, điểm i, điểm k khoản 2; điểm b, điểm c, điểm d, điểm e, điểm g, điểm k khoản 3; điểm b, điểm d, điểm đ khoản 4; điểm b, điểm c khoản 5; điểm a, điểm b, điểm c khoản 6; điểm a, điểm c, điểm d khoản 7; điểm b khoản 8; điểm a, điểm b, điểm d, điểm đ, điểm e, điểm g, điểm h, điểm i, điểm k khoản 9; khoản 11 Điều 7",
     "source": "Điểm e, điểm g, điểm i, điểm k khoản 1; điểm a, điểm c, điểm d, điểm e, điểm g, điểm h, điểm i, điểm k khoản 2; điểm b, điểm c, điểm d, điểm e, điểm g, điểm k khoản 3; điểm b, điểm d, điểm đ khoản 4; điểm b, điểm c khoản 5; điểm a, điểm b, điểm c khoản 6; điểm a, điểm c, điểm d khoản 7; điểm b khoản 8; điểm a, điểm b, điểm d, điểm đ, điểm e, điểm g, điểm h, điểm i, điểm k khoản 9; khoản 11 Điều 7;",
     "ok": null
@@ -599,10 +615,10 @@
    },
    {
     "kind": "reference",
-    "from": "168/2024/NĐ-CP#D41.K4.d",
-    "to": "168/2024/NĐ-CP#D9.K1.m",
-    "phrase": "Điểm a, điểm b, điểm c, điểm d, điểm đ, điểm e, điểm g, điểm h, điểm i, điểm k, điểm l, điểm m, điểm n, điểm o khoản 1; khoản 2; điểm a, điểm b, điểm c khoản 3; điểm d, điểm đ khoản 4 Điều 9",
-    "source": "Điểm a, điểm b, điểm c, điểm d, điểm đ, điểm e, điểm g, điểm h, điểm i, điểm k, điểm l, điểm m, điểm n, điểm o khoản 1; khoản 2; điểm a, điểm b, điểm c khoản 3; điểm d, điểm đ khoản 4 Điều 9;",
+    "from": "168/2024/NĐ-CP#D41.K4.c",
+    "to": "168/2024/NĐ-CP#D8.K3.c",
+    "phrase": "Khoản 2; điểm b, điểm c khoản 3; điểm c, điểm d, điểm đ, điểm e khoản 4 Điều 8",
+    "source": "Khoản 2; điểm b, điểm c khoản 3; điểm c, điểm d, điểm đ, điểm e khoản 4 Điều 8;",
     "ok": null
    },
    {
@@ -623,10 +639,10 @@
    },
    {
     "kind": "reference",
-    "from": "168/2024/NĐ-CP#D6.K5.i",
+    "from": "168/2024/NĐ-CP#D6.K1.a",
     "to": "168/2024/NĐ-CP#D6.K11.đ",
-    "phrase": "điểm d khoản 9, điểm đ khoản 11 Điều này",
-    "source": "Đi vào khu vực cấm, đường có biển báo hiệu có nội dung cấm đi vào đối với loại phương tiện đang điều khiển, trừ các hành vi vi phạm quy định tại điểm d khoản 9, điểm đ khoản 11 Điều này, hành vi bị cấm đi vào công trình thủy lợi và các trường hợp xe ưu tiên đang đi làm nhiệm vụ khẩn cấp theo quy định;",
+    "phrase": "điểm a, điểm c, điểm d, điểm đ khoản 2; điểm a, điểm d, điểm đ, điểm e, điểm n, điểm o khoản 3; điểm a, điểm b, điểm đ, điểm e, điểm i, điểm k, điểm l khoản 4; điểm a, điểm b, điểm c, điểm d, điểm đ, điểm i, điểm k khoản 5; điểm a khoản 6; khoản 7; điểm b, điểm d khoản 9; điểm a khoản 10; điểm đ khoản 11 Điều này",
+    "source": "Không chấp hành hiệu lệnh, chỉ dẫn của biển báo hiệu, vạch kẻ đường, trừ các hành vi vi phạm quy định tại điểm a, điểm c, điểm d, điểm đ khoản 2; điểm a, điểm d, điểm đ, điểm e, điểm n, điểm o khoản 3; điểm a, điểm b, điểm đ, điểm e, điểm i, điểm k, điểm l khoản 4; điểm a, điểm b, điểm c, điểm d, điểm đ, điểm i, điểm k khoản 5; điểm a khoản 6; khoản 7; điểm b, điểm d khoản 9; điểm a khoản 10; điểm đ khoản 11 Điều này;",
     "ok": null
    },
    {
@@ -647,26 +663,10 @@
    },
    {
     "kind": "reference",
-    "from": "168/2024/NĐ-CP#D42.K1.d",
-    "to": "168/2024/NĐ-CP#D3.K3.a",
-    "phrase": "điểm a, điểm b khoản 3 Điều 3",
-    "source": "Áp dụng biện pháp khắc phục hậu quả quy định tại các điểm a, điểm b khoản 3 Điều 3 của Nghị định này.",
-    "ok": null
-   },
-   {
-    "kind": "reference",
-    "from": "100/2019/NĐ-CP#D8.K5",
-    "to": "100/2019/NĐ-CP#D8.K3.b",
-    "phrase": "điểm a, điểm b khoản 3 Điều này",
-    "source": "Ngoài việc bị phạt tiền, người điều khiển phương tiện tái phạm hoặc vi phạm nhiều lần hành vi quy định tại điểm a, điểm b khoản 3 Điều này còn bị áp dụng hình thức xử phạt bổ sung tịch thu phương tiện.",
-    "ok": null
-   },
-   {
-    "kind": "reference",
-    "from": "100/2019/NĐ-CP#D74.K3.a",
-    "to": "100/2019/NĐ-CP#D5.K3.r",
-    "phrase": "Điểm đ, điểm g khoản 1; điểm g, điểm h khoản 2; điểm b, điểm d, điểm đ, điểm e, điểm k, điểm r, điểm s khoản 3; điểm b, điểm d, điểm đ, điểm g, điểm i khoản 4; điểm b, điểm c, điểm h khoản 5; điểm c khoản 6; điểm b khoản 7; điểm c khoản 8; khoản 9; khoản 10 Điều 5",
-    "source": "Điểm đ, điểm g khoản 1; điểm g, điểm h khoản 2; điểm b, điểm d, điểm đ, điểm e, điểm k, điểm r, điểm s khoản 3; điểm b, điểm d, điểm đ, điểm g, điểm i khoản 4; điểm b, điểm c, điểm h khoản 5; điểm c khoản 6; điểm b khoản 7; điểm c khoản 8; khoản 9; khoản 10 Điều 5;",
+    "from": "168/2024/NĐ-CP#D41.K5.a",
+    "to": "168/2024/NĐ-CP#D26.K7.a",
+    "phrase": "Khoản 1; điểm a, điểm b, điểm c, điểm d, điểm e khoản 2; khoản 3; khoản 4; khoản 5; điểm a khoản 6; điểm a, điểm d, điểm g, điểm h khoản 7; điểm a, điểm b khoản 8 Điều 26; điểm a khoản 2; điểm i, điểm l khoản 7; điểm b khoản 8; điểm a khoản 9; điểm c khoản 16; điểm a, điểm b khoản 17 Điều 32",
+    "source": "Khoản 1; điểm a, điểm b, điểm c, điểm d, điểm e khoản 2; khoản 3; khoản 4; khoản 5; điểm a khoản 6; điểm a, điểm d, điểm g, điểm h khoản 7; điểm a, điểm b khoản 8 Điều 26; điểm a khoản 2; điểm i, điểm l khoản 7; điểm b khoản 8; điểm a khoản 9; điểm c khoản 16; điểm a, điểm b khoản 17 Điều 32 khi thực hiện công tác thanh tra, kiểm tra tại đơn vị vận tải, bến xe, bãi đỗ xe, trạm dừng nghỉ, đơn vị thực hiện dịch vụ hỗ trợ vận tải;",
     "ok": null
    }
   ],

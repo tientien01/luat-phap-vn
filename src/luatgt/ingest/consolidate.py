@@ -183,10 +183,12 @@ def block_units(
 
 @dataclass(frozen=True)
 class Command:
-    op: str  # 'amend' | 'insert' | 'repeal'
-    targets: tuple[Target, ...]  # amend/repeal: affected units; insert: anchor
-    part: str  # '' whole unit | 'intro' (đoạn mở đầu) | 'title' (tên)
-    block: str  # quoted new text; empty for repeal
+    op: str  # 'amend' | 'insert' | 'repeal' | 'phrase'
+    targets: tuple[Target, ...]  # amend/repeal/phrase: affected units; insert: anchor
+    # amend: '' whole unit | 'intro' (đoạn mở đầu) | 'title' (tên)
+    # phrase: the old phrase
+    part: str
+    block: str  # amend/insert: quoted new text; phrase: the new phrase
     source: str  # provision id of the command in the amending document
 
 
@@ -234,6 +236,50 @@ def parse_command(source: str, text: str) -> Command | Unparsed:
     return Unparsed(source, text, "unrecognized amendment command")
 
 
+_QUOTE_SPLIT = re.compile(r"“([^“”]*)”")
+_AT = re.compile(
+    r"\btại\s+(.*?)(?:,?\s*(?:và\s+)?(?:bãi bỏ\s+)?cụm từ\s*$|$)", re.DOTALL
+)
+_LAST_ARTICLE = re.compile(r"Điều (\d+[a-zđ]?)")
+
+
+def parse_phrases(source: str, text: str) -> list[Command]:
+    """Phrase-level edits: "Thay cụm từ “X” bằng cụm từ “Y” tại ...", "Bỏ
+    cụm từ “X” [và cụm từ “X2”] tại ..., cụm từ “Z” tại ... Điều 74",
+    "Bổ sung cụm từ “Y” vào trước/sau cụm từ “X” tại ...". Targets are read
+    outside the quotes; a unit with no Article takes the last one named."""
+    parts = _QUOTE_SPLIT.split(text)  # odd indexes are quoted phrases
+    outside = " ".join(parts[0::2])
+    arts = _LAST_ARTICLE.findall(outside)
+    last = arts[-1] if arts else None
+    verb = text.lstrip()
+    out: list[Command] = []
+    pending: list[str] = []
+    for i, seg in enumerate(parts):
+        if i % 2:
+            pending.append(seg)
+            continue
+        m = _AT.search(seg)
+        if not (m and pending):
+            continue
+        targets, ok = parse_targets(m[1].replace("tên ", ""), last)
+        if not (ok and targets):
+            return []
+        if verb.startswith("Thay") and len(pending) == 2:
+            edits = [(pending[0], pending[1])]
+        elif verb.startswith("Bổ sung") and len(pending) == 2:
+            new, anchor = pending
+            before = "vào trước" in text
+            edits = [(anchor, f"{new} {anchor}" if before else f"{anchor} {new}")]
+        else:  # Bỏ / bãi bỏ: each phrase is removed
+            edits = [(p, "") for p in pending]
+        out += [
+            Command("phrase", tuple(targets), old, new, source) for old, new in edits
+        ]
+        pending = []
+    return out if not pending else []
+
+
 _AMENDED_DOC = re.compile(r"(?:Nghị định|Luật) số (\d+/\d{4}/[A-ZĐ0-9-]+)")
 
 
@@ -264,17 +310,20 @@ def amendment_commands(
     cmds: list[Command] = []
     bad: list[Unparsed] = []
     for source, text in units:
-        r = parse_command(source, text)
-        if isinstance(r, Command):
-            cmds.append(r)
-            # "Bãi bỏ điểm b ...; cụm từ “...” quy định tại khoản 3a": the
-            # unit part applies, the phrase part needs a person
-            if r.op == "repeal" and "cụm từ" in text:
-                bad.append(
-                    Unparsed(source, text, "phrase-level edit (v1: manual review)")
-                )
-        else:
+        head = text.split("“", 1)[0].strip()
+        r = None if _PHRASE.match(head) else parse_command(source, text)
+        if isinstance(r, Unparsed):
             bad.append(r)
+            continue
+        if r is not None:
+            cmds.append(r)
+        # phrase edits, alone or after a repeal ("Bãi bỏ điểm b ...; cụm từ
+        # “...” quy định tại khoản 3a Điều 74")
+        if r is None or (r.op == "repeal" and "cụm từ" in text):
+            edits = parse_phrases(source, text)
+            cmds += edits
+            if not edits:
+                bad.append(Unparsed(source, text, "phrase-level edit not parsed"))
     return cmds, bad
 
 
@@ -421,7 +470,28 @@ def consolidate(
                 if not tids:
                     continue
             a, c, _ = cmd.targets[0]
-            if cmd.op == "repeal":
+            if cmd.op == "phrase":
+                # the phrase may sit in the target or in one of its units
+                pat = re.compile(r"\s+".join(map(re.escape, cmd.part.split())))
+                hits = [
+                    k
+                    for t in tids
+                    for k in sorted(open_)
+                    if _within(k, t) and pat.search(open_[k].content)
+                ]
+                if not hits:
+                    problems.append(
+                        Unparsed(cmd.source, cmd.part, f"phrase not found in {tids}")
+                    )
+                    continue
+                for k in dict.fromkeys(hits):
+                    old = open_[k]
+                    new = cmd.block
+                    text = pat.sub(lambda _m, new=new: new, old.content)  # type: ignore[misc]
+                    text = re.sub(r"\s+([,;.])", r"\1", re.sub(r"\s{2,}", " ", text))
+                    close(k, ev.when, subtree=False)
+                    add(k, old.heading, text.strip(), ev.when, cmd.source)
+            elif cmd.op == "repeal":
                 for t in tids:
                     close(t, ev.when)
             elif cmd.op == "insert":
@@ -520,10 +590,9 @@ def run(
                 continue  # amends a document outside the corpus
             cmds, bad = amendment_commands(doc_id, a)
             skipped.setdefault(target, []).extend(bad)
-            counts[target] = (
-                counts.get(target, 0)
-                + len(cmds)
-                + len({b.source for b in bad} - {c.source for c in cmds})
+            # one amending sentence = one command, however many edits it holds
+            counts[target] = counts.get(target, 0) + len(
+                {c.source for c in cmds} | {b.source for b in bad}
             )
             by_date: dict[date, list[Command]] = {}
             for c in cmds:

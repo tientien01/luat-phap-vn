@@ -11,6 +11,7 @@ from luatgt.ingest.consolidate import (
     Command,
     Consolidation,
     Event,
+    Target,
     Version,
     amended_document,
     amendment_commands,
@@ -21,6 +22,7 @@ from luatgt.ingest.consolidate import (
     effective_article,
     effective_dates,
     flatten,
+    parse_phrases,
     parse_targets,
     run,
 )
@@ -91,9 +93,14 @@ def test_decree_123_commands_on_decree_100() -> None:
     [art] = parse([_lines("123-2021-ND-CP/article2.txt")])
     assert amended_document(art) == D100
     cmds, bad = amendment_commands("123/2021/NĐ-CP", art)
-    assert Counter(c.op for c in cmds) == {"amend": 80, "insert": 16, "repeal": 10}
-    # phrase-level edits ("Thay cụm từ ...") go to manual review in v1
-    assert len(bad) == 26 and all(b.reason.startswith("phrase-level") for b in bad)
+    # 26 phrase-level sentences ("Thay cụm từ ...") hold 27 phrase edits
+    assert Counter(c.op for c in cmds) == {
+        "amend": 80,
+        "insert": 16,
+        "repeal": 10,
+        "phrase": 27,
+    }
+    assert bad == []
     by_target = {c.targets: c for c in cmds}
     k5 = by_target[(("6", "5", None),)]
     assert k5.op == "amend" and k5.block.startswith("5. Phạt tiền")
@@ -122,8 +129,13 @@ def test_decree_168_article_52_repeals_most_of_decree_100() -> None:
     arts = parse([_lines("168-2024-ND-CP/articles52-55.txt")])
     assert amended_document(arts[0]) == D100
     cmds, bad = amendment_commands("168/2024/NĐ-CP", arts[0])
-    assert Counter(c.op for c in cmds) == {"repeal": 15, "amend": 13, "insert": 1}
-    assert len(bad) == 4  # "Bỏ cụm từ ..." edits
+    assert Counter(c.op for c in cmds) == {
+        "repeal": 15,
+        "amend": 13,
+        "insert": 1,
+        "phrase": 10,  # 4 "Bỏ cụm từ ..." sentences
+    }
+    assert bad == []
     repealed = {t for c in cmds if c.op == "repeal" for t in c.targets}
     assert {(str(n), None, None) for n in range(5, 12)} <= repealed
 
@@ -246,7 +258,7 @@ def test_bare_labels_continue_lists() -> None:
     assert parse_targets("điểm b khoản 1 Điều 5, 10 ngày")[0] == [("5", "1", "b")]
 
 
-def test_repeal_with_phrase_part_reports_the_phrase() -> None:
+def test_repeal_with_phrase_part_applies_both() -> None:
     [art] = parse(
         [
             [
@@ -259,8 +271,70 @@ def test_repeal_with_phrase_part_reports_the_phrase() -> None:
         ]
     )
     cmds, bad = amendment_commands("336/2025/NĐ-CP", art)
-    assert [c.targets for c in cmds] == [(("74", "8", "b"),)]
-    assert [b.reason for b in bad] == ["phrase-level edit (v1: manual review)"]
+    assert bad == []
+    assert [(c.op, c.targets, c.part, c.block) for c in cmds] == [
+        ("repeal", (("74", "8", "b"),), "", ""),
+        ("phrase", (("74", "3a", None),), "điểm a khoản 2 Điều 16", ""),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "edits"),
+    [
+        (  # 123/2021 Art. 2 cl. 34(m): a fine bracket changes
+            (
+                "Thay cụm từ “300.000 đồng đến 400.000 đồng” bằng cụm từ “800.000 đồng "
+                "đến 1.000.000 đồng” tại tên khoản 2 Điều 17, khoản 1 Điều 19;"
+            ),
+            [
+                (
+                    (("17", "2", None), ("19", "1", None)),
+                    "300.000 đồng đến 400.000 đồng",
+                    "800.000 đồng đến 1.000.000 đồng",
+                )
+            ],
+        ),
+        (  # 168/2024 Art. 52 cl. 9(d): one Article named at the very end
+            (
+                "Bỏ cụm từ “Điều 9, Điều 10, Điều 11,” tại điểm đ khoản 3, cụm từ "
+                "“Điểm a khoản 1,” tại điểm g khoản 4 Điều 74."
+            ),
+            [
+                ((("74", "3", "đ"),), "Điều 9, Điều 10, Điều 11,", ""),
+                ((("74", "4", "g"),), "Điểm a khoản 1,", ""),
+            ],
+        ),
+        (  # 123/2021 Art. 2 cl. 33(a)
+            (
+                "Bổ sung cụm từ “khoản 4a,” vào trước cụm từ “khoản 5” tại điểm d "
+                "khoản 2 Điều 74;"
+            ),
+            [((("74", "2", "d"),), "khoản 5", "khoản 4a, khoản 5")],
+        ),
+    ],
+)
+def test_parse_phrases(
+    text: str, edits: list[tuple[tuple[Target, ...], str, str]]
+) -> None:
+    assert [(c.targets, c.part, c.block) for c in parse_phrases("x", text)] == edits
+
+
+def test_phrase_edit_changes_fine_and_reports_missing_phrase() -> None:
+    base = flatten(D100, parse([_lines("100-2019-ND-CP/article6.txt")]))
+    k1 = next(p for p in base if p.id == f"{D100}#D6.K1")
+    old = k1.text.split(" đối với")[0].removeprefix("Phạt tiền từ ")
+    swap = Command("phrase", (("6", "1", None),), old, "1 đồng đến 2 đồng", "x#1")
+    gone = Command("phrase", (("6", "1", None),), "không có cụm này", "", "x#2")
+    cons = consolidate(
+        base, date(2020, 1, 1), None, [Event(date(2022, 1, 1), (swap, gone))]
+    )
+    before = as_of(cons, f"{D100}#D6.K1", date(2021, 1, 1))
+    after = as_of(cons, f"{D100}#D6.K1", date(2023, 1, 1))
+    assert before and old in before.content
+    assert after and after.content.startswith("Phạt tiền từ 1 đồng đến 2 đồng")
+    assert after.amended_by == "x#1"
+    [problem] = cons.problems
+    assert problem.reason.startswith("phrase not found")
 
 
 def test_amendments_only_document_repeals_but_is_not_consolidated() -> None:
