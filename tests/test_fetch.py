@@ -64,3 +64,17 @@ def test_article_count_must_be_positive(tmp_path: Path) -> None:
     m.write_text(m.read_text(encoding="utf-8") + "  articles: 0\n", encoding="utf-8")
     with pytest.raises(ValueError, match="articles must be a positive integer"):
         load_manifest(m)
+
+
+def test_effective_to_must_be_a_date(tmp_path: Path) -> None:
+    m = _manifest(tmp_path, "0" * 64)
+    m.write_text(
+        m.read_text(encoding="utf-8") + "  effective_to: 2026-05-15\n", encoding="utf-8"
+    )
+    [doc] = load_manifest(m)
+    assert str(doc.effective_to) == "2026-05-15"
+    m.write_text(
+        m.read_text(encoding="utf-8").replace("2026-05-15", "soon"), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="effective_to"):
+        load_manifest(m)

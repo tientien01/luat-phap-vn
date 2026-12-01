@@ -1,0 +1,107 @@
+- check: consolidation
+  item: 123/2021/NĐ-CP#D2.K26.k
+  reason: 'quoted text does not match targets [''100/2019/NĐ-CP#D74.K5'']: [''100/2019/NĐ-CP#D74.K5.l'']'
+  text: l) Điểm a, điểm b khoản 1; điểm a, điểm b, điểm d, điểm đ khoản 2; khoản 3; khoản 4; khoản 5;
+    khoản 6; khoản 7; điểm a, điểm b khoản 8; khoản 8a Điều 24;
+- check: consolidation
+  item: 336/2025/NĐ-CP#D25.K5
+  reason: 'target not in force: [''100/2019/NĐ-CP#D28.K6.c'']'
+  text: ''
+- check: consolidation
+  item: 336/2025/NĐ-CP#D25.K7
+  reason: phrase not found in 100/2019/NĐ-CP#D74.K3a
+  text: điểm a khoản 2 Điều 16; điểm a khoản 6 Điều 23; điểm a khoản 2 Điều 32
+- check: references
+  item: 100/2019/NĐ-CP#D5.K1.a
+  reason: 'unresolved: 100/2019/NĐ-CP#D5.b'
+  text: điểm a, điểm d, điểm g, điểm h, điểm i, điểm k khoản 2; điểm a, điểm d, điểm đ, điểm e, điểm k,
+    điểm l, điểm o, điểm r, điểm s khoản 3; điểm b, điểm c, điểm d, điểm đ
+- check: references
+  item: 100/2019/NĐ-CP#D5.K1.a
+  reason: 'unresolved: 100/2019/NĐ-CP#D5.c'
+  text: điểm a, điểm d, điểm g, điểm h, điểm i, điểm k khoản 2; điểm a, điểm d, điểm đ, điểm e, điểm k,
+    điểm l, điểm o, điểm r, điểm s khoản 3; điểm b, điểm c, điểm d, điểm đ
+- check: references
+  item: 100/2019/NĐ-CP#D5.K1.a
+  reason: 'unresolved: 100/2019/NĐ-CP#D5.d'
+  text: điểm a, điểm d, điểm g, điểm h, điểm i, điểm k khoản 2; điểm a, điểm d, điểm đ, điểm e, điểm k,
+    điểm l, điểm o, điểm r, điểm s khoản 3; điểm b, điểm c, điểm d, điểm đ
+- check: references
+  item: 100/2019/NĐ-CP#D5.K1.a
+  reason: 'unresolved: 100/2019/NĐ-CP#D5.đ'
+  text: điểm a, điểm d, điểm g, điểm h, điểm i, điểm k khoản 2; điểm a, điểm d, điểm đ, điểm e, điểm k,
+    điểm l, điểm o, điểm r, điểm s khoản 3; điểm b, điểm c, điểm d, điểm đ
+- check: references
+  item: 100/2019/NĐ-CP#D74.K2.b
+  reason: 'unresolved: 100/2019/NĐ-CP#D74.K6.đ'
+  text: điểm đ khoản 6
+- check: references
+  item: 100/2019/NĐ-CP#D82.K1.d
+  reason: 'unresolved: 100/2019/NĐ-CP#D8.K4.g'
+  text: Điểm q khoản 1; điểm e khoản 3; điểm a, điểm c, điểm d, điểm đ (trong trường hợp người vi phạm
+    là người dưới 16 tuổi và điều khiển phương tiện), điểm g (trong trường hợp người vi phạm là người
+    dưới 16 tuổi và điều khiển phương tiện) khoản 4 Điều 8
+- check: references
+  item: 100/2019/NĐ-CP#D4.K4
+  reason: 'other document (v1: manual)'
+  text: khoản 2 Điều 28 của Luật Xử lý vi phạm hành chính.
+- check: references
+  item: 100/2019/NĐ-CP#D23.K6.d
+  reason: 'other document (v1: manual)'
+  text: khoản 1 Điều 65 của Luật giao thông đường bộ;
+- check: references
+  item: 100/2019/NĐ-CP#D24.K5.b
+  reason: 'other document (v1: manual)'
+  text: khoản 1 Điều 65 của Luật Giao thông đường bộ;
+- check: references
+  item: 100/2019/NĐ-CP#D30.K5.đ
+  reason: 'other document (v1: manual)'
+  text: khoản 1 Điều 58 của Luật Giao thông đường bộ điều khiển
+- check: references
+  item: 100/2019/NĐ-CP#D30.K8.h
+  reason: 'other document (v1: manual)'
+  text: Điều 62 của Luật Giao thông đường bộ điều khiển
+- check: references
+  item: 100/2019/NĐ-CP#D78.K1
+  reason: 'other document (v1: manual)'
+  text: Điều 52 của Luật Xử lý vi phạm hành chính.
+- check: references
+  item: 100/2019/NĐ-CP#D80.K7
+  reason: 'other document (v1: manual)'
+  text: khoản 1 Điều 66 Luật Xử lý vi phạm hành chính nhưng tối
+- check: references
+  item: 100/2019/NĐ-CP#D82.K1
+  reason: 'other document (v1: manual)'
+  text: 'khoản 2 Điều 125 của Luật Xử lý vi phạm hành chính:'
+- check: references
+  item: 100/2019/NĐ-CP#D82.K2
+  reason: 'other document (v1: manual)'
+  text: 'khoản 6, khoản 8 Điều 125 của Luật Xử lý vi phạm hành chính. Khi '
+- check: references
+  item: 100/2019/NĐ-CP#D82.K2
+  reason: 'other document (v1: manual)'
+  text: 'khoản 6 Điều 125 của Luật Xử lý vi phạm hành chính, nếu '
+- check: references
+  item: 100/2019/NĐ-CP#D83.K3
+  reason: 'other document (v1: manual)'
+  text: khoản 2 Điều 64 Luật Xử lý vi phạm hành chính.
+- check: references
+  item: 100/2019/NĐ-CP#D80.K7
+  reason: 'other document (v1: manual)'
+  text: khoản 1 Điều 66 Luật Xử lý vi phạm hành chính (được sửa
+- check: references
+  item: 100/2019/NĐ-CP#D82.K1
+  reason: 'other document (v1: manual)'
+  text: khoản 2, khoản 8 Điều 125 Luật Xử lý vi phạm hành chính (được sửa
+- check: references
+  item: 100/2019/NĐ-CP#D82.K2
+  reason: 'other document (v1: manual)'
+  text: khoản 6, khoản 8 Điều 125 của Luật Xử lý vi phạm hành chính (được
+- check: references
+  item: 100/2019/NĐ-CP#D82.K2
+  reason: 'other document (v1: manual)'
+  text: 'khoản 6 Điều 125 của Luật Xử lý vi phạm hành chính, nếu '
+- check: references
+  item: 100/2019/NĐ-CP#D35.K3
+  reason: 'cycle: 100/2019/NĐ-CP#D35.K3 -> 100/2019/NĐ-CP#D35.K2.c -> 100/2019/NĐ-CP#D35.K3'
+  text: ''
