@@ -212,7 +212,8 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
   §3.2 exception above.
 - [x] 2026-12-01 — Spot check filled by the user (38 ok, 1 wrong);
   precision recorded.
-- [ ] 2026-12-01 — Law 15/2012 Art. 141(1) starts "the provisions on
+- [x] 2026-12-01 — Answered (a): stays in manual review, listed as a known
+  limitation; no SPEC change. Law 15/2012 Art. 141(1) starts "the provisions on
   administrative measures decided by the People's Court" on 2014-01-01, a
   topic, not a list of Articles (spot-check record #28, Art. 111). The
   parser now flags it to manual review instead of silently using
