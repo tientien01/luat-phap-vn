@@ -49,7 +49,7 @@ text only, no wording changes, so behavior drift can be diffed.
 ## Progress
 
 - [x] 1. Commit design doc and this plan.
-- [ ] 2. Move generic rules from `SKILL.md` into `core/principles.md` and
+- [x] 2. Move generic rules from `SKILL.md` into `core/principles.md` and
   `core/autonomy.md` (move only).
 - [ ] 3. Move LuatGT specifics into `.tientien/profile.yaml`; core has no
   `SPEC.md` / `uv` / `luatgt` names.
