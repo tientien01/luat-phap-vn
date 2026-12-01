@@ -219,10 +219,10 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
   and `--spot-check` refuses a sheet that grades another sample; a fresh
   sheet with no VBHN pre-check needs every grade; structure % counts
   Articles with problems, Article coverage is reported apart.
-- 2026-12-01 (auto): VBHN-only matches no longer count as correct in the
-  precision figure (they confirm text on one day, not validity dates);
-  reported as `vbhn_text_match_only`. This changes how the user-approved
-  option (b) is scored; see Needs your input.
+- 2026-12-01: VBHN matches no longer count as correct (they confirm text on
+  one day, not validity dates). User chose (b): a person grades all 50
+  records; the VBHN status stays on the sheet as a hint
+  (`vbhn_precheck_match` in the report). Supersedes the 10-record audit.
 
 ## Needs your input
 
@@ -244,14 +244,11 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
   and the list needs legal judgment per Article. Blocks: nothing.
 - [x] 2026-12-01 — Codex branch review run by the user (`--wait`; the
   `--background` run died with its launcher). Findings fixed above.
-- [ ] 2026-12-01 — The fixes changed the consolidated data, so 13 of the 50
-  spot-check records are new or changed and need a grade (#22–25, 27–29,
-  31, 32, 34, 35, 37, 46); 26 grades carried over. Scoring: (a) precision
-  over the 39 human-graded records, the 11 VBHN-only matches reported
-  apart (implemented; below SPEC §5.4's 50); (b) the user also grades the
-  11 VBHN-only records, so all 50 are human-graded (24 to grade); (c)
-  revert to counting VBHN matches as correct. Recommend (b): it meets §5.4
-  as written. Blocks: precision figure, push and PR.
+- [x] 2026-12-01 — Answered (b): grade all 50 spot-check records.
+- [ ] 2026-12-01 — User grades the 24 ungraded records of
+  `data/reports/spot_check_2026-12-01.yaml` (#1, 9–12, 14, 16, 18–25,
+  27–29, 31, 32, 34, 35, 37, 46; 26 grades carried over), then the agent
+  runs `--spot-check`. Blocks: precision figure, push and PR.
 
 ## Validation
 

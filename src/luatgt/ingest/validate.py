@@ -354,7 +354,8 @@ def _vbhn_main(path: Path, doc_id: str, when: date) -> int:
     out.write_text(
         json.dumps(check, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
-    # pre-check the spot-check sheet: versions valid on `when` get a status
+    # pre-check the spot-check sheet: versions valid on `when` get a status,
+    # a hint for the person who still grades every record
     sheet = REPORTS / f"spot_check_{date.today()}.yaml"
     if sheet.exists():
         records = yaml.safe_load(sheet.read_text(encoding="utf-8"))
@@ -367,12 +368,7 @@ def _vbhn_main(path: Path, doc_id: str, when: date) -> int:
             )
             key = r["provision_id"].split("#", 1)[1] if covers else None
             r["precheck"] = check["items"].get(key, {}).get("status") if key else "n/a"
-        # a person reviews every record the VBHN could not confirm, plus 10
-        # confirmed ones drawn at random (the plan's spot-check decision)
-        matched = [i for i, r in enumerate(records) if r["precheck"] == "match"]
-        audit = set(random.Random(SAMPLE_SEED).sample(matched, min(10, len(matched))))
-        for i, r in enumerate(records):
-            r["review"] = r["precheck"] != "match" or i in audit
+            r.pop("review", None)
         sheet.write_text(
             yaml.safe_dump(records, allow_unicode=True, sort_keys=False, width=100),
             encoding="utf-8",
@@ -394,12 +390,10 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def spot_check_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """§5.4 precision from the filled sheet, over the records a person graded.
-    Every record needs a grade unless the VBHN pre-check matched it and it was
-    not drawn for audit; such a match confirms the text on one day only, not
-    the validity dates, so it is counted apart and never as correct."""
-    auto = [r for r in records if not r.get("review") and r.get("precheck") == "match"]
-    human = [r for r in records if not any(r is a for a in auto)]
+    """§5.4 precision from the filled sheet: every record needs a person's
+    grade. A VBHN pre-check match is only a hint; it confirms the text on one
+    day, not the validity dates (user decision (b), Codex review)."""
+    human = records
     if missing := sum(r.get("ok") is None for r in human):
         raise ValueError(f"spot check: {missing} records still need ok: true/false")
     good_h = sum(r["ok"] is True for r in human)
@@ -420,7 +414,7 @@ def spot_check_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
         "ci95": wilson(k, n),
         "correct": k,
         "checked": n,
-        "vbhn_text_match_only": len(auto),
+        "vbhn_precheck_match": sum(r.get("precheck") == "match" for r in human),
         "by_kind": by_kind,
         "wrong": [
             {"id": r.get("provision_id") or r.get("from"), "note": r.get("note", "")}

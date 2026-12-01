@@ -169,17 +169,19 @@ def test_wilson_interval_and_spot_check_summary() -> None:
             "ok": None,
         },
     ]
+    # a VBHN match is only a hint: it checks no validity dates, so a person
+    # still grades the record
+    with pytest.raises(ValueError, match="1 records still need"):
+        spot_check_summary(records)
+    records[2]["ok"] = True
     s = spot_check_summary(records)
-    # a VBHN text match is not a graded record (it checks no validity dates)
-    assert (s["correct"], s["checked"], s["vbhn_text_match_only"]) == (1, 2, 1)
+    assert (s["correct"], s["checked"], s["vbhn_precheck_match"]) == (2, 3, 1)
     assert s["wrong"] == [{"id": "b", "note": "wrong target"}]
     assert s["by_kind"] == {
         "amended version": {"ok": 1, "wrong": 0},
         "reference": {"ok": 0, "wrong": 1},
+        "original version": {"ok": 1, "wrong": 0},
     }
-    records[0]["ok"] = None
-    with pytest.raises(ValueError, match="1 records still need"):
-        spot_check_summary(records)
 
 
 def test_fresh_sheet_without_precheck_needs_every_grade() -> None:

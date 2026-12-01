@@ -106,7 +106,6 @@
     đến 03 tháng.”.'
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 100/2019/NĐ-CP#D28.K6.p
   valid_from: '2022-01-01'
@@ -120,7 +119,6 @@
     truy cập vào máy chủ của đơn vị cho cơ quan nhà nước có thẩm quyền theo quy định;”;'
   ok: true
   precheck: match
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D21.K5
   valid_from: '2022-01-01'
@@ -229,7 +227,6 @@
     đến 03 tháng.”.'
   ok: true
   precheck: match
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D28.K2.e
   valid_from: '2022-01-01'
@@ -240,7 +237,6 @@
     xe ô tô chở hành khách theo quy định;”;'
   ok: true
   precheck: match
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D23.K7a
   valid_from: '2022-01-01'
@@ -254,7 +250,6 @@
   note: Khớp source; chuỗi 12.000.0000 có dấu hiệu thừa một chữ số 0 trong nguồn. Giữ nguyên khi chấm
     độ trung thực, cần đối chiếu bản gốc hoặc đính chính trước khi sử dụng mức phạt.
   precheck: match
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D21.K7.c
   valid_from: '2022-01-01'
@@ -362,7 +357,6 @@
     đến 03 tháng.”.'
   ok: true
   precheck: match
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D16.K3.c
   valid_from: '2022-01-01'
@@ -490,7 +484,6 @@
     đúng quy định.”.'
   ok: true
   precheck: match
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D16.K5.b
   valid_from: '2022-01-01'
@@ -618,7 +611,6 @@
     đúng quy định.”.'
   ok: true
   precheck: match
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D25.K4.c
   valid_from: '2022-01-01'
@@ -671,7 +663,6 @@
     khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây ra.”.'
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 100/2019/NĐ-CP#D21.K3.b
   valid_from: '2022-01-01'
@@ -779,7 +770,6 @@
     đến 03 tháng.”.'
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 100/2019/NĐ-CP#D30.K13.d
   valid_from: '2022-01-01'
@@ -821,7 +811,6 @@
     thực hiện hành vi vi phạm quy định tại điểm c khoản 4 Điều 33 Nghị định này.”;'
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 100/2019/NĐ-CP#D8.K4.đ
   valid_from: '2022-01-01'
@@ -839,7 +828,6 @@
     chở người bệnh đi cấp cứu, trẻ em dưới 06 tuổi, áp giải người có hành vi vi phạm pháp luật.”.'
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 100/2019/NĐ-CP#D28.K10.b
   valid_from: '2025-01-01'
@@ -856,7 +844,6 @@
     này bị tước quyền sử dụng giấy phép kinh doanh vận tải từ 01 tháng đến 03 tháng;”.'
   ok: true
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D66
   valid_from: '2022-01-01'
@@ -867,7 +854,6 @@
     điều khiển phương tiện giao thông đường sắt phục vụ dây chuyền công nghệ của doanh nghiệp”;'
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 100/2019/NĐ-CP#D80.K3.i
   valid_from: '2025-01-01'
@@ -884,7 +870,6 @@
     6 Điều 28 của Nghị định này;”;'
   ok: true
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D21.K8.c
   valid_from: '2022-01-01'
@@ -992,7 +977,6 @@
     đến 03 tháng.”.'
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 100/2019/NĐ-CP#D77.K4.a
   valid_from: '2022-01-01'
@@ -1089,7 +1073,6 @@
     e khoản 1 Điều 4 Nghị định này.”.'
   ok: true
   precheck: match
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D80.K3.đ
   valid_from: '2022-01-01'
@@ -1119,7 +1102,6 @@
     các điểm, khoản tương ứng của Điều 28 Nghị định này;”;'
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 100/2019/NĐ-CP#D16.K7
   valid_from: '2022-01-01'
@@ -1247,7 +1229,6 @@
     đúng quy định.”.'
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 100/2019/NĐ-CP#D30.K10.a
   valid_from: '2022-01-01'
@@ -1269,7 +1250,6 @@
     gia giao thông quá thời hạn, tuyến đường, phạm vi cho phép.”;'
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 100/2019/NĐ-CP#D46.K2.a
   valid_from: '2020-01-01'
@@ -1279,7 +1259,6 @@
   source: original text
   ok: null
   precheck: match
-  review: false
 - kind: version
   provision_id: 23/2008/QH12#D60.K1.c
   valid_from: '2009-07-01'
@@ -1290,7 +1269,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 168/2024/NĐ-CP#D21.K2.d
   valid_from: '2025-01-01'
@@ -1303,7 +1281,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 36/2024/QH15#D82.K4
   valid_from: '2025-01-01'
@@ -1316,7 +1293,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 15/2012/QH13#D38.K3
   valid_from: '2013-07-01'
@@ -1326,7 +1302,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D6.K8.b
   valid_from: '2020-01-01'
@@ -1336,7 +1311,6 @@
   source: original text
   ok: true
   precheck: match
-  review: true
 - kind: version
   provision_id: 15/2012/QH13#D131.K8
   valid_from: '2013-07-01'
@@ -1346,7 +1320,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 36/2024/QH15#D36.K1
   valid_from: '2025-01-01'
@@ -1358,7 +1331,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 35/2024/QH15#D57.K1
   valid_from: '2025-01-01'
@@ -1368,7 +1340,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 46/2016/NĐ-CP#D16.K7.b
   valid_from: '2016-08-01'
@@ -1379,7 +1350,6 @@
   source: original text
   ok: true
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 168/2024/NĐ-CP#D32.K14.d
   valid_from: '2025-01-01'
@@ -1391,7 +1361,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 23/2008/QH12#D24.K1
   valid_from: '2009-07-01'
@@ -1402,7 +1371,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 100/2019/NĐ-CP#D65.K2.a
   valid_from: '2020-01-01'
@@ -1413,7 +1381,6 @@
   source: original text
   ok: true
   precheck: match
-  review: true
 - kind: version
   provision_id: 35/2024/QH15#D30.K4
   valid_from: '2025-01-01'
@@ -1424,7 +1391,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: version
   provision_id: 46/2016/NĐ-CP#D23.K5.i
   valid_from: '2016-08-01'
@@ -1436,7 +1402,6 @@
   source: original text
   ok: null
   precheck: n/a
-  review: true
 - kind: reference
   from: 168/2024/NĐ-CP#D6.K10.b
   to: 168/2024/NĐ-CP#D6.K1.d
@@ -1449,7 +1414,6 @@
     điểm q khoản 5; điểm b khoản 7; điểm b, điểm c, điểm d khoản 9 Điều này.'
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 15/2012/QH13#D46.K1.b
   to: 15/2012/QH13#D24
@@ -1458,7 +1422,6 @@
     này nhưng không quá 500.000 đồng;
   ok: null
   precheck: n/a
-  review: true
 - kind: reference
   from: 100/2019/NĐ-CP#D80.K5.d
   to: 100/2019/NĐ-CP#D33.K1
@@ -1468,7 +1431,6 @@
     tại nơi phát hiện vi phạm;
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 100/2019/NĐ-CP#D12.K6.đ
   to: 100/2019/NĐ-CP#D12.K9.a
@@ -1477,7 +1439,6 @@
     hầm cho người đi bộ, gầm cầu vượt, trừ hành vi vi phạm quy định tại điểm a khoản 9 Điều này;
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 100/2019/NĐ-CP#D74.K5.n
   to: 100/2019/NĐ-CP#D30.K13
@@ -1487,7 +1448,6 @@
     m khoản 7; khoản 8; khoản 9; khoản 10; khoản 11; khoản 12; khoản 13 Điều 30;
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 168/2024/NĐ-CP#D41.K3.b
   to: 168/2024/NĐ-CP#D7.K2.a
@@ -1503,7 +1463,6 @@
     Điều 7;
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 46/2016/NĐ-CP#D70.K7
   to: 46/2016/NĐ-CP#D53.K3
@@ -1516,7 +1475,6 @@
     này.
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 100/2019/NĐ-CP#D6.K3.i
   to: 100/2019/NĐ-CP#D6.K5
@@ -1526,7 +1484,6 @@
     xe ưu tiên đang đi làm nhiệm vụ khẩn cấp theo quy định;
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 168/2024/NĐ-CP#D41.K4.c
   to: 168/2024/NĐ-CP#D8.K3.c
@@ -1534,7 +1491,6 @@
   source: Khoản 2; điểm b, điểm c khoản 3; điểm c, điểm d, điểm đ, điểm e khoản 4 Điều 8;
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 100/2019/NĐ-CP#D35.K6
   to: 100/2019/NĐ-CP#D35.K5
@@ -1544,7 +1500,6 @@
     áp dụng biện pháp khắc phục hậu quả: Buộc tái xuất phương tiện khỏi Việt Nam.'
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 15/2012/QH13#D54.K1
   to: 15/2012/QH13#D45.K2
@@ -1557,7 +1512,6 @@
     chính.
   ok: null
   precheck: n/a
-  review: true
 - kind: reference
   from: 100/2019/NĐ-CP#D78.K3
   to: 100/2019/NĐ-CP#D76.K6
@@ -1570,7 +1524,6 @@
     quyền sử dụng giấy phép hoặc chứng chỉ hành nghề đối với người vi phạm.
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 168/2024/NĐ-CP#D6.K1.a
   to: 168/2024/NĐ-CP#D6.K11.đ
@@ -1585,7 +1538,6 @@
     10; điểm đ khoản 11 Điều này;
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 100/2019/NĐ-CP#D12.K10.đ
   to: 100/2019/NĐ-CP#D12.K6.đ
@@ -1595,7 +1547,6 @@
     và khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây ra.
   ok: true
   precheck: n/a
-  review: true
 - kind: reference
   from: 100/2019/NĐ-CP#D30.K7.đ
   to: 100/2019/NĐ-CP#D28.K2.b
@@ -1605,4 +1556,3 @@
     điểm b, điểm c, điểm d, điểm đ khoản 2 Điều 28; điểm b khoản 3 Điều 37 Nghị định này;'
   ok: true
   precheck: n/a
-  review: true
