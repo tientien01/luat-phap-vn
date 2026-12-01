@@ -9,7 +9,7 @@ import json
 import sys
 from pathlib import Path
 
-LIMIT = 200_000  # tokens; a fresh session starts near 40k
+LIMIT = 400_000  # tokens; a fresh session starts near 40k (user: 200k too tight)
 TAIL = 2_000_000  # bytes of transcript to scan from the end
 
 

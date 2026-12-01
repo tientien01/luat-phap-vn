@@ -1,4 +1,4 @@
-"""The context-budget hook warns past 200k tokens and stays silent below."""
+"""The context-budget hook warns past 400k tokens and stays silent below."""
 
 import json
 import subprocess
@@ -36,14 +36,14 @@ def _transcript(tmp: Path, cache_read: int) -> str:
 
 
 def test_warns_user_and_agent_past_budget(tmp_path: Path) -> None:
-    # the M2 session ran at a 302k median context
-    t = _transcript(tmp_path, 302_000)
+    # the M2 session peaked at 504k
+    t = _transcript(tmp_path, 450_000)
     stop = json.loads(_run({"transcript_path": t, "hook_event_name": "Stop"}))
-    assert stop["systemMessage"].startswith("Context 302k tokens > 200k")
+    assert stop["systemMessage"].startswith("Context 450k tokens > 400k")
     prompt = json.loads(
         _run({"transcript_path": t, "hook_event_name": "UserPromptSubmit"})
     )
-    assert "302k" in prompt["hookSpecificOutput"]["additionalContext"]
+    assert "450k" in prompt["hookSpecificOutput"]["additionalContext"]
 
 
 def test_silent_below_budget_or_without_transcript(tmp_path: Path) -> None:

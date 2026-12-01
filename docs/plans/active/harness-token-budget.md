@@ -9,7 +9,7 @@ Active (pending fresh rerun)
 ## Outcome
 
 Later sessions carry less context per turn: the user and the agent are
-warned past 200k tokens, and the agent works in fewer, fuller turns.
+warned past 400k tokens, and the agent works in fewer, fuller turns.
 
 ## Context
 
@@ -39,7 +39,7 @@ Out of scope: plugin or MCP changes, auto-compact settings.
 ## Approach
 
 1. `.claude/hooks/context_budget.py` reads the last assistant `usage` in
-   the transcript; past 200k it emits `systemMessage` (Stop) or
+   the transcript; past 400k it emits `systemMessage` (Stop) or
    `additionalContext` (UserPromptSubmit). Registered in
    `.claude/settings.json`.
 2. `tientien-mode` Non-negotiables: batch independent edits/reads; act on
@@ -56,7 +56,7 @@ Out of scope: plugin or MCP changes, auto-compact settings.
 ## Decisions
 
 - 2026-12-01: user approved Gate 1 and asked for a warning hook.
-- 2026-12-01 (auto): threshold 200k, about 5x a fresh session; warn on
+- 2026-12-01 (auto): threshold 200k, about 5x a fresh session; raised to 400k by the user (200k too tight); warn on
   every stop past it (no snooze) — the user asked for a warning.
 
 ## Needs your input
