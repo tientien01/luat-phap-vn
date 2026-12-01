@@ -14,7 +14,7 @@ measured.
 | Large task or design fork | `ecc:planner`, `ecc:architect` | Draft the main thread copies into the plan |
 | Per-step review | `ecc:python-reviewer`, plus `ecc:silent-failure-hunter` or `ecc:pr-test-analyzer` when relevant, in parallel | Findings; the main thread merges them |
 | Topic review | `ecc:rag-pipeline-reviewer` (retrieval, chunking, from M3), `ecc:security-reviewer` (input, external calls, secrets) | Findings |
-| Branch review | `/codex:review --base main --wait` plus one ECC reviewer | Merged findings: act / consider / dismiss; the merger never edits |
+| Branch review | Codex review in the background (rule below) plus one ECC reviewer | Merged findings: act / consider / dismiss; the merger never edits |
 | Stuck after two failed fixes | `codex:codex-rescue`, diagnosis only | Root-cause hypothesis |
 | Two viable designs | Arena: main thread builds A, `codex:codex-rescue` builds B in its own worktree | Both measured against one rubric, then pick |
 | Library docs, web pages | `ecc:docs-lookup`, `web-fetch` | Short answer with sources |
@@ -27,8 +27,10 @@ measured.
   (file paths), success check. Ask for a summary, not raw output.
 - Cheaper models (Haiku, Sonnet) suit exploration and review; keep the main
   thread on the strongest model.
-- Codex on Windows: run `--wait`, not `--background` (the background run
-  died with its launcher in the M2 session).
+- Codex runs in the background: start the companion with `--wait` inside a
+  Bash call with `run_in_background: true`, and keep working until its
+  completion notice. Never the companion's own `--background` on Windows:
+  its detached worker died with the launcher in the M2 session.
 - Skip delegation for small edits: a subagent starts cold and re-reads.
 
 ## Open experiment (M3)
