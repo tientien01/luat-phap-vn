@@ -4,7 +4,7 @@ Date: 2026-12-01
 
 ## Status
 
-Active (plan approved by the user 2026-12-01)
+Completed 2026-12-01 (PR #10, squash commit `a377120`, tag `m2`)
 
 ## Outcome
 
@@ -145,8 +145,8 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
       matches), 11 more confirmed by the VBHN pre-check. Precision 49/50 =
       98.0% (Wilson 95% CI 89.5–99.6%); human-checked 38/39 = 97.4%
       (86.8–99.5%). Recorded in `data/reports/ingest_2026-12-01.json`.
-- [ ] 8. Ship per `playbooks/milestone-ship.md`: Codex branch review, then
-      push and PR with the user's OK.
+- [x] 8. Ship per `playbooks/milestone-ship.md`: Codex branch review, then
+      push and PR with the user's OK (PR #10 merged 2026-12-01).
 
 ## Decisions
 
