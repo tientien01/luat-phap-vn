@@ -96,6 +96,12 @@ def _sample(
     original = [v for c in results.values() for v in c.versions if not v.amended_by]
     resolved = [r for rs in refs.values() for r in rs if r.resolved]
 
+    def text_of(pid: str) -> str:
+        """Original text of a provision (an amending command or a referrer)."""
+        cons = results.get(pid.split("#")[0])
+        p = cons.provisions.get(pid) if cons else None
+        return p.text if p else ""
+
     def version(v: Version) -> dict[str, Any]:
         return {
             "kind": "version",
@@ -104,6 +110,8 @@ def _sample(
             "valid_to": str(v.valid_to) if v.valid_to else None,
             "amended_by": v.amended_by,
             "content": v.content,
+            # what to compare against: the amending command, or the source file
+            "source": text_of(v.amended_by) if v.amended_by else "original text",
             "ok": None,
         }
 
@@ -113,6 +121,7 @@ def _sample(
             "from": r.from_provision,
             "to": r.to_provision,
             "phrase": r.text,
+            "source": text_of(r.from_provision),
             "ok": None,
         }
 
@@ -273,6 +282,18 @@ def main() -> int:
     out.write_text(
         json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
+    # the same 50 records as an editable checklist: set `ok: true/false`
+    sheet = REPORTS / f"spot_check_{report['date']}.yaml"
+    if not sheet.exists():  # never overwrite answers already given
+        sheet.write_text(
+            yaml.safe_dump(
+                report["spot_check"]["records"],
+                allow_unicode=True,
+                sort_keys=False,
+                width=100,
+            ),
+            encoding="utf-8",
+        )
     for doc_id, e in report["documents"].items():
         print(
             f"{doc_id}: structure {e['structure_ok_pct']}%, refs "

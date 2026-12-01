@@ -132,8 +132,12 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
       commands, 81.2% applied (30 of 31 failures are phrase-level edits),
       0 temporal problems, 99.7% references resolved, 1 reference cycle,
       53 manual review items. Spot-check sample: 50 records, seed 20261201.
-- [ ] 6. VBHN cross-check of the proof Article.
-- [ ] 7. User spot check; record precision; ship.
+- [ ] 6. VBHN cross-check of the proof Article. Blocked: the three VBHN in
+      `data/raw/` consolidate Laws 35/2024, 36/2024 and 15/2012, not
+      Decree 100/2019 (see Needs your input).
+- [ ] 7. User spot check; record precision; ship. Sheet ready:
+      `data/reports/spot_check_2026-12-01.yaml` (50 records, each with its
+      source text; set `ok: true/false`).
 
 ## Decisions
 
@@ -190,6 +194,15 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
   add the row to §3.1 and the SPEC changelog; (b) leave SPEC as is. Recommend
   (a): §3.1 says it lists the staged dates; code already follows the text.
   Blocks: nothing.
+- [ ] 2026-12-01 — The spot-check plan (user chose b: "agent pre-checks
+  against VBHN, user reviews mismatches + 10") assumed a VBHN of Decree
+  100/2019; none is in `data/raw/`. Options: (a) you check all 50 records
+  in `data/reports/spot_check_2026-12-01.yaml` (each shows the record and
+  its source text side by side); (b) download an official VBHN of Decree
+  100/2019 (as amended by 123/2021, from vbpl.vn or the issuing ministry)
+  into `data/raw/` with its URL, then I pre-check and you review only the
+  mismatches + 10 random records. Recommend (b) if a VBHN is easy to find:
+  it also unblocks step 6; otherwise (a). Blocks: steps 6 and 7.
 
 ## Validation
 
