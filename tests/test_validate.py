@@ -9,9 +9,11 @@ from luatgt.ingest.references import Reference
 from luatgt.ingest.validate import (
     cross_check,
     reference_cycles,
+    spot_check_summary,
     temporal_problems,
     validate,
     vbhn_units,
+    wilson,
 )
 
 FIX = Path(__file__).resolve().parent / "fixtures"
@@ -134,3 +136,44 @@ def test_cross_check_statuses() -> None:
         "D1.K2": "differs",
         "D1.K3": "only_vbhn",
     }
+
+
+def test_wilson_interval_and_spot_check_summary() -> None:
+    assert wilson(49, 50) == (0.895, 0.996)
+    records = [
+        {
+            "kind": "version",
+            "provision_id": "a",
+            "amended_by": "x",
+            "review": True,
+            "ok": True,
+        },
+        {
+            "kind": "reference",
+            "from": "b",
+            "review": True,
+            "ok": False,
+            "note": "wrong target",
+        },
+        {
+            "kind": "version",
+            "provision_id": "c",
+            "review": False,
+            "precheck": "match",
+            "ok": None,
+        },
+    ]
+    s = spot_check_summary(records)
+    assert (s["correct"], s["checked"], s["vbhn_confirmed"]) == (2, 3, 1)
+    assert s["wrong"] == [{"id": "b", "note": "wrong target"}]
+    assert s["by_kind"] == {
+        "amended version": {"ok": 1, "wrong": 0},
+        "reference": {"ok": 0, "wrong": 1},
+    }
+    records[0]["ok"] = None
+    try:
+        spot_check_summary(records)
+    except ValueError as e:
+        assert "no ok" in str(e)
+    else:
+        raise AssertionError("unanswered record must be refused")

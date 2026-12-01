@@ -1,3 +1,9 @@
+- check: effective dates
+  item: 15/2012/QH13
+  reason: staged date not a fixed day
+  text: Luật này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2013, trừ các quy định liên quan đến việc
+    áp dụng các biện pháp xử lý hành chính do Tòa án nhân dân xem xét, quyết định thì có hiệu lực kể từ
+    ngày 01 tháng 01 năm 2014.
 - check: references
   item: 15/2012/QH13#D3.K2.a
   reason: 'other document (v1: manual)'

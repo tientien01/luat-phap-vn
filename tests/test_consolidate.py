@@ -366,3 +366,36 @@ def test_amendments_only_document_repeals_but_is_not_consolidated() -> None:
     assert as_of(cons, f"{D100}#D6.K2.a", date(2026, 2, 28)) is not None
     assert as_of(cons, f"{D100}#D6.K2.a", date(2026, 3, 1)) is None
     assert as_of(cons, f"{D100}#D6.K2.c", date(2026, 3, 1)) is not None
+
+
+def test_topic_exception_in_effective_date_is_flagged() -> None:
+    # Law 15/2012 Art. 141(1), found by the M2 spot check (record #28)
+    [art] = parse(
+        [
+            [
+                "Điều 141. Hiệu lực thi hành",
+                (
+                    "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2013, trừ "
+                    "các quy định liên quan đến việc áp dụng các biện pháp xử lý hành "
+                    "chính do Tòa án nhân dân xem xét, quyết định thì có hiệu lực kể "
+                    "từ ngày 01 tháng 01 năm 2014."
+                ),
+            ]
+        ]
+    )
+    start, staged, unparsed = effective_dates(art)
+    assert start == date(2013, 7, 1) and staged == []
+    assert len(unparsed) == 1 and "Tòa án" in unparsed[0]
+    # an exception that names a clause of this Article is not flagged
+    [law35] = parse(
+        [
+            [
+                "Điều 85. Hiệu lực thi hành",
+                (
+                    "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2025, "
+                    "trừ trường hợp quy định tại khoản 2 Điều này."
+                ),
+            ]
+        ]
+    )
+    assert effective_dates(law35)[2] == []

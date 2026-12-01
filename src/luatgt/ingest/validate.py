@@ -374,6 +374,69 @@ def _vbhn_main(path: Path, doc_id: str, when: date) -> int:
     return 0
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson score interval for k successes out of n."""
+    if n == 0:
+        return (0.0, 1.0)
+    p = k / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denom
+    return (round(centre - half, 3), round(centre + half, 3))
+
+
+def spot_check_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """§5.4 precision from the filled sheet. A record counts as correct when a
+    person marked it ok, or when it was not sent to a person because the
+    VBHN pre-check matched it."""
+    human = [r for r in records if r.get("review")]
+    if any(r.get("ok") is None for r in human):
+        raise ValueError("spot check: some records with review: true have no ok")
+    auto = [r for r in records if not r.get("review") and r.get("precheck") == "match"]
+    good_h = sum(r["ok"] is True for r in human)
+    n, k = len(human) + len(auto), good_h + len(auto)
+    by_kind: dict[str, dict[str, int]] = {}
+    for r in human:
+        kind = (
+            "reference"
+            if r["kind"] == "reference"
+            else "amended version"
+            if r.get("amended_by")
+            else "original version"
+        )
+        row = by_kind.setdefault(kind, {"ok": 0, "wrong": 0})
+        row["ok" if r["ok"] else "wrong"] += 1
+    return {
+        "precision": round(k / n, 4) if n else None,
+        "ci95": wilson(k, n),
+        "correct": k,
+        "checked": n,
+        "human_checked": len(human),
+        "human_precision": round(good_h / len(human), 4) if human else None,
+        "human_ci95": wilson(good_h, len(human)),
+        "vbhn_confirmed": len(auto),
+        "by_kind": by_kind,
+        "wrong": [
+            {"id": r.get("provision_id") or r.get("from"), "note": r.get("note", "")}
+            for r in human
+            if r["ok"] is False
+        ],
+    }
+
+
+def _spot_check_main(day: str) -> int:
+    sheet = REPORTS / f"spot_check_{day}.yaml"
+    report_path = REPORTS / f"ingest_{day}.json"
+    summary = spot_check_summary(yaml.safe_load(sheet.read_text(encoding="utf-8")))
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report["spot_check"] |= summary
+    report_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(summary, ensure_ascii=False, indent=1))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     from luatgt.ingest.fetch import load_manifest, utf8_stdio
     from luatgt.ingest.parse import parse
@@ -381,6 +444,9 @@ def main(argv: list[str] | None = None) -> int:
 
     utf8_stdio()
     args = sys.argv[1:] if argv is None else argv
+    if args[:1] == ["--spot-check"]:
+        # --spot-check [YYYY-MM-DD]: record precision from the filled sheet
+        return _spot_check_main(args[1] if len(args) > 1 else str(date.today()))
     if args[:1] == ["--vbhn"]:
         # --vbhn PATH [DOC_ID] [YYYY-MM-DD]: local cross-check (SPEC §3.2)
         doc_id = args[2] if len(args) > 2 else "100/2019/NĐ-CP"

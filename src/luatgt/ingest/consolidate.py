@@ -338,6 +338,10 @@ _STAGED = re.compile(
     r"(?:Nghị định|Luật) này có hiệu lực(?: thi hành)? "
     r"(?:(?:kể )?từ " + _DATE + r"|(?P<other>[^;.]+))"
 )
+_EXCEPT = re.compile(r"\btrừ\b")
+_EXCEPT_CLAUSE = re.compile(
+    r"trừ (?:trường hợp )?(?:các )?quy định tại (?:các )?khoản [\d, và]+ Điều này"
+)
 _EFFECTIVE_TITLE = re.compile(r"[Hh]iệu lực thi hành|Điều khoản thi hành")
 
 
@@ -368,6 +372,13 @@ def effective_dates(
                 staged += [(tg, _date(m)) for tg in targets]
         if start is None and (m2 := _IN_FORCE.search(_STAGED.sub("", t))):
             start = _date(m2)
+            # "..., trừ quy định tại khoản 2 Điều này" points at a staged
+            # clause read above; any other exception names provisions by
+            # topic (15/2012 Art. 141(1): "trừ các quy định liên quan đến ...
+            # do Tòa án ... quyết định") and needs a person
+            rest = t[m2.end() :]
+            if _EXCEPT.search(rest) and not _EXCEPT_CLAUSE.search(rest):
+                unparsed.append(t)
     return start, staged, unparsed
 
 

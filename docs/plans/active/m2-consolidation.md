@@ -140,11 +140,13 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
       123/2021 typo command, kept in manual review). Report:
       `data/reports/vbhn_check_100-2019-ND-CP_2026-12-01.json` (ids and
       statuses only). 100/2019 amendments applied: 98.3% (170/173).
-- [ ] 7. User spot check; record precision; ship. Sheet:
-      `data/reports/spot_check_2026-12-01.yaml`. VBHN pre-check: 21
-      versions match, 0 mismatch, 29 not checkable (versions not valid on
-      2023-06-01, references). Records with `review: true` (29 + 10 random
-      matches = 39) need `ok: true/false` from the user.
+- [x] 7. Spot check (`data/reports/spot_check_2026-12-01.yaml`): user
+      checked 39 records (29 not confirmable by VBHN + 10 random VBHN
+      matches), 11 more confirmed by the VBHN pre-check. Precision 49/50 =
+      98.0% (Wilson 95% CI 89.5–99.6%); human-checked 38/39 = 97.4%
+      (86.8–99.5%). Recorded in `data/reports/ingest_2026-12-01.json`.
+- [ ] 8. Ship per `playbooks/milestone-ship.md`: Codex branch review, then
+      push and PR with the user's OK.
 
 ## Decisions
 
@@ -208,10 +210,21 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 - [x] 2026-12-01 — VBHN of Decree 100/2019: user downloaded 03/VBHN-BGTVT
   from thuvienphapluat.vn (no official portal had it); used under the SPEC
   §3.2 exception above.
-- [ ] 2026-12-01 — Spot check: set `ok: true/false` on the 39 records with
-  `review: true` in `data/reports/spot_check_2026-12-01.yaml`, then tell
-  me. I compute precision with its confidence interval and record it in
-  the report. Blocks: step 7 (ship).
+- [x] 2026-12-01 — Spot check filled by the user (38 ok, 1 wrong);
+  precision recorded.
+- [ ] 2026-12-01 — Law 15/2012 Art. 141(1) starts "the provisions on
+  administrative measures decided by the People's Court" on 2014-01-01, a
+  topic, not a list of Articles (spot-check record #28, Art. 111). The
+  parser now flags it to manual review instead of silently using
+  2013-07-01. Options: (a) leave it in manual review and list it as a
+  known limitation (affects only 2013-07-01..2013-12-31, before any traffic
+  question the product targets); (b) add a hand-checked list of the Law's
+  court-measure Articles with `valid_from` 2014-01-01 and add the row to
+  SPEC §3.1. Recommend (a): no traffic-fine question falls in that window
+  and the list needs legal judgment per Article. Blocks: nothing.
+- [ ] 2026-12-01 — Ask the user to run `/codex:review --base main
+  --background` for the branch review (milestone-ship step 2). Blocks:
+  push and PR.
 
 ## Validation
 
@@ -223,4 +236,40 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 
 ## Result
 
-Complete after implementation.
+Draft, 2026-12-01 (before the Codex review). Roadmap §13 M2 "done when":
+
+- Consolidated text of one Article at 3 dates: Decree 100/2019 Art. 6 on
+  2021-06-01 (original), 2023-06-01 (as amended by 123/2021), 2025-06-01
+  (none: repealed by 168/2024 Art. 52). Test
+  `test_article_6_of_decree_100_at_three_dates`.
+- Coverage report generated: `data/reports/ingest_2026-12-01.json`.
+  100/2019: 1963 provisions, 2326 versions, 173 amendment commands, 98.3%
+  applied; references resolved 99.7% (168/2024 99.9%, Laws 100%).
+- Spot-check precision recorded: 98.0% (49/50, 95% CI 89.5–99.6%).
+- VBHN cross-check (03/VBHN-BGTVT, 2023-06-01): 1887/1894 provisions match
+  exactly (99.6%); the rest are case or typo differences between the two
+  official texts, and the one 123/2021 typo command.
+- `bash scripts/check.sh`: ruff clean, 59 tests pass, mypy clean.
+
+Limitations:
+
+- No baseline: first measurement of every number above.
+- Amendments by 238/2026 → 168/2024, 118/2025 → 35/36/2024 and 67/2020 →
+  15/2012 are not consolidated (238/2026 writes each Article as one
+  command, which `amended_document` does not detect yet).
+- Topic-based staged dates (15/2012 Art. 141(1)) and "per the
+  environmental law" dates (168/2024 Art. 32(1)(b)) stay in manual review.
+- References: only same-document targets are resolved; precision of
+  references rests on 15 human-checked records.
+- Phrase insertions ("Bổ sung cụm từ ... vào sau") can misplace a ";"
+  (100/2019 Art. 74 cl. 5 a).
+
+Follow-up:
+
+- M5 numeric checks: the official texts contain malformed amounts —
+  "12.000.0000" (123/2021 Art. 2, new cl. 7a Art. 23 and cl. 8a Art. 24),
+  "12.0000.0000" and "20.000.0000" (100/2019); and "Ð" (U+00D0) for "Đ" in
+  100/2019 Art. 73 cl. 5. Extraction must flag these, not parse them.
+- Consolidate the deferred amendment chains above.
+- CI gate "coverage must not drop below the last accepted baseline" once
+  the user accepts this report as the baseline.

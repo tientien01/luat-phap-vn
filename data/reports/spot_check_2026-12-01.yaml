@@ -118,7 +118,7 @@
   source: 'Sửa đổi điểm p khoản 6 Điều 28 như sau: “p) Không thực hiện việc cung cấp, cập nhật, truyền,
     lưu trữ, quản lý dữ liệu hình ảnh từ camera lắp trên xe ô tô theo quy định, không cung cấp tài khoản
     truy cập vào máy chủ của đơn vị cho cơ quan nhà nước có thẩm quyền theo quy định;”;'
-  ok: null
+  ok: true
   precheck: match
   review: true
 - kind: version
@@ -227,7 +227,7 @@
     b) Thực hiện hành vi quy định tại điểm c khoản 5, điểm d khoản 7, điểm c khoản 8 bị tước quyền sử
     dụng Giấy phép lái xe được cấp mới nhất trong hệ thống thông tin quản lý Giấy phép lái xe từ 01 tháng
     đến 03 tháng.”.'
-  ok: null
+  ok: true
   precheck: match
   review: true
 - kind: version
@@ -238,7 +238,7 @@
   content: Không đánh số thứ tự ghế ngồi, giường nằm trên xe ô tô chở hành khách theo quy định;
   source: 'Sửa đổi điểm e khoản 2 Điều 28 như sau: “e) Không đánh số thứ tự ghế ngồi, giường nằm trên
     xe ô tô chở hành khách theo quy định;”;'
-  ok: null
+  ok: true
   precheck: match
   review: true
 - kind: version
@@ -250,7 +250,8 @@
     vi đón, trả hành khách trên đường cao tốc.
   source: 'Bổ sung khoản 7a vào sau khoản 7 Điều 23 như sau: “7a. Phạt tiền từ 10.000.000 đồng đến 12.000.0000
     đồng đối với người điều khiển xe thực hiện hành vi đón, trả hành khách trên đường cao tốc.”;'
-  ok: null
+  ok: true
+  note: Khớp source; chuỗi 12.000.0000 có dấu hiệu thừa một chữ số 0 trong nguồn. Giữ nguyên khi chấm độ trung thực, cần đối chiếu bản gốc hoặc đính chính trước khi sử dụng mức phạt.
   precheck: match
   review: true
 - kind: version
@@ -358,7 +359,7 @@
     b) Thực hiện hành vi quy định tại điểm c khoản 5, điểm d khoản 7, điểm c khoản 8 bị tước quyền sử
     dụng Giấy phép lái xe được cấp mới nhất trong hệ thống thông tin quản lý Giấy phép lái xe từ 01 tháng
     đến 03 tháng.”.'
-  ok: null
+  ok: true
   precheck: match
   review: true
 - kind: version
@@ -486,7 +487,7 @@
     b) Thực hiện hành vi quy định tại điểm a, điểm d khoản 3 Điều này buộc phải lắp đầy đủ thiết bị hoặc
     khôi phục lại tính năng kỹ thuật của thiết bị theo quy định, tháo bỏ những thiết bị lắp thêm không
     đúng quy định.”.'
-  ok: null
+  ok: true
   precheck: match
   review: true
 - kind: version
@@ -614,7 +615,7 @@
     b) Thực hiện hành vi quy định tại điểm a, điểm d khoản 3 Điều này buộc phải lắp đầy đủ thiết bị hoặc
     khôi phục lại tính năng kỹ thuật của thiết bị theo quy định, tháo bỏ những thiết bị lắp thêm không
     đúng quy định.”.'
-  ok: null
+  ok: true
   precheck: match
   review: true
 - kind: version
@@ -852,7 +853,7 @@
 
     b) Thực hiện hành vi vi phạm quy định tại điểm i, điểm k khoản 4; điểm h khoản 6; điểm b khoản 7 Điều
     này bị tước quyền sử dụng giấy phép kinh doanh vận tải từ 01 tháng đến 03 tháng;”.'
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -880,7 +881,7 @@
     quy định tại Điều 28 (điểm d khoản 6), trong trường hợp cá nhân kinh doanh vận tải là người trực tiếp
     điều khiển phương tiện hoặc là nhân viên phục vụ trên xe thì bị xử phạt theo quy định tại điểm d khoản
     6 Điều 28 của Nghị định này;”;'
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -1085,7 +1086,7 @@
 
     đ) Áp dụng các biện pháp khắc phục hậu quả quy định tại các điểm a, điểm b, điểm c, điểm đ và điểm
     e khoản 1 Điều 4 Nghị định này.”.'
-  ok: null
+  ok: true
   precheck: match
   review: true
 - kind: version
@@ -1288,7 +1289,7 @@
     hành xe quá khổ giới hạn, xe quá tải trọng, xe bánh xích trên đường bộ; quy định trình tự, thủ tục
     cấp giấy phép lưu hành cho xe quá tải trọng, xe quá khổ giới hạn, xe bánh xích.”.'
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -1301,7 +1302,7 @@
     an toàn công trình, an toàn giao thông đường bộ. Việc đặt biển quảng cáo trên đất hành lang an toàn
     đường bộ phải được cơ quan quản lý đường bộ có thẩm quyền đồng ý bằng văn bản.
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -1312,7 +1313,7 @@
   content: Điều khiển xe không có bộ phận giảm thanh, giảm khói hoặc có nhưng không bảo đảm quy chuẩn
     môi trường về khí thải, tiếng ồn;
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -1324,7 +1325,7 @@
     tự, an toàn giao thông đường bộ, thông báo cho cơ quan chức năng hoặc báo cáo cấp có thẩm quyền kiến
     nghị với cơ quan chức năng có biện pháp khắc phục;
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -1334,7 +1335,7 @@
   amended_by: null
   content: Thực hiện hành vi vi phạm hành chính trong tình thế cấp thiết;
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -1344,7 +1345,7 @@
   amended_by: null
   content: Điều khiển xe lạng lách hoặc đánh võng trên đường bộ trong, ngoài đô thị;
   source: original text
-  ok: null
+  ok: true
   precheck: match
   review: true
 - kind: version
@@ -1355,7 +1356,8 @@
   content: Gia đình đang có khó khăn đặc biệt được Chủ tịch Ủy ban nhân dân cấp xã nơi người đó cư trú
     xác nhận. Khi điều kiện hoãn chấp hành quyết định không còn thì quyết định được tiếp tục thi hành.
   source: original text
-  ok: null
+  ok: false
+  note: Nội dung đúng nhưng valid_from phải là 2014-01-01 theo khoản 1 Điều 141 Luật 15/2012/QH13; Điều 111 liên quan đến biện pháp xử lý hành chính do Tòa án nhân dân quyết định. Nguồn https://vanban.chinhphu.vn/?docid=163070&pageid=27160
   precheck: n/a
   review: true
 - kind: version
@@ -1365,7 +1367,7 @@
   amended_by: null
   content: Khi đến bến phà, cầu phao, các xe phải xếp hàng theo quy định, không làm cản trở giao thông.
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -1377,7 +1379,7 @@
     chưa hoàn thành việc giao quản lý tài sản kết cấu hạ tầng đường bộ thì chi phí quy định tại khoản
     1 Điều này được bố trí từ nguồn chi thường xuyên của ngân sách nhà nước.
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -1388,7 +1390,7 @@
   content: Thực hiện hành vi quy định tại Điểm b Khoản 3, Điểm đ Khoản 4 Điều này buộc phải khôi phục
     lại tính năng kỹ thuật của thiết bị, lắp đầy đủ hoặc thay thế thiết bị đủ tiêu chuẩn an toàn kỹ thuật;
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -1400,7 +1402,8 @@
     vận tải kết hợp với hoạt động đưa đón trẻ em mầm non, học sinh tiểu học không có dây đai an toàn phù
     hợp với lứa tuổi hoặc không có ghế ngồi phù hợp với lứa tuổi theo quy định;
   source: original text
-  ok: null
+  ok: true
+  note: Đúng ngày hiệu lực riêng 2026-01-01 theo khoản 2 Điều 53 Nghị định 168/2024/NĐ-CP.
   precheck: n/a
   review: true
 - kind: version
@@ -1410,7 +1413,7 @@
   amended_by: null
   content: Đua xe, cổ vũ đua xe, tổ chức đua xe trái phép, lạng lách, đánh võng.
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: version
@@ -1421,7 +1424,7 @@
   content: Vận chuyển hàng hóa trên mỗi toa xe vượt quá tải trọng cho phép chở của toa xe trên 5% đến
     40%;
   source: original text
-  ok: null
+  ok: true
   precheck: match
   review: true
 - kind: version
@@ -1431,7 +1434,7 @@
   amended_by: null
   content: 'Trách nhiệm bảo vệ kết cấu hạ tầng đường bộ quy định như sau:'
   source: original text
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1444,7 +1447,7 @@
     di dời cây trồng trái phép, thu dọn rác, vật tư, vật liệu, chất phế thải, hàng hóa, máy móc, thiết
     bị, các loại vật dụng và khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây
     ra.'
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1457,7 +1460,7 @@
     điểm a, điểm b, điểm c, điểm d, điểm đ khoản 1; điểm c khoản 2; điểm b, điểm g, điểm h, điểm n, điểm
     o, điểm p, khoản 3; điểm a, điểm c, điểm d khoản 4; điểm c, điểm d, điểm e, điểm h, điểm n, điểm o,
     điểm q khoản 5; điểm b khoản 7; điểm b, điểm c, điểm d khoản 9 Điều này.'
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1467,7 +1470,7 @@
   source: Thực hiện hành vi vi phạm quy định tại khoản 1, khoản 2, khoản 3, khoản 4, khoản 5, khoản 6
     Điều 33 buộc phải hạ phần hàng quá tải, dỡ phần hàng quá khổ theo hướng dẫn của lực lượng chức năng
     tại nơi phát hiện vi phạm;
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1476,7 +1479,7 @@
   phrase: điểm a khoản 9 Điều này
   source: Dựng rạp, lều quán, công trình khác trái phép trong khu vực đô thị tại hầm đường bộ, cầu vượt,
     hầm cho người đi bộ, gầm cầu vượt, trừ hành vi vi phạm quy định tại điểm a khoản 9 Điều này;
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1486,7 +1489,7 @@
     m khoản 7; khoản 8; khoản 9; khoản 10; khoản 11; khoản 12; khoản 13 Điều 30
   source: Điểm a, điểm b khoản 2; khoản 3; khoản 6; điểm a, điểm đ, điểm g, điểm h, điểm i, điểm k, điểm
     m khoản 7; khoản 8; khoản 9; khoản 10; khoản 11; khoản 12; khoản 13 Điều 30;
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1502,7 +1505,7 @@
     khoản 4; điểm b, điểm c khoản 5; điểm a, điểm b, điểm c khoản 6; điểm a, điểm c, điểm d khoản 7; điểm
     b khoản 8; điểm a, điểm b, điểm d, điểm đ, điểm e, điểm g, điểm h, điểm i, điểm k khoản 9; khoản 11
     Điều 7;
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1515,7 +1518,7 @@
     quy định tại Chương III của Nghị định này, trừ các hành vi vi phạm quy định tại Điểm c Khoản 5 Điều
     47, Khoản 4 Điều 48, Khoản 3 Điều 50, Khoản 3 Điều 53, Khoản 3 Điều 54, Khoản 3 Điều 60 của Nghị định
     này.
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1525,7 +1528,7 @@
   source: Đi vào khu vực cấm, đường có biển báo hiệu có nội dung cấm đi vào đối với loại phương tiện đang
     điều khiển, trừ các hành vi vi phạm quy định tại khoản 5, điểm b khoản 6 Điều này và các trường hợp
     xe ưu tiên đang đi làm nhiệm vụ khẩn cấp theo quy định;
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1533,7 +1536,7 @@
   to: 168/2024/NĐ-CP#D8.K3.c
   phrase: Khoản 2; điểm b, điểm c khoản 3; điểm c, điểm d, điểm đ, điểm e khoản 4 Điều 8
   source: Khoản 2; điểm b, điểm c khoản 3; điểm c, điểm d, điểm đ, điểm e khoản 4 Điều 8;
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1543,7 +1546,7 @@
   source: 'Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi
     phạm quy định tại điểm b, điểm c khoản 2; điểm a khoản 3; điểm b khoản 4; khoản 5 Điều này còn bị
     áp dụng biện pháp khắc phục hậu quả: Buộc tái xuất phương tiện khỏi Việt Nam.'
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1556,7 +1559,7 @@
     75; khoản 4, khoản 5, khoản 6 Điều 76; khoản 2, khoản 3, khoản 4, khoản 6 Điều 77 của Nghị định này,
     chức danh nào có thẩm quyền xử phạt vi phạm hành chính đối với hành vi đó cũng có quyền xử phạt tước
     quyền sử dụng giấy phép hoặc chứng chỉ hành nghề đối với người vi phạm.
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1571,7 +1574,7 @@
     o khoản 3; điểm a, điểm b, điểm đ, điểm e, điểm i, điểm k, điểm l khoản 4; điểm a, điểm b, điểm c,
     điểm d, điểm đ, điểm i, điểm k khoản 5; điểm a khoản 6; khoản 7; điểm b, điểm d khoản 9; điểm a khoản
     10; điểm đ khoản 11 Điều này;
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1581,7 +1584,7 @@
   source: Thực hiện hành vi quy định tại điểm a khoản 5, điểm đ khoản 6, điểm b khoản 8, khoản 9 Điều
     này buộc phải tháo dỡ công trình xây dựng trái phép (không có giấy phép hoặc không đúng với giấy phép)
     và khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây ra.
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1591,7 +1594,7 @@
   source: 'Không thực hiện đúng quy định về biển số, quy định về kẻ chữ trên thành xe và cửa xe, trừ các
     hành vi vi phạm quy định tại: điểm g khoản 8 Điều này và các hành vi vi phạm quy định tại điểm a,
     điểm b, điểm c, điểm d, điểm đ khoản 2 Điều 28; điểm b khoản 3 Điều 37 Nghị định này;'
-  ok: null
+  ok: true
   precheck: n/a
   review: true
 - kind: reference
@@ -1605,6 +1608,6 @@
     điểm l khoản 7; điểm b khoản 8; điểm a khoản 9; điểm c khoản 16; điểm a, điểm b khoản 17 Điều 32 khi
     thực hiện công tác thanh tra, kiểm tra tại đơn vị vận tải, bến xe, bãi đỗ xe, trạm dừng nghỉ, đơn
     vị thực hiện dịch vụ hỗ trợ vận tải;
-  ok: null
+  ok: true
   precheck: n/a
   review: true

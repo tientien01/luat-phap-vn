@@ -152,7 +152,7 @@
    "amendment_commands": 0,
    "amendments_applied_pct": null,
    "violations_extracted_pct": null,
-   "manual_review_items": 152
+   "manual_review_items": 153
   },
   "67/2020/QH14": {
    "articles": 3,
@@ -670,6 +670,39 @@
     "ok": null
    }
   ],
-  "precision": null
+  "precision": 0.98,
+  "ci95": [
+   0.895,
+   0.996
+  ],
+  "correct": 49,
+  "checked": 50,
+  "human_checked": 39,
+  "human_precision": 0.9744,
+  "human_ci95": [
+   0.868,
+   0.995
+  ],
+  "vbhn_confirmed": 11,
+  "by_kind": {
+   "amended version": {
+    "ok": 10,
+    "wrong": 0
+   },
+   "original version": {
+    "ok": 13,
+    "wrong": 1
+   },
+   "reference": {
+    "ok": 15,
+    "wrong": 0
+   }
+  },
+  "wrong": [
+   {
+    "id": "15/2012/QH13#D111.K1.b",
+    "note": "Nội dung đúng nhưng valid_from phải là 2014-01-01 theo khoản 1 Điều 141 Luật 15/2012/QH13; Điều 111 liên quan đến biện pháp xử lý hành chính do Tòa án nhân dân quyết định. Nguồn https://vanban.chinhphu.vn/?docid=163070&pageid=27160"
+   }
+  ]
  }
 }
