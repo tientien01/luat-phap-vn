@@ -294,6 +294,9 @@ Limitations:
 - Topic-based staged dates (15/2012 Art. 141(1)) stay in manual review;
   168/2024 Art. 32(1)(b) ("per the environmental law") has no version
   until its start is set by hand.
+- Law 88/2025/QH15 (amends 15/2012, repeals its Art. 38 from 2025-07-01)
+  is not in the manifest, so 15/2012 versions miss its changes (spot
+  check #25). User chose (a): add it with the 67/2020 → 15/2012 chain.
 - 118/2025 Arts. 1–6, 9–10 (amending laws outside the corpus) are still
   exported: their titles name laws, not numbers, so `amended_document`
   cannot tell them apart; same fix as the deferred 118/2025 chain.
@@ -308,6 +311,7 @@ Follow-up:
   "12.000.0000" (123/2021 Art. 2, new cl. 7a Art. 23 and cl. 8a Art. 24),
   "12.0000.0000" and "20.000.0000" (100/2019); and "Ð" (U+00D0) for "Đ" in
   100/2019 Art. 73 cl. 5. Extraction must flag these, not parse them.
-- Consolidate the deferred amendment chains above.
+- Consolidate the deferred amendment chains above; add Law 88/2025/QH15
+  to the manifest at the same time.
 - CI gate "coverage must not drop below the last accepted baseline" once
   the user accepts this report as the baseline.
