@@ -4,7 +4,7 @@ Date: 2026-12-01
 
 ## Status
 
-Active (awaiting plan approval, Gate 1: touches SPEC §4 temporal behavior)
+Active (plan approved by the user 2026-12-01)
 
 ## Outcome
 
@@ -43,8 +43,14 @@ In scope:
 - Amendment command parser for 123/2021 → 100/2019: amend (`sửa đổi`),
   insert (`bổ sung ... vào sau`), repeal (`bãi bỏ`), multi-target commands
   ("các điểm a, b và c khoản 2").
-- Version builder: `valid_from`/`valid_to` per §4.2/§4.3, document end
-  dates from §3.1, staged provision dates from the §3.1 table.
+- Partial repeals of 100/2019 by 168/2024 Art. 52 (2025-01-01), parsed
+  with the same command parser, and by 336/2025 Art. 25 (2026-03-01),
+  recorded by hand in `data/validity.yaml` because 336/2025 is not a
+  corpus document.
+- Effective-date Articles parsed into provision-level `valid_from` (staged
+  dates); the §3.1 staged-dates table is the test oracle.
+- Version builder: `valid_from`/`valid_to` per §4.2/§4.3, document
+  validity from §3.1.
 - `as_of(provision_id, date)` lookup returning the one valid version or none.
 - Internal reference parser (§5.2 item 3) for "điểm b khoản 1 Điều này",
   "khoản 2 Điều 5 Nghị định này"; cross-document references go to manual
@@ -69,15 +75,18 @@ Out of scope:
 1. **Provision ids and flat export.** Map the parser tree to provision
    records (id, document, article, clause, point, parent, heading, text).
    Test on Decree 168 fixtures.
-2. **Amendment command parser** (`consolidate.py`). Small tokenizer +
-   grammar, not one big regex (§5.4). Input: 123/2021 Articles with their
-   quoted blocks. Output: commands `(op, targets, new_text)`. Fixture tests
-   from real 123/2021 excerpts; unparsed commands → manual review.
+2. **Target grammar + amendment command parser** (`consolidate.py`). One
+   small tokenizer + grammar for provision targets ("điểm a, b và c khoản
+   2 Điều 5"), shared by amendment commands, effective-date Articles and
+   references (§5.4: no single big regex). Commands: 123/2021 → 100/2019
+   and 168/2024 Art. 52 → 100/2019. Effective-date Articles of all corpus
+   documents → staged `valid_from`; test against the §3.1 table. Fixture
+   tests from real excerpts; anything unparsed → manual review (e.g.
+   168/2024 Art. 32(1)(b), which has no fixed date).
 3. **Version builder.** Apply commands to 100/2019 in date order; close old
-   versions at the amendment's effective date. Document validity and
-   staged dates come from a `data/validity.yaml` that copies the §3.1
-   tables (one source; a test checks it matches the corpus doc). Test:
-   the 3-date proof from Outcome 1.
+   versions at the amendment's effective date. `data/validity.yaml` holds
+   only what the texts cannot give: document validity from §3.1 and the
+   336/2025 Art. 25 repeal list. Test: the 3-date proof from Outcome 1.
 4. **References** (`references.py`). Tokenizer + grammar for internal
    references; resolve against provision ids; unresolved → manual review.
 5. **Validation + report** (`validate.py`). §5.4 Structure, Temporal,
@@ -121,31 +130,21 @@ Each step: tests first, `bash scripts/check.sh` green, one commit.
 - 2026-12-01 (auto): the third proof date is after 2026-05-15, where the
   expected answer is "no valid version" (100/2019 fully repealed, §3.1). It
   tests `valid_to` as well as `valid_from`.
-- 2026-12-01 (auto): staged dates come from a manifest table copied from
-  §3.1, not parsed from effective-date Articles. The table is already
-  verified; parsing those Articles adds code for 6 rows.
+- 2026-12-01: Plan approved (user, Gate 1).
+- 2026-12-01: Deleted the stale cache `data/processed/docx/` (user OK; no
+  code read it; regenerable from `data/raw/`).
+- 2026-12-01: Partial repeals of 100/2019 (168/2024 Art. 52, 336/2025
+  Art. 25) are in M2 scope (user chose a), beyond the roadmap's "100 +
+  123": without them 2025–2026 dates return repealed provisions.
+- 2026-12-01: Staged effective dates are parsed from each document's
+  effective-date Article; the §3.1 table is the test oracle (user chose a;
+  matches the M1 plan decision; scales to new documents).
+- 2026-12-01: Spot check: the agent pre-checks the 50 samples against VBHN;
+  the user reviews mismatches plus 10 random samples (user chose b).
 
 ## Needs your input
 
-- [ ] 2026-12-01 — Delete the stale cache `data/processed/docx/` (10 `.docx`
-  files, 2026-11-30 23:17)? No code reads it (`text.py` reads only
-  `data/processed/txt/`); it is gitignored and regenerable from
-  `data/raw/`. Options: (a) delete; (b) keep. Recommend (a): dead files
-  confuse later steps. Blocks: nothing.
-- [ ] 2026-12-01 — Partial repeals of 100/2019 by 168/2024 Art. 52
-  (2025-01-01) and 336/2025 Art. 25 (2026-03-01) are not in the roadmap's
-  M2 scope. Without them, 100/2019 provisions look valid until 2026-05-15,
-  which gives wrong answers for dates in 2025–2026. Options: (a) add 168
-  Art. 52 to M2 (336/2025 is not in the corpus, so record its repealed
-  provisions by hand in `data/validity.yaml`); (b) defer to a follow-up and
-  list it as a known limitation. Recommend (a): same command parser, and
-  the bug it prevents is the project's core claim. Blocks: nothing until
-  step 3 finishes.
-- [ ] 2026-12-01 — Spot check: 50 random records against the source text
-  must be checked by a person (§5.4). Options: (a) you check all 50; (b) I
-  pre-check against the VBHN text and you review only mismatches + 10
-  random ones. Recommend (b): saves your time and still has a human sample.
-  Blocks: step 7.
+None.
 
 ## Validation
 
