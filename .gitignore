@@ -23,3 +23,6 @@ models/**/*.onnx
 # Harness core maintenance binary
 scripts/bin/harness
 scripts/bin/harness.exe
+
+# tientien-mode personal working mode (solo | team); profile `mode` is the default
+.tientien/state/mode

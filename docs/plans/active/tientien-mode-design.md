@@ -123,6 +123,49 @@ Per project:
 LuatGT example profile: `done: bash scripts/check.sh`, `authority: SPEC.md`,
 `bricks: [ecc, codex]`, RAG route adds `rag-pipeline-reviewer`.
 
+Team-mode additions (section 7.1, v2):
+
+```yaml
+mode: solo            # project default; .tientien/state/mode (gitignored) overrides
+roles:                # read only in team mode
+  lead: claude
+  builder: [claude, codex]
+  test-author: codex
+  skeptic: codex
+  scout: claude-haiku
+```
+
+- `scripts/tt-run <role> <task-card>`: the only vendor-aware piece. Reads
+  `roles:`, runs the vendor's headless CLI in the task's worktree, feeds
+  the task card on stdin, and writes the report per `protocol/report.md`.
+  Codex: `codex exec -C <worktree> -s workspace-write --json -o <report>
+  [--output-schema <schema>] -`; review: `codex review --base <branch>` or
+  `--uncommitted`. Claude: `claude -p`. No plugin needed, and either vendor
+  can be Lead (Codex as Lead calls `claude -p` the same way).
+- `roles/*.md` are the single source; a generator writes
+  `.claude/agents/tt-<role>.md` and `.codex/agents/tt-<role>.toml`
+  (`name`, `description`, `developer_instructions`, `model`), like pstack's
+  one skills tree with a thin per-harness manifest and tool map.
+- Which roles get a file (survey of other repos, section 13): most repos
+  keep one file per agent, split by job, because each spawned agent needs
+  its own permissions (`tools`) and model; roles that exist only inside one
+  workflow (pstack's arena judge, superpowers' reviewer template) stay in
+  that skill's text.
+  - Own file in `roles/`: Scout, Test-author, Builder, Reviewer, Skeptic
+    (spawned as subagents, distinct permissions).
+  - No file: Lead (the main thread), Explainer (already `skills/explain`),
+    Architect and Verifier until missed twice (main thread does them).
+  - Role file frontmatter is vendor-free: `name`, `description` (when to
+    use), `tools` (read-only | tests-only | write-own-scope | run-only);
+    body = job, inputs (task card), output (`protocol/report.md`), limits.
+    No `model` in the file: the profile's `roles:` picks vendor and model
+    (pstack keeps models in config, not in agent files).
+  - Reuse bricks first: when a brick provides the role (e.g. ECC's
+    `code-explorer` for Scout, `python-reviewer` for Reviewer), the
+    profile may map the role to it; the `roles/` file is the fallback.
+- Codex `workspace-write` leaves `.git` read-only (pstack note): Codex edits
+  the worktree, Lead or `tt-run` commits.
+
 ## 6. Onboarding (people who don't know what to do)
 
 - `start-from-idea` (empty repo): <=5 questions each with a recommended
@@ -190,6 +233,7 @@ profile, otherwise it waits for a yes.
 | Lead (main thread) | holds plan, talks to human, gates, merges | all; no bulk reading | - |
 | Scout | read, trace flows | read-only | summary with `file:line` |
 | Architect | decompose, design, name forks | read-only | plan draft |
+| Test-author | acceptance tests from SPEC, without reading the implementation | write `tests/` only | failing tests; Builder may not edit them |
 | Builder | implement a task card | write in own scope/worktree | diff + check evidence |
 | Verifier | reproduce, run checks, failing -> passing | run, no edits | evidence |
 | Reviewer | quick same-vendor review | read-only | findings |
@@ -206,6 +250,53 @@ Multi-vendor: assign roles by strength in profile (e.g. `builder: claude`,
 `skeptic: codex`, `scout: cheap model`). Vendors talk through
 `tasks/<id>.md` + git, never directly. claude-squad/tmux for visible
 parallel sessions.
+
+Rules taken from other orchestrators (section 13):
+- Done is decided by checks the working agent did not write
+  (claw-orchestrator): Test-author's tests and the done command; a Builder
+  that edits those tests fails the task.
+- Nesting at most 2 levels ("teams of teams", Addy Osmani): Lead may
+  start a sub-lead, which may start specialists; 3-5 agents per level,
+  one Reviewer per 3-4 Builders; an agent stuck for 3 rounds is stopped
+  and its task reassigned. Each level returns a summary, never raw output.
+
+Where Codex works beyond the final review (team mode):
+1. Test-author: acceptance tests from SPEC; Claude implements against them.
+2. Builder for separable work, in its own worktree; Lead reviews and merges.
+3. Per-step Skeptic: `codex review --uncommitted` after each step.
+4. Arena on a design fork: one Claude build, one Codex build, one rubric.
+5. Lead swap on some milestones (the M3 experiment in `references/agents.md`).
+
+### 7.1 Modes: solo (default) and team
+
+User requirement (2026-12-02): by default tientien-mode works as before,
+one Claude agent doing everything (code, tests, checks). The multi-agent
+setup above is opt-in, switched on by a command.
+
+| Mode | Who works | Codex |
+|---|---|---|
+| `solo` (default) | Lead does all roles itself; read-only Scout subagents allowed | none unless the user types a `/codex:*` command |
+| `team` | Roles from this section, mapped by `profile.yaml` `roles:` | builder, test-author, skeptic, per the profile |
+
+- Switch: `/tientien-mode team`, back with `/tientien-mode solo`; no argument
+  keeps the current mode. In Codex: `$tientien-mode team`.
+- One-shot: `/tientien-mode team <task>` runs that task in team mode and
+  then returns to the previous mode.
+- Persisted in `.tientien/state/mode` (one word, gitignored: a personal
+  working choice, not part of the code), so it survives sessions and
+  another vendor taking over as Lead on this machine reads the same mode.
+  The session start hook prints it; a missing or unknown value falls back
+  to the profile's `mode`, then `solo`.
+- In solo, when a team trigger fires (large separable task, two failed
+  fixes, design fork, branch review before a PR) the agent suggests
+  `team` in one line and keeps going solo. It never switches itself:
+  a mode change is an autonomy change (section 10 guards).
+- Quota fallback (team only): a vendor out of quota hands its roles to the
+  other vendor for the rest of the session; independent roles
+  (test-author, skeptic) then run in a fresh-context subagent of a
+  different model, and their output is labelled "not cross-vendor
+  checked" with a cross check queued in `inbox.md`. Both out → HALT;
+  state is already in files and git.
 
 ## 8. Autonomy with human understanding
 
@@ -373,6 +464,15 @@ about 15 commands + skills in total; adding one goes through `tt-improve`.
 | intellectronica/ruler, dyoshikawa/rulesync | one rule source -> every vendor's config; CI drift check | yes (indexes) |
 | hoangnb24/repository-harness | repo onboarding, docs-first, progressive disclosure | in use |
 | walkinglabs/awesome-harness-engineering | index of more bricks | yes |
+| pstack-claude `poteto-mode/references/codex-tools.md` | per-harness tool map (`Agent` -> `spawn_agent`, `AskUserQuestion` -> `request_user_input`, worktree by hand); role -> model sheet `pstack-models.md`. Its arena/interrogate do not call Codex from Claude | yes (2026-12-02) |
+| Enderfga/claw-orchestrator | done = checks the agent did not write; cross-engine fan-out; planner/executor on different engines; fallback engine at usage limit; spend cap over the delegation tree | yes (README, 2026-12-02) |
+| addyosmani.com "Code Agent Orchestra" | teams of teams; 3-5 agents, 1 reviewer per 3-4 builders; kill after 3 stuck rounds; file handoffs | yes (2026-12-02) |
+| Codex CLI 0.171 (developers.openai.com/codex) | `codex exec` (`-s`, `--json`, `-o`, `--output-schema`, `-C`, `--worktree`, `resume`), `codex review --base/--uncommitted/--commit`, subagents in `.codex/agents/*.toml`; `codex mcp-server` removed | yes (`--help` locally; not run) |
+| ECC (installed, 72 `agents/*.md`) | one file per job (`code-explorer`, `architect`, `*-reviewer`); frontmatter `name`, `description`, `model`, `tools` | yes (local, 2026-12-02) |
+| wshobson/agents, VoltAgent/awesome-claude-code-subagents | one specialist per file, grouped by plugin/category; `name`, `description`, `model` (`tools` in VoltAgent) | yes (one sample each, 2026-12-02) |
+| BMAD-METHOD agent files | one persona per skill folder (`bmad-agent-<name>/SKILL.md` + `customize.toml`); adopted in place, not spawned | yes (one sample, 2026-12-02) |
+| superpowers prompt templates, spec-kit commands | no agent files: fill-in prompt templates dispatched to a general-purpose subagent; spec-kit generates per-assistant command files (`AGENT_CONFIGS`) | yes (one sample each, 2026-12-02) |
+| Conductor, vibe-kanban, Agent Orchestrator (augmentcode list) | UI over one worktree per task with Claude Code + Codex; rules unchanged | index only |
 
 ## 14. Roadmap (LuatGT M3 as testbed)
 
@@ -382,9 +482,14 @@ Rule: add a feature only after missing it **twice** in real work.
   `scripts/install`; works on Claude Code + Codex; start the friction log
   (10) from day one so later reviews have evidence; hooks layout (11) with
   state loader, no-go guard and git pre-commit. Friction sensor in v1.
-- v1: base scaffold (6.1) + `start-from-idea`, `adopt-repo`, `next`,
+- v1: solo/team modes (7.1: switch, state file, hook line, role table);
+  role files + per-vendor generator, `tt_run.py` (Codex sandbox per role
+  level) and `tt_guard.py` (post-run diff check, any vendor) (done early,
+  user request 2026-12-02);
+  base scaffold (6.1) + `start-from-idea`, `adopt-repo`, `next`,
   `inbox`, grow-as-you-go triggers (6.2).
-- v2: `roles/`, `protocol/` (task card, report), Claude + Codex adapters;
+- v2: `roles/` + per-vendor generator, `scripts/tt-run`, `protocol/` (task
+  card, report), Claude + Codex adapters; Codex as Test-author and Builder;
   skills `handoff`, `skeptic`, `arena`; run the M3 arena experiment.
   (`explain`, `root-cause`, `measure` can start in v0 from existing rules.)
 - v3: `catalog/bricks.yaml`, `doctor`, capability routing.
@@ -395,4 +500,10 @@ Rule: add a feature only after missing it **twice** in real work.
 - Where the tientien-mode repo lives (own repo recommended).
 - Agent Skills support per runtime (Cursor, Gemini) not verified.
 - pstack/superpowers skill sources not read; pstack DeepWiki page failed (429).
+- No quota query on either vendor: exhaustion is seen only as an error.
+- Unknown whether `/codex:transfer` works once Claude is already out of quota.
+- `codex exec` not yet run here; this machine uses Windows sandbox
+  `elevated`. Codex `multi_agent_v2` is off locally (`multi_agent` deprecated).
+- Unverified whether Codex passes `$tientien-mode team` arguments the way
+  Claude Code passes `$ARGUMENTS`.
 - Risk: meta-tooling eats LuatGT time; the "missing twice" rule guards it.

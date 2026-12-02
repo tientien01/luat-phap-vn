@@ -3,7 +3,7 @@
 1. The router SKILL.md stays <= 100 lines.
 2. Every path the tientien-mode files name in backticks exists.
 3. The profile has its required keys and its paths exist.
-4. Portable files (router, worker, core, skills) name no project term.
+4. Portable files (router, worker, core, skills, roles) name no project term.
 5. Hook commands in .claude/settings.json point at existing scripts.
 
 Usage: doctor.py [repo_root] [--skill DIR]. Exit 1 and list problems on failure.
@@ -45,6 +45,7 @@ def portable_files(skill: Path) -> list[Path]:
         skill / "worker.md",
         *sorted((skill / "core").glob("*.md")),
         *sorted((skill / "skills").glob("*/SKILL.md")),
+        *sorted((skill / "roles").glob("*.md")),
     ]
 
 

@@ -28,6 +28,23 @@ def plans_dir(root: Path) -> Path:
     return root / "docs" / "plans" / "active"
 
 
+MODES = ("solo", "team")
+
+
+def mode(root: Path) -> str:
+    """State file (personal, gitignored), then profile `mode`, then solo."""
+    state = root / ".tientien" / "state" / "mode"
+    if state.is_file() and (value := state.read_text("utf-8").strip()) in MODES:
+        return value
+    profile = root / ".tientien" / "profile.yaml"
+    if profile.is_file():
+        text = profile.read_text("utf-8")
+        found = re.search(r"^mode:\s*(\w+)", text, re.MULTILINE)
+        if found and found.group(1) in MODES:
+            return found.group(1)
+    return "solo"
+
+
 def section(text: str, name: str) -> str:
     """Body of the `## name` section, or '' if absent."""
     found = re.search(
@@ -37,7 +54,7 @@ def section(text: str, name: str) -> str:
 
 
 def summary(root: Path) -> str | None:
-    lines = []
+    lines = [f"- mode: {mode(root)}"] if (root / ".tientien").is_dir() else []
     folder = plans_dir(root)
     for plan in sorted(folder.glob("*.md")) if folder.is_dir() else []:
         if plan.name.lower() == "readme.md":
