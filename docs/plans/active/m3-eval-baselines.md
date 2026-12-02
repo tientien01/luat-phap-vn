@@ -232,6 +232,29 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   verified defects, fixed in e6887f4); T writes tests from a worktree at
   a9e509f and is scored on whether they fail at 4b71058.
 
+- 2026-12-02 (user): #1 (a) small model drafts, one stronger model answers
+  (B0 and B1 share it). No Azure resource yet; the user creates it.
+- 2026-12-02 (auto): validator rule 2 for group C — at least one gold id
+  valid at `as_of`, the others only in the corpus: a cross-period answer
+  cites the repealed provision too. Step-1 contract change, Lead decision.
+- 2026-12-02 (auto): no `.env.example` — AGENTS.md (authority) forbids
+  committing `.env*` files; variable names live in `eval/draft.py`'s
+  docstring. Draft model: `AZURE_OPENAI_DRAFT_DEPLOYMENT`.
+- 2026-12-02 (auto): drafts = plan mix + 20% spare (A60 B48 C24 D30 E18)
+  so rejected drafts do not leave a group short.
+- 2026-12-02 (auto): A/B/C draw only fines on road users (Article heading
+  names a vehicle or pedestrians); fines on schools, garages etc. dropped.
+  B/C pair a past fine (46/2016, 100/2019) with the 168/2024 fine whose
+  behavior text matches ≥ 0.8 (difflib) for the same vehicle; B keeps
+  pairs whose amounts differ; C keeps adjacent periods only (no gap),
+  changed amounts first. C gold starts at the past version's start (e.g.
+  2022-01-01 after 123/2021), so earlier periods are not in its answer.
+- 2026-12-02 (auto): provisions touched by 238/2026 (→168/2024) and
+  118/2025 Arts. 7–8 (→36/2024, 35/2024) are found by parsing their
+  amending sentences, quoted new text removed; over-inclusive on purpose.
+  Dry run (fake LLM, current 2026-12-02): 113 / 33 / 35 ids excluded;
+  pools large enough for every group; 0 per-sample validator problems.
+
 ## Interfaces (steps 1–4)
 
 The contract the Test-author and Builders share. Changing it is a Lead
