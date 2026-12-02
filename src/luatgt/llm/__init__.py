@@ -1,0 +1,64 @@
+"""LLM provider abstraction (SPEC §8.1): Azure OpenAI chat and a test fake."""
+
+import os
+from collections.abc import Callable
+from typing import Any, Protocol
+
+import openai
+
+_ENV_VARS = (
+    "AZURE_OPENAI_ENDPOINT",
+    "AZURE_OPENAI_API_KEY",
+    "AZURE_OPENAI_API_VERSION",
+)
+
+
+class ChatModel(Protocol):
+    name: str
+
+    def chat(self, messages: list[dict[str, str]]) -> str: ...
+
+
+class LLMConfigError(RuntimeError):
+    """Required Azure OpenAI environment variables are missing."""
+
+
+class AzureChat:
+    """Chat over an Azure OpenAI deployment, temperature 0."""
+
+    def __init__(self, deployment: str) -> None:
+        missing = [k for k in _ENV_VARS if not os.environ.get(k)]
+        if missing:
+            raise LLMConfigError("missing environment variables: " + ", ".join(missing))
+        self.name = deployment
+        # looked up at call time so tests can patch openai.AzureOpenAI
+        self._client = openai.AzureOpenAI(
+            azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
+            api_key=os.environ["AZURE_OPENAI_API_KEY"],
+            api_version=os.environ["AZURE_OPENAI_API_VERSION"],
+        )
+
+    def __repr__(self) -> str:
+        return f"AzureChat(deployment={self.name!r})"
+
+    def chat(self, messages: list[dict[str, str]]) -> str:
+        msgs: Any = messages  # SDK wants its TypedDict union; plain dicts are valid
+        resp = self._client.chat.completions.create(
+            model=self.name, messages=msgs, temperature=0
+        )
+        return resp.choices[0].message.content or ""
+
+
+class FakeChat:
+    """Deterministic chat for tests: records each call, replies via `reply`."""
+
+    def __init__(
+        self, reply: Callable[[list[dict[str, str]]], str], name: str = "fake"
+    ) -> None:
+        self.name = name
+        self.reply = reply
+        self.calls: list[list[dict[str, str]]] = []
+
+    def chat(self, messages: list[dict[str, str]]) -> str:
+        self.calls.append(messages)
+        return self.reply(messages)
