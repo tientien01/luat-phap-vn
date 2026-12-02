@@ -27,7 +27,9 @@ Triage (`playbooks/harness-improvement.md`):
 - Rejected: disabling plugins (skills + agents ~16.5k of a 40k base;
   ECC carries the routes).
 - Backlog (seen once): re-reading ranges already in context; Codex
-  `--background` review dying with its launcher on Windows (use `--wait`).
+  `--background` review dying with its launcher on Windows (cause
+  unverified: the companion ignores `--background` for reviews; only
+  `task --background` detaches a worker).
 
 ## Scope
 

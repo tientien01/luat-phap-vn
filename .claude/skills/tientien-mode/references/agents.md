@@ -29,8 +29,9 @@ measured.
   thread on the strongest model.
 - Codex runs in the background: start the companion with `--wait` inside a
   Bash call with `run_in_background: true`, and keep working until its
-  completion notice. Never the companion's own `--background` on Windows:
-  its detached worker died with the launcher in the M2 session.
+  completion notice. Never `task --background` (detached worker) on
+  Windows. `/codex:review --background` is fine: the companion ignores the
+  flag for reviews, and the command itself uses a background Bash call.
 - Skip delegation for small edits: a subagent starts cold and re-reads.
 
 ## Open experiment (M3)

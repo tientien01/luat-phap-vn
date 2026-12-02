@@ -190,6 +190,7 @@ profile, otherwise it waits for a yes.
 | Lead (main thread) | holds plan, talks to human, gates, merges | all; no bulk reading | - |
 | Scout | read, trace flows | read-only | summary with `file:line` |
 | Architect | decompose, design, name forks | read-only | plan draft |
+| Test-author | acceptance tests from SPEC, without reading the implementation | write `tests/` only | failing tests; Builder may not edit them |
 | Builder | implement a task card | write in own scope/worktree | diff + check evidence |
 | Verifier | reproduce, run checks, failing -> passing | run, no edits | evidence |
 | Reviewer | quick same-vendor review | read-only | findings |
@@ -206,6 +207,35 @@ Multi-vendor: assign roles by strength in profile (e.g. `builder: claude`,
 `skeptic: codex`, `scout: cheap model`). Vendors talk through
 `tasks/<id>.md` + git, never directly. claude-squad/tmux for visible
 parallel sessions.
+
+### 7.1 Modes: solo (default) and team
+
+User requirement (2026-12-02): by default tientien-mode works as before,
+one Claude agent doing everything (code, tests, checks). The multi-agent
+setup above is opt-in, switched on by a command.
+
+| Mode | Who works | Codex |
+|---|---|---|
+| `solo` (default) | Lead does all roles itself; read-only Scout subagents allowed | none unless the user types a `/codex:*` command |
+| `team` | Roles from this section, mapped by `profile.yaml` `roles:` | builder, test-author, skeptic, per the profile |
+
+- Switch: `/tientien-mode team`, back with `/tientien-mode solo`; no argument
+  keeps the current mode. In Codex: `$tientien-mode team`.
+- One-shot: `/tientien-mode team <task>` runs that task in team mode and
+  then returns to the previous mode.
+- Persisted in `.tientien/state/mode` (one word), so it survives sessions
+  and another vendor taking over as Lead reads the same mode. The session
+  start hook prints it; a missing file means `solo`.
+- In solo, when a team trigger fires (large separable task, two failed
+  fixes, design fork, branch review before a PR) the agent suggests
+  `team` in one line and keeps going solo. It never switches itself:
+  a mode change is an autonomy change (section 10 guards).
+- Quota fallback (team only): a vendor out of quota hands its roles to the
+  other vendor for the rest of the session; independent roles
+  (test-author, skeptic) then run in a fresh-context subagent of a
+  different model, and their output is labelled "not cross-vendor
+  checked" with a cross check queued in `inbox.md`. Both out → HALT;
+  state is already in files and git.
 
 ## 8. Autonomy with human understanding
 
