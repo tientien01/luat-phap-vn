@@ -67,7 +67,14 @@ Out of scope:
   `.claude/agents/tt-*.md` and `.codex/agents/tt-*.toml`; drift test,
   doctor checks roles for project terms. check.sh green (98 passed).
 - [ ] 8. Live try: a new Claude Code session lists `tt-scout` etc. as
-  agent types; `codex` in this repo sees `tt-*` agents (`/agent`).
+  agent types (seen 2026-12-02 in the same session); `codex` in this repo
+  sees `tt-*` agents (`/agent`) — Codex side not checked.
+- [x] 9. Enforce permissions (user asked, 2026-12-02): `scripts/tt_guard.py`
+  (snapshot/check, any vendor), `scripts/tt_run.py` (Codex sandbox per
+  level, writers only in a linked worktree, run-only in a throwaway
+  worktree), profile `codex:<model>@<effort>` and `tests`. check.sh green
+  (106 passed). Live: `tt_run.py scout` answered correctly under
+  `-s read-only`, no file written, guard ok (~24.6k tokens).
 
 ## Decisions
 

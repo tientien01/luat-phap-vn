@@ -483,7 +483,9 @@ Rule: add a feature only after missing it **twice** in real work.
   (10) from day one so later reviews have evidence; hooks layout (11) with
   state loader, no-go guard and git pre-commit. Friction sensor in v1.
 - v1: solo/team modes (7.1: switch, state file, hook line, role table);
-  role files + per-vendor generator (done early, user request 2026-12-02);
+  role files + per-vendor generator, `tt_run.py` (Codex sandbox per role
+  level) and `tt_guard.py` (post-run diff check, any vendor) (done early,
+  user request 2026-12-02);
   base scaffold (6.1) + `start-from-idea`, `adopt-repo`, `next`,
   `inbox`, grow-as-you-go triggers (6.2).
 - v2: `roles/` + per-vendor generator, `scripts/tt-run`, `protocol/` (task

@@ -2,7 +2,8 @@
 
 roles/<name>.md (vendor-free: name, description, tools level, body) becomes
 .claude/agents/tt-<name>.md (Claude Code) and .codex/agents/tt-<name>.toml
-(Codex). The profile's `roles` picks the Claude model per role.
+(Codex). The profile's `roles` picks each vendor's model and reasoning
+effort per role (`codex:<model>@<effort>`, see `runtime`).
 
 Usage: gen_roles.py [repo_root] [--skill DIR] [--check]. --check writes
 nothing and exits 1 when a generated file is missing or stale.
@@ -10,6 +11,7 @@ nothing and exits 1 when a generated file is missing or stale.
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -44,44 +46,67 @@ def parse_role(path: Path) -> tuple[dict[str, str], str]:
     return meta, body.strip()
 
 
-def claude_model(runtimes: object) -> str:
-    """First claude entry: `claude` -> inherit, `claude-haiku` -> haiku."""
+EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh")
+RUNTIME = re.compile(r"^(claude|codex)(?:[-:]([\w.-]+))?(?:@(\w+))?$")
+
+
+def runtime(runtimes: object, vendor: str) -> tuple[str | None, str | None] | None:
+    """(model, effort) of the role's first entry for `vendor`, else None.
+
+    Entry syntax: `claude`, `claude-haiku`, `codex`, `codex:<model>`, any of
+    them with `@<effort>` (e.g. `codex:gpt-6.2-astra@high`).
+    """
     entries = runtimes if isinstance(runtimes, list) else [runtimes]
     for entry in entries:
-        if isinstance(entry, str) and entry.startswith("claude"):
-            return entry.removeprefix("claude").removeprefix("-") or "inherit"
-    return "inherit"  # role mapped to another vendor: Claude file is the fallback
+        found = RUNTIME.match(entry) if isinstance(entry, str) else None
+        if not found:
+            if entry is not None:
+                raise ValueError(f"profile roles: cannot read runtime `{entry}`")
+            continue
+        if found.group(3) and found.group(3) not in EFFORTS:
+            raise ValueError(f"profile roles: effort in `{entry}` not in {EFFORTS}")
+        if found.group(1) == vendor:
+            return found.group(2), found.group(3)
+    return None
+
+
+def role_text(root: Path, skill: Path, meta: dict[str, str], body: str) -> str:
+    worker = (skill / "worker.md").relative_to(root).as_posix()
+    return (
+        f"Read `{worker}` before anything else.\n\n"
+        f"Permissions: {PERMISSIONS[meta['tools']]}\n\n{body}\n"
+    )
 
 
 def render(
     root: Path, skill: Path, profile_roles: dict[str, object]
 ) -> dict[Path, str]:
-    worker = (skill / "worker.md").relative_to(root).as_posix()
     files: dict[Path, str] = {}
     for path in sorted((skill / "roles").glob("*.md")):
         meta, body = parse_role(path)
         name = meta["name"]
-        text = (
-            f"Read `{worker}` before anything else.\n\n"
-            f"Permissions: {PERMISSIONS[meta['tools']]}\n\n{body}\n"
-        )
+        text = role_text(root, skill, meta, body)
+        # a role mapped to another vendor still gets a Claude file (quota fallback)
+        claude = runtime(profile_roles.get(name), "claude") or (None, None)
         files[root / ".claude" / "agents" / f"tt-{name}.md"] = (
             "---\n"
             f"name: tt-{name}\n"
             f"description: {json.dumps(meta['description'])}\n"
             f"tools: {CLAUDE_TOOLS[meta['tools']]}\n"
-            f"model: {claude_model(profile_roles.get(name))}\n"
+            f"model: {claude[0] or 'inherit'}\n"
             "---\n\n"
             f"<!-- {HEADER.format(name=name)} -->\n\n{text}"
         )
         if "'''" in text:
             raise ValueError(f"{path}: body may not contain ''' (TOML literal string)")
-        # shortcut: Codex uses its configured default model; add a model key when a profile names one
+        model, effort = runtime(profile_roles.get(name), "codex") or (None, None)
         files[root / ".codex" / "agents" / f"tt-{name}.toml"] = (
             f"# {HEADER.format(name=name)}\n"
             f"name = {json.dumps('tt-' + name)}\n"
             f"description = {json.dumps(meta['description'])}\n"
-            f"developer_instructions = '''\n{text}'''\n"
+            + (f"model = {json.dumps(model)}\n" if model else "")
+            + (f"model_reasoning_effort = {json.dumps(effort)}\n" if effort else "")
+            + f"developer_instructions = '''\n{text}'''\n"
         )
     return files
 

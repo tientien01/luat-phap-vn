@@ -19,7 +19,10 @@ tooling:
   - Use uv (`uv run`, `uv add`); never `pip install`.
 bricks: [ecc, codex] # installed engines the router may route to
 mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode (gitignored)
-roles: # who plays each role in team mode (references/agents.md)
+tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.py)
+# who plays each role in team mode (references/agents.md); entry syntax:
+# claude | claude-<model> | codex | codex:<model>, optional @<effort>
+roles:
   lead: claude
   builder: claude # codex once tt-run exists (design v2)
   test-author: claude

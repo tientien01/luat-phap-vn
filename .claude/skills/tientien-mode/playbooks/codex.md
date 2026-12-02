@@ -14,6 +14,11 @@ diffs to OpenAI for these uses (never `.env*` or credentials).
 | Stuck after two failed fixes | `codex:codex-rescue` agent, `--fresh`, prompt says diagnose only, edit nothing | Claude, without asking |
 | Large, separable, mechanical work | `codex:codex-rescue` in its own git worktree; Claude reviews and merges | ask the user first, every time |
 
+A role from `roles/` (Scout, Test-author, Builder, Reviewer, Skeptic) runs
+on Codex through `scripts/tt_run.py`, which sets the sandbox and runs the
+guard (`references/agents.md`); the plugin rows above stay for review and
+rescue.
+
 Not for: small edits, docs, answering questions. Roles follow the task, not
 a fixed split: Claude writes small and medium work itself.
 

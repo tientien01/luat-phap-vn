@@ -73,6 +73,35 @@ def test_generates_both_vendors(tmp_path: Path) -> None:
     assert "skill/worker.md" in codex["developer_instructions"]
 
 
+def test_codex_model_and_effort(tmp_path: Path) -> None:
+    skill = _fixture(
+        tmp_path,
+        {"skeptic": "run-only"},
+        "roles:\n  skeptic: [codex:gpt-x@high, claude-sonnet]\n",
+    )
+
+    assert _run(tmp_path, skill=skill).returncode == 0
+
+    codex = tomllib.loads(
+        (tmp_path / ".codex/agents/tt-skeptic.toml").read_text(encoding="utf-8")
+    )
+    assert codex["model"] == "gpt-x"
+    assert codex["model_reasoning_effort"] == "high"
+    claude = (tmp_path / ".claude/agents/tt-skeptic.md").read_text(encoding="utf-8")
+    assert "model: sonnet\n" in claude
+
+
+def test_rejects_unknown_effort(tmp_path: Path) -> None:
+    skill = _fixture(
+        tmp_path, {"skeptic": "run-only"}, "roles:\n  skeptic: codex@max\n"
+    )
+
+    result = _run(tmp_path, skill=skill)
+
+    assert result.returncode != 0
+    assert "effort" in result.stderr
+
+
 def test_check_reports_stale(tmp_path: Path) -> None:
     skill = _fixture(tmp_path, {"scout": "read-only"}, "roles: {}\n")
     _run(tmp_path, skill=skill)

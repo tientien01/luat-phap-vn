@@ -35,6 +35,19 @@ rerun the script; a test fails when the generated files are stale. When a
 brick offers the role (e.g. `ecc:code-explorer` for Scout), either may be
 used.
 
+Enforcing permissions (a role file is only an instruction):
+- Codex roles start through `scripts/tt_run.py <role> <card>`, never a
+  bare `codex exec`: it picks the sandbox from the role's level (read-only;
+  run-only in a throwaway worktree; writers only in a linked worktree,
+  `--cwd`) and the model and effort from the profile.
+- Every role on any vendor ends with `scripts/tt_guard.py`: take
+  `snapshot` before the kickoff, run `check <role> <snapshot>` after
+  (`--allow` the card's scope, `--protect` the Test-author's tests). A
+  violation discards the result; the guard only reports, the Lead reverts.
+- Writers (Test-author, Builder) work in their own worktree
+  (`git worktree add <dir> -b <branch>`); Lead merges after the guard and
+  the done command pass.
+
 ## By phase
 
 | Phase | Agent | Returns |
