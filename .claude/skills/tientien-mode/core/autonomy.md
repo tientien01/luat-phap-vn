@@ -20,9 +20,12 @@ follows. "Authority" means the profile's `authority` files.
   user reviews asynchronously and can revert.
 - **PARK** (needs the user but other work can continue): product scope, authority
   or acceptance-criteria changes, data sources, deleting data, cost, anything
-  granting agent autonomy. Append it to the plan's `## Needs your input` with
-  options and a recommendation, set dependent steps aside, keep working on
-  independent ones. Report all parked questions together at the end.
+  granting agent autonomy. Append it to the plan's `## Needs your input`
+  at the profile's `explain_level`: what is being decided and why it
+  matters now, in plain words; each option with what it changes for the
+  user; a recommendation with its reason. Set dependent steps aside, keep
+  working on independent ones. Report all parked questions together at
+  the end in that same form, never as bare option labels.
 - **HALT** (stop and wait): push, PR, merge, force-push, tags, messages to
   anyone outside the session, irreversible actions without a git safety net,
   failing checks you cannot fix within the bounded loop, or nothing

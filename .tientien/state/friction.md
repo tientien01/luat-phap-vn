@@ -4,7 +4,8 @@ Raw evidence for tientien-mode self-improvement (`playbooks/harness-improvement.
 Append one line per signal; never edit past lines. Signals: the user corrects
 or reverts the agent, an auto decision is overridden, a suggestion is
 declined, a check or gate fails, a bounded loop hits its limit, a question
-should have passed the ask gate, no route fit, a token or time overrun.
+should have passed the ask gate, no route fit, a token or time overrun,
+the user asks to re-explain a decision, plan or proposal.
 
 Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule or playbook`
 
