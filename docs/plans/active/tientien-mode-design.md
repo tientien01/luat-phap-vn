@@ -146,6 +146,23 @@ roles:                # read only in team mode
   `.claude/agents/tt-<role>.md` and `.codex/agents/tt-<role>.toml`
   (`name`, `description`, `developer_instructions`, `model`), like pstack's
   one skills tree with a thin per-harness manifest and tool map.
+- Which roles get a file (survey of other repos, section 13): most repos
+  keep one file per agent, split by job, because each spawned agent needs
+  its own permissions (`tools`) and model; roles that exist only inside one
+  workflow (pstack's arena judge, superpowers' reviewer template) stay in
+  that skill's text.
+  - Own file in `roles/`: Scout, Test-author, Builder, Reviewer, Skeptic
+    (spawned as subagents, distinct permissions).
+  - No file: Lead (the main thread), Explainer (already `skills/explain`),
+    Architect and Verifier until missed twice (main thread does them).
+  - Role file frontmatter is vendor-free: `name`, `description` (when to
+    use), `tools` (read-only | tests-only | write-own-scope | run-only);
+    body = job, inputs (task card), output (`protocol/report.md`), limits.
+    No `model` in the file: the profile's `roles:` picks vendor and model
+    (pstack keeps models in config, not in agent files).
+  - Reuse bricks first: when a brick provides the role (e.g. ECC's
+    `code-explorer` for Scout, `python-reviewer` for Reviewer), the
+    profile may map the role to it; the `roles/` file is the fallback.
 - Codex `workspace-write` leaves `.git` read-only (pstack note): Codex edits
   the worktree, Lead or `tt-run` commits.
 
@@ -451,6 +468,10 @@ about 15 commands + skills in total; adding one goes through `tt-improve`.
 | Enderfga/claw-orchestrator | done = checks the agent did not write; cross-engine fan-out; planner/executor on different engines; fallback engine at usage limit; spend cap over the delegation tree | yes (README, 2026-12-02) |
 | addyosmani.com "Code Agent Orchestra" | teams of teams; 3-5 agents, 1 reviewer per 3-4 builders; kill after 3 stuck rounds; file handoffs | yes (2026-12-02) |
 | Codex CLI 0.171 (developers.openai.com/codex) | `codex exec` (`-s`, `--json`, `-o`, `--output-schema`, `-C`, `--worktree`, `resume`), `codex review --base/--uncommitted/--commit`, subagents in `.codex/agents/*.toml`; `codex mcp-server` removed | yes (`--help` locally; not run) |
+| ECC (installed, 72 `agents/*.md`) | one file per job (`code-explorer`, `architect`, `*-reviewer`); frontmatter `name`, `description`, `model`, `tools` | yes (local, 2026-12-02) |
+| wshobson/agents, VoltAgent/awesome-claude-code-subagents | one specialist per file, grouped by plugin/category; `name`, `description`, `model` (`tools` in VoltAgent) | yes (one sample each, 2026-12-02) |
+| BMAD-METHOD agent files | one persona per skill folder (`bmad-agent-<name>/SKILL.md` + `customize.toml`); adopted in place, not spawned | yes (one sample, 2026-12-02) |
+| superpowers prompt templates, spec-kit commands | no agent files: fill-in prompt templates dispatched to a general-purpose subagent; spec-kit generates per-assistant command files (`AGENT_CONFIGS`) | yes (one sample each, 2026-12-02) |
 | Conductor, vibe-kanban, Agent Orchestrator (augmentcode list) | UI over one worktree per task with Claude Code + Codex; rules unchanged | index only |
 
 ## 14. Roadmap (LuatGT M3 as testbed)
