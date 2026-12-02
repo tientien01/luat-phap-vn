@@ -4,7 +4,7 @@ Date: 2026-12-02
 
 ## Status
 
-Active — steps 1–5 done; step 6 (human review) is the user's
+Active — steps 1–9 done; left: branch review (codex), push, PR
 
 Complexity: Large (new `eval/` tree, new dependency group, LLM layer,
 human-in-the-loop dataset). Gate 1 applies.
@@ -160,7 +160,7 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   `validate_dataset` (build resets `split` to dev).
 - [x] 8. B0, B1, `run_eval.py`, reports (38c3240..43c7e2e): team mode,
   codex tests 61 pass, codex review 7 fixed / 2 dismissed / 1 deferred.
-- [ ] 9. Dev + test runs; README table; Result.
+- [x] 9. Dev + test runs (52ca572, 97bfb0f); README table; Result.
 
 ## Decisions
 
@@ -631,11 +631,38 @@ bash scripts/check.sh                                # done gate
 
 ## Acceptance
 
-- [ ] ≥150 reviewed questions; validator passes; ≥20% colloquial.
-- [ ] B0, B1 reports on dev and test with CIs per group A–E + colloquial.
-- [ ] README table filled from stored runs.
-- [ ] `bash scripts/check.sh` green; `eval/` type-checked.
+- [x] ≥150 reviewed questions; validator passes; ≥20% colloquial (179,
+  0 problems, 20.1%).
+- [x] B0, B1 reports on dev and test with CIs per group A–E + colloquial
+  (`eval/reports/`, 4 runs).
+- [x] README table filled from stored runs (test runs B0-test-20261202T172233Z,
+  B1-test-20261202T172533Z).
+- [x] `bash scripts/check.sh` green; `eval/` type-checked (352 passed).
 
 ## Result
 
-Complete after implementation.
+Measured, test split (62 questions), gpt-4.1, one run each:
+
+| | B0 closed-book | B1 naive RAG |
+|---|---|---|
+| Fine accuracy, all | 0.22 [0.11, 0.33] | 0.41 [0.26, 0.54] |
+| Fine accuracy, A / B / C | 0.25 / 0.24 / 0.11 | 0.60 / 0.29 / 0.22 |
+| Citation P / R | 0.02 / 0.02 | 0.23 / 0.23 |
+| Recall@10, MRR | – | 0.65, 0.40 |
+| Temporal precision (B group) | – | 0.45 (0.25) |
+| Refusal P / R | 0.86 / 1.00 | 0.83 / 0.83 |
+| Tokens in / out | 16,072 / 5,561 | 187,515 / 6,888 |
+
+- Baseline for M4/M5 is B1. Retrieval lifts current fines (A) and
+  citations; point-in-time (B) barely moves and B1 retrieves mostly
+  wrong-period chunks (temporal precision 0.25 on B) — the direction of
+  SPEC §11.3's hypothesis, not yet shown (n = 17, CIs overlap). Dev agreed
+  in direction (dev B: B0 0.47 vs B1 0.37, also overlapping).
+- Known B1 failure: fixed 512-token chunks split a point from its clause's
+  "Phạt tiền từ …" line (A001: right citation, wrong amount) — E1's target.
+- Limits: small n (9–20 per group on test); C two periods only; D lacks
+  point deduction and rule+penalty questions (§11.1 gap, v1.1/M4); gold
+  excludes provisions touched by 238/2026 and 118/2025; corpus precision
+  98.0% (89.5–99.6%); dev and test runs recorded `dirty: true` because
+  `.claude/settings.json` and `.env.example` had uncommitted edits (no code
+  change); dev runs predate token logging.
