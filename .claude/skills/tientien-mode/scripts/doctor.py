@@ -3,8 +3,12 @@
 1. The router SKILL.md stays <= 100 lines.
 2. Every path the tientien-mode files name in backticks exists.
 3. The profile has its required keys and its paths exist.
-4. Portable files (router, worker, core, skills, roles) name no project term.
+4. Portable files (router, worker, core, skills, roles, references,
+   playbooks) name no project term, no brick name and no host term from
+   catalog/bricks.yaml: those live in the profile, the catalog or adapters/.
 5. Hook commands in .claude/settings.json point at existing scripts.
+6. Every `cap:<id>` the files name is a capability in the catalog, and
+   every catalog candidate names a declared brick.
 
 Usage: doctor.py [repo_root] [--skill DIR]. Exit 1 and list problems on failure.
 """
@@ -19,8 +23,10 @@ import yaml
 
 ROUTER_MAX_LINES = 100
 SKILL_REF = re.compile(
-    r"`((?:core|playbooks|references|skills|hooks|scripts)/[\w./-]+\.(?:md|py))`"
+    r"`((?:core|playbooks|references|skills|hooks|scripts|adapters|catalog)"
+    r"/[\w./-]+\.(?:md|py|yaml))`"
 )
+CAP_REF = re.compile(r"`cap:([\w-]+)`")
 ROOT_REF = re.compile(r"`(\.tientien/[\w./-]+)`")
 PROJECT_DIR = r"\$\{?CLAUDE_PROJECT_DIR\}?/"
 # quoted path (may hold spaces) or bare path; both `$VAR` and `${VAR}` forms
@@ -46,7 +52,49 @@ def portable_files(skill: Path) -> list[Path]:
         *sorted((skill / "core").glob("*.md")),
         *sorted((skill / "skills").glob("*/SKILL.md")),
         *sorted((skill / "roles").glob("*.md")),
+        *sorted((skill / "references").glob("*.md")),
+        *sorted((skill / "playbooks").glob("*.md")),
     ]
+
+
+def catalog_problems(skill: Path) -> list[str]:
+    """Engine and host names stay in catalog/ and adapters/ (checks 4 and 6)."""
+    path = skill / "catalog" / "bricks.yaml"
+    catalog = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    bricks: dict[str, dict[str, object]] = catalog.get("bricks") or {}
+    hosts: dict[str, list[str]] = catalog.get("hosts") or {}
+    caps: dict[str, list[dict[str, str]]] = catalog.get("capabilities") or {}
+    problems = [
+        f"catalog: `{cap}` names unknown brick `{c.get('brick')}`"
+        for cap, candidates in caps.items()
+        for c in candidates or []
+        if c.get("brick") not in bricks
+    ]
+    names = [str(n) for b in bricks.values() for n in list(b.get("names") or [])]
+    terms = [t for ts in hosts.values() for t in ts]
+    for doc in portable_files(skill):
+        if not doc.is_file():
+            continue
+        text = doc.read_text(encoding="utf-8")
+        name = doc.relative_to(skill).as_posix()
+        problems += [
+            f"{name}: brick name `{n}` in a portable file (use `cap:<id>`)"
+            for n in names
+            if n in text
+        ]
+        problems += [
+            f"{name}: host term `{t}` in a portable file (move it to adapters/)"
+            for t in terms
+            if t in text
+        ]
+    for doc in sorted(skill.rglob("*.md")):
+        name = doc.relative_to(skill).as_posix()
+        problems += [
+            f"{name}: unknown capability `{cap}`"
+            for cap in CAP_REF.findall(doc.read_text(encoding="utf-8"))
+            if cap not in caps
+        ]
+    return problems
 
 
 def check(root: Path, skill: Path) -> list[str]:
@@ -100,6 +148,7 @@ def check(root: Path, skill: Path) -> list[str]:
         f"profile: path not found `{p}`" for p in paths if not (root / p).exists()
     ]
 
+    problems += catalog_problems(skill)
     if not (skill / "worker.md").is_file():
         problems.append("missing `worker.md` (every subagent kickoff reads it)")
     for doc in portable_files(skill):

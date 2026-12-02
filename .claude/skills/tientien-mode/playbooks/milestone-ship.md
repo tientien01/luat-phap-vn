@@ -1,16 +1,15 @@
 # Milestone ship
 
-Read when a milestone's "Done when" (SPEC §13) looks met, or the user asks to
+Read when a milestone's "Done when" (authority files) looks met, or the user asks to
 open its PR. Copy the steps into the todo list; a skipped step keeps
 `skip: <reason>`.
 
 1. Plan: every Progress item checked or marked with a reason; draft `## Result`
    (verified outcome, limitations, follow-up).
-2. Review: with `codex` in the profile's `bricks`, ask the user to run
-   `/codex:review --base main --background` (`playbooks/codex.md`);
-   otherwise run a read-only reviewer subagent on the branch diff. Verify
-   every finding, fix the real ones, at most two rounds.
-3. Checks: `bash scripts/check.sh` passes; paste the result lines. If the
+2. Review: `cap:branch-review` when a brick offers it; otherwise run a
+   read-only reviewer subagent on the branch diff. Act only on findings
+   with evidence; stop per `references/agents.md` (Stopping a review loop).
+3. Checks: the profile's `done` command passes; paste the result lines. If the
    diff is large or touches the profile's `authority` files, write the brief
    from `skills/explain/SKILL.md` before step 4.
 4. HALT for the user's OK, then push and `gh pr create`. If `api.github.com`

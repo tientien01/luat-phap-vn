@@ -1,0 +1,82 @@
+# Capability -> candidate bricks. The router, playbooks and references name
+# capabilities as `cap:<id>`; only this file (and adapters/) names engines.
+# tt-doctor fails when a brick name or host term leaks into a portable file.
+#
+# bricks.<name>.names: prefixes that mark this brick's skills or agents
+# bricks.<name>.second_model: true when the brick runs another vendor's model
+#   (solo mode never starts it; the user may type its commands)
+# capabilities.<id>: candidates in preference order
+#   brick: a key of `bricks`; it must also be in the profile's `bricks`
+#   use:   the skill, agent or command to start
+#   start: model (invoke it) | user (ask the user to type it) | ask (ask first)
+
+bricks:
+  ecc:
+    names: ["ecc:", "gateguard"]
+    notes: >-
+      ECC's gateguard hook denies the first Write/Edit of every new or
+      untouched file once, by design, even when its facts were stated
+      beforehand. Answer the facts it lists (who reads/calls the file,
+      effect, user's instruction) and resend the same call. Send first-touch
+      writes one file per call, never in a parallel batch (a partly denied
+      batch leaves half-applied changes). ECC's own approval gates (e.g. its
+      orch-* skills) are overridden by core/autonomy.md.
+  codex:
+    names: ["codex:", "/codex:"]
+    second_model: true
+    notes: See adapters/codex.md.
+  repository-harness:
+    names: [".agents/skills/"]
+    notes: >-
+      Vendored skills under .agents/skills/; Claude Code does not load them
+      as skills, so read the SKILL.md file directly.
+
+hosts:
+  claude-code: ["isolation:", "run_in_background", "~/.claude/"]
+
+capabilities:
+  add-feature:
+    - {brick: ecc, use: "ecc:orch-add-feature", start: model}
+  fix-defect:
+    - {brick: ecc, use: "ecc:orch-fix-defect", start: model}
+  change-feature:
+    - {brick: ecc, use: "ecc:orch-change-feature", start: model}
+  refine-code:
+    - {brick: ecc, use: "ecc:orch-refine-code", start: model}
+  explore:
+    - {brick: ecc, use: "ecc:code-explorer", start: model}
+  clarify-intent:
+    - {brick: ecc, use: "ecc:intent-driven-development", start: model}
+  improve-metric:
+    - {brick: ecc, use: "ecc:benchmark-optimization-loop", start: model}
+  plan:
+    - {brick: ecc, use: "ecc:plan", start: model}
+  design:
+    - {brick: ecc, use: "ecc:planner", start: model}
+    - {brick: ecc, use: "ecc:architect", start: model}
+  save-session:
+    - {brick: ecc, use: "ecc:save-session", start: model}
+  resume-session:
+    - {brick: ecc, use: "ecc:resume-session", start: model}
+  security-review:
+    - {brick: ecc, use: "ecc:security-reviewer", start: model}
+  language-review: # pick the one for the code's language
+    - {brick: ecc, use: "ecc:python-reviewer", start: model}
+    - {brick: ecc, use: "ecc:typescript-reviewer", start: model}
+  focused-review: # when relevant, beside language-review
+    - {brick: ecc, use: "ecc:silent-failure-hunter", start: model}
+    - {brick: ecc, use: "ecc:pr-test-analyzer", start: model}
+  docs-lookup:
+    - {brick: ecc, use: "ecc:docs-lookup", start: model}
+  hook-authoring:
+    - {brick: ecc, use: "ecc:hookify", start: ask}
+  branch-review:
+    - {brick: codex, use: "/codex:review --base main --background", start: user}
+  adversarial-review:
+    - {brick: codex, use: "/codex:adversarial-review <focus>", start: user}
+  rescue: # diagnosis only, edit nothing
+    - {brick: codex, use: "codex:codex-rescue --fresh", start: model}
+  arena-build: # build option B in its own worktree
+    - {brick: codex, use: "codex:codex-rescue", start: ask}
+  harness-lesson:
+    - {brick: repository-harness, use: ".agents/skills/improve-harness/SKILL.md", start: model}
