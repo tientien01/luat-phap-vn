@@ -23,9 +23,10 @@ tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.py)
 # who plays each role in team mode (references/agents.md); entry syntax:
 # claude | claude-<model> | codex | codex:<model>, optional @<effort>
 roles:
-  lead: claude
-  builder: claude # codex once tt-run exists (design v2)
-  test-author: claude
+  lead: claude # orchestrator
+  builder: claude # codex for large, separable work (playbooks/codex.md)
+  test-author: codex # context-independent; never the Builder's model
+  reviewer: codex # findings only, by risk tier (references/agents.md)
   skeptic: codex
   scout: claude-haiku
 routes: # project-only rows added to the router table

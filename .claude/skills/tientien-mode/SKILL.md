@@ -20,8 +20,8 @@ over anything here.
 - Before resuming work, read the active plan for the task in the profile's
   `plans` folder; injected session state only lists the plans.
 - First message: state the mode, restate the goal and the smallest change
-  that meets it, name the route you picked (table below) and the size
-  tier, then proceed.
+  that meets it, name the route you picked (table below), the size tier
+  and the risk tier (`references/agents.md`), then proceed.
 
 ## Mode
 
@@ -63,7 +63,7 @@ rows to this table.
 | Large or multi-phase work | `ecc:plan` | one plan file from `templates.plan`; plan only, no code |
 | Pause or stop mid-task | `ecc:save-session` | update the active plan's Progress |
 | Resume earlier work | `ecc:resume-session` | read the active plan |
-| Review a diff | per step: self-review; whole branch: `playbooks/codex.md` | read-only reviewer subagent |
+| Review a diff | by risk tier (`references/agents.md`): self-review, independent review, Skeptic; whole branch: `playbooks/codex.md` | read-only reviewer subagent |
 | Stuck after two failed fixes | - | `skills/root-cause/SKILL.md`; its second opinion is `playbooks/codex.md` (diagnosis only) when `codex` is a brick |
 | Milestone done / open its PR | - | `playbooks/milestone-ship.md` |
 | Agent repeats a mistake / "cải thiện harness" | - | `playbooks/harness-improvement.md` |
