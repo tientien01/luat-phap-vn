@@ -3,6 +3,7 @@
 
 import hashlib
 import importlib
+import uuid
 from collections.abc import Callable, Sequence
 from datetime import date
 from pathlib import Path
@@ -27,12 +28,13 @@ class Embedder(Protocol):
 
 
 class BgeM3Embedder:
-    name = "BAAI/bge-m3"
+    MODEL, REVISION = "BAAI/bge-m3", "5617a9f61b028005a4858fdac845db406aefb181"
+    name = f"{MODEL}@{REVISION}"  # in the cache key and the run record
 
     def __init__(self) -> None:
         # the `embed` group (torch) is not installed in CI
         st = importlib.import_module("sentence_transformers")
-        self._model = st.SentenceTransformer(self.name)
+        self._model = st.SentenceTransformer(self.MODEL, revision=self.REVISION)
         self._model.max_seq_length = 512
 
     def encode(self, texts: Sequence[str]) -> np.ndarray:
@@ -143,7 +145,7 @@ class B1:
             return np.load(path)
         vectors = self.embedder.encode(texts)
         cache_dir.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".tmp.npy")
+        tmp = path.with_name(f"{path.stem}.{uuid.uuid4().hex}.tmp.npy")  # per writer
         np.save(tmp, vectors)
         tmp.replace(path)  # atomic: a killed run never leaves a half-written cache
         return vectors

@@ -32,6 +32,7 @@ from eval.metrics.answer import (
     CitationPrecisionMetric,
     CitationRecallMetric,
     FineAccuracyMetric,
+    PeriodFineAccuracyMetric,
     is_refusal,
     parse_citations,
 )
@@ -92,8 +93,9 @@ def score(
 
     group = sample.category
     items = [set(p.provision_ids) for p in answer.retrieved]
+    fine = PeriodFineAccuracyMetric() if group == "C" else FineAccuracyMetric()
     scores: dict[str, float | None] = {
-        "fine_accuracy": measured(FineAccuracyMetric()) if group in "ABC" else None,
+        "fine_accuracy": measured(fine) if group in "ABC" else None,
         "citation_precision": (
             measured(CitationPrecisionMetric()) if group in "ABCD" else None
         ),
@@ -248,6 +250,10 @@ def main(
     current = args.current or max(s.as_of for s in everything)
     now = datetime.now(UTC)
     run_id = f"{args.config}-{args.split}-{now:%Y%m%dT%H%M%SZ}"
+    out = args.reports / run_id
+    if out.exists():
+        print(f"{out}: exists; never overwrite a run's report", file=sys.stderr)
+        return 1
     results = run(samples, answerer, corpus, current, k_context)
     summary = summarize(results, SEED)
     record = {
@@ -271,7 +277,6 @@ def main(
         "bootstrap": {"resamples": RESAMPLES, "seed": SEED},
         "created_at": now.isoformat(timespec="seconds"),
     }
-    out = args.reports / run_id
     write_report(out, record, results, summary)
     empty = sum(r.empty for r in results)
     if empty:

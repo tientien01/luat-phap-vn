@@ -410,7 +410,16 @@ def main(argv: Sequence[str] | None = None, chat: ChatModel | None = None) -> in
     parser.add_argument(
         "--corpus", type=Path, default=Path("data/processed/consolidated")
     )
+    parser.add_argument(
+        "--force", action="store_true", help="overwrite an existing review.md"
+    )
     args = parser.parse_args(argv)
+    if (args.out / "review.md").exists() and not args.force:
+        print(
+            f"{args.out / 'review.md'}: exists (human review); pass --force",
+            file=sys.stderr,
+        )
+        return 1
     if chat is None:
         deployment = os.environ.get("AZURE_OPENAI_DRAFT_DEPLOYMENT", "")
         try:

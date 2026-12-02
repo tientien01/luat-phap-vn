@@ -402,7 +402,9 @@ def test_summarize_reports_split_level_refusal_precision_and_recall(
     )
     for key, expected in (("refusal_precision", precision), ("refusal_recall", recall)):
         metric = summary["all"][key]
-        assert metric.keys() == {"n", "point"}
+        # bootstrap CI only when defined (codex branch review, 2026-12-03)
+        ci = set() if expected is None else {"low", "high"}
+        assert metric.keys() == {"n", "point"} | ci
         assert isinstance(metric["n"], int)
         assert metric["point"] == expected
         assert all(key not in summary[group] for group in ("A", "E", "colloquial"))

@@ -49,9 +49,17 @@ def summarize(results: Sequence["Result"], seed: int = 0) -> Summary:
                     "high": high,
                 }
     pairs = [(is_refusal(r.answer), r.sample.category == "E") for r in results]
-    precision, recall = refusal_pr(pairs)
-    out["all"]["refusal_precision"] = {"n": len(pairs), "point": precision}
-    out["all"]["refusal_recall"] = {"n": len(pairs), "point": recall}
+    for name, i in (("refusal_precision", 0), ("refusal_recall", 1)):
+
+        def stat(ps: Sequence[tuple[bool, bool]], i: int = i) -> float:
+            v = refusal_pr(ps)[i]
+            return float("nan") if v is None else v
+
+        cell: dict[str, float | int | None] = {"n": len(pairs), "point": None}
+        if refusal_pr(pairs)[i] is not None:
+            point, low, high = bootstrap_ci(pairs, stat, seed=seed)
+            cell |= {"point": point, "low": low, "high": high}
+        out["all"][name] = cell
     out["all"]["empty_answers"] = {"n": sum(r.empty for r in results)}
     return out
 

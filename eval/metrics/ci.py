@@ -21,5 +21,6 @@ def bootstrap_ci[T](
     idx = rng.integers(0, len(items), size=(n_resamples, len(items)))
     stats: list[Any] = [statistic([items[i] for i in row]) for row in idx]
     tail = (1 - level) / 2 * 100
-    low, high = np.percentile(stats, [tail, 100 - tail])
+    # nan = undefined on that resample (e.g. refusal precision with no refusals)
+    low, high = np.nanpercentile(stats, [tail, 100 - tail])
     return float(statistic(items)), float(low), float(high)

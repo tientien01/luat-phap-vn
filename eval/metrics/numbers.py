@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 
 
@@ -12,6 +12,8 @@ class Amounts:
     months: frozenset[int]
     points: frozenset[int]
     malformed: tuple[str, ...]
+    # (kind, value) in text order; kind is vnd, months or points
+    ordered: tuple[tuple[str, int], ...] = field(default=(), compare=False)
 
 
 _VND = {"đồng": 1, "vnđ": 1, "vnd": 1, "đ": 1, "nghìn": 1_000, "ngàn": 1_000}
@@ -51,18 +53,17 @@ def _number(s: str, unit: str) -> Decimal | None:
 def parse_amounts(text: str) -> Amounts:
     text = unicodedata.normalize("NFC", text)
     matches = list(_NUM.finditer(text))
-    vnd: set[int] = set()
-    months: set[int] = set()
-    points: set[int] = set()
     malformed: list[str] = []
+    ordered: list[tuple[str, int]] = []
     for i, m in enumerate(matches):
         unit = m[2]
+        borrowed = False
         if unit is None and _CITE_WORD.search(text, 0, m.start()):
             continue
         if unit is None and i + 1 < len(matches):
             nxt = matches[i + 1]
             if _RANGE.fullmatch(text, m.end(), nxt.start()):
-                unit = nxt[2]
+                unit, borrowed = nxt[2], True
         if unit is None:
             continue
         unit = unit.lower()
@@ -71,14 +72,17 @@ def parse_amounts(text: str) -> Amounts:
         ):
             continue  # a date: "ngày 01 tháng 01", "01 tháng 01 năm 2025"
         value = _number(m[1], unit)
+        if borrowed and unit in _MULTIPLIERS and value is not None and value >= 1000:
+            unit = "đồng"  # "800.000 đến 1 triệu": the start is already in đồng
         if value is None:
             malformed.append(m[0])
-        elif unit == "tháng":
-            months.add(int(value))
-        elif unit == "điểm":
-            points.add(int(value))
-        else:
-            vnd.add(int(value * _VND[unit]))
+            continue
+        kind = {"tháng": "months", "điểm": "points"}.get(unit, "vnd")
+        ordered.append((kind, int(value * _VND.get(unit, 1))))
+
+    def of(kind: str) -> frozenset[int]:
+        return frozenset(v for k, v in ordered if k == kind)
+
     return Amounts(
-        frozenset(vnd), frozenset(months), frozenset(points), tuple(malformed)
+        of("vnd"), of("months"), of("points"), tuple(malformed), tuple(ordered)
     )
