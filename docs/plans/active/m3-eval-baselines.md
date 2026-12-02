@@ -261,6 +261,27 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   Standard deployments `draft-mini` = gpt-4.1-mini and `answer-main` =
   gpt-4.1 (non-reasoning: `AzureChat` sends `temperature=0`), API key
   auth, API version `2024-10-21`.
+- 2026-12-02 (user): step 8 in team mode — Test-author codex writes tests
+  from "Interfaces (step 8)", two Claude Builders in parallel worktrees
+  (baselines; run_eval + report), Reviewer codex. Risk tier high
+  (reported numbers).
+- 2026-12-02 (auto): sentence-transformers (torch 2.15 CPU) in a new
+  `embed` group, not in `default-groups`: CI and plain `uv sync` skip
+  torch; tests use a fake embedder; real B1 runs need `--group embed`.
+  bge-m3 is already in the local Hugging Face cache.
+- 2026-12-02 (auto): B1 chunks the parsed enacted text (`flatten` of
+  `parse(document_lines)`) so every chunk knows its provision ids —
+  needed for Recall@k/MRR/Temporal Precision. The LLM sees each chunk
+  with its document number (else no citation is possible); the embedded
+  text has no header (that is E1).
+- 2026-12-02 (auto): both baselines get "today" = the dataset's pinned
+  current date (latest `as_of`), not the sample's `as_of` (group B states
+  its date in the question). LLM gets top 5 of 10 retrieved.
+- 2026-12-02 (auto): refusal is scored per sample (`refusal_correct`) so
+  every group gets a CI; split-level Refusal P/R reported as points.
+- 2026-12-02 (auto): `run_eval --split test` refuses a second run of the
+  same config on the same dataset unless `--allow-test-rerun` (§11.4:
+  test at most once per milestone).
 
 ## Interfaces (steps 1–4)
 
@@ -370,6 +391,125 @@ it covers)
   `name = deployment`; key absent from `repr`.
 - `FakeChat(reply: Callable[[list[dict[str, str]]], str], name: str =
   "fake")`: records `calls`; for tests and smoke evals.
+
+## Interfaces (step 8)
+
+Same rule as above. Builder 1 owns `eval/baselines/`; Builder 2 owns
+`eval/run_eval.py`, `eval/report.py`; the Test-author owns
+`tests/test_eval_baselines.py`, `tests/test_eval_run.py`,
+`eval/tests/` and `tests/fixtures/eval/`. No network, no real model in
+any test.
+
+`eval/baselines/__init__.py`
+- `@dataclass(frozen=True) class Passage`: `text: str`, `document_id: str`,
+  `provision_ids: tuple[str, ...]` (provisions with any text in the chunk,
+  reading order, no duplicates).
+- `@dataclass(frozen=True) class Answer`: `text: str`, `retrieved:
+  tuple[Passage, ...]` (ranked; empty for B0).
+- `class Answerer(Protocol)`: `name: str` (`"B0"` / `"B1"`); `answer(self,
+  sample: Sample, current: date) -> Answer`.
+
+`eval/baselines/prompt.py`
+- `PROMPT_VERSION = "answer-v1"`; `SYSTEM: str` (Vietnamese): answer the
+  traffic-law question; cite every provision used as "điểm <x> khoản <y>
+  Điều <z> <Nghị định|Luật> <số hiệu>" (the form `parse_citations` reads);
+  reply exactly `REFUSAL` when the question is outside road-traffic law or
+  no provision supports an answer.
+- `messages(question: str, current: date, passages: Sequence[Passage] =
+  ()) -> list[dict[str, str]]`: `[system, user]`; the user message holds
+  `f"Hôm nay là ngày {current:%d/%m/%Y}."`, then, when passages are given,
+  each as `f"[{i}] ({p.document_id})\n{p.text}"` (i from 1), then the
+  question. B0 and B1 share it unchanged.
+
+`eval/baselines/b0.py`
+- `class B0`: `name = "B0"`; `__init__(self, chat: ChatModel)`; `answer`
+  sends `messages(sample.question, current)` once; `retrieved=()`.
+
+`eval/baselines/b1.py`
+- `class Embedder(Protocol)`: `name: str`; `encode(self, texts:
+  Sequence[str]) -> numpy.ndarray` (float32, shape `(len(texts), d)`, rows
+  L2-normalized).
+- `class BgeM3Embedder`: `name = "BAAI/bge-m3"`; imports
+  `sentence_transformers` lazily (the `embed` group is not installed in
+  CI); `max_seq_length = 512`; `count_tokens(text: str) -> int` without
+  special tokens.
+- `render(p: Provision) -> str`: Article `f"Điều {a}. {heading}"` plus
+  `" " + text` when text; clause `f"{c}. {text}"`; point `f"{p}) {text}"`.
+- `chunk_provisions(document_id: str, provisions: Sequence[Provision],
+  count_tokens: Callable[[str], int], limit: int = 510) ->
+  list[Passage]`: rendered lines packed greedily in the given order;
+  `count_tokens("\n".join(lines)) <= limit` for every chunk; a single line
+  over `limit` is split on whitespace into consecutive pieces each
+  `<= limit`, never merged with other lines; every input character except
+  whitespace lands in exactly one chunk. (510 + 2 special tokens = 512.)
+- `load_passages(count_tokens, root: Path = Path()) -> list[Passage]`:
+  every manifest document (incl. repealed and amending ones),
+  `flatten(doc.id, parse(document_lines(doc, root)))` then
+  `chunk_provisions`; raw enacted text, not consolidated versions.
+- `class B1`: `name = "B1"`; `__init__(self, chat: ChatModel, embedder:
+  Embedder, passages: Sequence[Passage], k_context: int = 5, k_retrieve:
+  int = 10, cache_dir: Path | None = None)`; passage embeddings computed
+  once, cached as `cache_dir / f"{key}.npy"` with `key` = sha256 of the
+  embedder name and every passage text (reused when present).
+  `retrieve(question: str, k: int) -> list[Passage]`: cosine top-k, ties
+  by passage order. `answer`: `retrieve(question, k_retrieve)`, the first
+  `k_context` go into `messages`; `retrieved` = all `k_retrieve`.
+
+`eval/run_eval.py`
+- `@dataclass(frozen=True) class Result`: `sample: Sample`, `answer: str`,
+  `citations: tuple[str, ...]`, `retrieved: tuple[tuple[str, ...], ...]`
+  (provision ids per ranked passage), `scores: dict[str, float | None]`,
+  `empty: bool` (blank answer, e.g. a content-filter block).
+- `score(sample, answer: Answer, corpus: Mapping[str, Sequence[Version]],
+  k_context: int = 5) -> Result`; score keys, `None` when not applicable:
+  - `fine_accuracy`: groups A–C, via `FineAccuracyMetric` (§11.5);
+  - `citation_precision`, `citation_recall`: groups A–D, via the DeepEval
+    citation metrics on `parse_citations(answer)`;
+  - `refusal_correct`: every group, `1.0` if `is_refusal(answer) ==
+    (category == "E")` else `0.0`;
+  - `recall@5`, `recall@10`, `mrr`: only when `retrieved` is non-empty and
+    gold ids exist;
+  - `temporal_precision`: only when `retrieved` is non-empty, over the
+    first `k_context` passages; a passage is valid when every provision id
+    it holds has a version valid at `sample.as_of` (missing id = invalid).
+- `run(samples, answerer: Answerer, corpus, current: date, k_context: int
+  = 5) -> list[Result]`: in order, one `answer` call per sample.
+- `main(argv=None, chat=None, embedder=None, passages=None) -> int`:
+  `--config B0|B1 --split dev|test [--dataset PATH] [--corpus DIR]
+  [--reports DIR] [--current DATE] [--allow-test-rerun]`. Defaults:
+  dataset `eval/data/luatgt-temporalqa-v1.jsonl`, reports
+  `eval/reports`, `current` = latest `as_of` in the whole dataset, chat =
+  `AzureChat($AZURE_OPENAI_ANSWER_DEPLOYMENT)`, embedder =
+  `BgeM3Embedder`, passages = `load_passages`, B1 cache
+  `data/processed/b1`. `run_id = f"{config}-{split}-{UTC
+  %Y%m%dT%H%M%SZ}"`. Exit 1 (message to stderr, nothing written) on a
+  config error, an empty split, or `--split test` when a stored run has
+  the same config, split `test` and dataset sha256, unless
+  `--allow-test-rerun`.
+
+`eval/report.py`
+- `summarize(results: Sequence[Result], seed: int = 0) -> dict[str,
+  dict[str, dict[str, float | int]]]`: slices `"A"`…`"E"`,
+  `"colloquial"`, `"all"` → metric → `{"n", "point", "low", "high"}` from
+  `bootstrap_ci` over the slice's non-None scores (metric left out when
+  n = 0); `"all"` also holds `refusal_precision`, `refusal_recall`
+  (`refusal_pr`, `{"n", "point"}`, point may be None) and `empty_answers`
+  (`{"n"}`).
+- `write_report(out_dir: Path, record: Mapping[str, object], results,
+  summary) -> None`: `run.json` (record), `results.jsonl` (one per sample:
+  id, category, style, answer, citations, retrieved, scores, empty),
+  `summary.json`, `report.md` (rows = slices, columns = metrics, cells
+  `"0.62 [0.48, 0.75] n=20"`, `-` when absent). UTF-8,
+  `ensure_ascii=False`.
+- Run record keys: `run_id`, `config`, `split`, `commit`, `dirty`,
+  `chat_model`, `embedder` (None for B0), `prompt_version`, `dataset`,
+  `dataset_sha256`, `samples`, `current`, `k_context`, `k_retrieve`,
+  `bootstrap` (`{"resamples": 1000, "seed": 0}`), `created_at`.
+
+`eval/tests/test_smoke_eval.py`: `main` end to end for B0 and B1 on a
+5-question fixture (one per group, one colloquial) with `FakeChat`, a fake
+embedder, fixture passages and a fixture corpus in `tests/fixtures/eval/`;
+the four report files exist and `summary.json` has every slice.
 
 ## Needs your input
 

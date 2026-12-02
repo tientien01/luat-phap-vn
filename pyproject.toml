@@ -29,6 +29,9 @@ dev = [
     "ruff>=0.17.6",
     "types-pyyaml>=6.0.12.20261122",
 ]
+embed = [
+    "sentence-transformers>=6.3.0",
+]
 eval = [
     "deepeval==4.3.7", # pinned (SPEC §11.5)
     "numpy>=2.5.5",
