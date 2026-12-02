@@ -258,6 +258,7 @@ def main(
         "dirty": bool(_git("status", "--porcelain")),
         "chat_model": chat.name,
         "embedder": embedder.name if args.config == "B1" and embedder else None,
+        "usage": getattr(chat, "usage", None),  # AzureChat token totals; None for fakes
         "prompt_version": PROMPT_VERSION,
         "dataset": args.dataset.as_posix(),
         "dataset_sha256": sha,

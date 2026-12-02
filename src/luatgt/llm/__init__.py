@@ -31,6 +31,8 @@ class AzureChat:
         if missing:
             raise LLMConfigError("missing environment variables: " + ", ".join(missing))
         self.name = deployment
+        # running totals for run records (cost); Azure bills by these tokens
+        self.usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
         # looked up at call time so tests can patch openai.AzureOpenAI
         self._client = openai.AzureOpenAI(
             azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
@@ -46,6 +48,10 @@ class AzureChat:
         resp = self._client.chat.completions.create(
             model=self.name, messages=msgs, temperature=0
         )
+        self.usage["calls"] += 1
+        if (u := getattr(resp, "usage", None)) is not None:
+            self.usage["prompt_tokens"] += u.prompt_tokens or 0
+            self.usage["completion_tokens"] += u.completion_tokens or 0
         return resp.choices[0].message.content or ""
 
 

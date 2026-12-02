@@ -342,6 +342,9 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   `validate_dataset.main` only: putting it in `validate()` broke the
   step-1 rule-5 tests (their fixtures share one gold across splits), and
   the Test-author's tests are not edited to make new code pass.
+- 2026-12-03 (user): run records carry token usage before the one-shot
+  test run. Contract change: `run.json` key `usage`; the Lead added it to
+  the Test-author's `RECORD_KEYS` (a new key, no assertion loosened).
 
 ## Interfaces (steps 1–4)
 
@@ -564,7 +567,9 @@ any test.
   `"0.62 [0.48, 0.75] n=20"`, `-` when absent). UTF-8,
   `ensure_ascii=False`.
 - Run record keys: `run_id`, `config`, `split`, `commit`, `dirty`,
-  `chat_model`, `embedder` (None for B0), `prompt_version`, `dataset`,
+  `chat_model`, `embedder` (None for B0), `usage` (`AzureChat` totals
+  `{"calls", "prompt_tokens", "completion_tokens"}`, None for fakes),
+  `prompt_version`, `dataset`,
   `dataset_sha256`, `corpus`, `corpus_sha256` (sha256 over each
   `*.json` name + bytes, sorted), `samples`, `current`, `k_context`, `k_retrieve`,
   `bootstrap` (`{"resamples": 1000, "seed": 0}`), `created_at`.

@@ -51,6 +51,7 @@ RECORD_KEYS = {
     "dirty",
     "chat_model",
     "embedder",
+    "usage",  # Lead contract change 2026-12-03 (token totals for cost)
     "prompt_version",
     "dataset",
     "dataset_sha256",

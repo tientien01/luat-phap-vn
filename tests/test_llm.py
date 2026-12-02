@@ -101,6 +101,23 @@ def test_azure_chat_passes_deployment_and_temperature_zero(
     assert call["model"] == "gpt-test"
     assert call["temperature"] == 0
     assert call["messages"] == MESSAGES
+    # the fake response has no `usage`: counted as a call, zero tokens
+    assert chat.usage == {"calls": 1, "prompt_tokens": 0, "completion_tokens": 0}
+
+
+def test_azure_chat_sums_token_usage(
+    env: None, fake_openai: type[FakeAzureOpenAI]
+) -> None:
+    chat = AzureChat("gpt-test")
+    reply = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content="ok"))],
+        usage=SimpleNamespace(prompt_tokens=120, completion_tokens=30),
+    )
+    (client,) = fake_openai.instances
+    client.chat = SimpleNamespace(completions=SimpleNamespace(create=lambda **_: reply))
+    chat.chat(MESSAGES)
+    chat.chat(MESSAGES)
+    assert chat.usage == {"calls": 2, "prompt_tokens": 240, "completion_tokens": 60}
 
 
 def test_key_not_in_repr(env: None, fake_openai: type[FakeAzureOpenAI]) -> None:
