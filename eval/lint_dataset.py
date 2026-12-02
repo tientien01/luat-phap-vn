@@ -90,15 +90,15 @@ def lint(
         penalty_gold = any(p.startswith(CURRENT_DECREE) for p in s.gold_provision_ids)
         if cat == "D" and re.search(r"phạt", q, re.IGNORECASE) and not penalty_gold:
             flags.append((s.id, "penalty-gold", "asks about a penalty, gold has none"))
-    past = Counter(s.gold_provision_ids[0] for s in samples if s.category == "B")
+    # one provision may hold two B samples when its fine changed in between
+    # (100/2019 before and after 123/2021): reuse = same id AND same gold
+    past = Counter(
+        (s.gold_provision_ids[0], s.gold_answer) for s in samples if s.category == "B"
+    )
     flags += [
-        (
-            s.id,
-            "b-reuse",
-            f"{s.gold_provision_ids[0]} used {past[s.gold_provision_ids[0]]}x",
-        )
+        (s.id, "b-reuse", f"{s.gold_provision_ids[0]} with the same gold twice")
         for s in samples
-        if s.category == "B" and past[s.gold_provision_ids[0]] > 1
+        if s.category == "B" and past[(s.gold_provision_ids[0], s.gold_answer)] > 1
     ]
     return flags
 

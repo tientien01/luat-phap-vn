@@ -10,7 +10,8 @@ Left out of gold: provisions touched by 238/2026, 118/2025 (plan #2).
 - Gold ids: 168/2024/NĐ-CP#D27.K3.b
 - Gold answer: Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D27.K3.b (từ 2025-01-01): Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng. — Điều khiển xe không có thiết bị ghi nhận hình ảnh trẻ em mầm non, học sinh hoặc không có thiết bị có chức năng cảnh báo, chống bỏ quên trẻ em trên xe hoặc không có thiết bị ghi nhận hình ảnh trẻ em mầm non, học sinh và thiết bị có chức năng cảnh báo, chống bỏ quên trẻ em trên xe
-- [x] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Người điều khiển xe ô tô kinh doanh vận tải chở trẻ em mầm non hoặc học sinh mà xe không có thiết bị ghi nhận hình ảnh trẻ em hoặc thiết bị cảnh báo, chống bỏ quên trẻ em trên xe thì bị phạt bao nhiêu tiền?
 
 ## A002
 
@@ -216,7 +217,8 @@ Left out of gold: provisions touched by 238/2026, 118/2025 (plan #2).
 - Gold ids: 168/2024/NĐ-CP#D20.K6.b
 - Gold answer: Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D20.K6.b (từ 2025-01-01): Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng. — Chở người trên mui xe, trong khoang chở hành lý của xe
-- [x] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Người điều khiển xe ô tô chở hành khách chở người trên mui xe hoặc trong khoang chở hành lý thì bị phạt bao nhiêu tiền?
 
 ## A023
 

@@ -146,12 +146,13 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   `--current 2026-12-02`: 180 drafts (A60 B48 C24 D30 E18), 0 drafting
   problems, 0 per-sample validator problems; only dataset-level gaps
   (colloquial share, split) left for steps 6–7.
-- [ ] 5b. Apply the review and lint it: `eval/build_dataset.py` (review.md →
-  `luatgt-temporalqa-v1.jsonl`: 179 samples, 66 keep / 113 fix / 1 drop,
-  36 colloquial = 20.1%) and `eval/lint_dataset.py` (accepted flags in
-  `eval/data/lint-accepted.txt`). Open: 17 lint flags for the user.
-- [ ] 6. Human review (user) + colloquial questions (user). Review of all
-  180 drafts done (118bf36); left: resolve the lint flags.
+- [x] 5b. Apply the review and lint it: `eval/build_dataset.py` (review.md →
+  `luatgt-temporalqa-v1.jsonl`: 179 samples, 64 keep / 115 fix / 1 drop,
+  36 colloquial = 20.1%) and `eval/lint_dataset.py`: 26 flags, 0 open
+  (13 accepted with reasons in `eval/data/lint-accepted.txt`, 13
+  exception warnings).
+- [x] 6. Human review (user, all 180 drafts, 118bf36) + 36 colloquial;
+  lint flags resolved with the user (A001, A022 reworded).
 - [ ] 7. Stratified split.
 - [x] 8. B0, B1, `run_eval.py`, reports (38c3240..43c7e2e): team mode,
   codex tests 61 pass, codex review 7 fixed / 2 dismissed / 1 deferred.
@@ -321,6 +322,14 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   dropped exception from a reworded one); near-duplicates are not linted —
   same-behavior A/B/C questions are by design and go to one split group in
   step 7.
+- 2026-12-02 (auto, measured against the sources): of the agent's lint
+  proposals the user approved, five were wrong and were not applied —
+  C019/C023 questions ask only text both versions share (keep); B028/B041
+  are two versions of one provision with different fines (keep; b-reuse
+  now means same id AND same gold); A004/A047/B022 are Art. 34 "xe quá
+  khổ, quá tải, xe bánh xích" (keep "xe"; `vehicle_type` mislabels the
+  Article as car because its heading says "kể cả xe ô tô"). Applied: A001,
+  A022 reworded to "bị phạt bao nhiêu tiền".
 
 ## Interfaces (steps 1–4)
 

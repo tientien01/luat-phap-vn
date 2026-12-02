@@ -114,6 +114,11 @@ def test_b_past_provision_used_once() -> None:
         ("B001", "b-reuse"),
         ("B002", "b-reuse"),
     }
+    # same provision, another version with another fine (e.g. after 123/2021): fine
+    other = replace(
+        b, id="B002", gold_answer="Phạt tiền từ 600.000 đồng đến 1.000.000 đồng."
+    )
+    assert not {r for r in _rules(b, other) if r[1] == "b-reuse"}
 
 
 def test_d_penalty_question_needs_penalty_gold() -> None:
