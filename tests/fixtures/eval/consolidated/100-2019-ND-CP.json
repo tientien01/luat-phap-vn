@@ -1,0 +1,44 @@
+{
+  "document_id": "100/2019/NĐ-CP",
+  "provisions": [
+    {
+      "id": "100/2019/NĐ-CP#D6.K3.d",
+      "document_id": "100/2019/NĐ-CP",
+      "article": "6",
+      "clause": "3",
+      "point": "d",
+      "parent_id": "100/2019/NĐ-CP#D6.K3",
+      "heading": "",
+      "text": "Dừng xe, đỗ xe trên cầu;"
+    },
+    {
+      "id": "100/2019/NĐ-CP#D6.K4.g",
+      "document_id": "100/2019/NĐ-CP",
+      "article": "6",
+      "clause": "4",
+      "point": "g",
+      "parent_id": "100/2019/NĐ-CP#D6.K4",
+      "heading": "",
+      "text": "Không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông hoặc người kiểm soát giao thông;"
+    }
+  ],
+  "versions": [
+    {
+      "provision_id": "100/2019/NĐ-CP#D6.K3.d",
+      "heading": "",
+      "content": "Dừng xe, đỗ xe trên cầu;",
+      "valid_from": "2020-01-01",
+      "valid_to": "2025-01-01",
+      "amended_by": null
+    },
+    {
+      "provision_id": "100/2019/NĐ-CP#D6.K4.g",
+      "heading": "",
+      "content": "Không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông hoặc người kiểm soát giao thông;",
+      "valid_from": "2022-01-01",
+      "valid_to": "2025-01-01",
+      "amended_by": null
+    }
+  ],
+  "problems": []
+}

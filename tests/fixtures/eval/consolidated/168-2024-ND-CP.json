@@ -1,0 +1,44 @@
+{
+  "document_id": "168/2024/NĐ-CP",
+  "provisions": [
+    {
+      "id": "168/2024/NĐ-CP#D6.K4.b",
+      "document_id": "168/2024/NĐ-CP",
+      "article": "6",
+      "clause": "4",
+      "point": "b",
+      "parent_id": "168/2024/NĐ-CP#D6.K4",
+      "heading": "",
+      "text": "Dừng xe, đỗ xe tại vị trí bên trái đường một chiều, trên đoạn đường cong hoặc gần đầu dốc nơi tầm nhìn bị che khuất, trên cầu, gầm cầu vượt;"
+    },
+    {
+      "id": "168/2024/NĐ-CP#D7.K7.d",
+      "document_id": "168/2024/NĐ-CP",
+      "article": "7",
+      "clause": "7",
+      "point": "d",
+      "parent_id": "168/2024/NĐ-CP#D7.K7",
+      "heading": "",
+      "text": "Không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông hoặc người kiểm soát giao thông;"
+    }
+  ],
+  "versions": [
+    {
+      "provision_id": "168/2024/NĐ-CP#D6.K4.b",
+      "heading": "",
+      "content": "Dừng xe, đỗ xe tại vị trí bên trái đường một chiều, trên đoạn đường cong hoặc gần đầu dốc nơi tầm nhìn bị che khuất, trên cầu, gầm cầu vượt;",
+      "valid_from": "2025-01-01",
+      "valid_to": null,
+      "amended_by": null
+    },
+    {
+      "provision_id": "168/2024/NĐ-CP#D7.K7.d",
+      "heading": "",
+      "content": "Không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông hoặc người kiểm soát giao thông;",
+      "valid_from": "2025-01-01",
+      "valid_to": null,
+      "amended_by": null
+    }
+  ],
+  "problems": []
+}
