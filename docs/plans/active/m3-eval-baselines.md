@@ -1,0 +1,364 @@
+# Execution Plan: M3 eval set v1 and baselines B0, B1
+
+Date: 2026-12-02
+
+## Status
+
+Active — steps 1–4 approved 2026-12-02 (team mode); #1 open
+
+Complexity: Large (new `eval/` tree, new dependency group, LLM layer,
+human-in-the-loop dataset). Gate 1 applies.
+
+## Outcome
+
+Roadmap §13 M3 "done when": baseline numbers **with 95% bootstrap CIs**,
+per group A–E and for the colloquial subset, for B0 (closed-book LLM) and
+B1 (naive RAG), on dev and test, before any improvement. Concretely:
+
+- `eval/data/luatgt-temporalqa-v1.jsonl`: ≥150 human-reviewed questions,
+  stratified dev/test split, ≥20% `style: colloquial`.
+- `uv run python eval/run_eval.py --config B0|B1 --split dev|test` writes
+  `eval/reports/<run_id>/` (JSON + markdown table, config, commit hash,
+  model IDs, prompt version, dataset version).
+- README results table rows B0, B1.
+
+## Context
+
+- Product authority: [§11 Evaluation](../../product/evaluation.md)
+  (schema, groups, metrics, split, CIs, DeepEval), [§13 Roadmap](../../roadmap.md),
+  [§8 Stack](../../architecture/stack-deployment.md) (bge-m3, Azure OpenAI,
+  `eval` dependency group), [§12 Layout](../../architecture/repo-layout.md)
+  (`eval/`, `src/luatgt/llm/`).
+- Input data: M2 output `data/processed/consolidated/<doc_slug>.json`
+  (provisions, versions, problems), written by
+  `src/luatgt/ingest/consolidate.py` `main()`; point-in-time lookup via
+  `consolidate.as_of` / `article_text`. Raw document text via
+  `luatgt.ingest.text.document_lines(doc)` over `load_manifest()` (12
+  documents; `336/2025/NĐ-CP` is `amendments-only`). M2 limitations in
+  [m2-consolidation.md](../completed/m2-consolidation.md#result).
+
+## Patterns to Mirror
+
+| Category | Source | Pattern |
+|---|---|---|
+| Naming | `src/luatgt/ingest/consolidate.py:676` | `snake_case` modules and functions; files named by `doc_slug` (ASCII, `Đ`→`D`) |
+| Errors | `src/luatgt/ingest/fetch.py:27,53` | `class ManifestError(ValueError)`; messages prefixed with `where` (path + entry) so the bad record is named |
+| CLI / logging | `src/luatgt/ingest/consolidate.py:681` | `main() -> int`, `utf8_stdio()` first, one `print` summary line per item, problems to `stderr`; no `logging` module |
+| Data access | `consolidate.py:689-709` | read manifest → process → `json.dumps(..., ensure_ascii=False, indent=1, default=str)` with `encoding="utf-8"`; dataclasses + `asdict` |
+| Tests | `tests/test_consolidate.py:1-35` | `tests/test_<module>.py`, plain `assert`, `FIX = Path(__file__).resolve().parent / "fixtures"`, real excerpts in `tests/fixtures/`, no network |
+
+No eval, LLM or embedding code exists yet; no pattern to mirror there.
+
+## Files to Change
+
+| File | Action | Why |
+|---|---|---|
+| `pyproject.toml`, `uv.lock` | UPDATE | `eval` group (deepeval pinned, numpy, sentence-transformers, openai); pytest `pythonpath = ["."]` so `eval.*` imports in tests |
+| `src/luatgt/llm/__init__.py`, `src/luatgt/llm/client.py` | CREATE | §12 provider abstraction; Azure OpenAI chat; fake for tests |
+| `eval/__init__.py`, `eval/schema.py` | CREATE | sample dataclass, `DatasetError`, load/dump JSONL |
+| `eval/validate_dataset.py` | CREATE | schema, provision IDs, group B rule, split, colloquial share |
+| `eval/metrics/numbers.py` | CREATE | deterministic VND/months/points parser (§11.4) |
+| `eval/metrics/retrieval.py`, `eval/metrics/answer.py`, `eval/metrics/ci.py` | CREATE | Recall@k, MRR, Temporal Precision; Fine Acc, Citation P/R, Refusal P/R (DeepEval `BaseMetric`); bootstrap CIs |
+| `eval/draft.py` | CREATE | provision sampling per group + LLM drafting + review sheet |
+| `eval/split.py` | CREATE | seeded stratified dev/test split |
+| `eval/baselines/b0.py`, `eval/baselines/b1.py`, `eval/baselines/prompt.py` | CREATE | closed-book; 512-token dense naive RAG; shared answer prompt |
+| `eval/run_eval.py`, `eval/report.py` | CREATE | CLI §11.4, run record, JSON + markdown per group with CIs |
+| `eval/data/luatgt-temporalqa-v1.jsonl`, `eval/data/drafts/` | CREATE | dataset (human-reviewed) |
+| `eval/reports/<run_id>/` | CREATE | committed: small JSON/MD, needed to back README numbers |
+| `eval/tests/test_smoke_eval.py` | CREATE | end-to-end on 5-question fixture, fake LLM + fake embedder |
+| `tests/test_eval_*.py`, `tests/fixtures/eval/` | CREATE | unit tests for validator, numbers, metrics, CIs, chunker, split |
+| `README.md` | UPDATE | results table B0, B1 |
+| `.env.example` | CREATE | variable names only for Azure endpoint/deployments |
+
+## Approach
+
+One branch `feat/m3-eval-baselines` from `main`; one commit per step after
+`bash scripts/check.sh` **and** `uv run mypy eval` pass (see Needs your
+input #5); PR only when M3 "done when" holds.
+
+1. **Scaffold + schema + validator.** `uv add --group eval ...`; pytest
+   `pythonpath`; `eval/schema.py` (`Sample`, `DatasetError` mirroring
+   `ManifestError`); `eval/validate_dataset.py` checks fields/enums,
+   provision IDs exist in consolidated JSON and have a version valid at
+   `as_of`, group B gold differs from the version at the pinned current
+   date, split stratified, colloquial ≥20%. Tests first on a tiny fixture.
+2. **Number parser** (`eval/metrics/numbers.py`): "800.000 đồng",
+   "800 nghìn", "0,8 triệu", ranges "từ 4.000.000 đến 6.000.000", months,
+   points; rejects malformed amounts like "12.000.0000" (M2 follow-up).
+   Table-driven tests first, phrasings copied from fixtures.
+3. **Metrics + CIs.** Re-read the pinned DeepEval API docs first (§11.5);
+   `DEEPEVAL_TELEMETRY_OPT_OUT=YES` set in code before import. Retrieval
+   metrics in plain Python; answer metrics as `BaseMetric` subclasses;
+   bootstrap (1,000 resamples, seeded). Tests with hand-made predictions
+   and a known-answer CI case.
+4. **LLM layer** (`src/luatgt/llm/`): `chat(messages, model) -> str` over
+   the `openai` SDK's Azure client, endpoint/deployments from environment
+   variables (the agent never reads `.env*`; the user fills them). A fake
+   client for tests. Records model/deployment id for run records.
+5. **Drafting** (`eval/draft.py`): sample provisions per group from the
+   consolidated JSON (A: current fines; B: provisions whose version at a
+   past date differs from the current one; C: same behavior across ≥2
+   periods; D: Laws 36/2024, 35/2024 rules + point deduction; E:
+   off-domain and false-premise). Gold numbers and IDs come from the
+   provision text, never from the LLM. Writes `eval/data/drafts/*.jsonl`
+   and a review sheet with the source text beside each sample. First,
+   regenerate `data/processed/consolidated/` so the stale `*-NĐ-*.json`
+   files are gone.
+6. **Human review** (user): review every draft, write the colloquial
+   questions, fix gold; validator must pass.
+7. **Split** (`eval/split.py`): seeded stratified dev ≈ 2/3, test ≈ 1/3.
+8. **B0 + B1 + run_eval.** B1 chunker: 512 bge-m3 tokens, no overlap, over
+   `document_lines` of every manifest document (incl. repealed and
+   amending ones); embeddings cached under `data/processed/b1/`; cosine
+   top-5/top-10. Shared answer prompt with a fixed citation format, so
+   Citation P/R can map citations to provision IDs. Report writer per
+   group + colloquial, with CIs; run record per §11.4.
+9. **Run**: dev for both configs, then test once each; README table;
+   numbers and limits in Result.
+
+Steps 1–4 do not need the LLM or human review; step 8's code can be built
+and smoke-tested with fakes before step 6 ends.
+
+## Risks And Recovery
+
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| Gold built on unconsolidated chains (238/2026 → 168/2024, 118/2025 → 35/36/2024, Law 88/2025 missing) | High | Needs your input #2 |
+| `eval/` not type-checked: done command runs `mypy src` only | Certain | run `uv run mypy eval` per step; Needs your input #5 |
+| Human review is the bottleneck (150 reviews + ~30 colloquial) | High | build steps 1–4, 8 first on fixtures |
+| No Azure deployment yet | Medium | Needs your input #1; fakes keep all code testable |
+| bge-m3 fp32 download (~2 GB) and CPU embedding time | Medium | embed once, cache; a few thousand chunks |
+| Test split overused | Low | test runs once per config; any rerun logged in Decisions |
+| Citation format in answers not parseable | Medium | fixed citation format in prompt; unparsed citations counted as wrong, and their count reported |
+
+Recovery: every step is a commit on the branch; the dataset is a versioned
+file; reports are append-only per run_id; `data/processed/` is regenerable.
+
+## Progress
+
+- [ ] 0. Answer Needs your input #1–#5.
+- [ ] 1. Scaffold, dataset schema + validator.
+- [ ] 2. Number parser.
+- [ ] 3. Metrics + bootstrap CIs.
+- [ ] 4. `llm/` layer.
+- [ ] 5. Drafting script + drafts.
+- [ ] 6. Human review (user) + colloquial questions (user).
+- [ ] 7. Stratified split.
+- [ ] 8. B0, B1, `run_eval.py`, reports.
+- [ ] 9. Dev + test runs; README table; Result.
+
+## Decisions
+
+- 2026-12-02 (auto): eval set v1 = 150 questions in §11.1's mix, halved:
+  A 50, B 40, C 20, D 25, E 15.
+- 2026-12-02 (auto): dev/test = 100/50, stratified by group, seeded —
+  §11.4 ratio ~2:1.
+- 2026-12-02 (auto): "current" = a pinned `as_of` (the date the set is
+  frozen), stored per sample, never "today" at run time — reproducible.
+- 2026-12-02 (auto): B1 indexes raw text of every manifest document (incl.
+  repealed and amending ones), not consolidated versions — the naive
+  setting §11.3 hypothesizes fails on groups B/C.
+- 2026-12-02 (auto): B1 reads text through `document_lines`, not
+  `data/processed/txt/` — that folder only holds the PDF-exported
+  documents (10 files, not all 12 documents).
+- 2026-12-02 (auto): B1 index in memory (numpy), bge-m3 fp32 via
+  sentence-transformers in the `eval` group — a few thousand chunks;
+  Postgres/ONNX belong to later milestones.
+- 2026-12-02 (auto): baselines live in `eval/baselines/`, not
+  `src/luatgt/retrieval/` — measuring sticks, not product code.
+- 2026-12-02 (auto): unit tests in `tests/test_eval_*.py` (repo
+  convention); `eval/tests/` holds only the CI smoke eval (§8.5).
+- 2026-12-02 (auto): `eval/reports/<run_id>/` is committed — small files,
+  and README numbers must point to a stored run.
+- 2026-12-02 (auto, measured): `*-NĐ-*.json` in
+  `data/processed/consolidated/` are stale — `doc_slug` maps `Đ`→`D`, so
+  the current run never writes them. Regenerate in step 5.
+
+- 2026-12-02 (user): #2 (a) exclude provisions touched by 238/2026,
+  118/2025, Law 88/2025 from v1 gold, tag the gap; consolidate before M4.
+- 2026-12-02 (user): #3 (a) deterministic metrics only in M3.
+- 2026-12-02 (user): #4 (a) the user writes ≥30 colloquial questions.
+- 2026-12-02 (user): #5 (a) `mypy src eval` in AGENTS.md, check.sh, CI.
+- 2026-12-02 (auto): `[tool.uv] default-groups = ["dev", "eval"]` — the
+  done command unit-tests eval metrics, so a plain `uv sync` (and CI's
+  `uv sync --frozen`) must install deepeval. Revisit when step 8 adds
+  sentence-transformers (torch): put it in its own group then.
+- 2026-12-02 (auto): DeepEval pinned `==4.3.7`; API read from the installed
+  source: `BaseMetric` abstract methods are `measure` and `a_measure`;
+  `LLMTestCase` has `input`, `actual_output`, `expected_output`,
+  `retrieval_context`, `metadata`.
+- 2026-12-02 (auto): `openai` in default dependencies (§8.6 lists it in
+  the runtime group; `llm/` is product code).
+- 2026-12-02 (auto): steps 1–4 in team mode: one Test-author writes all
+  tests from the Interfaces section below, then three parallel Builders
+  (schema+validator; numbers+metrics; llm), then one Reviewer.
+
+## Interfaces (steps 1–4)
+
+The contract the Test-author and Builders share. Changing it is a Lead
+decision recorded above.
+
+`eval/schema.py`
+- `GROUPS = ("A","B","C","D","E")`, `SPLITS = ("dev","test")`,
+  `STYLES = ("legal","colloquial")`.
+- `class DatasetError(ValueError)`.
+- `@dataclass(frozen=True) class Sample`: `id: str`, `question: str`,
+  `as_of: date`, `gold_provision_ids: tuple[str, ...]`, `gold_answer: str`,
+  `category: str`, `vehicle_type: str | None`, `split: str`, `style: str`.
+- `load_samples(path: Path) -> list[Sample]`: JSONL, one object per line,
+  blank lines skipped. Raises `DatasetError` whose message starts with
+  `f"{path}:{lineno}"` for: invalid JSON, missing or unknown field, wrong
+  type, value outside GROUPS/SPLITS/STYLES, non-ISO date, empty `id` or
+  `question`, duplicate `id`, empty `gold_provision_ids` in groups A–D
+  (group E may be empty).
+- `dump_samples(samples: Sequence[Sample], path: Path) -> None`: JSONL,
+  UTF-8, `ensure_ascii=False`, `\n` line ends; round-trips with
+  `load_samples`.
+
+`eval/validate_dataset.py`
+- `load_corpus(folder: Path = Path("data/processed/consolidated")) ->
+  dict[str, list[Version]]`: provision id → versions, from every
+  `*.json` (M2 format; `valid_from`/`valid_to` ISO strings or null).
+  `Version` is `luatgt.ingest.consolidate.Version`.
+- `validate(samples: Sequence[Sample], corpus: Mapping[str,
+  Sequence[Version]], current: date) -> list[str]`: problems; per-sample
+  ones start with the sample id, dataset ones with `"dataset:"`.
+  1. every gold id is in the corpus;
+  2. every gold id has a version valid at `as_of`
+     (`valid_from <= as_of < valid_to`, `None` = open);
+  3. group B: `as_of < current`, and for at least one gold id the
+     version content at `as_of` differs from the one at `current` (or
+     none is valid at `current`);
+  4. `dataset:` colloquial share ≥ 0.20;
+  5. `dataset:` per group, test count within 1 of `round(n / 3)`.
+- `main(argv: Sequence[str] | None = None) -> int`:
+  `python eval/validate_dataset.py <jsonl> --current YYYY-MM-DD
+  [--corpus DIR]`; problems to stderr, one summary line to stdout; exit 1
+  when any problem or `DatasetError`.
+
+`eval/metrics/numbers.py`
+- `@dataclass(frozen=True) class Amounts`: `vnd: frozenset[int]`,
+  `months: frozenset[int]`, `points: frozenset[int]`,
+  `malformed: tuple[str, ...]`.
+- `parse_amounts(text: str) -> Amounts`. VND: "800.000 đồng",
+  "800 nghìn"/"800 ngàn", "0,8 triệu", "1,5 triệu đồng", "2 tỷ"; a range
+  "từ 4.000.000 đồng đến 6.000.000 đồng" or "4-6 triệu" / "4 đến 6 triệu"
+  yields both ends (a trailing unit applies to both). Months: "từ 01
+  tháng đến 03 tháng", "từ 10 đến 12 tháng". Points: "trừ 04 điểm",
+  "trừ điểm giấy phép lái xe 06 điểm". Numbers without a unit (Điều 6,
+  khoản 2, năm 2024) are ignored. Dot groups that are not 3 digits
+  ("12.000.0000") go to `malformed`, never to `vnd`.
+
+`eval/metrics/answer.py`
+- `parse_citations(text: str) -> list[str]`: Vietnamese citations
+  "điểm a khoản 2 Điều 6 Nghị định 100/2019/NĐ-CP", "khoản 4 Điều 7 Nghị
+  định số 168/2024/NĐ-CP", "Điều 9 Luật 36/2024/QH15" (case-insensitive
+  for điểm/khoản/điều; optional "của", "số"; "ND" → "NĐ") → provision ids
+  as `provision_id` builds them (`168/2024/NĐ-CP#D7.K4.a`). A citation
+  without a full document number is skipped.
+- `citation_matches(pred: str, gold: str) -> bool`: equal, or `pred` is a
+  descendant of `gold` (`gold + "."` prefix).
+- `citation_precision(pred: Sequence[str], gold: Collection[str]) ->
+  float | None` (None when `pred` empty); `citation_recall(...) -> float |
+  None` (None when `gold` empty).
+- `fine_correct(answer: str, gold_answer: str) -> bool | None`: for each
+  kind (vnd, months, points) with a non-empty gold set, the answer's set
+  equals it; None when gold has no numbers.
+- `REFUSAL = "KHÔNG TÌM THẤY QUY ĐỊNH"`; `is_refusal(text) -> bool`
+  (case-insensitive contains).
+- `refusal_pr(pairs: Sequence[tuple[bool, bool]]) -> tuple[float | None,
+  float | None]`: pairs of (predicted refusal, should refuse) → precision,
+  recall; None when undefined.
+- DeepEval metrics (`BaseMetric` subclasses, `threshold=1.0`,
+  `measure` and `a_measure` set `self.score`, `self.success`):
+  `FineAccuracyMetric` (`actual_output` vs `expected_output`),
+  `CitationPrecisionMetric`, `CitationRecallMetric` (gold from
+  `metadata["gold_provision_ids"]`). Score None → `self.skipped = True`.
+  `DEEPEVAL_TELEMETRY_OPT_OUT=YES` set before importing deepeval.
+
+`eval/metrics/retrieval.py` (a retrieved item = the set of provision ids
+it covers)
+- `recall_at_k(items: Sequence[Collection[str]], gold: Collection[str],
+  k: int) -> float`: share of gold ids found in the union of the first k.
+- `mrr(items, gold) -> float`: 1/rank of the first item holding any gold
+  id; 0.0 when none.
+- `temporal_precision(valid: Sequence[bool]) -> float | None`.
+
+`eval/metrics/ci.py`
+- `bootstrap_ci(items: Sequence[T], statistic: Callable[[Sequence[T]],
+  float] = mean, n_resamples: int = 1000, seed: int = 0, level: float =
+  0.95) -> tuple[float, float, float]`: (point, low, high), percentile
+  method, numpy RNG; empty → `ValueError`; deterministic for a seed.
+
+`src/luatgt/llm/__init__.py`
+- `class ChatModel(Protocol)`: `name: str`; `chat(messages:
+  list[dict[str, str]]) -> str`.
+- `class LLMConfigError(RuntimeError)`: names missing variables, never
+  their values.
+- `AzureChat(deployment: str)`: reads `AZURE_OPENAI_ENDPOINT`,
+  `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_API_VERSION` from the
+  environment; `openai.AzureOpenAI`; `temperature=0`, `model=deployment`;
+  `name = deployment`; key absent from `repr`.
+- `FakeChat(reply: Callable[[list[dict[str, str]]], str], name: str =
+  "fake")`: records `calls`; for tests and smoke evals.
+
+## Needs your input
+
+- [ ] 2026-12-02 — **#1 LLM access.** Is an Azure OpenAI (Foundry)
+  deployment ready, and with which models? B0 and B1 must use the same
+  answer model. Options: (a) small model for drafting, one stronger model
+  for answers; (b) one model for everything; (c) another provider behind
+  `llm/` until Azure is ready. Recommend (a): matches §8.1, cheap.
+  Blocks: steps 5, 8 (real runs), 9.
+- [x] 2026-12-02 — **#2 Gold vs. unconsolidated chains.** Options:
+  (a) exclude provisions touched by 238/2026, 118/2025, Law 88/2025 from
+  gold in v1 and tag the gap; (b) consolidate those chains first (extra
+  M2 work); (c) gold from a human reading the official text, ignoring our
+  versions. Recommend (a) now, (b) before M4: keeps M3 on schedule, and
+  groups B/C still get the Decree 100 → 123 → 168 periods. Blocks: step 5.
+- [x] 2026-12-02 — **#3 Metrics in M3.** Options: (a) deterministic only
+  (Recall/MRR/Temporal Precision, Fine Accuracy, Citation P/R, Refusal
+  P/R); Faithfulness + G-Eval + judge calibration in M5 with real
+  generation; (b) all of §11.2 now. Recommend (a): §11.4 prefers
+  deterministic metrics, and calibration needs ~30 extra human grades.
+  Blocks: step 3 scope only.
+- [x] 2026-12-02 — **#4 Who writes the colloquial questions.** §11.4 says
+  "written manually". Options: (a) you write ≥30 yourself; (b) the LLM
+  drafts colloquial rewrites, you edit; (c) half and half. Recommend (a):
+  the rule exists to avoid LLM wording leaking into questions; (b) defeats
+  it. Blocks: step 6.
+- [x] 2026-12-02 — **#5 Type-check `eval/`.** AGENTS.md and
+  `scripts/check.sh` run `mypy src` only, so `eval/` code would pass the
+  done command untyped. Options: (a) change both to `mypy src eval`
+  (AGENTS.md is authority, so your call); (b) keep them, the agent runs
+  `uv run mypy eval` by hand each step. Recommend (a): stricter, one line
+  each, and CI then covers it. Blocks: nothing (b is the interim).
+
+## Validation
+
+```bash
+uv run pytest tests/test_eval_*.py eval/tests -q   # focused
+uv run mypy eval                                     # until #5 is decided
+uv run python eval/validate_dataset.py eval/data/luatgt-temporalqa-v1.jsonl
+uv run python eval/run_eval.py --config B0 --split dev
+uv run python eval/run_eval.py --config B1 --split dev
+bash scripts/check.sh                                # done gate
+```
+
+- Focused proof: validator, number parser, each metric, bootstrap CI
+  (known-answer), chunker (every chunk ≤ 512 tokens), split (stratified,
+  deterministic).
+- Integration proof: `eval/tests/` smoke runs `run_eval` end-to-end on a
+  5-question fixture with fake LLM and fake embedder.
+- End-to-end: real B0/B1 dev and test reports under `eval/reports/`.
+
+## Acceptance
+
+- [ ] ≥150 reviewed questions; validator passes; ≥20% colloquial.
+- [ ] B0, B1 reports on dev and test with CIs per group A–E + colloquial.
+- [ ] README table filled from stored runs.
+- [ ] `bash scripts/check.sh` green; `eval/` type-checked.
+
+## Result
+
+Complete after implementation.

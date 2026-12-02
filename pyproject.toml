@@ -7,7 +7,9 @@ authors = [
     { name = "Vo Ngoc Tien" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "openai>=3.62.2",
+]
 
 [project.scripts]
 luatgt = "luatgt:main"
@@ -27,11 +29,22 @@ dev = [
     "ruff>=0.17.6",
     "types-pyyaml>=6.0.12.20261122",
 ]
+eval = [
+    "deepeval==4.3.7", # pinned (SPEC §11.5)
+    "numpy>=2.5.5",
+]
 ingest = [
     "pypdf>=7.2.0",
     "python-docx>=1.2.0",
     "pyyaml>=6.0.4",
 ]
+
+[tool.uv]
+# eval metrics are unit-tested in the done command, so CI needs the group
+default-groups = ["dev", "eval"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."] # `eval/` lives at the repo root, outside the package
 
 [tool.ruff]
 # vendored by repository-harness; edits would conflict with `harness update`

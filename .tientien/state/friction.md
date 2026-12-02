@@ -12,3 +12,4 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-02 | gate friction | v0 build total: 19 gateguard denials across steps 1-8, roughly one per first-touched file; facts stated before a call never counted | gateguard config (candidate for `tt-improve`; autonomy change, needs the user)
 - 2026-12-02 | gate friction | Codex-fix round: 7 gateguard denials, one per first-touched file, incl. batched edits denied as a group | gateguard config
 - 2026-12-02 | gate friction | Codex round 2: 1 more gateguard denial (core/principles.md first touch) | gateguard config
+- 2026-12-02 | agent slip | Lead wrote 4 LF files with Python `Path.write_text` on Windows; it emitted CRLF (git warned), fixed by rewriting bytes | `references/windows.md`: use write_bytes or newline="\n"

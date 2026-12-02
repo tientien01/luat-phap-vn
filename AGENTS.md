@@ -13,7 +13,7 @@ silently diverging.
 - Setup: `uv sync`
 - Test: `uv run pytest`
 - Lint/format: `uv run ruff check .` and `uv run ruff format --check .`
-- Types: `uv run mypy src`
+- Types: `uv run mypy src eval`
 - All of the above (formats first): `bash scripts/check.sh`
 - Add a dependency: `uv add <pkg>` / `uv add --group <dev|ingest|eval> <pkg>`
 
