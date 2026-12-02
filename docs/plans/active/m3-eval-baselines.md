@@ -237,9 +237,10 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
 - 2026-12-02 (auto): validator rule 2 for group C — at least one gold id
   valid at `as_of`, the others only in the corpus: a cross-period answer
   cites the repealed provision too. Step-1 contract change, Lead decision.
-- 2026-12-02 (auto): no `.env.example` — AGENTS.md (authority) forbids
-  committing `.env*` files; variable names live in `eval/draft.py`'s
-  docstring. Draft model: `AZURE_OPENAI_DRAFT_DEPLOYMENT`.
+- 2026-12-02 (user): `.env.example` stays (it is the setup guide, tracked
+  since 086765c); AGENTS.md now names it as the one `.env*` exception.
+  New variables: `AZURE_OPENAI_DRAFT_DEPLOYMENT` (step 5),
+  `AZURE_OPENAI_ANSWER_DEPLOYMENT` (step 8).
 - 2026-12-02 (auto): drafts = plan mix + 20% spare (A60 B48 C24 D30 E18)
   so rejected drafts do not leave a group short.
 - 2026-12-02 (auto): A/B/C draw only fines on road users (Article heading
