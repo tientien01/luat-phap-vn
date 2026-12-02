@@ -1,0 +1,23 @@
+{
+ "run_id": "B0-dev-20261202T162647Z",
+ "config": "B0",
+ "split": "dev",
+ "commit": "bf980ab6ae6227342662c66cda55271f6ac6503d",
+ "dirty": true,
+ "chat_model": "answer-main",
+ "embedder": null,
+ "prompt_version": "answer-v1",
+ "dataset": "eval/data/luatgt-temporalqa-v1.jsonl",
+ "dataset_sha256": "1660d74b20c0a7b8cb755b60d6902a0922bf3502bbbec800fd3fd1943ce2b4d5",
+ "corpus": "data/processed/consolidated",
+ "corpus_sha256": "3253f7e19b593dc07edf2406f8f293119ee3b7cc634cfc54b06aa8cb1d1325bf",
+ "samples": 117,
+ "current": "2026-12-02",
+ "k_context": 5,
+ "k_retrieve": 10,
+ "bootstrap": {
+  "resamples": 1000,
+  "seed": 0
+ },
+ "created_at": "2026-12-02T16:26:47+00:00"
+}
