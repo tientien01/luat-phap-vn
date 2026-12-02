@@ -282,6 +282,19 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
 - 2026-12-02 (auto): `run_eval --split test` refuses a second run of the
   same config on the same dataset unless `--allow-test-rerun` (§11.4:
   test at most once per milestone).
+- 2026-12-02 (auto, codex review of 38c3240..1c25b27, 10 findings): fixed —
+  Temporal Precision over all retrieved chunks, not the 5 in the prompt
+  (§11.2 wording); a chunk is valid only while its enacted text is in force
+  (`amended_by is None`), since B1 indexes enacted text; `run.json` written
+  last (guard reads it as "finished"); git run from the code's repo and
+  exit 1 without a commit (§11.4); corpus path + sha256 in the run record
+  (`data/processed/` is gitignored); B1 cache written atomically, key
+  length-prefixed. Dismissed — guard bypass by another `--reports` folder
+  or two concurrent runs (the guard is a reminder, not a lock); argparse
+  exit 2 on an unknown `--config` (usage error, not a config error).
+  Deferred — `load_passages` has no automated test (needs `data/raw/`,
+  gitignored); checked by hand: 12/12 documents, 1049 passages ≤ 510
+  bge-m3 tokens.
 
 ## Interfaces (steps 1–4)
 
@@ -469,9 +482,11 @@ any test.
     (category == "E")` else `0.0`;
   - `recall@5`, `recall@10`, `mrr`: only when `retrieved` is non-empty and
     gold ids exist;
-  - `temporal_precision`: only when `retrieved` is non-empty, over the
-    first `k_context` passages; a passage is valid when every provision id
-    it holds has a version valid at `sample.as_of` (missing id = invalid).
+  - `temporal_precision`: only when `retrieved` is non-empty, over every
+    retrieved passage (§11.2 "retrieved chunks"); a passage is valid when
+    every provision id it holds has a version valid at `sample.as_of` whose
+    `amended_by` is None (the enacted text is the text in force); missing
+    id = invalid. (Changed after review, see Decisions.)
 - `run(samples, answerer: Answerer, corpus, current: date, k_context: int
   = 5) -> list[Result]`: in order, one `answer` call per sample.
 - `main(argv=None, chat=None, embedder=None, passages=None) -> int`:
@@ -503,7 +518,8 @@ any test.
   `ensure_ascii=False`.
 - Run record keys: `run_id`, `config`, `split`, `commit`, `dirty`,
   `chat_model`, `embedder` (None for B0), `prompt_version`, `dataset`,
-  `dataset_sha256`, `samples`, `current`, `k_context`, `k_retrieve`,
+  `dataset_sha256`, `corpus`, `corpus_sha256` (sha256 over each
+  `*.json` name + bytes, sorted), `samples`, `current`, `k_context`, `k_retrieve`,
   `bootstrap` (`{"resamples": 1000, "seed": 0}`), `created_at`.
 
 `eval/tests/test_smoke_eval.py`: `main` end to end for B0 and B1 on a

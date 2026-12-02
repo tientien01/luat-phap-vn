@@ -83,7 +83,6 @@ def write_report(
     def write(name: str, text: str) -> None:
         (out_dir / name).write_text(text, encoding="utf-8", newline="\n")
 
-    write("run.json", _dump(record) + "\n")
     write(
         "results.jsonl",
         "".join(
@@ -121,3 +120,5 @@ def write_report(
         ),
     ]
     write("report.md", "\n".join(lines) + "\n")
+    # last: run_eval's test-rerun guard treats run.json as "this run finished"
+    write("run.json", _dump(record) + "\n")

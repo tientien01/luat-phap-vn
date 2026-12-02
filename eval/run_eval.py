@@ -61,7 +61,14 @@ class Result:
 
 
 def _valid(p: Passage, corpus: Mapping[str, Sequence[Version]], day: date) -> bool:
-    return all(_at(corpus.get(pid, ()), day) is not None for pid in p.provision_ids)
+    """B1 holds enacted text: valid only while that text is the version in force
+    (an amended version means the chunk's wording is stale)."""
+
+    def enacted_in_force(pid: str) -> bool:
+        v = _at(corpus.get(pid, ()), day)
+        return v is not None and v.amended_by is None
+
+    return all(enacted_in_force(pid) for pid in p.provision_ids)
 
 
 def score(
@@ -98,7 +105,7 @@ def score(
         "recall@10": recall_at_k(items, gold, 10) if items and gold else None,
         "mrr": mrr(items, gold) if items and gold else None,
         "temporal_precision": temporal_precision(
-            [_valid(p, corpus, sample.as_of) for p in answer.retrieved[:k_context]]
+            [_valid(p, corpus, sample.as_of) for p in answer.retrieved]  # §11.2
         ),
     }
     return Result(
@@ -121,10 +128,20 @@ def run(
     return [score(s, answerer.answer(s, current), corpus, k_context) for s in samples]
 
 
+ROOT = Path(__file__).resolve().parents[1]  # the code's repo, whatever the cwd
+
+
 def _git(*args: str) -> str:
     return subprocess.run(
-        ["git", *args], capture_output=True, text=True, check=False
+        ["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False
     ).stdout.strip()
+
+
+def _corpus_sha256(folder: Path) -> str:
+    h = hashlib.sha256()
+    for path in sorted(folder.glob("*.json")):
+        h.update(path.name.encode("utf-8") + b"\0" + path.read_bytes())
+    return h.hexdigest()
 
 
 def _tested_before(reports: Path, config: str, sha: str) -> Path | None:
@@ -186,6 +203,10 @@ def main(
     if not corpus:
         print(f"{args.corpus}: no consolidated corpus (*.json)", file=sys.stderr)
         return 1
+    commit = _git("rev-parse", "HEAD")
+    if not commit:  # §11.4: a run record without its commit is not reproducible
+        print(f"{ROOT}: git rev-parse HEAD failed", file=sys.stderr)
+        return 1
     if chat is None:
         deployment = os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", "")
         try:
@@ -233,13 +254,15 @@ def main(
         "run_id": run_id,
         "config": args.config,
         "split": args.split,
-        "commit": _git("rev-parse", "HEAD"),
+        "commit": commit,
         "dirty": bool(_git("status", "--porcelain")),
         "chat_model": chat.name,
         "embedder": embedder.name if args.config == "B1" and embedder else None,
         "prompt_version": PROMPT_VERSION,
         "dataset": args.dataset.as_posix(),
         "dataset_sha256": sha,
+        "corpus": args.corpus.as_posix(),  # gitignored, so the commit does not pin it
+        "corpus_sha256": _corpus_sha256(args.corpus),
         "samples": len(samples),
         "current": current.isoformat(),
         "k_context": k_context,

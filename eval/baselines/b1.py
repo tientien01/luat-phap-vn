@@ -136,13 +136,16 @@ class B1:
             return self.embedder.encode(texts)
         h = hashlib.sha256()
         for s in [self.embedder.name, *texts]:
-            h.update(s.encode("utf-8") + b"\0")  # separator: no join collisions
+            b = s.encode("utf-8")
+            h.update(len(b).to_bytes(8, "big") + b)  # length prefix: no collisions
         path = cache_dir / f"{h.hexdigest()}.npy"
         if path.exists():
             return np.load(path)
         vectors = self.embedder.encode(texts)
         cache_dir.mkdir(parents=True, exist_ok=True)
-        np.save(path, vectors)
+        tmp = path.with_suffix(".tmp.npy")
+        np.save(tmp, vectors)
+        tmp.replace(path)  # atomic: a killed run never leaves a half-written cache
         return vectors
 
     def retrieve(self, question: str, k: int) -> list[Passage]:
