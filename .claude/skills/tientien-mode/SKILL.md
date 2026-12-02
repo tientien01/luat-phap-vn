@@ -2,6 +2,7 @@
 name: tientien-mode
 description: tientien's working mode. Routes each task to a capability served by an installed brick (engine or skill pack) or a fallback playbook, acts on reversible work without asking, and gates only authority-governed or large changes. Project specifics come from .tientien/profile.yaml. Use for /tientien-mode.
 disable-model-invocation: true
+argument-hint: "[solo|team] [task]"
 ---
 
 # tientien mode
@@ -18,8 +19,25 @@ over anything here.
   route. No profile: ask once for the done command and authority files.
 - Before resuming work, read the active plan for the task in the profile's
   `plans` folder; injected session state only lists the plans.
-- First message: restate the goal and the smallest change that meets it, name
-  the route you picked (table below) and the size tier, then proceed.
+- First message: state the mode, restate the goal and the smallest change
+  that meets it, name the route you picked (table below) and the size
+  tier, then proceed.
+
+## Mode
+
+Arguments: `$ARGUMENTS`. A first word `solo` or `team` writes that word to
+the `mode` file in `.tientien/state/` (personal, never committed); the rest
+is the task. A task after it is one-shot: run it in that mode, then restore
+the previous mode. No word: read that file, else the profile's `mode`,
+else `solo`.
+
+- `solo`: you play every role (code, tests, checks); read-only Scout
+  subagents only. Skip `playbooks/codex.md` routes; Codex runs only when the
+  user types a `/codex:*` command. When a team trigger fires (large
+  separable work, two failed fixes, design fork, branch review before a
+  PR), suggest `/tientien-mode team` in one line and continue solo.
+- `team`: assign roles from the profile's `roles` per `references/agents.md`.
+- Never change the mode on your own: it changes autonomy.
 - A route that names a file in this folder: read it before acting and copy
   its steps into the todo list; a skipped step keeps `skip: <reason>`.
 

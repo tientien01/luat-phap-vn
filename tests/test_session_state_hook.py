@@ -77,3 +77,32 @@ def test_quoted_plans_path(tmp_path: Path) -> None:
 
 def test_silent_without_state(tmp_path: Path) -> None:
     assert _run(tmp_path) == ""
+
+
+def _context(root: Path) -> str:
+    return str(json.loads(_run(root))["hookSpecificOutput"]["additionalContext"])
+
+
+def test_mode_defaults_to_solo(tmp_path: Path) -> None:
+    (tmp_path / ".tientien").mkdir()
+    (tmp_path / ".tientien" / "profile.yaml").write_text("plans: p\n", "utf-8")
+
+    assert "- mode: solo" in _context(tmp_path)
+
+
+def test_mode_file_overrides_profile(tmp_path: Path) -> None:
+    (tmp_path / ".tientien" / "state").mkdir(parents=True)
+    (tmp_path / ".tientien" / "profile.yaml").write_text("mode: solo\n", "utf-8")
+    (tmp_path / ".tientien" / "state" / "mode").write_text("team\n", "utf-8")
+
+    assert "- mode: team" in _context(tmp_path)
+
+
+def test_unknown_mode_falls_back_to_profile(tmp_path: Path) -> None:
+    (tmp_path / ".tientien" / "state").mkdir(parents=True)
+    (tmp_path / ".tientien" / "profile.yaml").write_text(
+        "mode: team # default\n", "utf-8"
+    )
+    (tmp_path / ".tientien" / "state" / "mode").write_text("turbo\n", "utf-8")
+
+    assert "- mode: team" in _context(tmp_path)

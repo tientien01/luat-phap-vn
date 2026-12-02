@@ -18,6 +18,13 @@ templates:
 tooling:
   - Use uv (`uv run`, `uv add`); never `pip install`.
 bricks: [ecc, codex] # installed engines the router may route to
+mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode (gitignored)
+roles: # who plays each role in team mode (references/agents.md)
+  lead: claude
+  builder: claude # codex once tt-run exists (design v2)
+  test-author: claude
+  skeptic: codex
+  scout: claude-haiku
 routes: # project-only rows added to the router table
   - task: Retrieval, chunking, embedding, temporal filtering
     route: add `ecc:rag-pipeline-reviewer` agent to review; prove with `ecc:eval-harness`

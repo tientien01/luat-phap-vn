@@ -6,6 +6,27 @@ results. It does not bulk-read files. Codex is the second, cross-provider
 opinion. Roles are provisional until the M3 arena experiment (below) is
 measured.
 
+## Roles (team mode)
+
+The profile's `roles` maps each role to a runtime. In solo mode the main
+thread plays every role except Scout.
+
+| Role | Job | Permissions | Returns |
+|---|---|---|---|
+| Lead (main thread) | holds plan, talks to the user, gates, commits | all; no bulk reading | - |
+| Scout | read, trace flows | read-only | summary with `file:line` |
+| Architect | decompose, design, name forks | read-only | plan draft |
+| Test-author | acceptance tests from the authority files, without reading the implementation | test files only | failing tests the Builder may not edit |
+| Builder | implement one task card | own files or worktree | diff + done-command evidence |
+| Verifier | reproduce, run checks | run, no edits | evidence |
+| Reviewer | quick same-vendor review | read-only | findings |
+| Skeptic | adversarial review from the other vendor | read-only | findings, each verified before acting |
+| Explainer | walkthrough for the user | read-only | 1-page brief |
+
+The checker differs from the maker: Test-author and Skeptic run on a
+different vendor or model than the Builder. Done is decided by checks the
+Builder did not write.
+
 ## By phase
 
 | Phase | Agent | Returns |
@@ -22,6 +43,9 @@ measured.
 ## Rules
 
 - At most 3-5 agents at once; the user is the only reviewer.
+- Nesting at most 2 levels: Lead may start a sub-lead, which may start
+  specialists. One Reviewer per 3-4 Builders. An agent stuck for 3 rounds
+  is stopped and its task reassigned.
 - One file, one writer. Parallel writers get `isolation: "worktree"`.
 - Every kickoff follows the `worker.md` rule in `SKILL.md`: goal, scope
   (file paths), success check. Ask for a summary, not raw output.
