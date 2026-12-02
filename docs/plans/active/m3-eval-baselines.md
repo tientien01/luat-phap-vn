@@ -137,10 +137,10 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
 ## Progress
 
 - [ ] 0. Answer Needs your input #1–#5.
-- [ ] 1. Scaffold, dataset schema + validator.
-- [ ] 2. Number parser.
-- [ ] 3. Metrics + bootstrap CIs.
-- [ ] 4. `llm/` layer.
+- [x] 1. Scaffold, dataset schema + validator (a9e509f, 08df20e).
+- [x] 2. Number parser (4b71058).
+- [x] 3. Metrics + bootstrap CIs (4b71058).
+- [x] 4. `llm/` layer (086765c). Tests: 2c187d0 (Test-author).
 - [ ] 5. Drafting script + drafts.
 - [ ] 6. Human review (user) + colloquial questions (user).
 - [ ] 7. Stratified split.
@@ -192,6 +192,31 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
 - 2026-12-02 (auto): steps 1–4 in team mode: one Test-author writes all
   tests from the Interfaces section below, then three parallel Builders
   (schema+validator; numbers+metrics; llm), then one Reviewer.
+
+- 2026-12-02 (auto, Test-author 6e46df4): contract gaps settled by the
+  tests — `path:lineno` is 1-based physical lines; duplicate id reported
+  at the second one; validator problems checked by prefix only;
+  `fine_correct` needs equal sets per gold kind ("4 đến 6 triệu đồng"
+  matches "4.000.000 đồng đến 6.000.000 đồng"); `parse_citations` keeps
+  text order, point labels lowercase; `refusal_pr` gives 0.0 (not None)
+  when defined and zero; `# isort: split` before first-party imports so
+  ruff's import order holds before and after the modules exist.
+
+- 2026-12-02 (auto): `recall_at_k`/`mrr` raise on empty gold (group E
+  has none); step 8 skips retrieval metrics for samples without gold ids.
+
+- 2026-12-02 (auto, review of a9e509f..4b71058): fixed — comma
+  thousands ("1,000,000 đồng" crashed, "800,000 đồng" read as 800),
+  "1.5 triệu", "800.000đ", unitless citation number taking a range unit
+  ("Điều 7 - 800.000 đồng"), date "01 tháng 01 năm 2025" read as months,
+  citations with commas / several points / a law name before "số",
+  `mrr`/`recall_at_k` on empty gold now raise (was 0.0 / crash), validator
+  CLI on a missing dataset or empty corpus. Regression tests:
+  `tests/test_eval_review_fixes.py` (written by the Lead, not the
+  Test-author). Deferred to step 8: `bootstrap_ci` gets None-free items
+  (callers drop skipped scores); `chat()` returns "" on a content-filter
+  block, so run_eval must flag empty answers; gold answers should not
+  carry unrelated months ("trong thời hạn 12 tháng").
 
 ## Interfaces (steps 1–4)
 

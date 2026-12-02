@@ -95,11 +95,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         samples = load_samples(args.dataset)
-    except DatasetError as e:
+    except (DatasetError, OSError) as e:
         print(e, file=sys.stderr)
         print(f"{args.dataset}: invalid dataset")
         return 1
-    problems = validate(samples, load_corpus(args.corpus), args.current)
+    corpus = load_corpus(args.corpus)
+    if not corpus:
+        print(f"{args.corpus}: no consolidated corpus (*.json)", file=sys.stderr)
+        print(f"{args.dataset}: invalid corpus")
+        return 1
+    problems = validate(samples, corpus, args.current)
     for p in problems:
         print(p, file=sys.stderr)
     print(f"{args.dataset}: {len(samples)} samples, {len(problems)} problems")

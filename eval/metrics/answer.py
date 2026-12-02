@@ -16,20 +16,28 @@ from luatgt.ingest.consolidate import provision_id
 
 REFUSAL = "KHÔNG TÌM THẤY QUY ĐỊNH"
 
+_SEP = r"\s*,?\s*"
 _CITATION = re.compile(
-    r"(?:điểm\s+([a-zđ])\s+)?(?:khoản\s+(\d+)\s+)?điều\s+(\d+)\s+(?:của\s+)?"
-    r"(?:nghị\s+định|luật|thông\s+tư|quyết\s+định)\s+(?:số\s+)?"
+    # "điểm a, b" / "điểm a và điểm b" -> several points of one clause
+    rf"(?:điểm\s+([a-zđ](?:\s*(?:,|và)\s*(?:điểm\s+)?[a-zđ]\b)*){_SEP})?"
+    rf"(?:khoản\s+(\d+){_SEP})?điều\s+(\d+){_SEP}(?:của\s+)?"
+    r"(?:nghị\s+định|luật|thông\s+tư|quyết\s+định)"
+    # an optional document name before the number: "Luật Trật tự, an toàn ... số"
+    r"(?:\s+[^\d\n.;]{1,80}?)?\s+(?:số\s+)?"
     r"(\d+/\d{4}/[a-zđ0-9]+(?:-[a-zđ0-9]+)*)",
     re.IGNORECASE,
 )
 
 
 def parse_citations(text: str) -> list[str]:
-    out = []
+    out: list[str] = []
     for m in _CITATION.finditer(unicodedata.normalize("NFC", text)):
-        point, clause, article, doc = m.groups()
+        points, clause, article, doc = m.groups()
         doc = re.sub(r"\bND\b", "NĐ", doc.upper())
-        out.append(provision_id(doc, article, clause, point and point.lower()))
+        letters: list[str | None] = (
+            list(re.findall(r"\b([a-zđ])\b", points.lower())) if points else [None]
+        )
+        out += [provision_id(doc, article, clause, p) for p in letters]
     return out
 
 

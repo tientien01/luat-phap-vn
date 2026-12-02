@@ -13,3 +13,4 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-02 | gate friction | Codex-fix round: 7 gateguard denials, one per first-touched file, incl. batched edits denied as a group | gateguard config
 - 2026-12-02 | gate friction | Codex round 2: 1 more gateguard denial (core/principles.md first touch) | gateguard config
 - 2026-12-02 | agent slip | Lead wrote 4 LF files with Python `Path.write_text` on Windows; it emitted CRLF (git warned), fixed by rewriting bytes | `references/windows.md`: use write_bytes or newline="\n"
+- 2026-12-02 | tool failure | Agent isolation:"worktree" refused: git resolves the worktree to D:/... while the session path is d:/... (drive-letter case) | `references/windows.md`: create worktrees with `git worktree add` and pass the path
