@@ -146,9 +146,15 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   `--current 2026-12-02`: 180 drafts (A60 B48 C24 D30 E18), 0 drafting
   problems, 0 per-sample validator problems; only dataset-level gaps
   (colloquial share, split) left for steps 6–7.
-- [ ] 6. Human review (user) + colloquial questions (user).
+- [ ] 5b. Apply the review and lint it: `eval/build_dataset.py` (review.md →
+  `luatgt-temporalqa-v1.jsonl`: 179 samples, 66 keep / 113 fix / 1 drop,
+  36 colloquial = 20.1%) and `eval/lint_dataset.py` (accepted flags in
+  `eval/data/lint-accepted.txt`). Open: 17 lint flags for the user.
+- [ ] 6. Human review (user) + colloquial questions (user). Review of all
+  180 drafts done (118bf36); left: resolve the lint flags.
 - [ ] 7. Stratified split.
-- [ ] 8. B0, B1, `run_eval.py`, reports.
+- [x] 8. B0, B1, `run_eval.py`, reports (38c3240..43c7e2e): team mode,
+  codex tests 61 pass, codex review 7 fixed / 2 dismissed / 1 deferred.
 - [ ] 9. Dev + test runs; README table; Result.
 
 ## Decisions
@@ -295,6 +301,26 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   Deferred — `load_passages` has no automated test (needs `data/raw/`,
   gitignored); checked by hand: 12/12 documents, 1049 passages ≤ 510
   bge-m3 tokens.
+- 2026-12-02 (user): codex step 8 tests merged (ADR 0001 rule 8, 43c7e2e).
+- 2026-12-02 (user, after the 14-issue review analysis): C keeps two
+  adjacent periods and the question names the boundary; full period chains
+  in M4. D stays rules-only in v1; point deduction and rule+penalty
+  questions (§11.1 D) are a v1 gap for v1.1/M4. E subtype (off-domain vs
+  false premise) kept outside the schema (no `Sample` change). Fix only the
+  failing samples, keep the reviewed ones.
+- 2026-12-02 (auto): the user had already reviewed all 180 drafts (fixed
+  questions, C gold dates "đến hết", B004 dropped, E010/E011 narrowed
+  instead of dropped), so nothing is re-drafted; `draft.py` stays v1. The
+  lint runs on the reviewed dataset and flags go back to the user.
+- 2026-12-02 (auto): a `Văn nói` line replaces the sample's question and
+  sets `style: colloquial` (no paired duplicate): 36/179 = 20.1% ≥ 20%,
+  and no paraphrase pair can leak across dev/test. Adding them as extra
+  samples instead would need ≥ 9 more colloquial questions (45/224).
+- 2026-12-02 (auto): lint rules extra-ask, vehicle, number, pair (C, < 0.95),
+  b-reuse, penalty-gold gate; exception only warns (a regex cannot tell a
+  dropped exception from a reworded one); near-duplicates are not linted —
+  same-behavior A/B/C questions are by design and go to one split group in
+  step 7.
 
 ## Interfaces (steps 1–4)
 
