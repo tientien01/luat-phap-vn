@@ -4,7 +4,7 @@ Date: 2026-12-02
 
 ## Status
 
-Active — steps 1–4 done; step 5 script done, drafts wait for Azure
+Active — steps 1–5 done; step 6 (human review) is the user's
 
 Complexity: Large (new `eval/` tree, new dependency group, LLM layer,
 human-in-the-loop dataset). Gate 1 applies.
@@ -141,10 +141,11 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
 - [x] 2. Number parser (4b71058).
 - [x] 3. Metrics + bootstrap CIs (4b71058).
 - [x] 4. `llm/` layer (086765c). Tests: 2c187d0 (Test-author).
-- [ ] 5. Drafting script + drafts. Script done (`eval/draft.py`, tests
-  `tests/test_eval_draft.py`); drafts wait for the Azure draft deployment:
-  `uv run python eval/draft.py --current <freeze date>`, then commit
-  `eval/data/drafts/`.
+- [x] 5. Drafting script + drafts (`eval/draft.py`, tests
+  `tests/test_eval_draft.py`). Run 2026-12-02 with `draft-mini`,
+  `--current 2026-12-02`: 180 drafts (A60 B48 C24 D30 E18), 0 drafting
+  problems, 0 per-sample validator problems; only dataset-level gaps
+  (colloquial share, split) left for steps 6–7.
 - [ ] 6. Human review (user) + colloquial questions (user).
 - [ ] 7. Stratified split.
 - [ ] 8. B0, B1, `run_eval.py`, reports.
@@ -255,6 +256,11 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   amending sentences, quoted new text removed; over-inclusive on purpose.
   Dry run (fake LLM, current 2026-12-02): 113 / 33 / 35 ids excluded;
   pools large enough for every group; 0 per-sample validator problems.
+- 2026-12-02 (user): Azure set up by the user — Azure for Students,
+  region Korea Central (the agent had suggested East US 2), Global
+  Standard deployments `draft-mini` = gpt-4.1-mini and `answer-main` =
+  gpt-4.1 (non-reasoning: `AzureChat` sends `temperature=0`), API key
+  auth, API version `2024-10-21`.
 
 ## Interfaces (steps 1–4)
 
