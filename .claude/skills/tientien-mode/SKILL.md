@@ -60,7 +60,7 @@ rows to this table.
 | Unclear requirement or acceptance criteria | `ecc:intent-driven-development` | ask gate (`core/autonomy.md`), PARK what survives |
 | Improve a metric | `ecc:benchmark-optimization-loop` | `skills/measure/SKILL.md` |
 | Design fork an experiment can settle | - | prototype the options, measure, then pick; don't ask the user |
-| Large or multi-phase work | `ecc:plan` | one plan file from `templates.plan`; plan only, no code |
+| Large or multi-phase work | `ecc:plan`, then save its plan as a file from `templates.plan` in the profile's `plans` folder | one plan file from `templates.plan`; plan only, no code |
 | Pause or stop mid-task | `ecc:save-session` | update the active plan's Progress |
 | Resume earlier work | `ecc:resume-session` | read the active plan |
 | Review a diff | by risk tier (`references/agents.md`): self-review, independent review, Skeptic; whole branch: `playbooks/codex.md` | read-only reviewer subagent |
