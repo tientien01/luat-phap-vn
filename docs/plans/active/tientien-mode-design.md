@@ -492,7 +492,15 @@ Rule: add a feature only after missing it **twice** in real work.
   card, report), Claude + Codex adapters; Codex as Test-author and Builder;
   skills `handoff`, `skeptic`, `arena`; run the M3 arena experiment.
   (`explain`, `root-cause`, `measure` can start in v0 from existing rules.)
-- v3: `catalog/bricks.yaml`, `doctor`, capability routing.
+- v3: `catalog/bricks.yaml`, `doctor`, capability routing. Done early
+  (user request 2026-12-02, before the "missing it twice" rule fired: the
+  router named ECC skills directly): `catalog/bricks.yaml` (capability →
+  candidates, `start`, `second_model`, brick notes, host terms),
+  `adapters/claude-code.md`, `adapters/codex.md` (from
+  `playbooks/codex.md`), router rows as `cap:<id>`; tt-doctor now scans
+  references and playbooks too and fails on brick names, host terms and
+  unknown capabilities. Not yet: catalog `when`/`cost`/`tried?` fields,
+  runtime detection, adapters for other hosts.
 - v4: `evals/` to measure tientien-mode before claiming it is better.
 
 ## 15. Open questions / risks

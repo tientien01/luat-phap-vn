@@ -17,15 +17,16 @@ templates:
   decision: docs/templates/decision.md
 tooling:
   - Use uv (`uv run`, `uv add`); never `pip install`.
-bricks: [ecc, codex] # installed engines the router may route to
+bricks: [ecc, codex, repository-harness] # installed bricks (catalog/bricks.yaml in tientien-mode)
 mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode (gitignored)
 tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.py)
 # who plays each role in team mode (references/agents.md); entry syntax:
 # claude | claude-<model> | codex | codex:<model>, optional @<effort>
 roles:
-  lead: claude
-  builder: claude # codex once tt-run exists (design v2)
-  test-author: claude
+  lead: claude # orchestrator
+  builder: claude # codex for large, separable work (cap:arena-build)
+  test-author: codex # context-independent; never the Builder's model
+  reviewer: codex # findings only, by risk tier (references/agents.md)
   skeptic: codex
   scout: claude-haiku
 routes: # project-only rows added to the router table

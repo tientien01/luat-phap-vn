@@ -138,3 +138,64 @@ def test_planted_break_fails(
     result = _run(root, skill)
     assert result.returncode == 1
     assert message in result.stdout
+
+
+CATALOG = """\
+bricks:
+  ecc: {names: ["ecc:"]}
+  codex: {names: ["codex:", "/codex:"], second_model: true}
+hosts:
+  claude-code: ["isolation:"]
+capabilities:
+  explore:
+    - {brick: ecc, use: "ecc:code-explorer", start: model}
+"""
+
+
+def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _with_catalog(tmp: Path) -> tuple[Path, Path]:
+    root, skill = _fixture(tmp)
+    _write(skill / "catalog" / "bricks.yaml", CATALOG)
+    _write(skill / "SKILL.md", "Read `core/principles.md`; route `cap:explore`.\n")
+    return root, skill
+
+
+def test_catalog_fixture_passes(tmp_path: Path) -> None:
+    root, skill = _with_catalog(tmp_path)
+    _write(skill / "adapters" / "claude-code.md", "Use isolation: worktree.\n")
+    result = _run(root, skill)
+    assert result.returncode == 0, result.stdout
+
+
+@pytest.mark.parametrize(
+    ("rel", "text", "message"),
+    [
+        ("core/principles.md", "Use `ecc:orch-x`.\n", "brick name `ecc:`"),
+        ("playbooks/ship.md", "Type /codex:review.\n", "brick name `/codex:`"),
+        ("references/agents.md", "Set isolation: worktree.\n", "host term"),
+        ("SKILL.md", "Route `cap:nope`.\n", "unknown capability `nope`"),
+        (
+            "catalog/bricks.yaml",
+            CATALOG + "  plan:\n    - {brick: zzz, use: z}\n",
+            "unknown brick `zzz`",
+        ),
+    ],
+)
+def test_engine_leak_fails(tmp_path: Path, rel: str, text: str, message: str) -> None:
+    root, skill = _with_catalog(tmp_path)
+    _write(skill / rel, text)
+    result = _run(root, skill)
+    assert result.returncode == 1
+    assert message in result.stdout
+
+
+def test_capability_without_catalog_fails(tmp_path: Path) -> None:
+    root, skill = _fixture(tmp_path)
+    _write(skill / "SKILL.md", "Route `cap:explore`.\n")
+    result = _run(root, skill)
+    assert result.returncode == 1
+    assert "unknown capability `explore`" in result.stdout
