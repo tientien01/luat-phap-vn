@@ -1,6 +1,6 @@
 # Autonomy (hybrid)
 
-This mode overrides any engine's own approval gates (e.g. ECC `orch-*`) as
+This mode overrides any brick's own approval gates (e.g. a skill pack's orchestration gates) as
 follows. "Authority" means the profile's `authority` files.
 
 - **Reversible work proceeds without asking**: edits, tests, evals, choosing

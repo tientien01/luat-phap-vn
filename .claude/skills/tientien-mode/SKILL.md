@@ -32,8 +32,9 @@ the previous mode. No word: read that file, else the profile's `mode`,
 else `solo`.
 
 - `solo`: you play every role (code, tests, checks); read-only Scout
-  subagents only. Skip `playbooks/codex.md` routes; Codex runs only when the
-  user types a `/codex:*` command. When a team trigger fires (large
+  subagents only. Second-model bricks (`second_model` in
+  `catalog/bricks.yaml`) run only when the user starts one. When a team
+  trigger fires (large
   separable work, two failed fixes, design fork, branch review before a
   PR), suggest `/tientien-mode team` in one line and continue solo.
 - `team`: assign roles from the profile's `roles` per `references/agents.md`.
@@ -43,34 +44,34 @@ else `solo`.
 
 ## Routing
 
-Pick the row, then use the first brick whose prefix (`ecc:` → `ecc`,
-`playbooks/codex.md` → `codex`) is in the profile's `bricks` and whose
-named skill or agent is listed in this session. None available → the
-fallback, which needs no engine. Add the profile's `routes`
-rows to this table.
+Pick the row, then look its capability up in `catalog/bricks.yaml`: use
+the first candidate whose brick is in the profile's `bricks` and whose
+skill or agent is listed in this session, started as its `start` says.
+None available, or no capability → the fallback, which needs no engine.
+Host specifics: `adapters/claude-code.md`. Add the profile's `routes` rows.
 
-| Task | Brick (in order) | Fallback |
+| Task | Capability | Fallback |
 |---|---|---|
-| New capability | `ecc:orch-add-feature` | plan, failing test, implement, done command, self-review |
-| Something broken | `ecc:orch-fix-defect` | failing regression test, fix, done command |
-| Works, but should behave differently | `ecc:orch-change-feature` | update tests to the new behavior, change, done command |
-| Same behavior, better structure | `ecc:orch-refine-code` | done command green before and after each move |
-| Understand code / "how does X work" | `ecc:code-explorer` agent | read-only subagent, summary with `file:line` |
+| New capability | `cap:add-feature` | plan, failing test, implement, done command, self-review |
+| Something broken | `cap:fix-defect` | failing regression test, fix, done command |
+| Works, but should behave differently | `cap:change-feature` | update tests to the new behavior, change, done command |
+| Same behavior, better structure | `cap:refine-code` | done command green before and after each move |
+| Understand code / "how does X work" | `cap:explore` | read-only subagent, summary with `file:line` |
 | Explain for the human / before shipping a large diff | - | `skills/explain/SKILL.md` |
-| Unclear requirement or acceptance criteria | `ecc:intent-driven-development` | ask gate (`core/autonomy.md`), PARK what survives |
-| Improve a metric | `ecc:benchmark-optimization-loop` | `skills/measure/SKILL.md` |
+| Unclear requirement or acceptance criteria | `cap:clarify-intent` | ask gate (`core/autonomy.md`), PARK what survives |
+| Improve a metric | `cap:improve-metric` | `skills/measure/SKILL.md` |
 | Design fork an experiment can settle | - | prototype the options, measure, then pick; don't ask the user |
-| Large or multi-phase work | `ecc:plan`, then save its plan as a file from `templates.plan` in the profile's `plans` folder | one plan file from `templates.plan`; plan only, no code |
-| Pause or stop mid-task | `ecc:save-session` | update the active plan's Progress |
-| Resume earlier work | `ecc:resume-session` | read the active plan |
-| Review a diff | by risk tier (`references/agents.md`): self-review, independent review, Skeptic; whole branch: `playbooks/codex.md` | read-only reviewer subagent |
-| Stuck after two failed fixes | - | `skills/root-cause/SKILL.md`; its second opinion is `playbooks/codex.md` (diagnosis only) when `codex` is a brick |
+| Large or multi-phase work | `cap:plan`, then save its plan as a file from `templates.plan` in the profile's `plans` folder | one plan file from `templates.plan`; plan only, no code |
+| Pause or stop mid-task | `cap:save-session` | update the active plan's Progress |
+| Resume earlier work | `cap:resume-session` | read the active plan |
+| Review a diff | by risk tier (`references/agents.md`): self-review, independent review, Skeptic; whole branch: `cap:branch-review` | read-only reviewer subagent |
+| Stuck after two failed fixes | - | `skills/root-cause/SKILL.md`; its second opinion is `cap:rescue` (diagnosis only) |
 | Milestone done / open its PR | - | `playbooks/milestone-ship.md` |
 | Agent repeats a mistake / "cải thiện harness" | - | `playbooks/harness-improvement.md` |
 | Pick an agent or subagent | - | `references/agents.md` |
 | Shell or file work on a Windows machine | - | `references/windows.md`, once per session |
 | Nothing fits | - | the profile's `workflow` file; say no route fit |
 
-Add a security review (`ecc:security-reviewer`; fallback: a read-only
+Add a security review (`cap:security-review`; fallback: a read-only
 reviewer subagent on input, external calls, file paths and secrets) whenever
 the diff touches user input, external API calls, file paths, or secrets.
