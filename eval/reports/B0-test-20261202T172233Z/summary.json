@@ -54,9 +54,9 @@
  "C": {
   "fine_accuracy": {
    "n": 9,
-   "point": 0.1111111111111111,
+   "point": 0.0,
    "low": 0.0,
-   "high": 0.3333333333333333
+   "high": 0.0
   },
   "citation_precision": {
    "n": 9,
@@ -108,9 +108,9 @@
  "colloquial": {
   "fine_accuracy": {
    "n": 10,
-   "point": 0.2,
+   "point": 0.1,
    "low": 0.0,
-   "high": 0.5
+   "high": 0.3
   },
   "citation_precision": {
    "n": 12,
@@ -134,9 +134,9 @@
  "all": {
   "fine_accuracy": {
    "n": 46,
-   "point": 0.21739130434782608,
-   "low": 0.10869565217391304,
-   "high": 0.32608695652173914
+   "point": 0.1956521739130435,
+   "low": 0.08695652173913043,
+   "high": 0.30434782608695654
   },
   "citation_precision": {
    "n": 55,
@@ -158,11 +158,15 @@
   },
   "refusal_precision": {
    "n": 62,
-   "point": 0.8571428571428571
+   "point": 0.8571428571428571,
+   "low": 0.5,
+   "high": 1.0
   },
   "refusal_recall": {
    "n": 62,
-   "point": 1.0
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
   },
   "empty_answers": {
    "n": 0

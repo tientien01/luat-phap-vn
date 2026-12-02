@@ -4,7 +4,7 @@ Date: 2026-12-02
 
 ## Status
 
-Active — steps 1–9 done; left: branch review (codex), push, PR
+Active — steps 1–10 done; left: push, PR (user's OK), squash merge
 
 Complexity: Large (new `eval/` tree, new dependency group, LLM layer,
 human-in-the-loop dataset). Gate 1 applies.
@@ -161,6 +161,8 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
 - [x] 8. B0, B1, `run_eval.py`, reports (38c3240..43c7e2e): team mode,
   codex tests 61 pass, codex review 7 fixed / 2 dismissed / 1 deferred.
 - [x] 9. Dev + test runs (52ca572, 97bfb0f); README table; Result.
+- [x] 10. Codex branch review fixes, solo (828592f): items 1–10 below;
+  4 runs rescored, C = 0.00 on test for B0 and B1.
 
 ## Decisions
 
@@ -345,6 +347,24 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
 - 2026-12-03 (user): run records carry token usage before the one-shot
   test run. Contract change: `run.json` key `usage`; the Lead added it to
   the Test-author's `RECORD_KEYS` (a new key, no assertion loosened).
+- 2026-12-03 (auto): group C fine accuracy = every gold change date
+  (start of periods 2..n) appears as a date in the answer, and per kind the
+  answer's amounts in first-mention order equal the gold periods' amounts
+  in order. Exact dates only ("từ năm 2025" does not count); an extra
+  period with repeated amounts is not penalized — stated as limits.
+- 2026-12-03 (auto): a unitless range start borrows a multiplier unit
+  only when below 1,000 ("800.000 đến 1 triệu" = 800,000 đồng).
+- 2026-12-03 (auto): bge-m3 run name becomes `BAAI/bge-m3@<revision>`,
+  so the old B1 embedding cache key no longer matches (recompute once,
+  local only). Stored runs keep their recorded `BAAI/bge-m3`.
+- 2026-12-03 (auto): `eval/rescore.py` rewrites a run's reports in place,
+  keeps the original `commit`, adds `rescored.commit`; refuses a dataset
+  whose hash differs from the run's.
+- 2026-12-03 (auto): deferred to M4 — unparseable citation attempts are
+  not counted against citation precision (metric design change; README
+  limit). Deferred to v1.1 — validator rule 3 does not compare B gold with
+  the current fine (v1 was human-reviewed and linted). Dismissed — the
+  test-rerun guard hashes the whole file (a reminder, as in step 8).
 
 ## Interfaces (steps 1–4)
 
@@ -579,11 +599,11 @@ any test.
 embedder, fixture passages and a fixture corpus in `tests/fixtures/eval/`;
 the four report files exist and `summary.json` has every slice.
 
-## Branch review (codex, 2026-12-03) — next session starts here
+## Branch review (codex, 2026-12-03) — done (step 10)
 
 `/codex:review --base main` on 4d740fc: 13 findings, triaged by the Lead
-(measured = probe run on real data). Not yet fixed. Solo or team mode is
-the user's call for this round.
+(measured = probe run on real data). Fixed in solo mode: items 1–10;
+the three defer/dismiss items are logged in Decisions.
 
 Must fix before the PR:
 1. P1 `.claude/settings.json`: `.env.[!e]*` unblocks every `.env.e*` and
@@ -690,12 +710,12 @@ Measured, test split (62 questions), gpt-4.1, one run each:
 
 | | B0 closed-book | B1 naive RAG |
 |---|---|---|
-| Fine accuracy, all | 0.22 [0.11, 0.33] | 0.41 [0.26, 0.54] |
-| Fine accuracy, A / B / C | 0.25 / 0.24 / 0.11 | 0.60 / 0.29 / 0.22 |
+| Fine accuracy, all | 0.20 [0.09, 0.30] | 0.37 [0.24, 0.52] |
+| Fine accuracy, A / B / C | 0.25 / 0.24 / 0.00 | 0.60 / 0.29 / 0.00 |
 | Citation P / R | 0.02 / 0.02 | 0.23 / 0.23 |
 | Recall@10, MRR | – | 0.65, 0.40 |
 | Temporal precision (B group) | – | 0.45 (0.25) |
-| Refusal P / R | 0.86 / 1.00 | 0.83 / 0.83 |
+| Refusal P / R | 0.86 [0.50, 1.00] / 1.00 | 0.83 [0.50, 1.00] / 0.83 [0.43, 1.00] |
 | Tokens in / out | 16,072 / 5,561 | 187,515 / 6,888 |
 
 - Baseline for M4/M5 is B1. Retrieval lifts current fines (A) and
@@ -703,6 +723,9 @@ Measured, test split (62 questions), gpt-4.1, one run each:
   wrong-period chunks (temporal precision 0.25 on B) — the direction of
   SPEC §11.3's hypothesis, not yet shown (n = 17, CIs overlap). Dev agreed
   in direction (dev B: B0 0.47 vs B1 0.37, also overlapping).
+- Rescored with the per-period C scorer (step 10): neither baseline gets
+  a C question right; the answers with right amounts name the wrong change
+  date. C is the clearest gap for M4.
 - Known B1 failure: fixed 512-token chunks split a point from its clause's
   "Phạt tiền từ …" line (A001: right citation, wrong amount) — E1's target.
 - Limits: small n (9–20 per group on test); C two periods only; D lacks
