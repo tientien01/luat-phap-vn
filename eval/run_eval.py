@@ -1,0 +1,261 @@
+"""Run a baseline over one split and write its report (plan M3, step 8).
+
+Usage: uv run python eval/run_eval.py --config B0|B1 --split dev|test
+[--dataset PATH] [--corpus DIR] [--reports DIR] [--current YYYY-MM-DD]
+[--allow-test-rerun]
+Environment: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY,
+AZURE_OPENAI_API_VERSION and AZURE_OPENAI_ANSWER_DEPLOYMENT (one model for B0
+and B1). B1 needs `uv sync --group embed`.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if not __package__:  # run as a script: make the repo root importable
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "YES")  # before deepeval loads
+
+from deepeval.metrics import BaseMetric
+from deepeval.test_case import LLMTestCase
+
+from eval.baselines import Answer, Answerer, Passage
+from eval.metrics.answer import (
+    CitationPrecisionMetric,
+    CitationRecallMetric,
+    FineAccuracyMetric,
+    is_refusal,
+    parse_citations,
+)
+from eval.metrics.retrieval import mrr, recall_at_k, temporal_precision
+from eval.report import summarize, write_report
+from eval.schema import DatasetError, Sample, load_samples
+from eval.validate_dataset import _at, load_corpus
+from luatgt.ingest.consolidate import Version
+from luatgt.ingest.fetch import utf8_stdio
+from luatgt.llm import AzureChat, ChatModel, LLMConfigError
+
+if TYPE_CHECKING:
+    from eval.baselines.b1 import Embedder
+
+K_RETRIEVE = 10
+RESAMPLES, SEED = 1000, 0
+
+
+@dataclass(frozen=True)
+class Result:
+    sample: Sample
+    answer: str
+    citations: tuple[str, ...]
+    retrieved: tuple[tuple[str, ...], ...]  # provision ids per ranked passage
+    scores: dict[str, float | None]
+    empty: bool  # blank answer, e.g. a content-filter block
+
+
+def _valid(p: Passage, corpus: Mapping[str, Sequence[Version]], day: date) -> bool:
+    return all(_at(corpus.get(pid, ()), day) is not None for pid in p.provision_ids)
+
+
+def score(
+    sample: Sample,
+    answer: Answer,
+    corpus: Mapping[str, Sequence[Version]],
+    k_context: int = 5,
+) -> Result:
+    text = answer.text
+    gold = sample.gold_provision_ids
+    tc = LLMTestCase(
+        input=sample.question,
+        actual_output=text,
+        expected_output=sample.gold_answer,
+        metadata={"gold_provision_ids": list(gold)},
+    )
+
+    def measured(metric: BaseMetric) -> float | None:
+        metric.measure(tc)
+        return None if metric.skipped else metric.score
+
+    group = sample.category
+    items = [set(p.provision_ids) for p in answer.retrieved]
+    scores: dict[str, float | None] = {
+        "fine_accuracy": measured(FineAccuracyMetric()) if group in "ABC" else None,
+        "citation_precision": (
+            measured(CitationPrecisionMetric()) if group in "ABCD" else None
+        ),
+        "citation_recall": (
+            measured(CitationRecallMetric()) if group in "ABCD" else None
+        ),
+        "refusal_correct": float(is_refusal(text) == (group == "E")),
+        "recall@5": recall_at_k(items, gold, 5) if items and gold else None,
+        "recall@10": recall_at_k(items, gold, 10) if items and gold else None,
+        "mrr": mrr(items, gold) if items and gold else None,
+        "temporal_precision": temporal_precision(
+            [_valid(p, corpus, sample.as_of) for p in answer.retrieved[:k_context]]
+        ),
+    }
+    return Result(
+        sample=sample,
+        answer=text,
+        citations=tuple(parse_citations(text)),
+        retrieved=tuple(p.provision_ids for p in answer.retrieved),
+        scores=scores,
+        empty=not text.strip(),
+    )
+
+
+def run(
+    samples: Sequence[Sample],
+    answerer: Answerer,
+    corpus: Mapping[str, Sequence[Version]],
+    current: date,
+    k_context: int = 5,
+) -> list[Result]:
+    return [score(s, answerer.answer(s, current), corpus, k_context) for s in samples]
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(
+        ["git", *args], capture_output=True, text=True, check=False
+    ).stdout.strip()
+
+
+def _tested_before(reports: Path, config: str, sha: str) -> Path | None:
+    for path in sorted(reports.glob("*/run.json")):
+        r = json.loads(path.read_text(encoding="utf-8"))
+        if (r.get("config"), r.get("split"), r.get("dataset_sha256")) == (
+            config,
+            "test",
+            sha,
+        ):
+            return path.parent
+    return None
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    chat: ChatModel | None = None,
+    embedder: "Embedder | None" = None,
+    passages: Sequence[Passage] | None = None,
+) -> int:
+    utf8_stdio()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", choices=("B0", "B1"), required=True)
+    parser.add_argument("--split", choices=("dev", "test"), required=True)
+    parser.add_argument(
+        "--dataset", type=Path, default=Path("eval/data/luatgt-temporalqa-v1.jsonl")
+    )
+    parser.add_argument(
+        "--corpus", type=Path, default=Path("data/processed/consolidated")
+    )
+    parser.add_argument("--reports", type=Path, default=Path("eval/reports"))
+    parser.add_argument("--current", type=date.fromisoformat, default=None)
+    parser.add_argument("--allow-test-rerun", action="store_true")
+    args = parser.parse_args(argv)
+
+    try:
+        everything = load_samples(args.dataset)
+    except (DatasetError, OSError) as e:
+        print(e, file=sys.stderr)
+        return 1
+    samples = [s for s in everything if s.split == args.split]
+    if not samples:
+        print(f"{args.dataset}: no {args.split} samples", file=sys.stderr)
+        return 1
+    sha = hashlib.sha256(args.dataset.read_bytes()).hexdigest()
+    prior = (
+        None
+        if args.allow_test_rerun or args.split != "test"
+        else (_tested_before(args.reports, args.config, sha))
+    )
+    if prior is not None:
+        print(
+            f"{prior}: {args.config} already ran on this test split "
+            "(SPEC §11.4: once per milestone); pass --allow-test-rerun",
+            file=sys.stderr,
+        )
+        return 1
+    corpus = load_corpus(args.corpus)
+    if not corpus:
+        print(f"{args.corpus}: no consolidated corpus (*.json)", file=sys.stderr)
+        return 1
+    if chat is None:
+        deployment = os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", "")
+        try:
+            if not deployment:
+                raise LLMConfigError(
+                    "missing environment variables: AZURE_OPENAI_ANSWER_DEPLOYMENT"
+                )
+            chat = AzureChat(deployment)
+        except LLMConfigError as e:
+            print(e, file=sys.stderr)
+            return 1
+
+    # imported here so score/run/report work without the baselines' deps
+    from eval.baselines.b0 import B0
+    from eval.baselines.prompt import PROMPT_VERSION
+
+    k_context = 5
+    answerer: Answerer
+    if args.config == "B0":
+        answerer = B0(chat)
+    else:
+        from eval.baselines.b1 import B1, BgeM3Embedder, load_passages
+
+        bge = BgeM3Embedder() if embedder is None or passages is None else None
+        if embedder is None:
+            embedder = bge
+        if passages is None:
+            assert bge is not None
+            passages = load_passages(bge.count_tokens)  # chunks sized by bge-m3
+        answerer = B1(
+            chat,
+            embedder,
+            passages,
+            k_context=k_context,
+            k_retrieve=K_RETRIEVE,
+            cache_dir=Path("data/processed/b1"),
+        )
+
+    current = args.current or max(s.as_of for s in everything)
+    now = datetime.now(UTC)
+    run_id = f"{args.config}-{args.split}-{now:%Y%m%dT%H%M%SZ}"
+    results = run(samples, answerer, corpus, current, k_context)
+    summary = summarize(results, SEED)
+    record = {
+        "run_id": run_id,
+        "config": args.config,
+        "split": args.split,
+        "commit": _git("rev-parse", "HEAD"),
+        "dirty": bool(_git("status", "--porcelain")),
+        "chat_model": chat.name,
+        "embedder": embedder.name if args.config == "B1" and embedder else None,
+        "prompt_version": PROMPT_VERSION,
+        "dataset": args.dataset.as_posix(),
+        "dataset_sha256": sha,
+        "samples": len(samples),
+        "current": current.isoformat(),
+        "k_context": k_context,
+        "k_retrieve": K_RETRIEVE,
+        "bootstrap": {"resamples": RESAMPLES, "seed": SEED},
+        "created_at": now.isoformat(timespec="seconds"),
+    }
+    out = args.reports / run_id
+    write_report(out, record, results, summary)
+    empty = sum(r.empty for r in results)
+    if empty:
+        print(f"{run_id}: {empty} empty answers", file=sys.stderr)
+    acc = summary["all"].get("fine_accuracy", {}).get("point")
+    print(f"{out}: {len(results)} samples, fine_accuracy {acc}, {empty} empty")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
