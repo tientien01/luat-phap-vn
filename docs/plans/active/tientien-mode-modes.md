@@ -62,6 +62,12 @@ Out of scope:
   mode file ignored by git and read by the hook (`team`).
 - [ ] 6. Live try: `/tientien-mode team` in a real session writes the file
   and a new session's hook shows `mode: team` (user).
+- [x] 7. Role files (user asked, 2026-12-02): `roles/{scout,test-author,
+  builder,reviewer,skeptic}.md`, `scripts/gen_roles.py` writes
+  `.claude/agents/tt-*.md` and `.codex/agents/tt-*.toml`; drift test,
+  doctor checks roles for project terms. check.sh green (98 passed).
+- [ ] 8. Live try: a new Claude Code session lists `tt-scout` etc. as
+  agent types; `codex` in this repo sees `tt-*` agents (`/agent`).
 
 ## Decisions
 

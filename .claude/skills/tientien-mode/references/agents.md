@@ -27,6 +27,14 @@ The checker differs from the maker: Test-author and Skeptic run on a
 different vendor or model than the Builder. Done is decided by checks the
 Builder did not write.
 
+Scout, Test-author, Builder, Reviewer and Skeptic have files in `roles/`
+(vendor-free). `scripts/gen_roles.py` turns them into subagents named
+`tt-<role>`: `.claude/agents/` for Claude Code, `.codex/agents/` for Codex,
+with the Claude model taken from the profile's `roles`. Edit `roles/`, then
+rerun the script; a test fails when the generated files are stale. When a
+brick offers the role (e.g. `ecc:code-explorer` for Scout), either may be
+used.
+
 ## By phase
 
 | Phase | Agent | Returns |
