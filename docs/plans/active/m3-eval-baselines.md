@@ -153,7 +153,11 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   exception warnings).
 - [x] 6. Human review (user, all 180 drafts, 118bf36) + 36 colloquial;
   lint flags resolved with the user (A001, A022 reworded).
-- [ ] 7. Stratified split.
+- [x] 7. Stratified split (`eval/split.py`): 107 provision families
+  (largest 15), seed 0, test 62/179 (A 20, B 17, C 9, D 10, E 6,
+  colloquial 13), validator 0 problems, no clause in both splits.
+  Rebuild order: `build_dataset` → `lint_dataset` → `split` →
+  `validate_dataset` (build resets `split` to dev).
 - [x] 8. B0, B1, `run_eval.py`, reports (38c3240..43c7e2e): team mode,
   codex tests 61 pass, codex review 7 fixed / 2 dismissed / 1 deferred.
 - [ ] 9. Dev + test runs; README table; Result.
@@ -330,6 +334,14 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   khổ, quá tải, xe bánh xích" (keep "xe"; `vehicle_type` mislabels the
   Article as car because its heading says "kể cả xe ô tô"). Applied: A001,
   A022 reworded to "bị phạt bao nhiêu tiền".
+- 2026-12-02 (auto): split by provision family — samples sharing a clause
+  (points of a clause share its fine; A and C citing one current point)
+  stay on one side; strata = groups A–E plus colloquial, each within ±1
+  of round(n/3); first seed from 0 that meets it (0). Not exactly the
+  §11.4 2:1 per family, but per stratum. The leak check runs in
+  `validate_dataset.main` only: putting it in `validate()` broke the
+  step-1 rule-5 tests (their fixtures share one gold across splits), and
+  the Test-author's tests are not edited to make new code pass.
 
 ## Interfaces (steps 1–4)
 

@@ -15,6 +15,7 @@ if not __package__:  # run as a script: make the repo root importable
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from eval.schema import GROUPS, DatasetError, Sample, load_samples
+from eval.split import leaks
 from luatgt.ingest.consolidate import Version
 from luatgt.ingest.fetch import utf8_stdio
 
@@ -111,6 +112,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"{args.dataset}: invalid corpus")
         return 1
     problems = validate(samples, corpus, args.current)
+    # §11.4: tuning on dev must not see test answers (same clause = same fine);
+    # kept out of validate() so its rule-5 contract stays as specified
+    problems += [f"dataset: clause {k} in dev and test" for k in leaks(samples)]
     for p in problems:
         print(p, file=sys.stderr)
     print(f"{args.dataset}: {len(samples)} samples, {len(problems)} problems")
