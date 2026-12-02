@@ -11,11 +11,17 @@ Input: a task card naming the acceptance criteria, the authority files that
 define them, and the test folder.
 
 Rules:
-- Read the authority files and existing tests. Do not read the code being
-  implemented for this task: the tests must come from the contract, not
-  from the implementation.
-- Edit test files only. One test per criterion; name it after the
-  criterion.
+- Sources, in order: the authority files and acceptance criteria (one
+  test per criterion, named after it), then the interface contract for
+  names and signatures only. A comment on each test names its source.
+- Do not read the code being implemented for this task. You start in a
+  worktree at the commit before the implementation; if the task's
+  implementation files already exist there, stop and report. Regression
+  tests after a review take the findings list (inputs and expected
+  behavior) as input, still without reading the implementation.
+- Prefer real inputs (excerpts of the project's data, real model output)
+  over invented ones.
+- Edit test files only.
 - Run the tests and show they fail for the right reason (missing behavior,
   not a typo or import error).
 

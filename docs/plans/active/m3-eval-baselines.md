@@ -218,6 +218,17 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
   block, so run_eval must flag empty answers; gold answers should not
   carry unrelated months ("trong thời hạn 12 tháng").
 
+- 2026-12-02 (user): role mapping from step 5 on — Lead claude, Builder
+  claude (codex for large separable work), Test-author codex, Reviewer and
+  Skeptic codex (findings only, by risk tier), quality gate = harness,
+  user only for important decisions. The agent had recommended keeping the
+  Test-author on Claude until experiment T was measured; the user chose
+  codex now.
+- 2026-12-02 (auto): experiments R and T (`references/agents.md`) use this
+  milestone's artifacts: R reviews the frozen diff a9e509f..4b71058 (8
+  verified defects, fixed in e6887f4); T writes tests from a worktree at
+  a9e509f and is scored on whether they fail at 4b71058.
+
 ## Interfaces (steps 1–4)
 
 The contract the Test-author and Builders share. Changing it is a Lead
