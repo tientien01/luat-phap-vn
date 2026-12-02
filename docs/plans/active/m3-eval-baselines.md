@@ -579,6 +579,51 @@ any test.
 embedder, fixture passages and a fixture corpus in `tests/fixtures/eval/`;
 the four report files exist and `summary.json` has every slice.
 
+## Branch review (codex, 2026-12-03) — next session starts here
+
+`/codex:review --base main` on 4d740fc: 13 findings, triaged by the Lead
+(measured = probe run on real data). Not yet fixed. Solo or team mode is
+the user's call for this round.
+
+Must fix before the PR:
+1. P1 `.claude/settings.json`: `.env.[!e]*` unblocks every `.env.e*` and
+   still blocks `.env.example` (measured). Revert to `Read/Edit(./.env.*)`;
+   the user edits `.env.example`.
+2. P1 group C scored as an unordered amount set (`fine_correct`): every
+   test C answer scored 1.0 states a wrong change date (C008 B0 says
+   01/01/2024; C013, C015 B1 say 01/07/2024; truth 01/01/2025) —
+   measured. Score per period: boundary date and each period's amounts in
+   order. Rescore the 4 stored runs from `results.jsonl` (no new LLM
+   calls, not a test rerun) with a new `eval/rescore.py` that records the
+   scorer commit; update README and Result (C likely ~0 for both).
+3. P2 `eval/draft.py` overwrites `eval/data/drafts/review.md` (the
+   human review) — refuse when it exists unless `--force`.
+4. P3 README: corpus prerequisites (sources, consolidation) before the
+   reproduce commands.
+
+Cheap, same round:
+5. P2 `parse_amounts("800.000 đến 1 triệu đồng")` → {1e6, 8e11}
+   (measured; 0 stored answers affected).
+6. P2 `parse_citations("khoản 7a Điều 23 …")` → `#D23` (measured; 1 B1
+   test answer has such a label) — keep letter suffixes; rescore.
+7. P2 pin bge-m3 revision `5617a9f61b028005a4858fdac845db406aefb181`
+   (the only cached one, used by every run) in `BgeM3Embedder`, cache key
+   and run record.
+8. P2 B1 cache temp file unique per writer.
+9. P3 `run_id` collision: refuse an existing report folder.
+10. P3 bootstrap CIs for refusal precision/recall.
+
+Defer / dismiss (log in Decisions when applied):
+- P2 unparseable citation attempts not counted against precision: metric
+  design change, defer to M4; state as a limit.
+- P2 validator rule 3 does not compare B gold with the current fine: v1
+  was human-reviewed and linted; defer to v1.1.
+- P2 test-rerun guard hashes the whole file: dismiss (guard is a
+  reminder, same as the step 8 review decision).
+
+After the fixes: done command, commit, user's OK to push and open the PR,
+squash merge, move this plan to `docs/plans/completed/`.
+
 ## Needs your input
 
 - [x] 2026-12-02 — **#1 LLM access.** Is an Azure OpenAI (Foundry)
