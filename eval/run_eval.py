@@ -209,12 +209,12 @@ def main(
     else:
         from eval.baselines.b1 import B1, BgeM3Embedder, load_passages
 
-        bge = BgeM3Embedder() if embedder is None or passages is None else None
-        if embedder is None:
-            embedder = bge
-        if passages is None:
-            assert bge is not None
-            passages = load_passages(bge.count_tokens)  # chunks sized by bge-m3
+        if embedder is None or passages is None:
+            bge = BgeM3Embedder()
+            if embedder is None:
+                embedder = bge
+            if passages is None:
+                passages = load_passages(bge.count_tokens)  # chunks sized by bge-m3
         answerer = B1(
             chat,
             embedder,
