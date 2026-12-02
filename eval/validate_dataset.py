@@ -54,16 +54,22 @@ def validate(
     problems: list[str] = []
     for s in samples:
         changed = False
+        valid_ids = 0
         for pid in s.gold_provision_ids:
             if pid not in corpus:
                 problems.append(f"{s.id}: gold id {pid} not in corpus")
                 continue
             then = _at(corpus[pid], s.as_of)
             if then is None:
-                problems.append(f"{s.id}: {pid} has no version valid at {s.as_of}")
+                # group C compares periods: past-period ids need not be valid
+                if s.category != "C":
+                    problems.append(f"{s.id}: {pid} has no version valid at {s.as_of}")
                 continue
+            valid_ids += 1
             now = _at(corpus[pid], current)
             changed |= now is None or now.content != then.content
+        if s.category == "C" and s.gold_provision_ids and not valid_ids:
+            problems.append(f"{s.id}: group C has no gold id valid at {s.as_of}")
         if s.category == "B":
             if s.as_of >= current:
                 problems.append(f"{s.id}: group B as_of must be before {current}")

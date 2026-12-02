@@ -119,6 +119,17 @@ def test_rule3_applies_only_to_group_b() -> None:
     assert validate([sample], CORPUS, CURRENT) == []
 
 
+def test_rule2_group_c_past_period_id_passes_with_one_valid_at_as_of() -> None:
+    # a cross-period question cites the repealed provision and the current one
+    sample = _s(category="C", gold_provision_ids=(P_GONE, P_SAME), as_of=CURRENT)
+    assert validate([sample], CORPUS, CURRENT) == []
+
+
+def test_rule2_group_c_needs_one_id_valid_at_as_of() -> None:
+    sample = _s(category="C", gold_provision_ids=(P_GONE,), as_of=CURRENT)
+    assert _sample_problems(validate([sample], CORPUS, CURRENT), "q1")
+
+
 def test_rule4_colloquial_share_below_20_percent() -> None:
     samples = [_s(f"q{i}", style="legal") for i in range(5)]
     problems = validate(samples, CORPUS, CURRENT)

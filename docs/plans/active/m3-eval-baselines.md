@@ -4,7 +4,7 @@ Date: 2026-12-02
 
 ## Status
 
-Active — steps 1–4 approved 2026-12-02 (team mode); #1 open
+Active — steps 1–4 done; step 5 script done, drafts wait for Azure
 
 Complexity: Large (new `eval/` tree, new dependency group, LLM layer,
 human-in-the-loop dataset). Gate 1 applies.
@@ -136,12 +136,15 @@ file; reports are append-only per run_id; `data/processed/` is regenerable.
 
 ## Progress
 
-- [ ] 0. Answer Needs your input #1–#5.
+- [x] 0. Answer Needs your input #1–#5.
 - [x] 1. Scaffold, dataset schema + validator (a9e509f, 08df20e).
 - [x] 2. Number parser (4b71058).
 - [x] 3. Metrics + bootstrap CIs (4b71058).
 - [x] 4. `llm/` layer (086765c). Tests: 2c187d0 (Test-author).
-- [ ] 5. Drafting script + drafts.
+- [ ] 5. Drafting script + drafts. Script done (`eval/draft.py`, tests
+  `tests/test_eval_draft.py`); drafts wait for the Azure draft deployment:
+  `uv run python eval/draft.py --current <freeze date>`, then commit
+  `eval/data/drafts/`.
 - [ ] 6. Human review (user) + colloquial questions (user).
 - [ ] 7. Stratified split.
 - [ ] 8. B0, B1, `run_eval.py`, reports.
@@ -340,7 +343,7 @@ it covers)
 
 ## Needs your input
 
-- [ ] 2026-12-02 — **#1 LLM access.** Is an Azure OpenAI (Foundry)
+- [x] 2026-12-02 — **#1 LLM access.** Is an Azure OpenAI (Foundry)
   deployment ready, and with which models? B0 and B1 must use the same
   answer model. Options: (a) small model for drafting, one stronger model
   for answers; (b) one model for everything; (c) another provider behind
