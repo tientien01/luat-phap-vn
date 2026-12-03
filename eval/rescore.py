@@ -48,6 +48,7 @@ def rescore(run_dir: Path, samples: dict[str, Sample], commit: str) -> None:
                 retrieved=tuple(tuple(ids) for ids in row["retrieved"]),
                 scores=row["scores"] | {m: fresh.scores[m] for m in ANSWER_METRICS},
                 empty=row["empty"],
+                info=row.get("info", {}),  # E6+ facts survive a rescore
             )
         )
     record["rescored"] = {

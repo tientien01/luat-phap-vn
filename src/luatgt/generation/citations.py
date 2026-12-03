@@ -22,15 +22,32 @@ _CITATION = re.compile(
 )
 
 
+_POINTS = r"điểm\s+[a-zđ](?:\s*(?:,|và)\s*(?:điểm\s+)?[a-zđ]\b)*"
+_UNIT = re.compile(rf"(?:({_POINTS}){_SEP})?khoản\s+(\d+[a-zđ]?)", re.IGNORECASE)
+# units sharing the next citation's Article: "điểm b khoản 9 và <citation>"
+_LEAD_UNITS = re.compile(
+    rf"(?:(?:{_POINTS}{_SEP})?khoản\s+\d+[a-zđ]?\s*(?:,|và|;)\s*)+$", re.IGNORECASE
+)
+
+
+def _ids(doc: str, article: str, clause: str | None, points: str | None) -> list[str]:
+    # single letters only: "điểm" itself never matches
+    letters: list[str | None] = (
+        list(re.findall(r"\b([a-zđ])\b", points.lower())) if points else [None]
+    )
+    return [provision_id(doc, article, clause, p) for p in letters]
+
+
 def parse_citations(text: str) -> list[str]:
+    text = unicodedata.normalize("NFC", text)
     out: list[str] = []
-    for m in _CITATION.finditer(unicodedata.normalize("NFC", text)):
+    for m in _CITATION.finditer(text):
         points, clause, article, doc = m.groups()
         doc = re.sub(r"\bND\b", "NĐ", doc.upper())
-        letters: list[str | None] = (
-            list(re.findall(r"\b([a-zđ])\b", points.lower())) if points else [None]
-        )
-        out += [provision_id(doc, article, clause, p) for p in letters]
+        if lead := _LEAD_UNITS.search(text, 0, m.start()):
+            for u in _UNIT.finditer(lead.group()):
+                out += _ids(doc, article, u[2], u[1])
+        out += _ids(doc, article, clause, points)
     return out
 
 
