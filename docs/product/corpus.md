@@ -24,6 +24,7 @@ are listed separately below.
 | Law 118/2025/QH15 | Amends 10 security/order laws; only Art. 7 (→ 36/2024) and Art. 8 (→ 35/2024) are in scope | 2026-07-01 → | In force |
 | Law on Handling Administrative Violations 2012 (15/2012/QH13) | Penalty principles, statute of limitations | 2013-07-01 → | In force; amended many times (incl. 67/2020, 88/2025) |
 | Law 67/2020/QH14 | Amends 15/2012 | 2022-01-01 → | Partly superseded by later amendments |
+| Law 88/2025/QH15 | Amends 15/2012 (incl. repeal of its Art. 38) | 2025-07-01 → | In force |
 
 **Staged effective dates** (provision-level; the temporal model must store
 these per provision version, not per document):
@@ -52,7 +53,7 @@ these per provision version, not per document):
 | 35/2024/QH15 | 118/2025/QH15 (Art. 8) | Amended | 2026-07-01 |
 | 36/2024/QH15 | 118/2025/QH15 (Art. 7) | Amended | 2026-07-01 (one point 2026-01-01) |
 | 15/2012/QH13 | 67/2020/QH14 | Amended | 2022-01-01 |
-| 15/2012/QH13 | 88/2025/QH15 | Amended | 2025-07-01 (year to confirm) |
+| 15/2012/QH13 | 88/2025/QH15 | Amended | 2025-07-01 (its Art. 2(1)) |
 
 Not corpus documents: Decrees 336/2025/NĐ-CP (road activity penalties; it
 does not amend Decree 168/2024, verified in its text) and 81/2026/NĐ-CP (rail
@@ -61,8 +62,10 @@ Decree 336/2025 is in the manifest with `role: amendments-only`: only its
 Art. 25 repeals in 100/2019 are parsed; its own provisions are never answer
 content.
 Consolidated texts (VBHN 49/2026, 55/2026, 171/2026) are used only to
-cross-check consolidation output, never as corpus input. Amendments to
-15/2012 other than 67/2020 are out of v1 scope.
+cross-check consolidation output, never as corpus input. Of the laws
+amending 15/2012, only 67/2020 and 88/2025 are in v1 scope; 54/2014,
+18/2017, 09/2022, 11/2022 and 56/2024 (listed in 88/2025's preamble) are
+not in the corpus.
 
 ### 3.2. Data sources & acquisition
 
