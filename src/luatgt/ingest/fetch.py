@@ -48,6 +48,9 @@ class Document:
     # "corpus" (answers come from it) or "amendments-only" (only its commands
     # on corpus documents are used, e.g. 336/2025 Art. 25 repeals in 100/2019)
     role: str = "corpus"
+    # the one document an amending decree changes when its Article titles do
+    # not name it (238/2026 titles say "... của Điều 6", not the decree)
+    amends: str | None = None
 
 
 def load_manifest(path: Path = MANIFEST) -> list[Document]:
@@ -73,6 +76,7 @@ def load_manifest(path: Path = MANIFEST) -> list[Document]:
                 articles=entry.get("articles"),
                 effective_to=entry.get("effective_to"),
                 role=entry.get("role", "corpus"),
+                amends=entry.get("amends"),
             )
         except (KeyError, TypeError) as e:
             raise ManifestError(f"{where}: missing or malformed field {e}") from e
@@ -94,6 +98,14 @@ def load_manifest(path: Path = MANIFEST) -> list[Document]:
         if any(d.id == doc.id for d in docs):
             raise ManifestError(f"{where}: duplicate id")
         docs.append(doc)
+    ids = {d.id for d in docs}
+    for d in docs:
+        if d.amends is not None and (
+            not isinstance(d.amends, str) or d.amends not in ids or d.amends == d.id
+        ):
+            raise ManifestError(
+                f"{path}: {d.id}: amends {d.amends!r} is not another manifest id"
+            )
     return docs
 
 

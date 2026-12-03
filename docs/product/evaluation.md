@@ -26,7 +26,7 @@ Labeling: LLM drafts from provisions → **100% human review** → stored in `ev
 | Layer | Metric |
 |---|---|
 | Retrieval | Recall@5, Recall@10, MRR, **Temporal Precision** (share of retrieved chunks valid at `as_of`) |
-| Answer | **Fine Accuracy** (exact match on VND/months/points), Citation Precision/Recall, Faithfulness (LLM-as-judge), project-specific G-Eval criteria (§11.5) |
+| Answer | **Fine Accuracy** (exact match on VND/months/points), Citation Precision/Recall (an article mention with no document number after it in its sentence, e.g. "Điều 7 Nghị định 168", counts as a wrong citation), Faithfulness (LLM-as-judge), project-specific G-Eval criteria (§11.5) |
 | Refusal | Refusal precision/recall on group E |
 | System | Latency p50/p95, cost per query |
 | Data | Parser coverage (%), spot-check precision (%), rule–sanction link precision (stretch) |
@@ -54,7 +54,7 @@ Results are always reported **per group (A–E)**, never only as an overall aver
 | Pitfall | Rule |
 |---|---|
 | Overfitting to the eval set | Stratified split by group: **dev ~200 / test ~100**. Tune prompts, thresholds and configs on dev only. Test is run **only for final reported results** (and at most once per milestone). |
-| Small samples (e.g. group C = 40) | Report **95% bootstrap confidence intervals** (1,000 resamples) per metric and group; treat differences inside overlapping CIs as inconclusive. |
+| Small samples (e.g. group C = 40) | Report **95% bootstrap confidence intervals** (1,000 resamples) per metric and group; treat differences inside overlapping CIs as inconclusive. Each configuration is also compared with B1 by a **paired bootstrap CI of the difference** (same questions, same resample indices; `eval/compare.py`); a difference whose CI contains 0 is inconclusive. |
 | LLM-as-judge bias | Prefer deterministic metrics (Fine Accuracy, Citation P/R). Faithfulness judge is calibrated against ~30 human-graded samples; report judge–human agreement. Judge model differs from the generation model where possible. |
 | Lexical leakage from LLM-drafted questions | **20–30% of questions written manually in colloquial language** (e.g. "bị thổi phạt đèn đỏ", "uống bia lái xe"), tagged `style: colloquial`; metrics also reported for this subset. |
 | Non-reproducible runs | Each run saves config, git commit hash, model IDs/deployments, prompt versions, `as_of` defaults and dataset version to `eval/reports/<run_id>/`. |

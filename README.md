@@ -18,7 +18,16 @@ Answer model: Azure OpenAI `gpt-4.1` (deployment `answer-main`), temperature 0.
 | Config | Fine accuracy | Citation P | Citation R | Recall@10 | Temporal precision | Refusal P / R |
 |---|---|---|---|---|---|---|
 | B0 closed-book | 0.20 [0.09, 0.30] | 0.02 [0.00, 0.05] | 0.02 [0.00, 0.05] | – | – | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
-| B1 naive RAG | 0.37 [0.24, 0.52] | 0.23 [0.12, 0.35] | 0.23 [0.13, 0.34] | 0.65 [0.53, 0.77] | 0.45 [0.40, 0.51] | 0.83 [0.50, 1.00] / 0.83 [0.43, 1.00] |
+| B1 naive RAG | 0.37 [0.24, 0.52] | 0.22 [0.12, 0.33] | 0.23 [0.13, 0.34] | 0.65 [0.53, 0.77] | 0.45 [0.40, 0.51] | 0.83 [0.50, 1.00] / 0.83 [0.43, 1.00] |
+| E1 point chunks | 0.85 [0.74, 0.93] | 0.90 [0.82, 0.97] | 0.87 [0.78, 0.95] | 0.96 [0.90, 1.00] | 0.40 [0.35, 0.45] | 0.67 [0.33, 1.00] / 1.00 [1.00, 1.00] |
+| E2 + BM25/RRF | 0.83 [0.72, 0.93] | 0.80 [0.69, 0.90] | 0.81 [0.71, 0.91] | 0.91 [0.83, 0.98] | 0.44 [0.39, 0.49] | 1.00 [1.00, 1.00] / 1.00 [1.00, 1.00] |
+| E3 + period filter | 0.91 [0.83, 0.98] | 0.87 [0.78, 0.95] | 0.88 [0.79, 0.96] | 0.95 [0.88, 0.99] | 0.91 [0.86, 0.96] | 0.86 [0.54, 1.00] / 1.00 [1.00, 1.00] |
+| E4 + reference expansion | 0.89 [0.80, 0.98] | 0.78 [0.66, 0.88] | 0.78 [0.66, 0.88] | 0.95 [0.88, 0.99] | 0.91 [0.86, 0.96] | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
+| E5 + reranker | 0.93 [0.85, 1.00] | 0.85 [0.76, 0.93] | 0.85 [0.75, 0.93] | 1.00 [1.00, 1.00] | 0.90 [0.84, 0.96] | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
+
+E1–E5 are cumulative (SPEC §11.3): each adds one step to the one before.
+All retrieve 30 candidates and give the answer model the top 5, with the
+same prompt and model as B1.
 
 Fine accuracy by group (test). A C answer counts only when it states each
 change date and each period's amounts in order:
@@ -27,10 +36,41 @@ change date and each period's amounts in order:
 |---|---|---|---|---|
 | B0 | 0.25 [0.10, 0.45] n=20 | 0.24 [0.06, 0.47] n=17 | 0.00 [0.00, 0.00] n=9 | 0.10 [0.00, 0.30] n=10 |
 | B1 | 0.60 [0.35, 0.80] n=20 | 0.29 [0.12, 0.53] n=17 | 0.00 [0.00, 0.00] n=9 | 0.30 [0.00, 0.60] n=10 |
+| E1 | 0.80 [0.60, 0.95] n=20 | 1.00 [1.00, 1.00] n=17 | 0.67 [0.33, 0.89] n=9 | 0.70 [0.40, 1.00] n=10 |
+| E2 | 0.90 [0.75, 1.00] n=20 | 0.76 [0.53, 0.94] n=17 | 0.78 [0.44, 1.00] n=9 | 0.40 [0.10, 0.70] n=10 |
+| E3 | 0.95 [0.85, 1.00] n=20 | 0.94 [0.82, 1.00] n=17 | 0.78 [0.44, 1.00] n=9 | 0.60 [0.30, 0.90] n=10 |
+| E4 | 0.95 [0.85, 1.00] n=20 | 0.88 [0.71, 1.00] n=17 | 0.78 [0.44, 1.00] n=9 | 0.60 [0.30, 0.90] n=10 |
+| E5 | 1.00 [1.00, 1.00] n=20 | 1.00 [1.00, 1.00] n=17 | 0.67 [0.33, 0.89] n=9 | 0.80 [0.50, 1.00] n=10 |
+
+Paired differences on test (all groups; 95% CI from resampling the same
+questions for both runs, `eval/compare.py`). "vs previous" is each step's
+own effect:
+
+| Config | Fine acc. vs B1 | Citation P vs B1 | Fine acc. vs previous | Citation P vs previous | MRR vs previous | Temporal precision vs previous |
+|---|---|---|---|---|---|---|
+| E1 | +0.48 [+0.33, +0.63] | +0.67 [+0.54, +0.80] | – | – | – | – |
+| E2 | +0.46 [+0.30, +0.61] | +0.57 [+0.42, +0.71] | −0.02 [−0.13, +0.09] | −0.11 [−0.20, −0.02] | −0.00 [−0.08, +0.07] | +0.04 [−0.00, +0.08] |
+| E3 | +0.54 [+0.41, +0.70] | +0.64 [+0.51, +0.77] | +0.09 [+0.02, +0.17] | +0.07 [+0.02, +0.14] | +0.20 [+0.13, +0.28] | +0.48 [+0.41, +0.54] |
+| E4 | +0.52 [+0.37, +0.67] | +0.57 [+0.42, +0.71] | −0.02 [−0.07, +0.00] | −0.09 [−0.18, −0.02] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| E5 | +0.57 [+0.41, +0.72] | +0.62 [+0.48, +0.75] | +0.04 [−0.04, +0.13] | +0.09 [+0.00, +0.18] | +0.05 [+0.00, +0.11] | −0.01 [−0.02, +0.00] |
 
 Runs: `eval/reports/B0-test-20261202T172233Z/`,
-`eval/reports/B1-test-20261202T172533Z/` (config, commit, dataset and corpus
-hashes, token usage, per-sample answers). Dev runs are stored next to them.
+`eval/reports/B1-test-20261202T172533Z/`, `eval/reports/E1-test-…/` to
+`E5-test-…/` (config, commit, dataset and corpus hashes, token usage,
+per-sample answers; paired comparisons in `paired-vs-*.md`). Dev runs are
+stored next to them.
+
+The E test runs predate four branch-review fixes (commits dd43c91–6295a32):
+the index no longer holds amending Articles already consolidated into the
+documents they amend, whose text carried the amending document's date
+(e.g. a 2029 camera rule dated 2026-08-15) past the period filter; a year
+after a numbered decree counts as a date; an expansion must overlap the
+hit's version; `compare.py` refuses runs with different reference dates.
+The test split runs once per milestone, so only dev was rerun
+(`eval/reports/E?-dev-20261203T17*`): against the earlier dev runs every
+metric moves by at most 0.05 (fine accuracy E1–E5 0.87, 0.91, 0.95, 0.94,
+0.95), and every step keeps its direction except E2, whose citation
+precision on dev is now flat (+0.00) instead of lower.
 Answer metrics were rescored from the stored answers with `eval/rescore.py`
 (no new model calls); each `run.json` records the scorer commit under
 `rescored`.
@@ -46,12 +86,41 @@ What the numbers say, and what they do not:
 - Neither baseline gets a cross-period question right (C: 0/9 each). The
   three test answers with the right amounts all name the wrong change date
   (01/01/2024 or 01/07/2024; it is 01/01/2025).
+- E1 is the largest step (fine accuracy +0.48 over B1). It changes two
+  things at once: the corpus (consolidated versions instead of enacted
+  text) and the chunking (one point per chunk, with a document > Article >
+  Clause header, the clause's lead line and its validity dates). Per
+  question, dev + test: of the 70 questions E1 gets right and B1 gets
+  wrong, 46 are ones where B1 had no gold provision in its top 5
+  (retrieval). In the other 24, B1 did retrieve the gold provision but
+  answered wrong; in 19 of them that passage did not hold the gold
+  provision's Article, so "Điều N" and its heading were missing. Given a
+  gold provision in the top 5, B1 answers right 29/54 times and E1 110/119.
+  The two causes are not measured apart (no E1 run without the header).
+  The gain is not a scoring artifact: every E1 passage that matched a gold
+  id in groups A–C held exactly one provision, while B1's held 12.7 on
+  average, so B1's recall is the one credited generously.
+- The period filter (E3) is the only step that clearly helps answers:
+  +0.09 fine accuracy, MRR +0.20, temporal precision 0.44 → 0.91.
+- BM25 (E2) does not help, and it hurts colloquial questions (0.70 → 0.40
+  on test): their words rarely match the legal text.
+- Reference expansion (E4) lowers citation precision (−0.09): the model
+  also cites the added penalty clauses that gold does not list. Fine
+  accuracy does not change.
+- The reranker (E5) adds +0.09 citation precision and +0.05 MRR, with
+  intervals touching 0; fine accuracy +0.04 is not shown. It runs on CPU:
+  about 1 hour for the 62 test questions.
+- C (cross-period) stays the hardest group at 0.67–0.78 with n = 9, and
+  temporal precision on C is lower than B1's for every E config (E5 −0.14):
+  an E chunk counts only when its interval holds `as_of`, while a C
+  question needs every period's version.
 - Limits of v1: C gold spans two adjacent periods only; D has no
   point-deduction or rule-plus-penalty questions yet; provisions touched by
   238/2026 and 118/2025 are left out of gold; the corpus behind gold was
   measured at 98.0% precision (spot check, 95% CI 89.5–99.6%), so a few gold
-  answers may be wrong. A citation the parser cannot read is not counted
-  against citation precision, and a C answer that adds an extra period
+  answers may be wrong. An article cited without a full document number
+  ("Điều 7 Nghị định 168") counts as a wrong citation; one the parser
+  cannot split out of a list is not counted. A C answer that adds an extra period
   with repeated amounts is not penalized.
 
 Reproduce (needs Azure OpenAI variables, see `.env.example`). The corpus is
@@ -65,4 +134,6 @@ uv run python -m luatgt.ingest.consolidate  # writes data/processed/consolidated
 uv run python eval/validate_dataset.py --current 2026-12-02 eval/data/luatgt-temporalqa-v1.jsonl
 uv run --env-file .env python eval/run_eval.py --config B0 --split dev
 uv run --env-file .env python eval/run_eval.py --config B1 --split dev
+uv run --group embed --env-file .env python eval/run_eval.py --config E5 --split dev  # E1..E5
+uv run python eval/compare.py eval/reports/<E run> eval/reports/<B1 run>
 ```

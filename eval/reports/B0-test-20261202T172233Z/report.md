@@ -18,7 +18,7 @@
 - k_retrieve: 10
 - bootstrap: {'resamples': 1000, 'seed': 0}
 - created_at: 2026-12-02T17:22:33+00:00
-- rescored: {'commit': '828592fac2402727048453e6b48aa6be2d07dbeb', 'dirty': True, 'at': '2026-12-02T17:49:08+00:00'}
+- rescored: {'commit': '11a926c406ca48a7376752ea1f2b4bd9b68f88c9', 'dirty': True, 'at': '2026-12-03T05:33:34+00:00'}
 
 Cells: point [95% bootstrap CI] n.
 

@@ -1,11 +1,11 @@
 """Run a baseline over one split and write its report (plan M3, step 8).
 
-Usage: uv run python eval/run_eval.py --config B0|B1 --split dev|test
+Usage: uv run python eval/run_eval.py --config B0|B1|E1..E5 --split dev|test
 [--dataset PATH] [--corpus DIR] [--reports DIR] [--current YYYY-MM-DD]
 [--allow-test-rerun]
 Environment: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY,
 AZURE_OPENAI_API_VERSION and AZURE_OPENAI_ANSWER_DEPLOYMENT (one model for B0
-and B1). B1 needs `uv sync --group embed`.
+and B1). B1 and E1–E5 need `uv sync --group embed`.
 """
 
 import argparse
@@ -46,6 +46,8 @@ from luatgt.llm import AzureChat, ChatModel, LLMConfigError
 
 if TYPE_CHECKING:
     from eval.baselines.b1 import Embedder
+    from luatgt.ingest.index import Chunk
+    from luatgt.retrieval.rerank import Reranker
 
 K_RETRIEVE = 10
 RESAMPLES, SEED = 1000, 0
@@ -63,7 +65,10 @@ class Result:
 
 def _valid(p: Passage, corpus: Mapping[str, Sequence[Version]], day: date) -> bool:
     """B1 holds enacted text: valid only while that text is the version in force
-    (an amended version means the chunk's wording is stale)."""
+    (an amended version means the chunk's wording is stale). An E chunk is one
+    version: valid when its interval holds the day."""
+    if p.valid_from is not None:
+        return p.valid_from <= day and (p.valid_to is None or day < p.valid_to)
 
     def enacted_in_force(pid: str) -> bool:
         v = _at(corpus.get(pid, ()), day)
@@ -77,6 +82,7 @@ def score(
     answer: Answer,
     corpus: Mapping[str, Sequence[Version]],
     k_context: int = 5,
+    retrieval: bool = False,
 ) -> Result:
     text = answer.text
     gold = sample.gold_provision_ids
@@ -93,6 +99,7 @@ def score(
 
     group = sample.category
     items = [set(p.provision_ids) for p in answer.retrieved]
+    ranked = bool(items) or retrieval
     fine = PeriodFineAccuracyMetric() if group == "C" else FineAccuracyMetric()
     scores: dict[str, float | None] = {
         "fine_accuracy": measured(fine) if group in "ABC" else None,
@@ -103,9 +110,10 @@ def score(
             measured(CitationRecallMetric()) if group in "ABCD" else None
         ),
         "refusal_correct": float(is_refusal(text) == (group == "E")),
-        "recall@5": recall_at_k(items, gold, 5) if items and gold else None,
-        "recall@10": recall_at_k(items, gold, 10) if items and gold else None,
-        "mrr": mrr(items, gold) if items and gold else None,
+        # a retrieving config that finds nothing scores 0, not "skipped"
+        "recall@5": recall_at_k(items, gold, 5) if ranked and gold else None,
+        "recall@10": recall_at_k(items, gold, 10) if ranked and gold else None,
+        "mrr": mrr(items, gold) if ranked and gold else None,
         "temporal_precision": temporal_precision(
             [_valid(p, corpus, sample.as_of) for p in answer.retrieved]  # §11.2
         ),
@@ -127,7 +135,11 @@ def run(
     current: date,
     k_context: int = 5,
 ) -> list[Result]:
-    return [score(s, answerer.answer(s, current), corpus, k_context) for s in samples]
+    retrieval = answerer.name != "B0"  # closed-book has no retrieval metrics
+    return [
+        score(s, answerer.answer(s, current), corpus, k_context, retrieval)
+        for s in samples
+    ]
 
 
 ROOT = Path(__file__).resolve().parents[1]  # the code's repo, whatever the cwd
@@ -163,10 +175,15 @@ def main(
     chat: ChatModel | None = None,
     embedder: "Embedder | None" = None,
     passages: Sequence[Passage] | None = None,
+    chunks: "Sequence[Chunk] | None" = None,
+    graph: Mapping[str, Sequence[tuple[str, date, date | None]]] | None = None,
+    reranker: "Reranker | None" = None,
 ) -> int:
     utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", choices=("B0", "B1"), required=True)
+    parser.add_argument(
+        "--config", choices=("B0", "B1", "E1", "E2", "E3", "E4", "E5"), required=True
+    )
     parser.add_argument("--split", choices=("dev", "test"), required=True)
     parser.add_argument(
         "--dataset", type=Path, default=Path("eval/data/luatgt-temporalqa-v1.jsonl")
@@ -202,7 +219,7 @@ def main(
         )
         return 1
     corpus = load_corpus(args.corpus)
-    if not corpus:
+    if not any(args.corpus.glob("*.json")):
         print(f"{args.corpus}: no consolidated corpus (*.json)", file=sys.stderr)
         return 1
     commit = _git("rev-parse", "HEAD")
@@ -226,10 +243,11 @@ def main(
     from eval.baselines.prompt import PROMPT_VERSION
 
     k_context = 5
+    k_candidates: int | None = None
     answerer: Answerer
     if args.config == "B0":
         answerer = B0(chat)
-    else:
+    elif args.config == "B1":
         from eval.baselines.b1 import B1, BgeM3Embedder, load_passages
 
         if embedder is None or passages is None:
@@ -245,6 +263,40 @@ def main(
             k_context=k_context,
             k_retrieve=K_RETRIEVE,
             cache_dir=Path("data/processed/b1"),
+        )
+    else:
+        from eval.baselines.b1 import BgeM3Embedder
+        from eval.baselines.e import K_CANDIDATES, MAX_SEQ_LENGTH, E
+
+        k_candidates = K_CANDIDATES
+        from luatgt.ingest.index import load_chunks
+        from luatgt.retrieval.expand import load_graph
+
+        if embedder is None or chunks is None:
+            bge = BgeM3Embedder(MAX_SEQ_LENGTH)
+            if embedder is None:
+                embedder = bge
+            if chunks is None:
+                chunks = load_chunks(bge.count_tokens, args.corpus)
+        if graph is None and args.config in ("E4", "E5"):
+            graph = load_graph(args.corpus)
+        if args.config != "E5":
+            reranker = None  # recorded only when used
+        elif reranker is None:
+            from luatgt.retrieval.rerank import BgeReranker, CachedReranker
+
+            cache = Path("data/processed/e/rerank-cache.json")
+            reranker = CachedReranker(BgeReranker(), cache)
+        answerer = E(
+            args.config,
+            chat,
+            embedder,
+            chunks,
+            graph=graph,
+            reranker=reranker,
+            cache_dir=Path("data/processed/e"),
+            k_context=k_context,
+            k_retrieve=K_RETRIEVE,
         )
 
     current = args.current or max(s.as_of for s in everything)
@@ -263,7 +315,8 @@ def main(
         "commit": commit,
         "dirty": bool(_git("status", "--porcelain")),
         "chat_model": chat.name,
-        "embedder": embedder.name if args.config == "B1" and embedder else None,
+        "embedder": embedder.name if args.config != "B0" and embedder else None,
+        "reranker": reranker.name if reranker else None,
         "usage": getattr(chat, "usage", None),  # AzureChat token totals; None for fakes
         "prompt_version": PROMPT_VERSION,
         "dataset": args.dataset.as_posix(),
@@ -274,6 +327,7 @@ def main(
         "current": current.isoformat(),
         "k_context": k_context,
         "k_retrieve": K_RETRIEVE,
+        "k_candidates": k_candidates,
         "bootstrap": {"resamples": RESAMPLES, "seed": SEED},
         "created_at": now.isoformat(timespec="seconds"),
     }

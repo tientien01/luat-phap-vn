@@ -43,14 +43,40 @@ def parse_citations(text: str) -> list[str]:
     return out
 
 
+_ARTICLE = re.compile(r"điều\s+\d+[a-zđ]?", re.IGNORECASE)
+_DOC_NUMBER = re.compile(r"\d+/\d{4}/[a-zđ]", re.IGNORECASE)
+_SEGMENT_END = re.compile(r"[\n;]|[.!?](?=\s|$)")
+
+
+def citation_attempts(text: str) -> int:
+    """Article mentions that are no parsed citation and have no document number
+    after them in their segment ("Điều 7 Nghị định 168"). A mention followed by
+    one ("Điều 3 và khoản 1 Điều 47 Luật 36/2024/QH15") is a list the parser
+    does not split, so it is not counted against the answer."""
+    text = unicodedata.normalize("NFC", text)
+    parsed = [m.span() for m in _CITATION.finditer(text)]
+    count = 0
+    for m in _ARTICLE.finditer(text):
+        if any(a <= m.start() < b for a, b in parsed):
+            continue
+        end = _SEGMENT_END.search(text, m.end())
+        if not _DOC_NUMBER.search(text, m.end(), end.start() if end else len(text)):
+            count += 1
+    return count
+
+
 def citation_matches(pred: str, gold: str) -> bool:
     return pred == gold or pred.startswith(gold + ".")
 
 
-def citation_precision(pred: Sequence[str], gold: Collection[str]) -> float | None:
-    if not pred:
+def citation_precision(
+    pred: Sequence[str], gold: Collection[str], unparsed: int = 0
+) -> float | None:
+    """Unparsed citation attempts count as wrong citations (M3 review P2)."""
+    if not pred and not unparsed:
         return None
-    return sum(any(citation_matches(p, g) for g in gold) for p in pred) / len(pred)
+    hits = sum(any(citation_matches(p, g) for g in gold) for p in pred)
+    return hits / (len(pred) + unparsed)
 
 
 def citation_recall(pred: Sequence[str], gold: Collection[str]) -> float | None:
@@ -162,8 +188,9 @@ class PeriodFineAccuracyMetric(_ScoreMetric):
 
 class CitationPrecisionMetric(_ScoreMetric):
     def _score(self, tc: LLMTestCase) -> float | None:
+        text = tc.actual_output or ""
         return citation_precision(
-            parse_citations(tc.actual_output or ""), _gold_ids(tc)
+            parse_citations(text), _gold_ids(tc), citation_attempts(text)
         )
 
 

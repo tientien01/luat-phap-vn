@@ -61,6 +61,8 @@ RECORD_KEYS = {
     "current",
     "k_context",
     "k_retrieve",
+    "reranker",  # Lead contract change 2026-12-03 (M4 E configs)
+    "k_candidates",  # Lead contract change 2026-12-03 (M4 E configs)
     "bootstrap",
     "created_at",
 }

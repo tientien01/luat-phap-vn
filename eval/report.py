@@ -3,10 +3,10 @@
 import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from eval.metrics.answer import is_refusal, refusal_pr
-from eval.metrics.ci import bootstrap_ci
+from eval.metrics.ci import bootstrap_ci, paired_bootstrap_diff
 from eval.schema import GROUPS
 
 if TYPE_CHECKING:
@@ -61,6 +61,45 @@ def summarize(results: Sequence["Result"], seed: int = 0) -> Summary:
             cell |= {"point": point, "low": low, "high": high}
         out["all"][name] = cell
     out["all"]["empty_answers"] = {"n": sum(r.empty for r in results)}
+    return out
+
+
+def _in_slice(row: Mapping[str, Any], name: str) -> bool:
+    return (
+        name == "all"
+        or row["category"] == name
+        or (name == "colloquial" and row["style"] == "colloquial")
+    )
+
+
+def paired_summary(
+    rows: Sequence[Mapping[str, Any]],
+    base_rows: Sequence[Mapping[str, Any]],
+    seed: int = 0,
+) -> Summary:
+    """Run minus base per slice and metric, on `results.jsonl` rows paired by id."""
+    base = {r["id"]: r for r in base_rows}
+    pairs = [(r, base[r["id"]]) for r in rows if r["id"] in base]
+    out: Summary = {}
+    for name in SLICES:
+        out[name] = {}
+        for metric in METRICS:
+            both = [
+                (x, y)
+                for r, b in pairs
+                if _in_slice(r, name)
+                and (x := r["scores"].get(metric)) is not None
+                and (y := b["scores"].get(metric)) is not None
+            ]
+            if both:
+                a, b2 = zip(*both, strict=True)
+                point, low, high = paired_bootstrap_diff(a, b2, seed=seed)
+                out[name][metric] = {
+                    "n": len(both),
+                    "point": point,
+                    "low": low,
+                    "high": high,
+                }
     return out
 
 

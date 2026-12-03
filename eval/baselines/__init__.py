@@ -14,6 +14,8 @@ class Passage:
     text: str
     document_id: str
     provision_ids: tuple[str, ...]
+    valid_from: date | None = None  # E chunks: one version interval;
+    valid_to: date | None = None  # B1 enacted-text chunks have none
 
 
 @dataclass(frozen=True)
