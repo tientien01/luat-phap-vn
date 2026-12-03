@@ -35,7 +35,8 @@ ANSWER_METRICS = (
 def rescore(run_dir: Path, samples: dict[str, Sample], commit: str) -> None:
     record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     results = []
-    for line in (run_dir / "results.jsonl").read_text(encoding="utf-8").splitlines():
+    text = (run_dir / "results.jsonl").read_text(encoding="utf-8")
+    for line in filter(str.strip, text.split("\n")):  # answers may hold U+2028
         row = json.loads(line)
         sample = samples[row["id"]]
         fresh = score(sample, Answer(row["answer"], ()), corpus={})

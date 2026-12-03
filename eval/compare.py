@@ -25,8 +25,9 @@ from luatgt.ingest.fetch import utf8_stdio
 
 def _load(run_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-    lines = (run_dir / "results.jsonl").read_text(encoding="utf-8").splitlines()
-    return record, [json.loads(line) for line in lines if line]
+    # split("\n"), not splitlines(): answers may hold a raw U+2028
+    lines = (run_dir / "results.jsonl").read_text(encoding="utf-8").split("\n")
+    return record, [json.loads(line) for line in lines if line.strip()]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -42,12 +43,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(e, file=sys.stderr)
         return 1
     for key in ("dataset_sha256", "split"):
-        if record.get(key) != base_record.get(key):
-            print(f"{args.run} vs {args.base}: {key} differs", file=sys.stderr)
+        if not record.get(key) or record.get(key) != base_record.get(key):
+            print(
+                f"{args.run} vs {args.base}: {key} missing or differs", file=sys.stderr
+            )
+            return 1
+    for run_dir, results in ((args.run, rows), (args.base, base_rows)):
+        if len({r["id"] for r in results}) != len(results):
+            print(f"{run_dir}: results.jsonl repeats an id", file=sys.stderr)
             return 1
     summary = paired_summary(rows, base_rows, SEED)
-    run_id = record.get("run_id", args.run.name)
-    base_id = base_record.get("run_id", args.base.name)
+    # folder names, not run.json's run_id: the output path stays inside RUN
+    run_id, base_id = args.run.resolve().name, args.base.resolve().name
     columns = list(dict.fromkeys(m for metrics in summary.values() for m in metrics))
     lines = [
         f"# {run_id} minus {base_id}",

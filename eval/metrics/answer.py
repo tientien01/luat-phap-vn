@@ -45,7 +45,7 @@ def parse_citations(text: str) -> list[str]:
 
 _ARTICLE = re.compile(r"điều\s+\d+[a-zđ]?", re.IGNORECASE)
 _DOC_NUMBER = re.compile(r"\d+/\d{4}/[a-zđ]", re.IGNORECASE)
-_SEGMENT_END = re.compile(r"[\n;]|\.(?=\s|$)")
+_SEGMENT_END = re.compile(r"[\n;]|[.!?](?=\s|$)")
 
 
 def citation_attempts(text: str) -> int:

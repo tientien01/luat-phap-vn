@@ -128,9 +128,15 @@ reports append-only per run_id.
   67/2020 + 88/2025); 100/2019, 46/2016, 23/2008, 123/2021 outputs
   byte-identical to before; 118/2025 export 214 → 59 provisions;
   `validate_dataset` v1: 179 samples, 0 problems; check.sh 399 passed.
-- [ ] 2. Citation precision fix, paired bootstrap, rescore B0/B1 (team
-  mode). Codex Test-author tests on `test/m4-step2` (dab7ce1, 86ba4ae; 32
-  tests; merge waits for the user's OK). Code: `citation_attempts`,
+- [x] 2. Citation precision fix, paired bootstrap, rescore B0/B1 (team
+  mode). Codex Test-author tests on `test/m4-step2` (dab7ce1 … 33fc7df;
+  51 tests; merge waits for the user's OK). Codex review of 11a926c: 5
+  fixed with Codex regression tests (output path from the folder name, not
+  `run_id`; missing `dataset_sha256`/`split` refused; repeated ids refused;
+  `!`/`?` end a segment; JSONL read by `
+` only, also in `rescore.py`),
+  2 dismissed (Decisions). Rescore (06646f1): only B1 test changes,
+  citation precision 0.2276 → 0.2235 [0.12, 0.33], n 54 → 55. Code: `citation_attempts`,
   `citation_precision(..., unparsed)`, `paired_bootstrap_diff`,
   `paired_summary`, `eval/compare.py`; SPEC v0.12. Measured: check.sh 438
   passed with the Codex tests; the four stored runs hold 1 attempt in all
@@ -203,7 +209,19 @@ Luật 36/2024/QH15"
   is a parsed citation (M3 parser allows a newline), so it is no attempt;
   the Codex test was revised by the Test-author.
 
+- 2026-12-03 (auto, review triage): dismissed — paired refusal
+  precision/recall (corpus-level ratios, no per-question value to pair;
+  `refusal_correct` is paired); 2-decimal rounding in the paired markdown
+  (the JSON keeps exact values, README uses 2 decimals too). No second
+  review round: the fix diff is small and every fix has a Codex test.
+
 ## Needs your input
+
+- [ ] 2026-12-03 — Merge the Codex step 2 tests (`test/m4-step2`, 51
+  tests in `tests/test_eval_paired.py` and
+  `tests/test_eval_citation_attempts.py`, passing on this branch) into
+  `feat/m4-retrieval-ablation`? (ADR 0001 rule 8 / agents.md: needs your
+  OK.) Blocks: nothing; without them the branch keeps no test for step 2.
 
 - [x] 2026-12-03 — Download Law 88/2025/QH15 into `data/raw/` (done by
   the user; sha256 `9062486f…e8d0`).
