@@ -153,7 +153,11 @@ reports append-only per run_id.
   period (179/179); decree reference graph 1,976 edges;
   `validate_dataset` v1 179 samples, 0 problems after re-consolidation
   (JSON now in reading order); check.sh 523 passed with the Codex tests.
-- [ ] 8. Dev + test runs, README, Result, branch review.
+- [ ] 8. Dev + test runs, README, Result, branch review. Done: dev runs
+  (988aa58) and test runs, one per config with the user's OK (4329db1);
+  B1 → E1 gap analysis; README ablation table; Result. Open: codex branch
+  review (`/codex:review --base main --background`), then PR with the
+  user's OK.
 
 ## Decisions
 
@@ -435,4 +439,43 @@ only retrieval changes between rows.
 
 ## Result
 
-Complete after implementation.
+Test split, 62 questions, one run per config (2026-12-03, commit ab21209;
+runs `eval/reports/E{1..5}-test-*`, paired comparisons vs B1 and vs the
+previous step in each run folder). Full tables: README "Results".
+
+| Config | Fine acc. | Citation P | Recall@10 | MRR | Temporal P | Fine acc. vs B1 (paired) |
+|---|---|---|---|---|---|---|
+| B1 | 0.37 | 0.22 | 0.65 | 0.40 | 0.45 | – |
+| E1 | 0.85 | 0.90 | 0.96 | 0.65 | 0.40 | +0.48 [+0.33, +0.63] |
+| E2 | 0.83 | 0.80 | 0.91 | 0.65 | 0.44 | +0.46 [+0.30, +0.61] |
+| E3 | 0.91 | 0.87 | 0.95 | 0.85 | 0.91 | +0.54 [+0.41, +0.70] |
+| E4 | 0.89 | 0.78 | 0.95 | 0.85 | 0.91 | +0.52 [+0.37, +0.67] |
+| E5 | 0.93 | 0.85 | 1.00 | 0.91 | 0.90 | +0.57 [+0.41, +0.72] |
+
+Per step (paired vs the previous config, test; dev agrees in direction):
+
+- E1 (point chunks, consolidated corpus): the largest step. Gap analysis
+  over dev + test (`fine_accuracy` scored, n = 131): E1 right and B1
+  wrong on 70, the reverse on 2. Of the 70: 46 had no gold provision in
+  B1's top 5 (retrieval); 24 had one, and in 19 of those the B1 passage
+  lacked the gold provision's Article (no "Điều N" or heading). With a
+  gold provision in the top 5, B1 is right 29/54, E1 110/119. Not a
+  credit artifact: every E1 gold-matching passage in A–C holds exactly
+  one provision id (B1: 12.7 on average). Corpus and chunking change
+  together, and the header is not ablated separately.
+- E2 (+BM25/RRF): no gain; citation P −0.11 [−0.20, −0.02]; colloquial
+  fine accuracy 0.70 → 0.40.
+- E3 (+period filter): fine acc. +0.09 [+0.02, +0.17], MRR +0.20,
+  temporal P +0.48. The only step that clearly helps answers.
+- E4 (+reference expansion): citation P −0.09 [−0.18, −0.02] (the model
+  cites added penalty clauses gold does not list); fine acc. unchanged.
+- E5 (+reranker): citation P +0.09 [0.00, +0.18], MRR +0.05; fine acc.
+  +0.04 not shown. Cost: about 1 h CPU for 62 questions, 2 h for dev 117.
+- C (cross-period, n = 9): 0.67–0.78 for every E config; temporal P on C
+  below B1 (E5 −0.14), because an E chunk counts only when its interval
+  holds `as_of`.
+
+Follow-ups (not in M4): run E4 with expansions kept out of the citation
+candidates, or drop it; try E3 without BM25 (dense + filter); a temporal
+precision for C that credits every gold period; a header ablation to
+split E1's gain. Validation: `bash scripts/check.sh` (see the commit).
