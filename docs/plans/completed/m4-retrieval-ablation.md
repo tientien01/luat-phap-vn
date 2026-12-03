@@ -4,7 +4,7 @@ Date: 2026-12-03
 
 ## Status
 
-Active (Gate 1 approved by the user 2026-12-03)
+Completed 2026-12-04 (PR #19, squash commit `05afaf5`, tag `m4`)
 
 Complexity: Large (new `src/luatgt/retrieval/`, ingest changes, new
 dependencies, reported numbers). Risk tier: high.
