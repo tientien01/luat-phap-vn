@@ -111,8 +111,8 @@ reports append-only per run_id.
 
 ## Progress
 
-- [ ] 0. Housekeeping: local `docs/close-m3-plan` deleted (tree equal to
-  `main`); `.env.example` commit waits for the user (see Needs your input).
+- [x] 0. Housekeeping: local `docs/close-m3-plan` deleted (tree equal to
+  `main`); `.env.example` committed at the user's request (317a491).
 - [x] 1. Consolidate deferred chains + Law 88/2025 (team mode). Codex
   Test-author tests on `test/m4-step1` (d9d763f acceptance, 244478d
   review regressions; 24 tests; merge waits for the user's OK); Lead tests
@@ -187,14 +187,15 @@ reports append-only per run_id.
 
 - [x] 2026-12-03 — Download Law 88/2025/QH15 into `data/raw/` (done by
   the user; sha256 `9062486f…e8d0`).
-- [ ] 2026-12-03 — Law 88/2025 `source_url` in `data/sources.yaml` is a
+- [x] 2026-12-03 — (user set it, 60a72fd) Law 88/2025 `source_url` in `data/sources.yaml` is a
   TODO: which official page did the file come from? Blocks: nothing
   (`fetch` verifies the hash, not the URL).
-- [ ] 2026-12-03 — `.env.example`: a hook denies the agent reading it, so
+- [x] 2026-12-03 — (user: commit it; only `.env*` file allowed to be
+  pushed; 317a491) `.env.example`: a hook denies the agent reading it, so
   the agent cannot check it holds names only. Commit it yourself, or say
   it holds no values and the agent commits it. Blocks: clean (`dirty:
   false`) eval runs in step 8.
-- [ ] 2026-12-03 — Merge the Codex tests (`test/m4-step1`, 17 tests,
+- [x] 2026-12-03 — (user: yes; squashed as 83f66e5, branch deleted) Merge the Codex tests (`test/m4-step1`, 17 tests,
   passing on this branch) into `feat/m4-retrieval-ablation`? (ADR 0001
   rule 8 / agents.md: needs your OK.) Blocks: nothing.
 - [ ] 2026-12-03 — SPEC corpus.md says Law 88/2025 amends 15/2012 from
