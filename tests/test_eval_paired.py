@@ -112,7 +112,12 @@ def test_paired_summary_pairs_by_id_and_slices_complete_scores() -> None:
 
 def _write_run(folder: Path, run_id: str, fine_accuracy: float) -> None:
     folder.mkdir()
-    record = {"run_id": run_id, "split": "dev", "dataset_sha256": "a" * 64}
+    record = {
+        "run_id": run_id,
+        "split": "dev",
+        "dataset_sha256": "a" * 64,
+        "current": "2026-12-02",
+    }
     row = _row("sample-a", "A", "colloquial", fine_accuracy)
     (folder / "run.json").write_text(
         json.dumps(record, indent=2) + "\n", encoding="utf-8"
@@ -169,7 +174,8 @@ def test_compare_writes_paired_reports_and_preserves_inputs(
 
 
 @pytest.mark.parametrize(
-    "field,value", [("dataset_sha256", "b" * 64), ("split", "test")]
+    "field,value",
+    [("dataset_sha256", "b" * 64), ("split", "test"), ("current", "2026-12-01")],
 )
 def test_compare_rejects_incompatible_runs(
     run_dirs: tuple[Path, Path],
@@ -223,7 +229,7 @@ def test_compare_names_reports_after_base_directory(
     assert set(tmp_path.rglob("*")) == original_paths | reports
 
 
-@pytest.mark.parametrize("field", ["dataset_sha256", "split"])
+@pytest.mark.parametrize("field", ["dataset_sha256", "split", "current"])
 @pytest.mark.parametrize("missing", [True, False], ids=["missing", "null"])
 @pytest.mark.parametrize("invalid_side", ["run", "base", "both"])
 def test_compare_rejects_missing_or_null_run_metadata(

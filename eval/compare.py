@@ -42,7 +42,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (OSError, json.JSONDecodeError) as e:
         print(e, file=sys.stderr)
         return 1
-    for key in ("dataset_sha256", "split"):
+    # `current` dates undated questions: a different one changes E3's filter
+    for key in ("dataset_sha256", "split", "current"):
         if not record.get(key) or record.get(key) != base_record.get(key):
             print(
                 f"{args.run} vs {args.base}: {key} missing or differs", file=sys.stderr
