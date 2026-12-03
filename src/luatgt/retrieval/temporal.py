@@ -16,9 +16,9 @@ _YEAR = re.compile(r"năm\s+(\d{4})(?!\d)")
 # "từ 2022", "từ 3/2021", "đến 5/2023": bare years and months only after these
 _BARE_MONTH = re.compile(r"(?:(?<=từ )|(?<=đến )|(?<=tới ))(\d{1,2})/(\d{4})(?![\d/])")
 _BARE_YEAR = re.compile(r"(?:(?<=từ )|(?<=đến )|(?<=tới ))(\d{4})(?![\d/])")
-_DOC_NAME = re.compile(
-    r"(?:luật|nghị định|bộ luật)[^.;?]{0,80}$"
-)  # "Luật ... năm 2024"
+# "Luật ... năm 2024"; a numbered document ("Nghị định 100/2019/NĐ-CP, ... năm
+# 2023") carries no year in its name, so a digit ends the name
+_DOC_NAME = re.compile(r"(?:luật|nghị định|bộ luật)[^.;?\d]{0,80}$")
 _SINCE = re.compile(r"từ\s*(?:ngày\s*)?$")
 _UNTIL_NOW = re.compile(
     r"(?:đến|tới)\s+(?:nay|giờ|bây\s+giờ|hiện\s+nay|hiện\s+tại)(?!\w)"

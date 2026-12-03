@@ -101,6 +101,10 @@ def test_overlaps_inclusive_period_exclusive_valid_to(
             "Theo Luật này; năm 2024 phạt bao nhiêu?",
             (date(2024, 1, 1), date(2024, 12, 31)),
         ),
+        (
+            "Theo Nghị định 100/2019/NĐ-CP, tôi vượt đèn đỏ năm 2023 thì bị phạt bao nhiêu?",
+            (date(2023, 1, 1), date(2023, 12, 31)),
+        ),
         ("tháng 3/0000", (CURRENT, CURRENT)),
         ("năm 0000", (CURRENT, CURRENT)),
     ],
@@ -115,6 +119,7 @@ def test_overlaps_inclusive_period_exclusive_valid_to(
         "decree-title",
         "code-title",
         "sentence-boundary",
+        "year-after-numbered-decree",
         "invalid-month-year",
         "invalid-year",
     ],
