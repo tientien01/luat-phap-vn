@@ -26,5 +26,10 @@
   "resamples": 1000,
   "seed": 0
  },
- "created_at": "2026-12-03T15:03:16+00:00"
+ "created_at": "2026-12-03T15:03:16+00:00",
+ "rescored": {
+  "commit": "c6c0be1508c9b1f5820fd38cc241dfdeac2d4bc7",
+  "dirty": true,
+  "at": "2026-12-03T19:07:48+00:00"
+ }
 }
