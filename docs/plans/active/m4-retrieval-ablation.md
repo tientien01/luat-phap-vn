@@ -148,6 +148,57 @@ reports append-only per run_id.
 - [ ] 2026-12-03 — Download Law 88/2025/QH15 from an official source into
   `data/raw/`. Blocks: step 1 (88/2025 part only).
 
+## Interfaces (step 1)
+
+Measured 2026-12-03 (prototype): `amended_document` returns None for every
+Article of 238/2026 (titles name the Article, not the decree: "Sửa đổi, bổ
+sung một số điểm, khoản của Điều 6"), 67/2020 Art. 1, 88/2025 Art. 1 and
+118/2025 Arts. 1–10 (titles name the law by name: "... của Luật Xử lý vi
+phạm hành chính"). With names resolved, the law chains apply most commands
+(35/2024: 12 commands, 3 unparsed); 168/2024 applies none, because 238/2026
+commands omit the Article ("Sửa đổi, bổ sung điểm m khoản 3 như sau:") and
+quote with straight `"` instead of `“ ”`.
+
+`src/luatgt/ingest/fetch.py`
+- `Document.amends: str | None = None`, manifest key `amends`: the one
+  document an amending decree changes when its Article titles do not name
+  it (238/2026 → `168/2024/NĐ-CP`). Must be another manifest id, else
+  `ManifestError`.
+
+`src/luatgt/ingest/consolidate.py`
+- `LAW_NAMES: dict[str, str]`: "Luật Xử lý vi phạm hành chính" →
+  `15/2012/QH13`, "Luật Trật tự, an toàn giao thông đường bộ" →
+  `36/2024/QH15`, "Luật Đường bộ" → `35/2024/QH15`, "Luật Giao thông đường
+  bộ" → `23/2008/QH12`.
+- `amended_document(article, default: str | None = None) -> str | None`:
+  None unless the title starts with "Sửa đổi", "Bổ sung", "Bãi bỏ" or
+  "Thay thế". Then, in order: a document number in the title
+  ("Nghị định số 100/2019/NĐ-CP"); a law named at the end of the title
+  ("... của Luật X") → `LAW_NAMES[X]`, or the name itself ("Luật Cảnh vệ")
+  when not in the table, so the Article counts as amending a document
+  outside the corpus; else `default`.
+- Article context: a command target with no "Điều N" takes the Article
+  from its heading — the clause heading ("Sửa đổi, bổ sung một số điểm của
+  khoản 1 và khoản 2 Điều 6 như sau:") for a point of a heading clause,
+  else the amending Article's title ("... của Điều 6").
+- Command forms added: "Bổ sung khoản 1a vào trước khoản 1 như sau:"
+  (insert before); "Thay thế cụm từ “A” bằng cụm từ “B” tại <targets>"
+  (phrase replace); straight quotes `"…"` read like `“…”`.
+- `run(parsed, ends, sources_only=frozenset(), amends: Mapping[str, str] =
+  {})`: `amends` maps a document id to its `Document.amends`; Articles that
+  amend a document outside the corpus are not exported (118/2025 Arts. 1–6,
+  9–10).
+
+`data/sources.yaml`
+- 238/2026 gains `amends: "168/2024/NĐ-CP"`; new entry `88/2025/QH15`
+  (file `data/raw/88-2025-QH15.doc`, sha256 `9062486f…e8d0`, 3 Articles,
+  in force 2025-07-01 per its Art. 2(1)).
+
+Acceptance on the real corpus (Lead, measured): every chain has amended
+versions; ≥ 90% of commands per chain applied, the rest listed as
+problems; `validate_dataset` 0 problems on v1; 118/2025 export has no
+Arts. 1–6, 9–10.
+
 ## Validation
 
 - Focused proof: unit tests per step (chunker, RRF, date parser, filter,
