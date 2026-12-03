@@ -11,7 +11,9 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
    with evidence; stop per `references/agents.md` (Stopping a review loop).
 3. Checks: the profile's `done` command passes; paste the result lines. If the
    diff is large or touches the profile's `authority` files, write the brief
-   from `skills/explain/SKILL.md` before step 4.
+   from `skills/explain/SKILL.md` before step 4. Run `cap:debt-ledger` when
+   a brick offers it: a shortcut this branch added without an upgrade
+   trigger gets one, and the ledger goes in the plan's `## Result`.
 4. HALT for the user's OK, then push and `gh pr create`. If `api.github.com`
    is unreachable, give `https://github.com/<owner>/<repo>/pull/new/<branch>`
    plus the title and body; do not retry in a loop.

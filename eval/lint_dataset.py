@@ -5,7 +5,9 @@ numeric condition its source provision has, asks for more than the gold (points,
 licence, "như thế nào"), a C pair whose behaviors differ, a B past provision
 used twice, a D penalty question without a penalty gold, near-duplicate
 questions. A flag is a claim for a human: accept it by adding `<id> <rule>` to
-the accepted file, or fix the sample in review.md.
+the accepted file, or fix the sample in review.md. Before proposing either,
+read the reviewed question and its full source provision (both versions for
+B and C); the flag text alone is often wrong.
 
 Usage: uv run python eval/lint_dataset.py [dataset] [--corpus DIR] [--accepted PATH]
 """

@@ -17,7 +17,7 @@ templates:
   decision: docs/templates/decision.md
 tooling:
   - Use uv (`uv run`, `uv add`); never `pip install`.
-bricks: [ecc, codex, repository-harness] # installed bricks (catalog/bricks.yaml in tientien-mode)
+bricks: [ecc, codex, ponytail, repository-harness] # installed bricks (catalog/bricks.yaml in tientien-mode)
 mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode (gitignored)
 tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.py)
 # who plays each role in team mode (references/agents.md); entry syntax:

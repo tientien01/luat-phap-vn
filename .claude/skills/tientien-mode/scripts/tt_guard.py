@@ -9,7 +9,8 @@ Works for any vendor, because it looks at git, not at the agent:
 Touched files = files whose content differs from the snapshot, plus files
 changed by commits made since. Levels (roles/<role>.md `tools`):
 read-only and run-only may touch nothing; tests-only only the profile's
-`tests` globs; write-own-scope only `--allow` globs (any when none given).
+`tests` globs plus any `--allow` globs; write-own-scope only `--allow` globs
+(any when none given).
 `--protect` globs are never allowed (e.g. the Test-author's tests).
 Reports only and never reverts, so no work is lost: the Lead decides.
 Exit 1 on a violation.
@@ -97,14 +98,14 @@ def role_rules(
 ) -> tuple[str, list[str]]:
     """Permission level and the allow globs that apply to it."""
     level = parse_role(skill / "roles" / f"{role}.md")[0]["tools"]
-    if level == "tests-only" and not allow:
+    if level == "tests-only":
         profile_path = root / ".tientien" / "profile.yaml"
         profile = (
             yaml.safe_load(profile_path.read_text(encoding="utf-8"))
             if profile_path.is_file()
             else None
         ) or {}
-        allow = list(profile.get("tests") or DEFAULT_TESTS)
+        allow = [*(profile.get("tests") or DEFAULT_TESTS), *allow]
     return level, allow
 
 

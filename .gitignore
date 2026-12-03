@@ -17,8 +17,9 @@ data/raw/
 data/processed/
 models/**/*.onnx
 
-# Claude Code local settings
+# Claude Code local settings and subagent worktrees
 .claude/settings.local.json
+.claude/worktrees/
 
 # Harness core maintenance binary
 scripts/bin/harness

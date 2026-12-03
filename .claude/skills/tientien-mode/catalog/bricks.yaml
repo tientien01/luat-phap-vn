@@ -15,16 +15,31 @@ bricks:
     names: ["ecc:", "gateguard"]
     notes: >-
       ECC's gateguard hook denies the first Write/Edit of every new or
-      untouched file once, by design, even when its facts were stated
-      beforehand. Answer the facts it lists (who reads/calls the file,
-      effect, user's instruction) and resend the same call. Send first-touch
-      writes one file per call, never in a parallel batch (a partly denied
-      batch leaves half-applied changes). ECC's own approval gates (e.g. its
-      orch-* skills) are overridden by core/autonomy.md.
+      untouched file, even when its facts were stated beforehand, unless a
+      search earlier in the same user turn, in an earlier message, covered
+      the file (prior-search credit): Grep or Glob, or a shell grep, rg, ls,
+      find or git grep, whose search path contains the file and whose
+      pattern or arguments contain the file's stem (basename minus
+      extension, at least 4 characters, not a generic one such as test,
+      utils, config, index, main). Read, cat and sed never count. So: grep
+      the file's importers or name over a folder that holds it in one
+      message, edit in the next. A file with no usable stem (.gitignore,
+      ci.py) is denied once: answer the facts it lists (code: call sites
+      and data format; docs: what references the section and what the
+      change adds; both: the user's instruction verbatim) and resend the
+      same call. On a denied first touch, send one file per call (a partly
+      denied batch leaves half-applied changes). ECC's own approval gates
+      (e.g. its orch-* skills) are overridden by core/autonomy.md.
   codex:
     names: ["codex:", "/codex:"]
     second_model: true
     notes: See adapters/codex.md.
+  ponytail:
+    names: ["ponytail:"]
+    notes: >-
+      Its SessionStart hook injects minimal-change rules and a codebase map
+      every session; no routing needed for that. Shortcut comments follow
+      `shortcut: <limit>, <when to upgrade>`; ponytail-debt lists them.
   repository-harness:
     names: [".agents/skills/"]
     notes: >-
@@ -66,6 +81,11 @@ capabilities:
   focused-review: # when relevant, beside language-review
     - {brick: ecc, use: "ecc:silent-failure-hunter", start: model}
     - {brick: ecc, use: "ecc:pr-test-analyzer", start: model}
+    - {brick: ponytail, use: "ponytail:ponytail-review", start: model}
+  debt-ledger: # read-only list of shortcut comments
+    - {brick: ponytail, use: "ponytail:ponytail-debt", start: model}
+  repo-audit: # whole repo, costly; at most once per milestone
+    - {brick: ponytail, use: "ponytail:ponytail-audit", start: ask}
   docs-lookup:
     - {brick: ecc, use: "ecc:docs-lookup", start: model}
   hook-authoring:
