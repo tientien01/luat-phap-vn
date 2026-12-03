@@ -13,7 +13,13 @@ _DAY = re.compile(
 )
 _MONTH = re.compile(r"tháng\s+(\d{1,2})\s*(?:/|năm\s+)(\d{4})(?!\d)")
 _YEAR = re.compile(r"năm\s+(\d{4})(?!\d)")
-_SINCE = re.compile(r"từ\s*$")
+# "từ 2022", "từ 3/2021", "đến 5/2023": bare years and months only after these
+_BARE_MONTH = re.compile(r"(?:(?<=từ )|(?<=đến )|(?<=tới ))(\d{1,2})/(\d{4})(?![\d/])")
+_BARE_YEAR = re.compile(r"(?:(?<=từ )|(?<=đến )|(?<=tới ))(\d{4})(?![\d/])")
+_DOC_NAME = re.compile(
+    r"(?:luật|nghị định|bộ luật)[^.;?]{0,80}$"
+)  # "Luật ... năm 2024"
+_SINCE = re.compile(r"từ\s*(?:ngày\s*)?$")
 _UNTIL_NOW = re.compile(
     r"(?:đến|tới)\s+(?:nay|giờ|bây\s+giờ|hiện\s+nay|hiện\s+tại)(?!\w)"
 )
@@ -27,7 +33,7 @@ def _day(y: str, m: str, d: str) -> date | None:
 
 
 def _month(y: str, m: str) -> Period | None:
-    if not 1 <= int(m) <= 12:
+    if not 1 <= int(m) <= 12 or int(y) < 1:
         return None
     last = calendar.monthrange(int(y), int(m))[1]
     return date(int(y), int(m), 1), date(int(y), int(m), last)
@@ -46,14 +52,18 @@ def _dates(text: str) -> list[tuple[int, Period]]:
         if d:
             found.append((m.start(), (d, d)))
     text = _DAY.sub(blank, text)
-    for m in _MONTH.finditer(text):
-        p = _month(m[2], m[1])
-        if p:
-            found.append((m.start(), p))
-    text = _MONTH.sub(blank, text)
-    for m in _YEAR.finditer(text):
-        y = int(m[1])
-        found.append((m.start(), (date(y, 1, 1), date(y, 12, 31))))
+    for pattern in (_MONTH, _BARE_MONTH):
+        for m in pattern.finditer(text):
+            p = _month(m[2], m[1])
+            if p:
+                found.append((m.start(), p))
+        text = pattern.sub(blank, text)
+    for pattern in (_YEAR, _BARE_YEAR):
+        for m in pattern.finditer(text):
+            y = int(m[1])
+            if y >= 1 and not _DOC_NAME.search(text[: m.start()]):
+                found.append((m.start(), (date(y, 1, 1), date(y, 12, 31))))
+        text = pattern.sub(blank, text)
     return sorted(found)
 
 

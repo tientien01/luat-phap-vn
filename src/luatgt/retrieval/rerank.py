@@ -26,13 +26,14 @@ class BgeReranker:
         "BAAI/bge-reranker-v2-m3",
         "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
     )
-    name = f"{MODEL}@{REVISION}"
+    MAX_LENGTH = 1024  # query + chunk; E chunks reach ~1,900 tokens (measured)
+    name = f"{MODEL}@{REVISION}#max{MAX_LENGTH}"  # in the score cache key
 
     def __init__(self) -> None:
         # the `embed` group (torch) is not installed in CI
         st = importlib.import_module("sentence_transformers")
         self._model = st.CrossEncoder(
-            self.MODEL, revision=self.REVISION, max_length=512
+            self.MODEL, revision=self.REVISION, max_length=self.MAX_LENGTH
         )
 
     def score(self, query: str, texts: Sequence[str]) -> list[float]:

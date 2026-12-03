@@ -19,6 +19,7 @@ from luatgt.retrieval.temporal import overlaps, question_period
 
 CONFIGS = ("E1", "E2", "E3", "E4", "E5")
 K_CANDIDATES = 30  # fused hits per query (§7.2 step 2b)
+MAX_SEQ_LENGTH = 2048  # bge-m3 input; E chunks reach ~1,900 tokens (measured)
 
 
 def passage(c: Chunk) -> Passage:

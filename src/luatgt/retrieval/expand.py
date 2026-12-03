@@ -35,6 +35,8 @@ def load_graph(
     for path in sorted(folder.glob("*.json")):
         d = json.loads(path.read_text(encoding="utf-8"))
         doc = d["document_id"]
+        if "/QH" in doc:  # laws list measures in general; penalties live in decrees
+            continue
         provisions = {p["id"]: p for p in d["provisions"]}
         contents: dict[str, list[str]] = {}
         for v in d["versions"]:
@@ -70,21 +72,32 @@ def expand(
         for pid in c.provision_ids:
             holding.setdefault(pid, []).append(c)
     seen = {c.id for c in hits}
-    out: list[Chunk] = []
+    per_hit: list[list[Chunk]] = []
     for hit in hits:
+        found: list[Chunk] = []
         for pid in hit.provision_ids:
-            for src, start, end in graph.get(pid, ()):
-                if not overlaps(start, end, period):
-                    continue
-                last = end - timedelta(days=1) if end else date.max  # inclusive
-                for c in holding.get(src, []):
-                    if len(out) >= limit:
-                        return out
-                    if (
-                        c.id not in seen
-                        and overlaps(c.valid_from, c.valid_to, period)
-                        and overlaps(c.valid_from, c.valid_to, (start, last))
-                    ):
-                        seen.add(c.id)
-                        out.append(c)
-    return out
+            for target in _with_ancestors(pid):  # "khoản 1" covers its points
+                for src, start, end in graph.get(target, ()):
+                    if not overlaps(start, end, period):
+                        continue
+                    last = end - timedelta(days=1) if end else date.max  # inclusive
+                    for c in holding.get(src, []):
+                        if (
+                            c.id not in seen
+                            and overlaps(c.valid_from, c.valid_to, period)
+                            and overlaps(c.valid_from, c.valid_to, (start, last))
+                        ):
+                            seen.add(c.id)
+                            found.append(c)
+        per_hit.append(found)
+    out: list[Chunk] = []
+    for rank in range(max(map(len, per_hit), default=0)):  # round robin by hit
+        out += [found[rank] for found in per_hit if rank < len(found)]
+    return out[:limit]
+
+
+def _with_ancestors(pid: str) -> list[str]:
+    """ "doc#D6.K1.a" -> itself, "doc#D6.K1", "doc#D6"."""
+    doc, _, path = pid.partition("#")
+    parts = path.split(".")
+    return [f"{doc}#{'.'.join(parts[:n])}" for n in range(len(parts), 0, -1)]

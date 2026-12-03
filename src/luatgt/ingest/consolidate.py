@@ -882,7 +882,12 @@ def main() -> int:
         path = OUT / (doc_slug(doc_id) + ".json")
         payload = {
             "document_id": doc_id,
-            "provisions": [asdict(p) for p in cons.provisions.values()],
+            "provisions": [  # reading order: chunks read their bodies in it
+                asdict(p)
+                for p in sorted(
+                    cons.provisions.values(), key=lambda p: _reading_order(cons, p)
+                )
+            ],
             "versions": [asdict(v) for v in cons.versions],
             "problems": [asdict(p) for p in cons.problems],
         }

@@ -65,7 +65,7 @@ class _Doc:
 
     def descendants(self, pid: str) -> list[Provision]:
         out: list[Provision] = []
-        for c in self.children.get(pid, []):
+        for c in self.children.get(pid, []):  # input is in reading order
             out += [c, *self.descendants(c.id)]
         return out
 
@@ -82,8 +82,8 @@ class _Doc:
         """Header, context and body lines at `day`, with the provision ids
         whose text they hold; None when the unit has no version then."""
         own = self.at(unit.id, day)
-        if own is None:
-            return None
+        if own is None or not (own.content.strip() or members):
+            return None  # no text of its own then (e.g. a repealed intro)
         art = self.by_id.get(provision_id(self.id, unit.article), unit)
         art_v = self.at(art.id, day)
         heading = art_v.heading if art_v else art.heading
