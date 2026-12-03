@@ -169,10 +169,26 @@ def load_chunks(
     count_tokens: Callable[[str], int],
     folder: Path = Path("data/processed/consolidated"),
 ) -> list[Chunk]:
+    docs = [
+        json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))
+    ]
+    # Articles whose commands were consolidated into the amended document: their
+    # text lives on there with its own dates (a staged rule included), so
+    # indexing the command too would let it bypass the period filter
+    commands = {
+        v["amended_by"].split(".", 1)[0]  # "doc#D7.K1.d" -> "doc#D7"
+        for d in docs
+        for v in d["versions"]
+        if v["amended_by"]
+    }
     out: list[Chunk] = []
-    for path in sorted(folder.glob("*.json")):
-        d = json.loads(path.read_text(encoding="utf-8"))
-        provisions = [Provision(**p) for p in d["provisions"]]
+    for d in docs:
+        provisions = [
+            p
+            for p in (Provision(**p) for p in d["provisions"])
+            if provision_id(p.document_id, p.article) not in commands
+        ]
+        kept = {p.id for p in provisions}
         versions = [
             Version(
                 v["provision_id"],
@@ -183,6 +199,7 @@ def load_chunks(
                 v["amended_by"],
             )
             for v in d["versions"]
+            if v["provision_id"] in kept
         ]
         out += chunk_document(d["document_id"], provisions, versions, count_tokens)
     return out

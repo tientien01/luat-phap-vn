@@ -255,6 +255,50 @@ def test_load_chunks_reads_json_in_filename_order(tmp_path: Path) -> None:
     assert [chunk.document_id for chunk in chunks] == [LAW, DECREE]
 
 
+def test_load_chunks_skips_articles_whose_commands_were_consolidated(
+    tmp_path: Path,
+) -> None:
+    # Codex branch review P1: an amending Article's text lives on in the
+    # amended document with its own dates, so indexing the command too lets a
+    # staged rule bypass the period filter.
+    from luatgt.ingest.index import load_chunks
+
+    amending = "238/2026/NĐ-CP"
+    target = Provision(f"{DECREE}#D20", DECREE, "20", None, None, None, "Xe", "")
+    command = Provision(
+        f"{amending}#D7", amending, "7", None, None, None, "Sửa đổi Điều 20", ""
+    )
+    point = Provision(
+        f"{amending}#D7.K1", amending, "7", "1", None, command.id, "", "Bổ sung."
+    )
+    in_force = Provision(
+        f"{amending}#D20", amending, "20", None, None, None, "Hiệu lực", "Từ nay."
+    )
+    staged = date(2029, 1, 1)
+    docs = {
+        DECREE: (
+            [target],
+            [Version(target.id, "Xe", "Phạt camera.", staged, None, point.id)],
+        ),
+        amending: ([command, point, in_force], _versions([command, point, in_force])),
+    }
+    for i, (doc_id, (provisions, versions)) in enumerate(docs.items()):
+        payload = {
+            "document_id": doc_id,
+            "provisions": [asdict(p) for p in provisions],
+            "versions": [asdict(v) for v in versions],
+        }
+        (tmp_path / f"{i}.json").write_text(
+            json.dumps(payload, default=date.isoformat), encoding="utf-8"
+        )
+
+    chunks = load_chunks(count_tokens=lambda s: len(s.split()), folder=tmp_path)
+    assert {(c.document_id, c.provision_ids[0], c.valid_from) for c in chunks} == {
+        (DECREE, target.id, staged),
+        (amending, in_force.id, START),
+    }
+
+
 def test_law_chunks_keep_reading_order_and_require_active_article_intro(
     law: list[Provision],
 ) -> None:
