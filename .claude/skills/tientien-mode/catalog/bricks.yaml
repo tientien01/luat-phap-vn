@@ -34,6 +34,12 @@ bricks:
     names: ["codex:", "/codex:"]
     second_model: true
     notes: See adapters/codex.md.
+  ponytail:
+    names: ["ponytail:"]
+    notes: >-
+      Its SessionStart hook injects minimal-change rules and a codebase map
+      every session; no routing needed for that. Shortcut comments follow
+      `shortcut: <limit>, <when to upgrade>`; ponytail-debt lists them.
   repository-harness:
     names: [".agents/skills/"]
     notes: >-
@@ -75,6 +81,11 @@ capabilities:
   focused-review: # when relevant, beside language-review
     - {brick: ecc, use: "ecc:silent-failure-hunter", start: model}
     - {brick: ecc, use: "ecc:pr-test-analyzer", start: model}
+    - {brick: ponytail, use: "ponytail:ponytail-review", start: model}
+  debt-ledger: # read-only list of shortcut comments
+    - {brick: ponytail, use: "ponytail:ponytail-debt", start: model}
+  repo-audit: # whole repo, costly; at most once per milestone
+    - {brick: ponytail, use: "ponytail:ponytail-audit", start: ask}
   docs-lookup:
     - {brick: ecc, use: "ecc:docs-lookup", start: model}
   hook-authoring:
