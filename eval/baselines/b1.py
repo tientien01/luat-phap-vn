@@ -113,6 +113,27 @@ def load_passages(
     return out
 
 
+def encode_cached(
+    embedder: Embedder, texts: Sequence[str], cache_dir: Path | None
+) -> np.ndarray:
+    """Vectors of `texts`, cached under a hash of the model and every text."""
+    if cache_dir is None:
+        return embedder.encode(texts)
+    h = hashlib.sha256()
+    for s in [embedder.name, *texts]:
+        b = s.encode("utf-8")
+        h.update(len(b).to_bytes(8, "big") + b)  # length prefix: no collisions
+    path = cache_dir / f"{h.hexdigest()}.npy"
+    if path.exists():
+        return np.load(path)
+    vectors = embedder.encode(texts)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.stem}.{uuid.uuid4().hex}.tmp.npy")  # per writer
+    np.save(tmp, vectors)
+    tmp.replace(path)  # atomic: a killed run never leaves a half-written cache
+    return vectors
+
+
 class B1:
     name = "B1"
 
@@ -130,25 +151,9 @@ class B1:
         self.passages = list(passages)
         self.k_context = k_context
         self.k_retrieve = k_retrieve
-        self._vectors = self._embed_passages(cache_dir)
-
-    def _embed_passages(self, cache_dir: Path | None) -> np.ndarray:
-        texts = [p.text for p in self.passages]
-        if cache_dir is None:
-            return self.embedder.encode(texts)
-        h = hashlib.sha256()
-        for s in [self.embedder.name, *texts]:
-            b = s.encode("utf-8")
-            h.update(len(b).to_bytes(8, "big") + b)  # length prefix: no collisions
-        path = cache_dir / f"{h.hexdigest()}.npy"
-        if path.exists():
-            return np.load(path)
-        vectors = self.embedder.encode(texts)
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(f"{path.stem}.{uuid.uuid4().hex}.tmp.npy")  # per writer
-        np.save(tmp, vectors)
-        tmp.replace(path)  # atomic: a killed run never leaves a half-written cache
-        return vectors
+        self._vectors = encode_cached(
+            embedder, [p.text for p in self.passages], cache_dir
+        )
 
     def retrieve(self, question: str, k: int) -> list[Passage]:
         scores = self._vectors @ self.embedder.encode([question])[0]
