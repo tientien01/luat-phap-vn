@@ -7,7 +7,8 @@ A provision is an Article, Clause or Point; its id follows SPEC §6:
 import json
 import re
 import sys
-from dataclasses import asdict, dataclass
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
 
@@ -206,22 +207,34 @@ _AMEND = re.compile(
 # "Bổ sung điểm n vào sau điểm m khoản 3 Điều 6", "... vào khoản 3 Điều 9"
 # (append), "Bổ sung điểm đ khoản 4 Điều 10" (no anchor: the new unit's place)
 _INSERT = re.compile(
-    r"^Bổ sung\s+(?P<new>.+?)(?:\s+vào(?: sau)?\s+(?P<t>.+?))?\s+như sau:?$"
+    r"^Bổ sung\s+(?P<new>.+?)(?:\s+vào(?:\s+(?:sau|trước))?\s+(?P<t>.+?))?\s+như sau:?$"
 )
 _REPEAL = re.compile(r"^Bãi bỏ\s+(?P<t>.+?)[;.]?$")
-_PHRASE = re.compile(r"^(Bổ sung|Thay|Bỏ)\s+(một số\s+)?(từ|cụm từ)")
+_PHRASE = re.compile(r"^(Bổ sung|Thay(?:\s+thế)?|Bỏ)\s+(một số\s+)?(từ|cụm từ)")
 
 
-def parse_command(source: str, text: str) -> Command | Unparsed:
+def parse_command(
+    source: str, text: str, article: str | None = None, clause: str | None = None
+) -> Command | Unparsed:
+    """One amending sentence; `article` and `clause` are those its heading
+    names, for targets that omit them ("Sửa đổi, bổ sung điểm m khoản 3 như
+    sau:" under "... của Điều 6"; "... điểm đ như sau:" under "... một số
+    điểm của khoản 5")."""
+
+    def within(t: str) -> str:
+        if clause and not re.search(r"[Kk]hoản|Điều", t):
+            return f"{t} khoản {clause}"
+        return t
+
     head = text.split("“", 1)[0].split('"', 1)[0].strip()
     if _PHRASE.match(head):
         return Unparsed(source, text, "phrase-level edit (v1: manual review)")
     if m := _REPEAL.match(head):
-        targets, ok = parse_targets(m["t"])
+        targets, ok = parse_targets(within(m["t"]), article)
         if ok and targets:
             return Command("repeal", tuple(targets), "", "", source)
     elif m := _AMEND.match(head):
-        targets, ok = parse_targets(m["t"])
+        targets, ok = parse_targets(within(m["t"]), article)
         block = quoted_block(text)
         part = {"tên": "title", "đoạn mở đầu": "intro", "đoạn đầu": "intro"}.get(
             (m["part"] or "").strip(), ""
@@ -229,10 +242,11 @@ def parse_command(source: str, text: str) -> Command | Unparsed:
         if ok and targets and block is not None:
             return Command("amend", tuple(targets), part, block, source)
     elif m := _INSERT.match(head):
-        anchor, ok = parse_targets(m["t"] or m["new"])
+        anchor, ok = parse_targets(within(m["t"] or m["new"]), article)
         block = quoted_block(text)
         if ok and anchor and block is not None:
-            return Command("insert", (anchor[0],), "", block, source)
+            part = "before" if re.search(r"\bvào\s+trước\b", head) else ""
+            return Command("insert", (anchor[0],), part, block, source)
     return Unparsed(source, text, "unrecognized amendment command")
 
 
@@ -281,14 +295,54 @@ def parse_phrases(source: str, text: str) -> list[Command]:
 
 
 _AMENDED_DOC = re.compile(r"(?:Nghị định|Luật) số (\d+/\d{4}/[A-ZĐ0-9-]+)")
+_AMENDED_LAW = re.compile(r"\bcủa (Luật [^;.]+?)\s*$")  # names hold commas
+# corpus laws as amending laws name them ("... một số điều của Luật Đường bộ")
+LAW_NAMES = {
+    "Luật Xử lý vi phạm hành chính": "15/2012/QH13",
+    "Luật Trật tự, an toàn giao thông đường bộ": "36/2024/QH15",
+    "Luật Đường bộ": "35/2024/QH15",
+    "Luật Giao thông đường bộ": "23/2008/QH12",
+}
 
 
-def amended_document(article: Article) -> str | None:
-    """Id of the document an amending Article changes (first one in its title)."""
-    if not article.title.startswith(("Sửa đổi", "Bãi bỏ")):
+def amended_document(article: Article, default: str | None = None) -> str | None:
+    """Id of the document an amending Article changes: the number in its
+    title, else a law it names (a name outside `LAW_NAMES` is returned as is,
+    so the Article counts as amending a document outside the corpus), else
+    `default` (the one document an amending decree changes)."""
+    if not article.title.startswith(("Sửa đổi", "Bổ sung", "Bãi bỏ", "Thay thế")):
         return None
-    m = _AMENDED_DOC.search(article.title)
-    return m[1] if m else None
+    if m := _AMENDED_DOC.search(article.title):
+        return m[1]
+    if m := _AMENDED_LAW.search(article.title):
+        return LAW_NAMES.get(m[1], m[1])
+    return default
+
+
+def _curly(text: str) -> str:
+    """Straight quotes as curly ones (238/2026 quotes with `"`)."""
+    if "“" in text or '"' not in text:
+        return text
+    parts = text.split('"')
+    return parts[0] + "".join(
+        ("“" if i % 2 else "”") + p for i, p in enumerate(parts[1:], 1)
+    )
+
+
+Context = tuple[str | None, str | None]  # (Article, clause) a heading names
+
+
+def _context(text: str, outer: Context = (None, None)) -> Context:
+    """Article and clause a heading names, inside `outer`: "... một số điểm
+    của khoản 5" (within Điều 20) → ("20", "5"); "... một số điểm, khoản của
+    Điều 6" → ("6", None); several clauses → their Article only."""
+    head = _curly(text).split("“", 1)[0]
+    targets, _ = parse_targets(head, outer[0])
+    if len(pairs := {(a, c) for a, c, _ in targets}) == 1:
+        return pairs.pop()
+    if len(arts := {a for a, _, _ in targets}) == 1:
+        return arts.pop(), None
+    return outer
 
 
 def amendment_commands(
@@ -296,22 +350,39 @@ def amendment_commands(
 ) -> tuple[list[Command], list[Unparsed]]:
     """Commands in an amending Article. A clause with points and no quote of
     its own is a heading ("Sửa đổi một số điểm của Điều 5 như sau:"); its
-    points are the commands."""
+    points are the commands. An Article with no clauses is one command: its
+    title ("Sửa đổi, bổ sung Điều 42") and the quoted body. A target with no
+    Article takes the one its heading names."""
     art = str(article.number)
-    units: list[tuple[str, str]] = []
+    title_ctx = _context(article.title)
+    units: list[tuple[str, str, Context]] = []
+    if not article.clauses and article.text:
+        units.append(
+            (
+                provision_id(doc_id, art),
+                f"{article.title} như sau: {article.text}",
+                (None, None),
+            )
+        )
     for c in article.clauses:
         cl = str(c.number)
         if c.points and "“" not in c.text and '"' not in c.text:
+            ctx = _context(c.text, title_ctx)
             units += [
-                (provision_id(doc_id, art, cl, p.label), p.text) for p in c.points
+                (provision_id(doc_id, art, cl, p.label), p.text, ctx) for p in c.points
             ]
         else:
-            units.append((provision_id(doc_id, art, cl), c.text))
+            units.append((provision_id(doc_id, art, cl), c.text, title_ctx))
     cmds: list[Command] = []
     bad: list[Unparsed] = []
-    for source, text in units:
+    for source, raw, (ctx_art, ctx_cl) in units:
+        text = _curly(raw)
         head = text.split("“", 1)[0].strip()
-        r = None if _PHRASE.match(head) else parse_command(source, text)
+        r = (
+            None
+            if _PHRASE.match(head)
+            else parse_command(source, text, ctx_art, ctx_cl)
+        )
         if isinstance(r, Unparsed):
             bad.append(r)
             continue
@@ -410,6 +481,8 @@ class Consolidation:
     versions: list[Version]
     problems: list[Unparsed]  # §5.4 Consolidation check failures
     commands: int = 0  # amendment commands aimed at this document, parsed or not
+    # unit inserted "vào trước" an anchor -> that anchor (reading order)
+    before: dict[str, str] = field(default_factory=dict)
 
 
 def _target_id(doc_id: str, t: Target) -> str:
@@ -454,6 +527,7 @@ def consolidate(
     versions: list[Version] = []
     open_: dict[str, Version] = {}
     problems: list[Unparsed] = []
+    before: dict[str, str] = {}
 
     def add(pid: str, heading: str, content: str, when: date, by: str | None) -> None:
         v = Version(pid, heading, content, when, None, by)
@@ -546,6 +620,8 @@ def consolidate(
                 for u in units:
                     register(u)
                     add(u.id, u.heading, u.text, ev.when, cmd.source)
+                if cmd.part == "before" and units:
+                    before[units[0].id] = tids[0]
             elif cmd.part:  # intro or title: replace the unit's own text only
                 [t] = tids
                 old = open_[t]
@@ -585,7 +661,7 @@ def consolidate(
     # drop versions never in force: replaced the day they began, or staged
     # to start after the document's end
     versions = [v for v in versions if v.valid_to is None or v.valid_from < v.valid_to]
-    return Consolidation(provs, versions, problems)
+    return Consolidation(provs, versions, problems, before=before)
 
 
 def as_of(cons: Consolidation, pid: str, when: date) -> Version | None:
@@ -601,14 +677,45 @@ def as_of(cons: Consolidation, pid: str, when: date) -> Version | None:
     return hits[0] if hits else None
 
 
+_BLOCK_STAGED = re.compile(
+    r"(?P<t>.*?) của Nghị định này có hiệu lực(?: thi hành)? (?:kể )?từ " + _DATE
+)
+
+
+def _block_staged(doc_id: str, cmds: list[Command]) -> dict[str, date]:
+    """Staged dates an amendment writes into the amended decree's own
+    effective-date Article (238/2026 adds 168/2024 Art. 53(3), (4): "... tại
+    điểm l khoản 5 Điều 20 ... của Nghị định này có hiệu lực thi hành từ ngày
+    01 tháng 01 năm 2028"), by provision id of the amended decree."""
+    out: dict[str, date] = {}
+    for c in cmds:
+        for line in c.block.split("\n"):
+            if m := _BLOCK_STAGED.search(line):
+                targets, _ = parse_targets(m["t"])
+                out |= {_target_id(doc_id, t): _date(m) for t in targets}
+    return out
+
+
+def _new_ids(doc_id: str, c: Command) -> list[str]:
+    """Provisions a command writes: the quoted units, else its targets."""
+    if c.op in ("amend", "insert") and c.block:
+        a, cl, _ = c.targets[0]
+        return [u.id for u in block_units(doc_id, c.block, a, cl)]
+    return [_target_id(doc_id, t) for t in c.targets]
+
+
 def run(
     parsed: dict[str, list[Article]],
     ends: dict[str, date | None],
     sources_only: frozenset[str] = frozenset(),
+    amends: Mapping[str, str] | None = None,
 ) -> tuple[dict[str, Consolidation], list[Unparsed]]:
     """Consolidate every document in `parsed` with the amendments found in all
     of them. Returns per-document results and the commands that could not be
-    parsed (phrase-level edits, unknown forms, unparsed staged dates)."""
+    parsed (phrase-level edits, unknown forms, unparsed staged dates).
+    `amends` maps an amending decree to the one document it changes when its
+    Article titles do not name it (manifest `amends`)."""
+    amends = amends or {}
     starts: dict[str, date] = {}
     staged: dict[str, list[tuple[Target, date | None]]] = {}
     unparsed: list[Unparsed] = []
@@ -627,8 +734,9 @@ def run(
         if doc_id not in starts:
             continue
         own = {_target_id(doc_id, t): d for t, d in staged[doc_id]}
+        found: list[tuple[str, list[Command]]] = []
         for a in arts:
-            target = amended_document(a)
+            target = amended_document(a, amends.get(doc_id))
             if target not in parsed:
                 continue  # amends a document outside the corpus
             cmds, bad = amendment_commands(doc_id, a)
@@ -637,9 +745,29 @@ def run(
             counts[target] = counts.get(target, 0) + len(
                 {c.source for c in cmds} | {b.source for b in bad}
             )
+            found.append((target, cmds))
+        for target, cmds in found:
+            later = _block_staged(
+                target, [c for t, cs in found if t == target for c in cs]
+            )
             by_date: dict[date, list[Command]] = {}
             for c in cmds:
-                if (when := _staged_start(c.source, own, starts[doc_id])) is None:
+                when = _staged_start(c.source, own, starts[doc_id])
+                ids = _new_ids(target, c)
+                hits = {d for i in ids for k, d in later.items() if _within(i, k)}
+                if len(hits) == 1 and all(
+                    any(_within(i, k) for k in later) for i in ids
+                ):
+                    when = hits.pop()
+                elif hits:  # one command, several start dates: not split (v1)
+                    skipped[target].append(
+                        Unparsed(
+                            c.source,
+                            c.block,
+                            f"partly staged amendment: {sorted(hits)}",
+                        )
+                    )
+                if when is None:
                     skipped[target].append(
                         Unparsed(c.source, c.block, "amendment has no fixed start date")
                     )
@@ -654,7 +782,11 @@ def run(
             # maritime decrees, 118/2025 on other laws) are out of scope §3.1
             flatten(
                 doc_id,
-                [a for a in arts if amended_document(a) in (None, *parsed)],
+                [
+                    a
+                    for a in arts
+                    if amended_document(a, amends.get(doc_id)) in (None, *parsed)
+                ],
             ),
             starts[doc_id],
             ends.get(doc_id),
@@ -690,6 +822,7 @@ def main() -> int:
         parsed,
         {d.id: d.effective_to for d in docs},
         frozenset(d.id for d in docs if d.role == "amendments-only"),
+        {d.id: d.amends for d in docs if d.amends},
     )
     OUT.mkdir(parents=True, exist_ok=True)
     for doc_id, cons in results.items():
@@ -726,6 +859,16 @@ def _order(p: Provision) -> tuple[tuple[int, str], tuple[int, str], int]:
     return num(p.article), num(p.clause), pt
 
 
+def _reading_order(cons: Consolidation, p: Provision) -> tuple[object, ...]:
+    """`_order`, except that a unit inserted "vào trước" an anchor (and its
+    own units) sorts just before that anchor: 238/2026 adds cl. 1a before
+    cl. 1 of 168/2024 Art. 6."""
+    for new, anchor in cons.before.items():
+        if p.id == new or p.id.startswith(new + "."):
+            return (*_order(cons.provisions[anchor]), 0, *_order(p))
+    return (*_order(p), 1, *_order(p))
+
+
 def article_text(cons: Consolidation, article_id: str, when: date) -> str | None:
     """Consolidated text of one Article on `when`, or None if nothing in it is
     in force. Units staged earlier than their Article (35/2024 Art. 42(2)(a,b)
@@ -733,7 +876,7 @@ def article_text(cons: Consolidation, article_id: str, when: date) -> str | None
     head = as_of(cons, article_id, when)
     body: list[str] = []
     subtree = [p for k, p in cons.provisions.items() if k.startswith(article_id + ".")]
-    for p in sorted(subtree, key=_order):
+    for p in sorted(subtree, key=lambda p: _reading_order(cons, p)):
         if v := as_of(cons, p.id, when):
             label = f"{p.point})" if p.point else f"{p.clause}."
             body.append(f"{label} {v.content}")

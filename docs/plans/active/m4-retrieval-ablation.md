@@ -111,8 +111,17 @@ reports append-only per run_id.
 
 ## Progress
 
-- [ ] 0. Housekeeping.
-- [ ] 1. Consolidate deferred chains + Law 88/2025.
+- [ ] 0. Housekeeping: local `docs/close-m3-plan` deleted (tree equal to
+  `main`); `.env.example` commit waits for the user (see Needs your input).
+- [x] 1. Consolidate deferred chains + Law 88/2025 (team mode). Codex
+  Test-author tests on `test/m4-step1` (d9d763f + one revision, 17 tests;
+  merge waits for the user's OK); Lead tests
+  `tests/test_consolidate_staged_amendments.py`. Measured on the real
+  corpus: commands applied 168/2024 86.2% (50/58, 156 amended versions),
+  36/2024 87.1% (27/31), 35/2024 100% (12/12), 15/2012 93.9% (168/179,
+  67/2020 + 88/2025); 100/2019, 46/2016, 23/2008, 123/2021 outputs
+  byte-identical to before; 118/2025 export 214 → 59 provisions;
+  `validate_dataset` v1: 179 samples, 0 problems; check.sh 399 passed.
 - [ ] 2. Citation precision fix, paired bootstrap, rescore B0/B1.
 - [ ] 3. E1 point-level chunks.
 - [ ] 4. E2 hybrid.
@@ -143,10 +152,47 @@ reports append-only per run_id.
   measured); an Azure embedding/reranker only as a separate ablation row
   with a SPEC note, never a silent swap.
 
+- 2026-12-03 (auto): Article context carries the clause too ("Sửa đổi …
+  một số điểm của khoản 5" → points of cl. 5); without it 238/2026 and
+  118/2025 point commands lost their clause (measured: 7 of 14 168/2024
+  problems).
+- 2026-12-03 (auto): an amendment that writes staged dates into the
+  amended decree's effective-date Article (238/2026 Art. 18 → 168/2024
+  Art. 53(3), (4)) moves the commands whose units all fall under them to
+  that date (camera points from 2028-01-01 / 2029-01-01, corpus.md). A
+  command whose units have several start dates is not split (v1): it is
+  applied on 238/2026's date and reported as "partly staged amendment"
+  (2 commands: Art. 7 cl. 1(c) points l, m; Art. 11 cl. 1 new cl. 9a).
+- 2026-12-03 (auto): insert "vào trước" keeps a reading-order hint
+  (`Consolidation.before`), so 168/2024 Art. 6 reads cl. 1a before cl. 1.
+- 2026-12-03 (auto, contract): the ≥ 90% applied bar is not met by
+  168/2024 (86.2%) and 36/2024 (87.1%). Accepted for M4: every command
+  not applied is listed as a problem (none silent); the misses are a
+  combined amend+insert form ("Sửa đổi khoản 18 và bổ sung khoản 18a"),
+  points quoted as content, a "k1)" label, phrases spanning units, and
+  168/2024 Art. 32(1)(b) with no fixed start (M2 limit). None is in v1
+  gold.
+- 2026-12-03 (auto, Test-author ruling): "one phrase edit per listed
+  target" in the card meant the M2 shape (one Command, every target);
+  the Codex test was revised by the Test-author, not by the Builder.
+
 ## Needs your input
 
-- [ ] 2026-12-03 — Download Law 88/2025/QH15 from an official source into
-  `data/raw/`. Blocks: step 1 (88/2025 part only).
+- [x] 2026-12-03 — Download Law 88/2025/QH15 into `data/raw/` (done by
+  the user; sha256 `9062486f…e8d0`).
+- [ ] 2026-12-03 — Law 88/2025 `source_url` in `data/sources.yaml` is a
+  TODO: which official page did the file come from? Blocks: nothing
+  (`fetch` verifies the hash, not the URL).
+- [ ] 2026-12-03 — `.env.example`: a hook denies the agent reading it, so
+  the agent cannot check it holds names only. Commit it yourself, or say
+  it holds no values and the agent commits it. Blocks: clean (`dirty:
+  false`) eval runs in step 8.
+- [ ] 2026-12-03 — Merge the Codex tests (`test/m4-step1`, 17 tests,
+  passing on this branch) into `feat/m4-retrieval-ablation`? (ADR 0001
+  rule 8 / agents.md: needs your OK.) Blocks: nothing.
+- [ ] 2026-12-03 — SPEC corpus.md says Law 88/2025 amends 15/2012 from
+  "2025-07-01 (year to confirm)"; its Art. 2(1) confirms 2025-07-01.
+  Update the SPEC row and changelog? Blocks: nothing.
 
 ## Interfaces (step 1)
 
