@@ -147,7 +147,9 @@ revert the commit. Eval runs are append-only folders.
 ## Progress
 
 - [x] 0. Branch, plan approved (Gate 1, user 2026-12-04).
-- [ ] 1. Refactor pipeline and parsers into `src/` (no behavior change).
+- [x] 1. Refactor pipeline and parsers into `src/` (no behavior change):
+  `luatgt.generation` (`Passage`), `.prompts`, `.citations`, `.numbers`,
+  `.generate.Pipeline`; `eval/` re-exports. 533 tests green before and after.
 - [ ] 2. Violation extraction + coverage report + spot-check.
 - [ ] 3. Query understanding.
 - [ ] 4. E6 variants (a)/(b) on dev; pick.
@@ -179,6 +181,12 @@ it; suggest `/tientien-mode team` for steps 2 and 5.
 - 2026-12-04 (user): #4 (a) API is `/api/ask` (non-streaming) +
   `/api/health`; the rest of §9 in M6.
 - 2026-12-04 (user): team mode for M5 (roles from the profile).
+- 2026-12-04 (auto): step 1 puts the parsers in `generation/citations.py`
+  and `generation/numbers.py` (not `verify.py`): they are parsers both
+  verify and the metrics use; `verify.py` arrives with step 5.
+- 2026-12-04 (auto): step 1 had no independent review: a move with no
+  logic change, locked by the unchanged E1–E5 prompt-context tests
+  (533 passed before and after).
 
 ## Needs your input
 
