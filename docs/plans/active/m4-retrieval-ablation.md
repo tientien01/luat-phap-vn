@@ -114,10 +114,16 @@ reports append-only per run_id.
 - [ ] 0. Housekeeping: local `docs/close-m3-plan` deleted (tree equal to
   `main`); `.env.example` commit waits for the user (see Needs your input).
 - [x] 1. Consolidate deferred chains + Law 88/2025 (team mode). Codex
-  Test-author tests on `test/m4-step1` (d9d763f + one revision, 17 tests;
-  merge waits for the user's OK); Lead tests
-  `tests/test_consolidate_staged_amendments.py`. Measured on the real
-  corpus: commands applied 168/2024 86.2% (50/58, 156 amended versions),
+  Test-author tests on `test/m4-step1` (d9d763f acceptance, 244478d
+  review regressions; 24 tests; merge waits for the user's OK); Lead tests
+  `tests/test_consolidate_staged_amendments.py`. Codex review of 8fdcaa9:
+  2 high + 4 medium fixed in f49d4e5, 1 medium kept (pre-existing M2
+  behavior: an inserted unit's quoted label is not checked against the
+  command, "1a" vs "2a"), 2 low already tracked. After fixes, measured:
+  168/2024 89.7% (52/58, 165 amended versions, no partly staged command),
+  36/2024 87.1%, 35/2024 100%, 15/2012 93.9%; check.sh 406 passed with
+  the Codex tests. Before the review, measured:
+  commands applied 168/2024 86.2% (50/58, 156 amended versions),
   36/2024 87.1% (27/31), 35/2024 100% (12/12), 15/2012 93.9% (168/179,
   67/2020 + 88/2025); 100/2019, 46/2016, 23/2008, 123/2021 outputs
   byte-identical to before; 118/2025 export 214 → 59 provisions;
@@ -156,8 +162,9 @@ reports append-only per run_id.
   một số điểm của khoản 5" → points of cl. 5); without it 238/2026 and
   118/2025 point commands lost their clause (measured: 7 of 14 168/2024
   problems).
-- 2026-12-03 (auto): an amendment that writes staged dates into the
-  amended decree's effective-date Article (238/2026 Art. 18 → 168/2024
+- 2026-12-03 (auto, superseded by review fix f49d4e5: such commands are
+  now split by date, one command per start date) an amendment that writes
+  staged dates into the amended decree's effective-date Article (238/2026 Art. 18 → 168/2024
   Art. 53(3), (4)) moves the commands whose units all fall under them to
   that date (camera points from 2028-01-01 / 2029-01-01, corpus.md). A
   command whose units have several start dates is not split (v1): it is
