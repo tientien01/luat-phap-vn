@@ -2,6 +2,7 @@
 citation parses, exists and lies in the context; every amount the answer
 states (VND, months, points) occurs in the context or a violation record."""
 
+import re
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
@@ -9,6 +10,8 @@ from luatgt.generation import Passage
 from luatgt.generation.citations import REFUSAL, citation_attempts, parse_citations
 from luatgt.generation.numbers import parse_amounts
 from luatgt.ingest.extract import Violation
+
+_RAW_ID = re.compile(r"\d+/\d{4}/[^\s#\]\[,;]+#D\w+(?:\.K\w+)?(?:\.\w+)?")
 
 
 @dataclass(frozen=True)
@@ -42,7 +45,9 @@ def verify(
 ) -> Check:
     problems: list[str] = []
     in_context = [pid for p in context for pid in p.provision_ids]
-    for cid in dict.fromkeys(parse_citations(answer)):
+    # natural citations, plus raw ids ("[168/2024/NĐ-CP#D7.K7.c]", §7.2 step 5)
+    cited = parse_citations(answer) + _RAW_ID.findall(answer)
+    for cid in dict.fromkeys(cited):
         if cid not in corpus_ids:
             problems.append(f"trích dẫn không tồn tại: {cid}")
         elif not any(_related(cid, pid) for pid in in_context):
