@@ -24,8 +24,10 @@ bricks:
       utils, config, index, main). Read, cat and sed never count. So: grep
       the file's importers or name over a folder that holds it in one
       message, edit in the next. A file with no usable stem (.gitignore,
-      ci.py) is denied once: answer the facts it lists and resend the same
-      call. On a denied first touch, send one file per call (a partly
+      ci.py) is denied once: answer the facts it lists (code: call sites
+      and data format; docs: what references the section and what the
+      change adds; both: the user's instruction verbatim) and resend the
+      same call. On a denied first touch, send one file per call (a partly
       denied batch leaves half-applied changes). ECC's own approval gates
       (e.g. its orch-* skills) are overridden by core/autonomy.md.
   codex:

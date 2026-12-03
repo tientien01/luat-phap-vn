@@ -97,6 +97,19 @@ def test_tests_only_role_stays_in_tests(tmp_path: Path) -> None:
     assert "src/app.py: outside the allowed scope" in bad.stdout
 
 
+def test_tests_only_allow_adds_to_the_tests_globs(tmp_path: Path) -> None:
+    # friction 2026-12-02: --allow used to replace the profile's tests globs
+    root = _repo(tmp_path)
+    before = _snapshot(root)
+    (root / "tests" / "test_new.py").write_text("def test(): ...\n", "utf-8")
+    (root / "fixtures.json").write_text("{}\n", "utf-8")
+
+    args = ["check", "test-author", str(before), "--allow", "fixtures.json"]
+    result = _script("tt_guard.py", root, *args)
+
+    assert result.returncode == 0, result.stdout
+
+
 def test_builder_commit_to_protected_tests_is_caught(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     before = _snapshot(root)
