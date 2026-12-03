@@ -259,6 +259,20 @@ Luật 36/2024/QH15"
   Article chunk credits every clause id it holds (as B1's packed chunks
   do); temporal precision for E means "interval holds `as_of`".
 
+- 2026-12-04 (user): codex branch review triage. Fixed with regression
+  tests: P1 amending Articles whose commands were consolidated are no
+  longer indexed (dd43c91; 5,627 → 5,456 chunks; 238/2026 keeps only
+  Articles 20–21); P3 a year after a numbered document counts as a date
+  (2481b6a); P4 an expansion must overlap the hit version (43e46f4); P6
+  `compare.py` refuses runs with different `current` (6295a32). P1 option 1:
+  dev E1–E5 rerun after the fixes; test numbers stay as measured before them
+  (test runs once per milestone), and the README says so. Deferred: P2
+  (a point in force before its Article, e.g. 35/2024 Art. 42(2) a, b from
+  2024-10-01; no v1 question uses it) and P5 (phrase edits without
+  "Điều N"; none in the corpus, all 14 name their Article). Measured after
+  the fixes: every gold id still has a chunk in its question's period, and
+  every `as_of` lies in its parsed period (179/179).
+
 ## Needs your input
 
 - [x] 2026-12-03 — (user: yes; squashed, branch deleted) Merge the Codex step 2 tests (`test/m4-step2`, 51
@@ -474,6 +488,14 @@ Per step (paired vs the previous config, test; dev agrees in direction):
 - C (cross-period, n = 9): 0.67–0.78 for every E config; temporal P on C
   below B1 (E5 −0.14), because an E chunk counts only when its interval
   holds `as_of`.
+
+Branch review fixes (Decisions 2026-12-04): dev rerun after them
+(558cf53). Paired against the earlier dev runs, every metric moves by at
+most 0.05; fine accuracy E1–E5 0.87, 0.91, 0.95, 0.94, 0.95; vs B1
++0.54 to +0.62. Step directions hold, except E2 citation P on dev (now
++0.00 vs E1). Amending passages in the top 5 dropped from up to 18/117
+questions (E5) to at most 1/117 (an in-force Article kept on purpose).
+The test numbers above predate the fixes.
 
 Follow-ups (not in M4): run E4 with expansions kept out of the citation
 candidates, or drop it; try E3 without BM25 (dense + filter); a temporal

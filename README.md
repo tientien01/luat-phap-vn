@@ -58,7 +58,19 @@ Runs: `eval/reports/B0-test-20261202T172233Z/`,
 `eval/reports/B1-test-20261202T172533Z/`, `eval/reports/E1-test-…/` to
 `E5-test-…/` (config, commit, dataset and corpus hashes, token usage,
 per-sample answers; paired comparisons in `paired-vs-*.md`). Dev runs are
-stored next to them and agree in direction for every step.
+stored next to them.
+
+The E test runs predate four branch-review fixes (commits dd43c91–6295a32):
+the index no longer holds amending Articles already consolidated into the
+documents they amend, whose text carried the amending document's date
+(e.g. a 2029 camera rule dated 2026-08-15) past the period filter; a year
+after a numbered decree counts as a date; an expansion must overlap the
+hit's version; `compare.py` refuses runs with different reference dates.
+The test split runs once per milestone, so only dev was rerun
+(`eval/reports/E?-dev-20261203T17*`): against the earlier dev runs every
+metric moves by at most 0.05 (fine accuracy E1–E5 0.87, 0.91, 0.95, 0.94,
+0.95), and every step keeps its direction except E2, whose citation
+precision on dev is now flat (+0.00) instead of lower.
 Answer metrics were rescored from the stored answers with `eval/rescore.py`
 (no new model calls); each `run.json` records the scorer commit under
 `rescored`.
