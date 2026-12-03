@@ -1,0 +1,42 @@
+{
+  "100/2019/NĐ-CP": {
+    "records": 1312,
+    "leaves": 1058,
+    "warning_only": 1,
+    "with_suspension": 313,
+    "with_points": 0,
+    "with_other": 545,
+    "problems": [
+      "100/2019/NĐ-CP#D5.K11.c",
+      "100/2019/NĐ-CP#D6.K10.c",
+      "100/2019/NĐ-CP#D7.K10.b",
+      "100/2019/NĐ-CP#D23.K8.c",
+      "100/2019/NĐ-CP#D30.K14.h",
+      "100/2019/NĐ-CP#D30.K15.h"
+    ]
+  },
+  "168/2024/NĐ-CP": {
+    "records": 742,
+    "leaves": 647,
+    "warning_only": 2,
+    "with_suspension": 17,
+    "with_points": 241,
+    "with_other": 260,
+    "problems": []
+  },
+  "46/2016/NĐ-CP": {
+    "records": 768,
+    "leaves": 768,
+    "warning_only": 1,
+    "with_suspension": 136,
+    "with_points": 0,
+    "with_other": 312,
+    "problems": [
+      "46/2016/NĐ-CP#D5.K12.c",
+      "46/2016/NĐ-CP#D6.K12.c",
+      "46/2016/NĐ-CP#D7.K9.b",
+      "46/2016/NĐ-CP#D23.K8.b",
+      "46/2016/NĐ-CP#D30.K14.g"
+    ]
+  }
+}
