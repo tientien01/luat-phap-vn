@@ -161,10 +161,26 @@ revert the commit. Eval runs are append-only folders.
   step 5's `generation/verify.py`, f7d3d86; Codex tests on
   `test/m5-steps3-5` (12 tests, pass after one fix: an invalid intent
   trusts nothing of the reply). Pipeline gains E6/E7 options.
-- [ ] 4. E6 variants (a)/(b) on dev; pick.
-- [ ] 5. E7 verification + refusal threshold on dev.
-- [ ] 6. Dev runs, test runs (user OK), README.
-- [ ] 7. API `/api/ask`, `/api/health` + end-to-end call.
+- [x] 4. E6 variants on dev (after the citation-list fix, c6c0be1, and a
+  rescore of every stored run, ca131c3): (a) vs (b) fine acc. −0.01
+  [−0.06, +0.02], citation P −0.01 → tie → (a). E6(a) vs E5: fine acc.
+  +0.02 [0.00, +0.06], citation P −0.05 [−0.09, −0.02] (answers now cite
+  the additional-penalty Points too; gold lists only the main Point).
+  Final E6(a) dev run on the fixed records: `E6-dev-20261203T191010Z`.
+- [x] 5. E7 on dev: threshold sweep on `E7-dev-20261203T185734Z` →
+  0.5; reviewed-code run `E7-dev-20261203T192239Z`: equal to E6 on every
+  metric; vs E5 fine acc. +0.01 [−0.02, +0.05], citation P −0.04 [−0.08,
+  −0.01]; group E refusal 12/12 (7 out_of_scope, 3 low_score, 2 model);
+  1 retry, 0 low confidence; latency p50 3.3 s, p95 4.8 s (rerank scores
+  cached from M4, so live latency is higher). Codex tests on
+  `test/m5-e6e7` (9) and `test/m5-citlist` (6).
+- [ ] 6. Test runs (Needs your input #3), README table (B0–E5 rows change
+  after the rescore: e.g. E5 test citation P 0.85 → 0.90), spot-check.
+- [~] 7. API `/api/ask`, `/api/health` (ccacecf); Codex tests
+  `test/m5-api` (16, pass); Codex security review: 0 high, 4 medium,
+  5 low; fixed in 68b74a1 (regression tests `test/m5-secfix`, 5, pass).
+  Left: one real end-to-end call (`uv run --group embed --env-file .env
+  uvicorn luatgt.api.main:app`, then POST a question), pasted here.
 - [ ] 8. Result, branch review, PR (user OK).
 
 Risk tier: High (reported numbers, authority behavior, user input to an
@@ -219,11 +235,34 @@ it; suggest `/tientien-mode team` for steps 2 and 5.
   only if (b) wins and needs them.
 - 2026-12-04 (auto): E7 verification evidence = the context passages plus
   the records' behavior texts; record numbers count as supported.
+- 2026-12-04 (auto): citation parser reads coordinated units ("điểm b
+  khoản 9 và điểm b khoản 12 Điều 7 …") — a metric bug since M3; every
+  stored run rescored (ca131c3), so README rows B0–E5 must be refreshed.
+- 2026-12-04 (auto): E6 lookup (a) (context records): tie with (b) on dev,
+  (a) is smaller (plan tie rule); §7.2 2a wording ("lookup by vehicle_type")
+  differs — SPEC edit to propose with the PR.
+- 2026-12-04 (auto): refusal threshold 0.5: on dev it refuses no A–D
+  question (lowest A–D top score 0.661) and backs up the model on the
+  three low-score traps (0.155–0.491).
+- 2026-12-04 (auto, security review): M4 (unreadable query-understanding
+  reply → in scope) kept: the Codex step 3 test locks it, refusal still has
+  the threshold and the model; L2 (date check before the understanding
+  call) kept: the E7 test locks the call order; one cheap call — cost
+  control is M6. Rate limit, auth, CORS: M6.
 - 2026-12-04 (auto): refusal threshold sweep reads `top_score` from one E7
   dev run without a threshold (`results.jsonl` `info`), then one E7 dev
   run with the chosen threshold confirms it.
 
 ## Needs your input
+
+- [ ] 2026-12-04 — **#6 Merge the Codex test branches.** Five branches of
+  acceptance and regression tests written by Codex, all passing on this
+  branch (588 + 5 tests with them): `test/m5-step2` (12, extraction),
+  `test/m5-steps3-5` (12, query understanding + verify), `test/m5-e6e7`
+  (9, E6/E7), `test/m5-citlist` (6, citation lists), `test/m5-api` (16)
+  and `test/m5-secfix` (5). Merging needs your OK (ADR 0001 / agents.md).
+  Recommend: merge all (squash each). Blocks: the PR (without them the
+  branch keeps no test for M5 code).
 
 Answered 2026-12-04 (user: "duyệt plan, làm theo đề xuất của bạn"); see
 Decisions. #3 had no recommendation, so it is asked again at step 6.
