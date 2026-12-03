@@ -1,0 +1,225 @@
+# Execution Plan: M5 structured lookup, citation verification, API
+
+Date: 2026-12-04
+
+## Status
+
+Active — plan approved 2026-12-04 (team mode).
+
+## Outcome
+
+Roadmap §13 M5 "done when": Fine Accuracy measured for E6–E7, and
+`/api/ask` works end to end. Concretely:
+
+- `uv run python eval/run_eval.py --config E6|E7 --split dev|test` writes
+  `eval/reports/<run_id>/` like E1–E5, with the paired difference vs B1 and
+  vs the previous config.
+- README results table gains rows E6 and E7, per group A–E, plus refusal
+  precision/recall on group E (§11.2).
+- `uv run uvicorn luatgt.api.main:app` answers `POST /api/ask` with the
+  §9 response shape (answer, `as_of_used`, intent, citations, structured,
+  confidence, `trace_id`) on a real question, using the E7 pipeline.
+
+## Context
+
+- SPEC: §5.3 structured violations ([chunking.md](../../product/chunking.md)),
+  §6 `violations` table ([data-model.md](../../architecture/data-model.md)),
+  §7.2 steps 1, 2a, 6 and §7.3 refusal
+  ([overview.md](../../architecture/overview.md)), §9 API
+  ([api-ui.md](../../product/api-ui.md)), §11.2–11.4
+  ([evaluation.md](../../product/evaluation.md)), US-01, US-02 AC4, US-05,
+  US-06 AC2 ([user-stories.md](../../product/user-stories.md)).
+- Baseline: [M4 Result](../completed/m4-retrieval-ablation.md#result).
+  E5 on test (62): fine accuracy 0.93, citation P 0.85, Recall@10 1.00,
+  MRR 0.91, temporal P 0.90; dev after review fixes: fine accuracy 0.95.
+  E5 is the base config for E6 (cumulative ablation, §11.3).
+- Code today: the E pipeline lives in `eval/baselines/e.py`; the prompt in
+  `eval/baselines/prompt.py`; citation and number parsers in
+  `eval/metrics/answer.py` and `eval/metrics/numbers.py`; retrieval in
+  `src/luatgt/retrieval/`; chat in `src/luatgt/llm/`. There is no
+  `generation/`, `api/`, `db/`, nor `ingest/extract.py` yet. Chunks and
+  consolidated versions are JSON under `data/processed/`; no Postgres.
+- M4 deferred to M5: refusal by rerank-score threshold; API.
+
+## Scope
+
+In scope:
+
+- Move the answer pipeline (retrieve → rerank → expand → prompt → chat)
+  and the citation/number parsers into `src/luatgt/` so eval and API share
+  one code path (§12 layout: `generation/`, `retrieval/`).
+- `ingest/extract.py`: rule-based violation records from Point-level
+  versions of the penalty decrees (100/2019 consolidated, 168/2024
+  consolidated): vehicle type, behavior text, fine min/max, licence
+  suspension, points deducted, other penalties; coverage report and a
+  spot-check.
+- `retrieval/query_understanding.py`: intent, vehicle type, rewritten
+  query (LLM, JSON output); `as_of` stays with the measured M4 period
+  parser.
+- E6 structured lookup (`retrieval/structured.py`), E7 citation and number
+  verification with one regeneration (`generation/verify.py`), refusal
+  (§7.3: out-of-scope intent, rerank threshold tuned on dev, `as_of` out
+  of range).
+- E6/E7 configs in `run_eval`, dev runs, one test run per config, README.
+- FastAPI app: `POST /api/ask` (non-streaming) and `GET /api/health`.
+
+Out of scope:
+
+- Postgres/pgvector, `/api/feedback`, Langfuse, SSE streaming, ONNX int8,
+  Docker (M6; see Needs your input #1, #4).
+- `/api/provisions/{id}/history`, `/api/violations` (no M5 consumer; the
+  SPA in M6 needs them).
+- M4 follow-ups (E4 without expansion citations, E3 dense-only, temporal P
+  for C, header ablation), dataset v1.1, E4b (M8).
+- More-favorable-law note (US-02 AC3) and timeline rendering (US-03): the
+  answer text covers them; structured UI is M6.
+
+## Approach
+
+1. **Refactor, no behavior change.** Move `E.answer`'s body to
+   `src/luatgt/generation/generate.py` (`answer(question, current, ...)`),
+   the prompt to `generation/prompts.py`, `parse_citations`,
+   `citation_attempts`, `REFUSAL` and `parse_amounts` to
+   `generation/verify.py` (or a sibling), re-exported where eval imports
+   them. Proof: done command green before and after; a test that E5's
+   prompt for a fixed question and fake embedder is byte-identical.
+2. **Extraction.** `ingest/extract.py` reads consolidated versions,
+   keeps Points (and point-less Clauses) of the decrees' penalty Articles,
+   and parses: vehicle type from the Article title (100/2019 Art. 5–7,
+   168/2024 Art. 6–8 …; a table of Article → type per decree), fine range
+   from the Clause lead ("Phạt tiền từ X đồng đến Y đồng"), suspension and
+   points from the additional-penalty Clauses that name the Point
+   (reuse `ingest/references.py` targets). Every amount must occur
+   verbatim in its source text (§5.3 cross-check); misses go to
+   `data/manual_review/`. Output `data/processed/violations.jsonl`, keyed
+   by provision id + `valid_from`. Coverage report (share of penalty
+   Points with a fine) and a 30-record spot-check like M2.
+   `behavior_tags` (LLM) only if step 4 picks variant (b).
+3. **Query understanding.** One chat call, JSON: `intent` ∈ {fine_lookup,
+   compare_over_time, rule_question, out_of_scope}, `vehicle_type`,
+   `rewritten_query`. Same deployment as generation unless #2 says
+   otherwise. Cached per question for eval reruns.
+4. **E6 = E5 + structured lookup.** Design fork settled on dev, not by
+   asking: (a) attach the violation records of the context provisions
+   (valid at `as_of`) as a structured block in the prompt; (b) §7.2 2a
+   lookup by `vehicle_type` + behavior tags, records added to the context.
+   Prototype both, run on dev, keep the one with higher fine accuracy
+   (ties: (a), smaller). If (a) wins, the §7.2 wording diverges: flag it,
+   PARK the SPEC edit.
+5. **E7 = E6 + verification and refusal.** `verify(answer, context,
+   records)`: every parsed citation exists in the corpus and is in the
+   context (or its Article is), no unparseable citation attempt, every
+   VND/month/point number in the answer occurs in a cited source or
+   record. On failure regenerate once with the failure listed; still
+   failing → `confidence: low` (answer kept, US-06 AC2). Refusal: intent
+   `out_of_scope`, top rerank score below a threshold picked on dev
+   group E (sweep, best refusal F1 without losing A–D fine accuracy),
+   `as_of` before the corpus or after today → refusal text, no citations.
+6. **Eval.** E6/E7 in `run_eval` (run record gains the QU prompt version,
+   threshold, regeneration count). Dev runs for both, rescore,
+   compare.py vs B1 and vs previous. Test once per config with the
+   user's OK (§11.4). README rows, refusal P/R, latency p50/p95 per
+   question (§11.2 system metrics, CPU).
+7. **API.** `src/luatgt/api/main.py` (FastAPI, `uv add fastapi uvicorn`;
+   httpx for TestClient in dev). Models and indexes load once at startup.
+   Request validation at the trust boundary: question 1–1,000 chars,
+   `as_of` ISO date or null, `stream: true` → 422 until M6. Response per
+   §9; `trace_id` a UUID (Langfuse in M6). Tests with FakeChat and a fake
+   embedder; one manual end-to-end call against Azure, pasted in the plan.
+   Security review (user input, external LLM call).
+8. **Close.** Result section, branch review, PR with the user's OK.
+
+## Risks And Recovery
+
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| Extraction rules miss clause forms (two fine ranges, "từ ... đến ..." split over lines, amended Points) | High | real-fixture tests per form; coverage + spot-check; misses to `manual_review/` |
+| E6 adds nothing (E5 already 0.93–0.95) | Medium | report honestly with paired CI; the value may show on C or colloquial; still needed for US-01 AC4 |
+| Number check rejects correct answers (rounded "8 triệu", totals) | Medium | reuse `parse_amounts` (handles "800 nghìn", "0,8 triệu"); measure the regeneration and low-confidence rate on dev |
+| Threshold overfits dev group E (n small) | Medium | report counts, not "better"; test run once |
+| Latency: QU call + regeneration + CPU reranker (~30–60 s/question on CPU, M4) | High for API | measure p50/p95; ONNX int8 is M6; API timeout documented |
+| Azure cost of QU + regeneration over 117 + 62 questions × 2 configs | Low | cache per question; usage totals in run records |
+| Test split overused | Low | `run_eval` guard; reruns logged in Decisions |
+
+Recovery: every step is one commit on `feat/m5-structured-verify-api`;
+revert the commit. Eval runs are append-only folders.
+
+## Progress
+
+- [x] 0. Branch, plan approved (Gate 1, user 2026-12-04).
+- [ ] 1. Refactor pipeline and parsers into `src/` (no behavior change).
+- [ ] 2. Violation extraction + coverage report + spot-check.
+- [ ] 3. Query understanding.
+- [ ] 4. E6 variants (a)/(b) on dev; pick.
+- [ ] 5. E7 verification + refusal threshold on dev.
+- [ ] 6. Dev runs, test runs (user OK), README.
+- [ ] 7. API `/api/ask`, `/api/health` + end-to-end call.
+- [ ] 8. Result, branch review, PR (user OK).
+
+Risk tier: High (reported numbers, authority behavior, user input to an
+external API) → tests first for each step's acceptance, independent
+review per step, cross-model branch review before the PR. Solo mode: the
+second model (Codex Test-author/Reviewer) runs only when the user starts
+it; suggest `/tientien-mode team` for steps 2 and 5.
+
+## Decisions
+
+- 2026-12-04 (auto): E6 builds on E5 (cumulative ablation, §11.3), so the
+  E6 row is paired against E5 as well as B1.
+- 2026-12-04 (auto): `as_of` keeps the M4 rule parser (measured: temporal
+  P 0.90–0.91); the LLM query understanding does not override it.
+- 2026-12-04 (auto): the citation format stays the natural Vietnamese form
+  the M3/M4 prompt uses (parsed into provision ids); §7.2's
+  "[provision_id]" is satisfied by parsing, so stored runs stay comparable.
+- 2026-12-04 (auto): E6 design (a) vs (b) is settled by a dev experiment,
+  not by asking.
+- 2026-12-04 (user): #1 (a) JSON/JSONL files in M5; Postgres in M6.
+- 2026-12-04 (user): #2 (a) query understanding reuses the generation
+  deployment.
+- 2026-12-04 (user): #4 (a) API is `/api/ask` (non-streaming) +
+  `/api/health`; the rest of §9 in M6.
+- 2026-12-04 (user): team mode for M5 (roles from the profile).
+
+## Needs your input
+
+Answered 2026-12-04 (user: "duyệt plan, làm theo đề xuất của bạn"); see
+Decisions. #3 had no recommendation, so it is asked again at step 6.
+
+- [x] 2026-12-04 — **#1 Where violation records and chunks live in M5.**
+  SPEC §6 says Postgres + pgvector. Today everything is JSON files loaded
+  into memory (a few thousand chunks), and that is what E1–E5 measured.
+  Options: (a) JSON/JSONL files in M5, Postgres with Docker Compose in M6
+  — M5 numbers stay comparable with M4, less setup now; (b) Postgres now
+  — closer to the final system, but adds a DB, migrations and Docker to
+  this milestone and a risk that retrieval numbers move.
+  Recommend (a): M5 is about answer quality; the DB changes storage, not
+  answers. Blocks: steps 2 and 7 storage format (code goes behind a small
+  loader either way).
+- [x] 2026-12-04 — **#2 Chat model for query understanding.** SPEC §8.1
+  wants a small, cheap model for it. Options: (a) reuse the generation
+  deployment now, compare a small one later; (b) you create a small
+  deployment (e.g. a mini model) in Azure and give its name in `.env`.
+  Recommend (a): one fewer variable while measuring E6; cost is small at
+  eval scale. Blocks: nothing (step 3 reads the deployment name from env).
+- [ ] 2026-12-04 — **#3 Test split runs.** One test run each for E6 and
+  E7 at step 6 (§11.4 allows at most one per milestone). OK in advance,
+  or ask at step 6? Blocks: step 6 test half.
+- [x] 2026-12-04 — **#4 API scope.** Roadmap M5 only names `/api/ask`.
+  Options: (a) `/api/ask` (non-streaming) + `/api/health`; the rest of §9
+  in M6 with the SPA; (b) all of §9 now. Recommend (a): `/feedback` needs
+  the DB, `/history` and `/violations` have no user before the SPA.
+  Blocks: step 7.
+
+## Validation
+
+- Focused proof: extraction fixture tests per clause form; verify() unit
+  tests (fake citations, wrong numbers, regenerate path); refusal paths;
+  API TestClient tests (shape, validation errors, refusal has no
+  citations).
+- Integration or end-to-end proof: E6/E7 dev and test runs with paired CIs
+  vs B1 and the previous config; one real `/api/ask` call pasted here.
+- Repository-required checks: `bash scripts/check.sh`.
+
+## Result
+
+Complete after implementation.
