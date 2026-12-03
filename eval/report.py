@@ -143,6 +143,9 @@ def write_report(
                     "retrieved": [list(ids) for ids in r.retrieved],
                     "scores": r.scores,
                     "empty": r.empty,
+                    # E6+ facts (intent, top score, retries, latency); rows of
+                    # answers without any keep the M3 shape
+                    **({"info": dict(r.info)} if r.info else {}),
                 },
                 ensure_ascii=False,
             )

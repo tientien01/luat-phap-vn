@@ -1,25 +1,37 @@
-"""The answer pipeline of SPEC §7.2 (steps 2b–5), shared by eval configs and the
-API: period filter → dense or hybrid retrieval → rerank → expansion → prompt
-→ chat."""
+"""The answer pipeline of SPEC §7.2, shared by eval configs and the API:
+[query understanding →] period filter → dense or hybrid retrieval → rerank
+→ expansion [→ structured lookup] → prompt → chat [→ verify, retry once].
+Brackets are the M5 steps (E6, E7), off unless configured."""
 
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, field
 from datetime import date
 
 from luatgt.generation import Passage
+from luatgt.generation.citations import REFUSAL
 from luatgt.generation.prompts import messages
+from luatgt.generation.verify import retry_messages, verify
+from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import Chunk
 from luatgt.llm import ChatModel
 from luatgt.retrieval.expand import expand
-from luatgt.retrieval.hybrid import Bm25, Dense, hybrid
-from luatgt.retrieval.rerank import Reranker, rerank
-from luatgt.retrieval.temporal import overlaps, question_period
+from luatgt.retrieval.hybrid import Bm25, Dense, Tokenize, hybrid, tokenize
+from luatgt.retrieval.query_understanding import Query, understand
+from luatgt.retrieval.rerank import Reranker, rerank_scored
+from luatgt.retrieval.temporal import Period, overlaps, question_period
 
 K_CANDIDATES = 30  # fused hits per query (§7.2 step 2b)
+K_RECORDS = 5  # records the query lookup (E6 variant b) adds
 
 
 def passage(c: Chunk) -> Passage:
     return Passage(c.text, c.document_id, c.provision_ids, c.valid_from, c.valid_to)
+
+
+def record_passage(r: Violation) -> Passage:
+    return Passage(
+        r.behavior_text, r.document_id, (r.provision_id,), r.valid_from, r.valid_to
+    )
 
 
 @dataclass(frozen=True)
@@ -27,13 +39,23 @@ class Generated:
     text: str
     ranked: tuple[Chunk, ...]  # every candidate, best first
     context: tuple[Chunk, ...]  # what the prompt held, expansions included
+    records: tuple[Violation, ...] = ()
+    period: Period | None = None
+    query: Query | None = None
+    top_score: float | None = None  # best rerank score
+    refusal: str | None = None  # out_of_scope | out_of_range | low_score
+    confidence: str = "high"  # "low" when verification still fails after a retry
+    problems: tuple[str, ...] = ()  # verification problems of the final answer
+    retries: int = 0
 
 
 @dataclass
 class Pipeline:
     """One retrieval-and-answer configuration. `bm25` None → dense only;
     `temporal` False → no period filter; `graph` None → no expansion;
-    `reranker` None → no rerank."""
+    `reranker` None → no rerank; `records` None → no structured lookup;
+    `understand_chat` None → no query understanding; `corpus_ids` None → no
+    verification."""
 
     chat: ChatModel
     chunks: Sequence[Chunk]
@@ -43,9 +65,61 @@ class Pipeline:
     graph: Mapping[str, Sequence[tuple[str, date, date | None]]] | None = None
     reranker: Reranker | None = None
     k_context: int = 5
+    records: Sequence[Violation] | None = None
+    lookup: str = "context"  # E6 variant: "context" (a) | "query" (b)
+    understand_chat: ChatModel | None = None
+    corpus_ids: Collection[str] | None = None
+    refuse_below: float | None = None  # top rerank score threshold (§7.3)
+    earliest: date | None = None  # first corpus date (§7.3, US-02 AC4)
+    tokenize: Tokenize = tokenize
+    _record_index: Bm25 | None = field(default=None, init=False, repr=False)
+
+    def _lookup(
+        self, context: Sequence[Chunk], period: Period | None, query: Query | None
+    ) -> list[Violation]:
+        if not self.records:
+            return []
+
+        def valid(r: Violation) -> bool:
+            return period is None or overlaps(r.valid_from, r.valid_to, period)
+
+        if self.lookup == "context":
+            ids = {pid for c in context for pid in c.provision_ids}
+            return [r for r in self.records if r.provision_id in ids and valid(r)]
+        if query is None:
+            raise ValueError("lookup 'query' needs query understanding")
+        if self._record_index is None:
+            texts = [r.behavior_text for r in self.records]
+            self._record_index = Bm25(texts, self.tokenize)
+        allowed = [
+            i
+            for i, r in enumerate(self.records)
+            if valid(r)
+            and (
+                query.vehicle_type is None
+                or r.vehicle_type in (query.vehicle_type, None)
+            )
+        ]
+        idx = self._record_index.search(query.rewritten_query, K_RECORDS, allowed)
+        return [self.records[i] for i in idx]
 
     def answer(self, question: str, current: date) -> Generated:
         period = question_period(question, current) if self.temporal else None
+        query = (
+            understand(self.understand_chat, question) if self.understand_chat else None
+        )
+        if query is not None and query.intent == "out_of_scope":
+            return Generated(
+                REFUSAL, (), (), period=period, query=query, refusal="out_of_scope"
+            )
+        if (
+            self.earliest is not None
+            and period is not None
+            and (period[0] > current or period[1] < self.earliest)
+        ):
+            return Generated(
+                REFUSAL, (), (), period=period, query=query, refusal="out_of_range"
+            )
         allowed = (
             None
             if period is None
@@ -61,10 +135,43 @@ class Pipeline:
             else self.dense.search(question, K_CANDIDATES, allowed)
         )
         ranked = [self.chunks[i] for i in idx]
+        top: float | None = None
         if self.reranker is not None:
-            ranked = rerank(question, ranked, self.reranker, len(ranked))
+            scored = rerank_scored(question, ranked, self.reranker, len(ranked))
+            ranked = [c for c, _ in scored]
+            top = scored[0][1] if scored else None
+        if self.refuse_below is not None and (top is None or top < self.refuse_below):
+            return Generated(
+                REFUSAL, tuple(ranked), (), period=period, query=query,
+                top_score=top, refusal="low_score",
+            )  # fmt: skip
         context = ranked[: self.k_context]
         if self.graph is not None and period is not None:
             context += expand(context, self.chunks, self.graph, period)
-        prompt = messages(question, current, [passage(c) for c in context])
-        return Generated(self.chat.chat(prompt), tuple(ranked), tuple(context))
+        records = self._lookup(context, period, query)
+        passages = [passage(c) for c in context]
+        prompt = messages(question, current, passages, records)
+        text = self.chat.chat(prompt)
+        problems: tuple[str, ...] = ()
+        retries = 0
+        if self.corpus_ids is not None:
+            evidence = passages + [record_passage(r) for r in records]
+            check = verify(text, evidence, self.corpus_ids, records)
+            if not check.ok:
+                retries = 1
+                text = self.chat.chat(retry_messages(prompt, text, check))
+                check = verify(text, evidence, self.corpus_ids, records)
+            problems = check.problems
+        return Generated(
+            text,
+            tuple(ranked),
+            tuple(context),
+            tuple(records),
+            period,
+            query,
+            top,
+            None,
+            "low" if problems else "high",
+            problems,
+            retries,
+        )

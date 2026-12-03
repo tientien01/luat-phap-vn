@@ -14,8 +14,9 @@ import json
 import os
 import subprocess
 import sys
+import time
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -61,6 +62,7 @@ class Result:
     retrieved: tuple[tuple[str, ...], ...]  # provision ids per ranked passage
     scores: dict[str, float | None]
     empty: bool  # blank answer, e.g. a content-filter block
+    info: Mapping[str, object] = field(default_factory=dict)
 
 
 def _valid(p: Passage, corpus: Mapping[str, Sequence[Version]], day: date) -> bool:
@@ -125,6 +127,7 @@ def score(
         retrieved=tuple(p.provision_ids for p in answer.retrieved),
         scores=scores,
         empty=not text.strip(),
+        info=answer.info,
     )
 
 
@@ -136,10 +139,14 @@ def run(
     k_context: int = 5,
 ) -> list[Result]:
     retrieval = answerer.name != "B0"  # closed-book has no retrieval metrics
-    return [
-        score(s, answerer.answer(s, current), corpus, k_context, retrieval)
-        for s in samples
-    ]
+    out = []
+    for s in samples:
+        start = time.perf_counter()
+        answer = answerer.answer(s, current)
+        seconds = round(time.perf_counter() - start, 3)  # §11.2 latency
+        answer = replace(answer, info={**answer.info, "latency_s": seconds})
+        out.append(score(s, answer, corpus, k_context, retrieval))
+    return out
 
 
 ROOT = Path(__file__).resolve().parents[1]  # the code's repo, whatever the cwd
