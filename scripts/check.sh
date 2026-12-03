@@ -5,5 +5,5 @@ set -e
 uv run ruff format .
 uv run ruff check .
 uv run pytest -q
-uv run mypy src
+uv run mypy src eval
 uv run python .claude/skills/tientien-mode/scripts/doctor.py

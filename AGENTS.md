@@ -13,7 +13,7 @@ silently diverging.
 - Setup: `uv sync`
 - Test: `uv run pytest`
 - Lint/format: `uv run ruff check .` and `uv run ruff format --check .`
-- Types: `uv run mypy src`
+- Types: `uv run mypy src eval`
 - All of the above (formats first): `bash scripts/check.sh`
 - Add a dependency: `uv add <pkg>` / `uv add --group <dev|ingest|eval> <pkg>`
 
@@ -25,7 +25,8 @@ A change is done only when test and lint pass.
 - Plans go in `docs/plans/active/` (from any planning tool, including ECC
   `/plan`); move to `docs/plans/completed/` after validation.
 - Lasting decisions go in `docs/decisions/` using `docs/templates/decision.md`.
-- Never read or commit `.env*` files or credentials; `data/raw/` is gitignored.
+- Never read or commit `.env*` files or credentials, except `.env.example`
+  (variable names and placeholders only, never values); `data/raw/` is gitignored.
 
 ### Git (full rules: `docs/decisions/0001-git-workflow.md`)
 

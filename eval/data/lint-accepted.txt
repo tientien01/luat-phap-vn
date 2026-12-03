@@ -1,0 +1,15 @@
+# Lint flags accepted after checking the source (plan M3 step 5b, 2026-12-02).
+# Format: <sample id> <rule>  # reason
+A004 vehicle  # Art. 34 Decree 168 fines any oversize/overload vehicle; "xe" is right, vehicle_type mislabels it car
+A047 vehicle  # "xe bánh xích" is the exact subject of Art. 34; adding "ô tô" would be wrong
+B022 vehicle  # same as A047 (46/2016 Art. 33)
+A006 number   # colloquial "6 giờ tối" = 18 giờ
+A046 number   # "trên 50 đến 80 mg": the regex binds the unit to 80 only
+A048 number   # exception (child under 6 in front) excluded by "người lớn ngồi trước"
+A053 number   # question narrowed to the bus-lane act; 0,25 mét belongs to another act of the point
+B018 number   # exception (child under 14) excluded by "hai người trưởng thành"
+C012 number   # same as B018 (child under 12 in the current text)
+C011 pair     # question asks only "không sử dụng thiết bị khóa hãm", in both versions
+C012 pair     # question excludes every listed exception, shared by both versions
+C019 pair     # question asks only "sử dụng ô (dù)", in both versions
+C023 pair     # "điều khiển xe chạy quá tốc độ quy định gây tai nạn giao thông" in both versions
