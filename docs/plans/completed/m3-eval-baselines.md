@@ -4,7 +4,7 @@ Date: 2026-12-02
 
 ## Status
 
-Active — steps 1–10 done; left: push, PR (user's OK), squash merge
+Completed 2026-12-03 (PR #16, squash commit `bd0c2ec`, tag `m3`)
 
 Complexity: Large (new `eval/` tree, new dependency group, LLM layer,
 human-in-the-loop dataset). Gate 1 applies.
