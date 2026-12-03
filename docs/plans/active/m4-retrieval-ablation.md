@@ -215,6 +215,21 @@ Luật 36/2024/QH15"
   (the JSON keeps exact values, README uses 2 decimals too). No second
   review round: the fix diff is small and every fix has a Codex test.
 
+- 2026-12-03 (auto, SPEC detail flagged): E3 filters by a period, not a
+  single date: group C asks "từ 01/01/2020 đến nay" (measured: 15 of 16
+  dev C questions), which one `as_of` cannot answer. A plain date is the
+  period (d, d), so B questions behave as §7.2 says.
+- 2026-12-03 (auto, SPEC order flagged): E5 reranks the fused hits, then
+  expansion attaches to the top 5. §7.2 draws expansion before rerank; a
+  cross-encoder scores "Thực hiện hành vi quy định tại điểm e khoản 5 …
+  còn bị tịch thu" low against a fine question, so it would drop the
+  provisions expansion exists to add. Revisit if E4 helps and E5 hurts.
+- 2026-12-03 (auto): `retrieved` for metrics stays the ranked top 10;
+  expansions go to the context only, so E4's retrieval metrics equal E3's
+  and its effect shows in the answer metrics.
+- 2026-12-03 (auto): `bm25s` and `pyvi` are main dependencies (product
+  retrieval, §8); measured: both install and run on Python 3.12/Windows.
+
 ## Needs your input
 
 - [x] 2026-12-03 — (user: yes; squashed, branch deleted) Merge the Codex step 2 tests (`test/m4-step2`, 51
@@ -290,6 +305,100 @@ Acceptance on the real corpus (Lead, measured): every chain has amended
 versions; ≥ 90% of commands per chain applied, the rest listed as
 problems; `validate_dataset` 0 problems on v1; 118/2025 export has no
 Arts. 1–6, 9–10.
+
+## Interfaces (steps 3–7)
+
+Configs are cumulative (§11.3): E1 = point chunks, dense only; E2 = E1 +
+BM25/RRF; E3 = E2 + period filter; E4 = E3 + expansion; E5 = E4 + rerank.
+Prompt, chat model, `k_context` 5 and `K_RETRIEVE` 10 stay as in B1, so
+only retrieval changes between rows.
+
+`src/luatgt/ingest/index.py` (step 3)
+- `Chunk(id, text, document_id, provision_ids: tuple[str, ...],
+  valid_from: date, valid_to: date | None)`, frozen; `valid_to` exclusive.
+  `id` = `f"{unit_id}@{valid_from.isoformat()}"`.
+- `doc_label(document_id)`: id containing `/QH` → `"Luật <id>"`, `/NĐ-CP` →
+  `"Nghị định <id>"`, else the id.
+- `chunk_document(document_id, provisions: Sequence[Provision], versions:
+  Sequence[Version], count_tokens: Callable[[str], int], limit: int = 800)
+  -> list[Chunk]`. Units: a decree (id without `/QH`): every provision with
+  no child in `provisions`. A law (`/QH`): every Article; when any of its
+  chunk texts has `count_tokens(text) > limit`, that Article is split: one
+  unit per Clause (with its Points), plus the Article's own content as a
+  unit when non-empty.
+- Intervals: a unit's chunks split at every `valid_from`/`valid_to` of the
+  unit, its ancestors and (law units) its descendants; a piece exists where
+  the unit itself has a version; descendants appear only where valid;
+  adjacent pieces with identical text merge. One chunk per piece, unfiltered.
+- `provision_ids`: decree leaf → `(unit,)`; law Article → the Article, then
+  every Clause and Point in its body in document order; law Clause unit →
+  the Clause, then its Points; Article own-content unit → `(article,)`.
+- `text`, lines joined by `\n`, empty lines dropped:
+  `[<doc_label> > Điều <a>. <article heading> > Khoản <k> > Điểm <p>]`
+  (path stops at the unit's level; heading from the Article version valid
+  on the piece); for a Point unit, its Clause's content; the body (decree
+  leaf: its content; law unit: own content, then `"<k>. <content>"` per
+  Clause and `"<p>) <content>"` per Point); last line `Hiệu lực: từ
+  dd/mm/yyyy đến nay` or `... đến hết dd/mm/yyyy` (`valid_to` − 1 day).
+- `load_chunks(count_tokens, folder=Path("data/processed/consolidated"))`:
+  `chunk_document` over every `*.json` (sorted by file name).
+
+`src/luatgt/retrieval/hybrid.py` (step 4)
+- `tokenize(text) -> list[str]`: `pyvi` `ViTokenizer.tokenize(text.lower())`
+  split on whitespace; tokens without a letter or digit dropped.
+- `rrf(rankings: Sequence[Sequence[int]], k: int = 60) -> list[int]`: score
+  Σ 1/(k + rank), rank from 1; score desc, ties by lower index.
+- `Bm25(texts, tokenize=tokenize).search(query, k, allowed: Collection[int]
+  | None = None) -> list[int]`: `bm25s`; only score > 0; ties by index;
+  `allowed` limits the result to those indices.
+- `Dense(vectors: np.ndarray, embedder).search(query, k, allowed=None)`:
+  dot product with the normalized query vector; ties by index.
+- `hybrid(query, bm25, dense, k=30, allowed=None)`:
+  `rrf([dense.search(...k...), bm25.search(...k...)])[:k]`.
+
+`src/luatgt/retrieval/temporal.py` (step 5)
+- `question_period(question, current) -> tuple[date, date]` (inclusive):
+  date forms `d/m/yyyy`, `d-m-yyyy`, `ngày d tháng m năm yyyy` (one day);
+  `tháng m/yyyy`, `tháng m năm yyyy` (whole month); `năm yyyy` (whole
+  year); impossible dates ignored. "(kể) từ <date> đến|tới nay|giờ|bây
+  giờ|hiện nay|hiện tại" → (start of date, `current`). Else any dates →
+  (earliest start, latest end). None → (`current`, `current`).
+- `overlaps(valid_from, valid_to, period) -> bool`.
+
+`src/luatgt/retrieval/expand.py` (step 6)
+- `load_graph(folder) -> dict[str, list[tuple[str, date, date | None]]]`:
+  target provision id → (referencing provision id, version interval), from
+  `references.extract` over every version; kept only when the target
+  exists and the referencing version's content, or its parent's content in
+  any version, contains "hình thức xử phạt bổ sung", "trừ điểm giấy phép" or
+  "biện pháp khắc phục hậu quả" (additional penalties, point deductions,
+  remedial measures — not "trừ các hành vi" exclusions).
+- `expand(hits, chunks, graph, period, limit=5) -> list[Chunk]`: per hit in
+  order, per id in `hit.provision_ids`, per graph entry overlapping
+  `period`: chunks holding the referencing id that overlap both `period`
+  and that entry's interval, not already in `hits` or the result; at most
+  `limit` in total.
+
+`src/luatgt/retrieval/rerank.py` (step 7)
+- `Reranker` protocol: `name`, `score(query, texts) -> list[float]`.
+- `BgeReranker`: `BAAI/bge-reranker-v2-m3` at a pinned revision,
+  sentence-transformers `CrossEncoder`, fp32, max length 512, lazy import.
+- `CachedReranker(inner, path)`: JSON cache, key sha256 of (inner.name,
+  query, text) length-prefixed; scores only misses; atomic write.
+- `rerank(query, chunks, reranker, k) -> list[Chunk]`: score desc, ties by
+  input order.
+
+`eval/baselines/e.py` + `eval/run_eval.py`
+- `Passage` gains `valid_from: date | None = None`, `valid_to: date | None =
+  None`; `_valid` uses the interval when `valid_from` is set (B1 unchanged).
+- `E(name, chat, embedder, chunks, *, graph=None, reranker=None,
+  cache_dir=None, tokenize=tokenize)`; flags from the name (E1…E5).
+  `answer`: period (E3+) → allowed indices; ranked = dense top 30 (E1) or
+  `hybrid` (E2+); E5 reranks all 30; context = ranked[:5] + `expand` (E4+);
+  `Answer.retrieved` = ranked[:10]. Embeddings cached like B1 under
+  `data/processed/e/`.
+- `run_eval.py --config E1..E5`; `main(..., chunks=None, graph=None,
+  reranker=None)` for fakes; run record adds `reranker`, `k_candidates`.
 
 ## Validation
 
