@@ -1,8 +1,9 @@
 """Run a baseline over one split and write its report (plan M3, step 8).
 
-Usage: uv run python eval/run_eval.py --config B0|B1|E1..E5 --split dev|test
+Usage: uv run python eval/run_eval.py --config B0|B1|E1..E7 --split dev|test
 [--dataset PATH] [--corpus DIR] [--reports DIR] [--current YYYY-MM-DD]
-[--allow-test-rerun]
+[--allow-test-rerun] [--lookup context|query] [--refuse-below SCORE]
+[--violations PATH]
 Environment: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY,
 AZURE_OPENAI_API_VERSION and AZURE_OPENAI_ANSWER_DEPLOYMENT (one model for B0
 and B1). B1 and E1–E5 need `uv sync --group embed`.
@@ -189,7 +190,14 @@ def main(
     utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--config", choices=("B0", "B1", "E1", "E2", "E3", "E4", "E5"), required=True
+        "--config",
+        choices=("B0", "B1", "E1", "E2", "E3", "E4", "E5", "E6", "E7"),
+        required=True,
+    )
+    parser.add_argument("--lookup", choices=("context", "query"), default="context")
+    parser.add_argument("--refuse-below", type=float, default=None)
+    parser.add_argument(
+        "--violations", type=Path, default=Path("data/processed/violations.jsonl")
     )
     parser.add_argument("--split", choices=("dev", "test"), required=True)
     parser.add_argument(
@@ -251,6 +259,7 @@ def main(
 
     k_context = 5
     k_candidates: int | None = None
+    extra: dict[str, object] = {}
     answerer: Answerer
     if args.config == "B0":
         answerer = B0(chat)
@@ -285,15 +294,20 @@ def main(
                 embedder = bge
             if chunks is None:
                 chunks = load_chunks(bge.count_tokens, args.corpus)
-        if graph is None and args.config in ("E4", "E5"):
+        if graph is None and args.config in ("E4", "E5", "E6", "E7"):
             graph = load_graph(args.corpus)
-        if args.config != "E5":
+        if args.config in ("E1", "E2", "E3", "E4"):
             reranker = None  # recorded only when used
         elif reranker is None:
             from luatgt.retrieval.rerank import BgeReranker, CachedReranker
 
             cache = Path("data/processed/e/rerank-cache.json")
             reranker = CachedReranker(BgeReranker(), cache)
+        records = None
+        if args.config in ("E6", "E7"):
+            from luatgt.ingest.extract import load_violations
+
+            records = load_violations(args.violations)
         answerer = E(
             args.config,
             chat,
@@ -304,7 +318,27 @@ def main(
             cache_dir=Path("data/processed/e"),
             k_context=k_context,
             k_retrieve=K_RETRIEVE,
+            records=records,
+            lookup=args.lookup,
+            corpus_ids=set(corpus),
+            refuse_below=args.refuse_below,
         )
+        if records is not None:
+            from luatgt.generation.prompts import RECORDS_VERSION
+            from luatgt.retrieval.query_understanding import (
+                PROMPT_VERSION as QU_VERSION,
+            )
+
+            extra = {
+                "lookup": args.lookup,
+                "refuse_below": args.refuse_below,
+                "records_version": RECORDS_VERSION,
+                "qu_prompt_version": QU_VERSION,
+                "violations": args.violations.as_posix(),
+                "violations_sha256": hashlib.sha256(
+                    args.violations.read_bytes()
+                ).hexdigest(),
+            }
 
     current = args.current or max(s.as_of for s in everything)
     now = datetime.now(UTC)
@@ -337,6 +371,7 @@ def main(
         "k_candidates": k_candidates,
         "bootstrap": {"resamples": RESAMPLES, "seed": SEED},
         "created_at": now.isoformat(timespec="seconds"),
+        **extra,
     }
     write_report(out, record, results, summary)
     empty = sum(r.empty for r in results)

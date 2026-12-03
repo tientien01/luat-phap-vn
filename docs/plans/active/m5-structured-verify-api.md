@@ -150,8 +150,17 @@ revert the commit. Eval runs are append-only folders.
 - [x] 1. Refactor pipeline and parsers into `src/` (no behavior change):
   `luatgt.generation` (`Passage`), `.prompts`, `.citations`, `.numbers`,
   `.generate.Pipeline`; `eval/` re-exports. 533 tests green before and after.
-- [ ] 2. Violation extraction + coverage report + spot-check.
-- [ ] 3. Query understanding.
+- [x] 2. Violation extraction + coverage report (team mode: Codex
+  Test-author 12 tests on `test/m5-step2` 1b2f515, merge waits for the
+  user; Lead built 2c5e9bf; Codex review 10 findings, 9 fixed in 6b0da8b,
+  1 kept, see Decisions). 2,268 records (100/2019 966, 168/2024 729,
+  46/2016 573); fine coverage 1.0 of road penalty leaves; 43 provisions in
+  `data/manual_review/violations.yaml`. Spot-check: pending (Needs your
+  input #5).
+- [x] 3. Query understanding (`retrieval/query_understanding.py`) and
+  step 5's `generation/verify.py`, f7d3d86; Codex tests on
+  `test/m5-steps3-5` (12 tests, pass after one fix: an invalid intent
+  trusts nothing of the reply). Pipeline gains E6/E7 options.
 - [ ] 4. E6 variants (a)/(b) on dev; pick.
 - [ ] 5. E7 verification + refusal threshold on dev.
 - [ ] 6. Dev runs, test runs (user OK), README.
@@ -187,6 +196,32 @@ it; suggest `/tientien-mode team` for steps 2 and 5.
 - 2026-12-04 (auto): step 1 had no independent review: a move with no
   logic change, locked by the unchanged E1–E5 prompt-context tests
   (533 passed before and after).
+- 2026-12-04 (auto): extraction covers 46/2016, 100/2019 and 168/2024 (every
+  consolidated decree with "Xử phạt" Articles), not only 100 and 168: group
+  C asks about 2016–2019 too. Rail Articles (46/2016 Art. 40+, 100/2019
+  Art. 39–73) are dropped (SPEC §1.4).
+- 2026-12-04 (auto, review fix): a suspension or points provision with a
+  condition ("gây tai nạn", "trường hợp", "tái phạm") or several ranges
+  goes to manual review, never to a record; conditional confiscation stays
+  verbatim in `other_penalties`. Codex finding 7 (supplement for a Point
+  that is itself an accident behavior) kept as manual review: missing,
+  not wrong.
+- 2026-12-04 (auto, review fix): `Violation` gains `org_fine_min/max`
+  (superset of §5.3) for leads "đối với cá nhân, từ … đối với tổ chức";
+  `fine_min/max` stay the individual's range.
+- 2026-12-04 (auto, review fix): `vehicle_type` only for Articles titled
+  "Xử phạt [, trừ điểm …] người điều khiển / người đi bộ"; other Articles
+  get None (= any road user).
+- 2026-12-04 (auto): E6 variant (b) looks records up by BM25 over
+  `behavior_text` with the rewritten query, filtered by vehicle type and
+  period, instead of LLM `behavior_tags` (§7.2 names "behavior_keywords"
+  as the query side; tags would cost an LLM pass over 2,268 records). Tags
+  only if (b) wins and needs them.
+- 2026-12-04 (auto): E7 verification evidence = the context passages plus
+  the records' behavior texts; record numbers count as supported.
+- 2026-12-04 (auto): refusal threshold sweep reads `top_score` from one E7
+  dev run without a threshold (`results.jsonl` `info`), then one E7 dev
+  run with the chosen threshold confirms it.
 
 ## Needs your input
 
@@ -217,6 +252,15 @@ Decisions. #3 had no recommendation, so it is asked again at step 6.
   in M6 with the SPA; (b) all of §9 now. Recommend (a): `/feedback` needs
   the DB, `/history` and `/violations` have no user before the SPA.
   Blocks: step 7.
+
+- [ ] 2026-12-04 — **#5 Spot-check of violation records.** 30 random
+  records (seed 20261204) in
+  `data/reports/spot_check_violations_2026-12-04.yaml`, each with its
+  source texts. Codex pre-checks them (as in M2, where the agent
+  pre-checked and you reviewed mismatches plus 10 random ones); you then
+  mark `verdict` on the flagged ones and 10 others. This gives the
+  "spot-check precision" number for the README. Blocks: nothing until the
+  Result section.
 
 ## Validation
 
