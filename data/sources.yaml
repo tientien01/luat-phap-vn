@@ -118,7 +118,7 @@
   verified_validity_from: "original Art. 11 + VBHN 49/2026, 55/2026"
 
 - id: "88/2025/QH15"
-  source_url: "TODO: official page the file was downloaded from"
+  source_url: "https://congbao.chinhphu.vn/van-ban/luat-so-88-2025-qh15-45522/57601.htm"
   articles: 3
   files:
     - path: "data/raw/88-2025-QH15.doc"
