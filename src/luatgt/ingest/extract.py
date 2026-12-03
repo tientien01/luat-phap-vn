@@ -3,6 +3,8 @@ step 2). Rule-based: a fine Clause's lead gives the fine range of its Points;
 additional-penalty provisions ("Thực hiện hành vi quy định tại ... Điều này
 bị ...") give suspension, licence points or other penalties to the Points
 they name. Every amount is parsed from, so occurs verbatim in, its source.
+Conditional suspensions or points ("gây tai nạn", "trường hợp", "tái phạm")
+go to manual review instead of a record.
 
 Usage: uv run python -m luatgt.ingest.extract"""
 
@@ -22,9 +24,9 @@ from luatgt.ingest.consolidate import Provision, Version, parse_targets, provisi
 class Violation:
     provision_id: str  # the Point, or a Clause with no Points
     document_id: str
-    vehicle_type: str | None
+    vehicle_type: str | None  # None: the Article names no driver's vehicle
     behavior_text: str
-    fine_min: int | None  # VND; None for "Phạt cảnh cáo"
+    fine_min: int | None  # VND, for an individual; None for "Phạt cảnh cáo"
     fine_max: int | None
     suspension_min_months: int | None
     suspension_max_months: int | None
@@ -33,6 +35,8 @@ class Violation:
     source_ids: tuple[str, ...]
     valid_from: date
     valid_to: date | None  # exclusive; None = still valid
+    org_fine_min: int | None = None  # "..., từ X đồng đến Y đồng đối với tổ chức"
+    org_fine_max: int | None = None
 
 
 def _nfc(text: str) -> str:
@@ -40,9 +44,9 @@ def _nfc(text: str) -> str:
 
 
 # official typos seen: "từ từ 1.000.000", no "từ", no "đồng" after the minimum
-_FINE = re.compile(
-    r"phạt tiền (?:từ\s+)*([\d.]+)(?: đồng)? đến ([\d.]+)(?: đồng)?", re.IGNORECASE
-)
+_RANGE = r"(?:từ\s+)*([\d.]+)(?: đồng)? đến ([\d.]+)(?: đồng)?"
+_FINE = re.compile(rf"phạt tiền {_RANGE}", re.IGNORECASE)
+_ORG = re.compile(rf"đối với cá nhân,\s*{_RANGE} đối với tổ chức", re.IGNORECASE)
 _WARNING = re.compile(r"phạt cảnh cáo", re.IGNORECASE)
 # "giấy phép lái xe (khi điều khiển máy kéo), chứng chỉ ... từ 02 tháng đến 04 tháng"
 _SUSPENSION = re.compile(
@@ -50,6 +54,16 @@ _SUSPENSION = re.compile(
     re.IGNORECASE,
 )
 _POINTS = re.compile(r"trừ điểm giấy phép lái xe (\d+) điểm", re.IGNORECASE)
+_CONDITION = re.compile(r"gây tai nạn|trường hợp|tái phạm", re.IGNORECASE)
+_OTHER = re.compile(r"tịch thu|buộc", re.IGNORECASE)
+_VERB = re.compile(r"\s(?:thì\s+)?(?:còn\s+)?(?:bị|buộc)\s", re.IGNORECASE)
+_EXTERNAL = re.compile(r"nghị định|luật|thông tư", re.IGNORECASE)
+_DRIVER_TITLE = re.compile(
+    r"xử phạt(?:, trừ điểm giấy phép lái(?: xe)?)?(?: của)? người "
+    r"(?:điều khiển|đi bộ)",
+    re.IGNORECASE,
+)
+_RAIL = re.compile(r"đường sắt|\btàu\b", re.IGNORECASE)
 _VEHICLES = (
     ("xe ô tô", "car"),
     ("xe mô tô", "motorbike"),
@@ -61,11 +75,18 @@ _VEHICLES = (
 )
 
 
+def _int(s: str) -> int:
+    return int(s.replace(".", ""))
+
+
 def fine_range(text: str) -> tuple[int, int] | None:
     m = _FINE.search(_nfc(text))
-    if m is None:
-        return None
-    return int(m[1].replace(".", "")), int(m[2].replace(".", ""))
+    return (_int(m[1]), _int(m[2])) if m else None
+
+
+def org_fine_range(text: str) -> tuple[int, int] | None:
+    m = _ORG.search(_nfc(text))
+    return (_int(m[1]), _int(m[2])) if m else None
 
 
 def suspension_range(text: str) -> tuple[int, int] | None:
@@ -103,11 +124,36 @@ def _at(versions: Sequence[Version], day: date) -> Version | None:
 @dataclass
 class _Draft:
     behavior: str
-    fine: tuple[int, int] | None
+    lead: str  # the text holding the fine
     sources: frozenset[str]
     suspension: tuple[int, int] | None = None
     points: int | None = None
     others: tuple[str, ...] = ()
+
+
+def _targets(article: Provision, text: str) -> list[str]:
+    """Same-Article ids named after "quy định tại", up to the penalty verb;
+    none when the reference leaves the Article's document."""
+    start = _nfc(text).find("quy định tại")
+    if start < 0:
+        return []
+    segment = _nfc(text)[start:]
+    if (verb := _VERB.search(segment)) is not None:
+        segment = segment[: verb.start()]
+    if _EXTERNAL.search(segment):
+        return []
+    targets, _ = parse_targets(segment, article.article)
+    return [
+        provision_id(article.document_id, a, c, p)
+        for a, c, p in targets
+        if a == article.article
+    ]
+
+
+@dataclass
+class _Problems:
+    leaves: dict[str, None]  # fine leaves with no parseable fine (ordered sets)
+    extra: dict[str, None]  # additional penalties left to manual review
 
 
 def _drafts_at(
@@ -115,15 +161,11 @@ def _drafts_at(
     children: dict[str | None, list[Provision]],
     vers: dict[str, list[Version]],
     day: date,
-    problems: dict[str, None],
+    problems: _Problems,
 ) -> dict[str, _Draft]:
     """Drafts for the Article's fine leaves as the text stands on `day`."""
-    art = _at(vers.get(article.id, []), day)
-    if art is None or not _nfc(art.heading).lstrip().startswith("Xử phạt"):
-        return {}
     drafts: dict[str, _Draft] = {}
-    # candidate additional penalties: (provision, its text, text shown as a penalty)
-    extra: list[tuple[Provision, str, str]] = []
+    extra: list[tuple[Provision, str, str]] = []  # (provision, text, text shown)
     for clause in children.get(article.id, []):
         cv = _at(vers.get(clause.id, []), day)
         if cv is None:
@@ -134,46 +176,36 @@ def _drafts_at(
             if (pv := _at(vers.get(p.id, []), day)) is not None
         ]
         if not _is_fine_lead(cv.content):
-            # a Point keeps its Clause lead: "Tịch thu phương tiện đối với ...: Tái phạm ..."
-            extra += [(clause, cv.content, cv.content)]
-            extra += [(p, text, f"{cv.content} {text}") for p, text in pts]
+            extra.append((clause, cv.content, cv.content))
+            for p, text in pts:
+                if _is_fine_lead(text):  # "Xử phạt như sau: a) Phạt tiền từ ..."
+                    drafts[p.id] = _Draft(text, text, frozenset({p.id}))
+                else:  # keeps its lead: "Tịch thu phương tiện đối với ...: Tái phạm ..."
+                    extra.append((p, text, f"{cv.content} {text}"))
             continue
-        warning = _WARNING.match(_nfc(cv.content).lstrip()) is not None
-        fine = None if warning else fine_range(cv.content)
-        for unit, text in pts or [(clause, cv.content)]:
-            if fine is None and not warning:
-                problems[unit.id] = None
-                continue
-            drafts[unit.id] = _Draft(text, fine, frozenset({unit.id, clause.id}))
+        # a Clause with Points never stands for them, even once they expire
+        leaves = pts if children.get(clause.id) else [(clause, cv.content)]
+        for unit, text in leaves:
+            drafts[unit.id] = _Draft(text, cv.content, frozenset({unit.id, clause.id}))
     for prov, text, shown in extra:
-        if "quy định tại" not in text:
-            continue
-        targets, _ = parse_targets(text, article.article)
-        ids = [
-            provision_id(article.document_id, a, c, p)
-            for a, c, p in targets
-            if a == article.article
-        ]
-        hit = [
-            leaf
-            for leaf in drafts
-            if any(leaf == t or leaf.startswith(t + ".") for t in ids)
-        ]
+        ids = _targets(article, text)
+        hit = [d for d in drafts if any(d == t or d.startswith(t + ".") for t in ids)]
         if not hit:
             continue
         flat = _nfc(text)
-        if "gây tai nạn" in flat or len(_SUSPENSION.findall(flat)) > 1:
-            problems[prov.id] = None  # conditional or several ranges: manual review
+        susp, pts_ = suspension_range(flat), points(flat)
+        several = len(_SUSPENSION.findall(flat)) > 1
+        if several or ((susp or pts_) and _CONDITION.search(flat)):
+            problems.extra[prov.id] = None  # conditional: manual review
             continue
-        susp, pts_ = suspension_range(text), points(text)
         for leaf in hit:
             d = drafts[leaf]
             d.sources |= {prov.id}
-            if susp is None and pts_ is None:
+            if (susp is None and pts_ is None) or _OTHER.search(flat):
                 d.others += (shown,)
             if susp is not None:
                 if d.suspension not in (None, susp):
-                    problems[prov.id] = None
+                    problems.extra[prov.id] = None
                 d.suspension = susp
             if pts_ is not None:
                 d.points = pts_
@@ -184,18 +216,16 @@ def _same(a: Violation, b: Violation) -> bool:
     return replace(a, valid_from=b.valid_from, valid_to=b.valid_to) == b
 
 
-def extract_document(
+def _extract(
     document_id: str, provisions: Sequence[Provision], versions: Sequence[Version]
-) -> tuple[list[Violation], list[str]]:
-    """Records over maximal intervals with constant fields, in reading order,
-    and the ids of provisions that need manual review."""
+) -> tuple[list[Violation], _Problems]:
     vers: dict[str, list[Version]] = {}
     for v in versions:
         vers.setdefault(v.provision_id, []).append(v)
     children: dict[str | None, list[Provision]] = {}
     for p in provisions:
         children.setdefault(p.parent_id, []).append(p)
-    problems: dict[str, None] = {}  # ordered set
+    problems = _Problems({}, {})
     out: list[Violation] = []
     for article in children.get(None, []):
         members = [article]
@@ -207,17 +237,26 @@ def extract_document(
         )
         last: dict[str, int] = {}  # leaf -> index in `out` of its latest record
         for i, day in enumerate(bounds):
-            end = bounds[i + 1] if i + 1 < len(bounds) else None
             av = _at(vers.get(article.id, []), day)
-            vtype = vehicle_type(f"{av.heading} {av.content}") if av else None
+            title = _nfc(f"{av.heading} {av.content}") if av else ""
+            if not title.lstrip().startswith("Xử phạt") or _RAIL.search(title):
+                continue  # not a penalty Article, or rail (SPEC §1.4)
+            vtype = vehicle_type(title) if _DRIVER_TITLE.match(title.lstrip()) else None
+            end = bounds[i + 1] if i + 1 < len(bounds) else None
             for leaf, d in _drafts_at(article, children, vers, day, problems).items():
+                warning = _WARNING.match(_nfc(d.lead).lstrip()) is not None
+                fine = None if warning else fine_range(d.lead)
+                if fine is None and not warning:
+                    problems.leaves[leaf] = None
+                    continue
+                org = None if warning else org_fine_range(d.lead)
                 rec = Violation(
                     leaf,
                     document_id,
                     vtype,
                     d.behavior,
-                    d.fine[0] if d.fine else None,
-                    d.fine[1] if d.fine else None,
+                    fine[0] if fine else None,
+                    fine[1] if fine else None,
                     d.suspension[0] if d.suspension else None,
                     d.suspension[1] if d.suspension else None,
                     d.points,
@@ -225,6 +264,8 @@ def extract_document(
                     tuple(sorted(d.sources)),
                     day,
                     end,
+                    org[0] if org else None,
+                    org[1] if org else None,
                 )
                 j = last.get(leaf)
                 if j is not None and out[j].valid_to == day and _same(out[j], rec):
@@ -234,7 +275,16 @@ def extract_document(
                     out.append(rec)
     order = {p.id: i for i, p in enumerate(provisions)}
     out.sort(key=lambda r: (order.get(r.provision_id, -1), r.valid_from))
-    return out, list(problems)
+    return out, problems
+
+
+def extract_document(
+    document_id: str, provisions: Sequence[Provision], versions: Sequence[Version]
+) -> tuple[list[Violation], list[str]]:
+    """Records over maximal intervals with constant fields, in reading order,
+    and the ids of provisions that need manual review."""
+    records, problems = _extract(document_id, provisions, versions)
+    return records, [*problems.leaves, *problems.extra]
 
 
 def _load(path: Path) -> tuple[str, list[Provision], list[Version]]:
@@ -253,41 +303,76 @@ def _load(path: Path) -> tuple[str, list[Provision], list[Version]]:
     return d["document_id"], [Provision(**p) for p in d["provisions"]], versions
 
 
+def load_violations(
+    path: Path = Path("data/processed/violations.jsonl"),
+) -> list[Violation]:
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        d = json.loads(line)
+        d["other_penalties"] = tuple(d["other_penalties"])
+        d["source_ids"] = tuple(d["source_ids"])
+        d["valid_from"] = date.fromisoformat(d["valid_from"])
+        d["valid_to"] = date.fromisoformat(d["valid_to"]) if d["valid_to"] else None
+        out.append(Violation(**d))
+    return out
+
+
 def main(
     folder: Path = Path("data/processed/consolidated"),
     out: Path = Path("data/processed/violations.jsonl"),
     reports: Path = Path("data/reports"),
+    review: Path = Path("data/manual_review/violations.yaml"),
 ) -> int:
+    import yaml  # ingest group only; the API imports Violation from here
+
     records: list[Violation] = []
     report: dict[str, dict[str, object]] = {}
+    queue: dict[str, list[dict[str, str]]] = {}
     for path in sorted(folder.glob("*.json")):
         doc_id, provisions, versions = _load(path)
-        recs, problems = extract_document(doc_id, provisions, versions)
-        if not recs and not problems:
+        recs, problems = _extract(doc_id, provisions, versions)
+        if not recs and not problems.leaves and not problems.extra:
             continue
         records += recs
+        leaves = len({r.provision_id for r in recs})
+        text = {p.id: p.text for p in provisions}
         report[doc_id] = {
             "records": len(recs),
-            "leaves": len({r.provision_id for r in recs}),
+            "fine_leaves": leaves + len(problems.leaves),
+            "fine_coverage": round(leaves / (leaves + len(problems.leaves)), 4),
             "warning_only": sum(r.fine_min is None for r in recs),
+            "with_org_fine": sum(r.org_fine_min is not None for r in recs),
             "with_suspension": sum(r.suspension_min_months is not None for r in recs),
             "with_points": sum(r.points_deducted is not None for r in recs),
             "with_other": sum(bool(r.other_penalties) for r in recs),
-            "problems": problems,
+            "leaf_problems": list(problems.leaves),
+            "review_problems": list(problems.extra),
         }
+        queue[doc_id] = [
+            {"provision_id": pid, "text": text.get(pid, "")}
+            for pid in [*problems.leaves, *problems.extra]
+        ]
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", encoding="utf-8") as f:
+    with out.open("w", encoding="utf-8", newline="\n") as f:
         for r in records:
             f.write(json.dumps(asdict(r), ensure_ascii=False, default=str) + "\n")
     reports.mkdir(parents=True, exist_ok=True)
     name = reports / f"violations_{date.today():%Y-%m-%d}.json"
-    text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-    name.write_text(text, encoding="utf-8")
-    summary = {k: {**v, "problems": len(v["problems"])} for k, v in report.items()}  # type: ignore[arg-type]
-    sys.stdout.buffer.write(
-        (json.dumps(summary, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+    body = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    name.write_text(body, encoding="utf-8", newline="\n")
+    review.parent.mkdir(parents=True, exist_ok=True)
+    review.write_text(
+        yaml.safe_dump(queue, allow_unicode=True, sort_keys=False, width=100),
+        encoding="utf-8",
+        newline="\n",
     )
-    print(f"{len(records)} records -> {out}; report -> {name}")
+    summary = {
+        k: {f: v[f] for f in ("records", "fine_leaves", "fine_coverage")}
+        | {"review": len(v["review_problems"])}  # type: ignore[arg-type]
+        for k, v in report.items()
+    }
+    sys.stdout.buffer.write((json.dumps(summary, ensure_ascii=False) + "\n").encode())
+    print(f"{len(records)} records -> {out}; report -> {name}; review -> {review}")
     return 0
 
 
