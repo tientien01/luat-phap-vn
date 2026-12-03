@@ -198,7 +198,7 @@ reports append-only per run_id.
 - [x] 2026-12-03 — (user: yes; squashed as 83f66e5, branch deleted) Merge the Codex tests (`test/m4-step1`, 17 tests,
   passing on this branch) into `feat/m4-retrieval-ablation`? (ADR 0001
   rule 8 / agents.md: needs your OK.) Blocks: nothing.
-- [ ] 2026-12-03 — SPEC corpus.md says Law 88/2025 amends 15/2012 from
+- [x] 2026-12-03 — (user: fix it; SPEC v0.11, b33ca47) SPEC corpus.md says Law 88/2025 amends 15/2012 from
   "2025-07-01 (year to confirm)"; its Art. 2(1) confirms 2025-07-01.
   Update the SPEC row and changelog? Blocks: nothing.
 
