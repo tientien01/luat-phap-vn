@@ -61,8 +61,14 @@ def test_staged_clauses_are_added_on_the_amendment_date() -> None:
         assert as_of(cons, pid, date(2026, 8, 15)) is not None
 
 
-def test_command_with_mixed_start_dates_is_reported_not_split() -> None:
+def test_command_with_mixed_start_dates_is_split_by_date() -> None:
     # 238/2026 Art. 7 cl. 1(c) amends points l (staged 2028) and m (not) at once
     cons = _consolidate()
-    mixed = [p for p in cons.problems if p.reason.startswith("partly staged amendment")]
-    assert [p.source for p in mixed] == [f"{D238}#D7.K1.c"]
+    point_l, point_m = f"{D168}#D20.K5.l", f"{D168}#D20.K5.m"
+    old_l = as_of(cons, point_l, date(2027, 12, 31))
+    new_l = as_of(cons, point_l, date(2028, 1, 1))
+    new_m = as_of(cons, point_m, date(2026, 8, 15))
+    assert old_l is not None and old_l.content == "Hành vi l cũ;"
+    assert new_l is not None and new_l.amended_by == f"{D238}#D7.K1.c"
+    assert new_m is not None and new_m.amended_by == f"{D238}#D7.K1.c"
+    assert not [p for p in cons.problems if p.reason.startswith("partly staged")]

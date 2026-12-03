@@ -356,14 +356,9 @@ def amendment_commands(
     art = str(article.number)
     title_ctx = _context(article.title)
     units: list[tuple[str, str, Context]] = []
-    if not article.clauses and article.text:
-        units.append(
-            (
-                provision_id(doc_id, art),
-                f"{article.title} như sau: {article.text}",
-                (None, None),
-            )
-        )
+    if not article.clauses:
+        body = f" như sau: {article.text}" if article.text else ""
+        units.append((provision_id(doc_id, art), article.title + body, (None, None)))
     for c in article.clauses:
         cl = str(c.number)
         if c.points and "“" not in c.text and '"' not in c.text:
@@ -595,6 +590,13 @@ def consolidate(
                 for t in tids:
                     close(t, ev.when)
             elif cmd.op == "insert":
+                if cmd.part == "before" and tids[0] not in open_:
+                    problems.append(
+                        Unparsed(
+                            cmd.source, cmd.block, f"anchor not in force: {tids[0]}"
+                        )
+                    )
+                    continue
                 units = block_units(doc_id, cmd.block, a, c)
                 if clash := [u.id for u in units if u.id in open_]:
                     problems.append(
@@ -682,26 +684,79 @@ _BLOCK_STAGED = re.compile(
 )
 
 
-def _block_staged(doc_id: str, cmds: list[Command]) -> dict[str, date]:
+def _block_staged(
+    doc_id: str, cmds: list[Command], effective: str | None
+) -> dict[str, date]:
     """Staged dates an amendment writes into the amended decree's own
-    effective-date Article (238/2026 adds 168/2024 Art. 53(3), (4): "... tại
-    điểm l khoản 5 Điều 20 ... của Nghị định này có hiệu lực thi hành từ ngày
-    01 tháng 01 năm 2028"), by provision id of the amended decree."""
+    effective-date Article `effective` (238/2026 adds 168/2024 Art. 53(3),
+    (4): "... tại điểm l khoản 5 Điều 20 ... của Nghị định này có hiệu lực
+    thi hành từ ngày 01 tháng 01 năm 2028"), by provision id of the amended
+    decree. Quoted units elsewhere move nothing."""
     out: dict[str, date] = {}
     for c in cmds:
-        for line in c.block.split("\n"):
-            if m := _BLOCK_STAGED.search(line):
+        if c.op not in ("amend", "insert") or not c.block or effective is None:
+            continue
+        a, cl, _ = c.targets[0]
+        for u in block_units(doc_id, c.block, a, cl):
+            if u.article != effective:
+                continue
+            if m := _BLOCK_STAGED.search(f"{u.heading} {u.text}"):
                 targets, _ = parse_targets(m["t"])
                 out |= {_target_id(doc_id, t): _date(m) for t in targets}
     return out
 
 
-def _new_ids(doc_id: str, c: Command) -> list[str]:
-    """Provisions a command writes: the quoted units, else its targets."""
-    if c.op in ("amend", "insert") and c.block:
-        a, cl, _ = c.targets[0]
-        return [u.id for u in block_units(doc_id, c.block, a, cl)]
-    return [_target_id(doc_id, t) for t in c.targets]
+def _render(u: Unit) -> str:
+    """A quoted unit as it reads in an amending text."""
+    if u.point:
+        return f"{u.point}) {u.text}"
+    if u.clause:
+        return f"{u.clause}. {u.text}"
+    return f"Điều {u.article}. {u.heading}" + (f"\n{u.text}" if u.text else "")
+
+
+def _split_by_date(
+    doc_id: str, c: Command, later: Mapping[str, date], default: date | None
+) -> list[tuple[date | None, Command]] | None:
+    """`c` once per start date of the units it writes (a unit under a staged
+    target starts then, others on `default`); None when the units cannot be
+    split into commands of their own (an intro/title edit, or an amended
+    target holding units of several dates)."""
+
+    def start(uid: str) -> date | None:
+        hits = [k for k in later if _within(uid, k)]
+        return later[max(hits, key=len)] if hits else default
+
+    if c.op not in ("amend", "insert") or not c.block:
+        return [(default, c)]
+    a, cl, _ = c.targets[0]
+    groups: dict[date | None, list[Unit]] = {}
+    for u in block_units(doc_id, c.block, a, cl):
+        groups.setdefault(start(u.id), []).append(u)
+    if len(groups) <= 1:
+        return [(next(iter(groups), default), c)]
+    if c.part:
+        return None
+    out: list[tuple[date | None, Command]] = []
+    for n, (when, units) in enumerate(groups.items()):
+        block = "\n".join(_render(u) for u in units)
+        if c.op == "insert":
+            # the first group keeps the command's anchor; a later one is
+            # placed under the parent of its first unit (point b of new cl. 9a)
+            first = units[0]
+            anchor = (
+                c.targets[0]
+                if n == 0
+                else (first.article, first.clause if first.point else None, None)
+            )
+            out.append((when, Command("insert", (anchor,), "", block, c.source)))
+            continue
+        ids = {u.id for u in units}
+        targets = tuple(t for t in c.targets if _target_id(doc_id, t) in ids)
+        if len(targets) != len(units):
+            return None
+        out.append((when, Command("amend", targets, "", block, c.source)))
+    return out
 
 
 def run(
@@ -747,32 +802,30 @@ def run(
             )
             found.append((target, cmds))
         for target, cmds in found:
+            eff = effective_article(parsed[target])
             later = _block_staged(
-                target, [c for t, cs in found if t == target for c in cs]
+                target,
+                [c for t, cs in found if t == target for c in cs],
+                str(eff.number) if eff else None,
             )
             by_date: dict[date, list[Command]] = {}
             for c in cmds:
-                when = _staged_start(c.source, own, starts[doc_id])
-                ids = _new_ids(target, c)
-                hits = {d for i in ids for k, d in later.items() if _within(i, k)}
-                if len(hits) == 1 and all(
-                    any(_within(i, k) for k in later) for i in ids
-                ):
-                    when = hits.pop()
-                elif hits:  # one command, several start dates: not split (v1)
+                default = _staged_start(c.source, own, starts[doc_id])
+                parts = _split_by_date(target, c, later, default)
+                if parts is None:  # several start dates, not splittable
                     skipped[target].append(
-                        Unparsed(
-                            c.source,
-                            c.block,
-                            f"partly staged amendment: {sorted(hits)}",
+                        Unparsed(c.source, c.block, "partly staged amendment")
+                    )
+                    parts = [(default, c)]
+                for when, part in parts:
+                    if when is None:
+                        skipped[target].append(
+                            Unparsed(
+                                c.source, c.block, "amendment has no fixed start date"
+                            )
                         )
-                    )
-                if when is None:
-                    skipped[target].append(
-                        Unparsed(c.source, c.block, "amendment has no fixed start date")
-                    )
-                else:
-                    by_date.setdefault(when, []).append(c)
+                    else:
+                        by_date.setdefault(when, []).append(part)
             events.setdefault(target, []).extend(
                 Event(d, tuple(cs)) for d, cs in by_date.items()
             )
@@ -864,7 +917,7 @@ def _reading_order(cons: Consolidation, p: Provision) -> tuple[object, ...]:
     own units) sorts just before that anchor: 238/2026 adds cl. 1a before
     cl. 1 of 168/2024 Art. 6."""
     for new, anchor in cons.before.items():
-        if p.id == new or p.id.startswith(new + "."):
+        if (p.id == new or p.id.startswith(new + ".")) and anchor in cons.provisions:
             return (*_order(cons.provisions[anchor]), 0, *_order(p))
     return (*_order(p), 1, *_order(p))
 

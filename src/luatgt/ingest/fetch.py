@@ -100,7 +100,9 @@ def load_manifest(path: Path = MANIFEST) -> list[Document]:
         docs.append(doc)
     ids = {d.id for d in docs}
     for d in docs:
-        if d.amends is not None and (d.amends not in ids or d.amends == d.id):
+        if d.amends is not None and (
+            not isinstance(d.amends, str) or d.amends not in ids or d.amends == d.id
+        ):
             raise ManifestError(
                 f"{path}: {d.id}: amends {d.amends!r} is not another manifest id"
             )
