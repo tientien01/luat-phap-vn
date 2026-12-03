@@ -18,7 +18,7 @@ Answer model: Azure OpenAI `gpt-4.1` (deployment `answer-main`), temperature 0.
 | Config | Fine accuracy | Citation P | Citation R | Recall@10 | Temporal precision | Refusal P / R |
 |---|---|---|---|---|---|---|
 | B0 closed-book | 0.20 [0.09, 0.30] | 0.02 [0.00, 0.05] | 0.02 [0.00, 0.05] | – | – | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
-| B1 naive RAG | 0.37 [0.24, 0.52] | 0.23 [0.12, 0.35] | 0.23 [0.13, 0.34] | 0.65 [0.53, 0.77] | 0.45 [0.40, 0.51] | 0.83 [0.50, 1.00] / 0.83 [0.43, 1.00] |
+| B1 naive RAG | 0.37 [0.24, 0.52] | 0.22 [0.12, 0.33] | 0.23 [0.13, 0.34] | 0.65 [0.53, 0.77] | 0.45 [0.40, 0.51] | 0.83 [0.50, 1.00] / 0.83 [0.43, 1.00] |
 
 Fine accuracy by group (test). A C answer counts only when it states each
 change date and each period's amounts in order:
@@ -50,8 +50,9 @@ What the numbers say, and what they do not:
   point-deduction or rule-plus-penalty questions yet; provisions touched by
   238/2026 and 118/2025 are left out of gold; the corpus behind gold was
   measured at 98.0% precision (spot check, 95% CI 89.5–99.6%), so a few gold
-  answers may be wrong. A citation the parser cannot read is not counted
-  against citation precision, and a C answer that adds an extra period
+  answers may be wrong. An article cited without a full document number
+  ("Điều 7 Nghị định 168") counts as a wrong citation; one the parser
+  cannot split out of a list is not counted. A C answer that adds an extra period
   with repeated amounts is not penalized.
 
 Reproduce (needs Azure OpenAI variables, see `.env.example`). The corpus is
