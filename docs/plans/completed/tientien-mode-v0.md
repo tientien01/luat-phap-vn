@@ -4,7 +4,7 @@ Date: 2026-12-01
 
 ## Status
 
-Active
+Completed 2026-12-04 (step 9 met by the M3 and M4 runs)
 
 ## Outcome
 
@@ -15,7 +15,7 @@ fresh session runs a real M3 task with it.
 
 ## Context
 
-- Design: `docs/plans/active/tientien-mode-design.md` (sections 4, 5, 10-12, 14).
+- Design: `docs/plans/completed/tientien-mode-design.md` (sections 4, 5, 10-12, 14).
 - Current skill: `.claude/skills/tientien-mode/` (`SKILL.md`, `worker.md`,
   `playbooks/`, `references/`).
 - Hook to move: `.claude/hooks/context_budget.py`.
@@ -62,10 +62,10 @@ text only, no wording changes, so behavior drift can be diffed.
   session-start state loader with `AGENTS.md` fallback.
 - [x] 8. Minimal `tt-doctor` script (router length, referenced paths exist,
   profile valid) wired into `scripts/check.sh`; fails on a planted break.
-- [ ] 9. Fresh session runs the first M3 task with the new mode; record
-  friction. skip: follow-up after merge — M3 runs on its own branch from
-  `main`, so it needs v0 merged first; tracked together with
-  `harness-token-budget.md` step 4.
+- [x] 9. Fresh session runs the first M3 task with the new mode; record
+  friction. Done after the merge: M3 (PR #16, tag m3) and M4 (PR #19, tag
+  m4) ran with the mode, M4 partly in team mode; `.tientien/state/
+  friction.md` holds 26 lines from those runs (2026-12-04).
 
 ## Decisions
 

@@ -1,8 +1,9 @@
 # tientien-mode: design handoff
 
-Status: Draft (ideation only, nothing implemented). Source: chat session 2026-12-01.
-Next step: user picks where this lives (own repo `tientien-mode` with this file as
-`docs/design.md`, recommended; or keep here), then build v0.
+Status: Completed 2026-12-04 as a handoff: built inside this repo by
+`tientien-mode-v0.md` and `tientien-mode-modes.md` (both completed). Ideas
+not built yet (own repo, `tt-inbox`, later versions) stay here as reference.
+Source: chat session 2026-12-01.
 
 ## 1. Where we are today
 

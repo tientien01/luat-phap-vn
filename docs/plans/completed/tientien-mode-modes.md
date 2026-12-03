@@ -4,7 +4,7 @@ Date: 2026-12-02
 
 ## Status
 
-Active
+Completed 2026-12-04 (steps 6 and 8 closed with reasons; used in M4)
 
 ## Outcome
 
@@ -17,7 +17,7 @@ shows the current mode.
 
 ## Context
 
-- Design: `docs/plans/active/tientien-mode-design.md` sections 7 and 7.1.
+- Design: `docs/plans/completed/tientien-mode-design.md` sections 7 and 7.1.
 - Router: `.claude/skills/tientien-mode/SKILL.md` (<= 100 lines, checked by
   `scripts/doctor.py`).
 - Hook: `.claude/skills/tientien-mode/hooks/scripts/session_state.py`,
@@ -60,15 +60,23 @@ Out of scope:
 - [x] 4. agents.md + codex.md.
 - [x] 5. Validation: check.sh green (94 passed, ruff, mypy), tt-doctor ok,
   mode file ignored by git and read by the hook (`team`).
-- [ ] 6. Live try: `/tientien-mode team` in a real session writes the file
-  and a new session's hook shows `mode: team` (user).
+- [x] 6. Live try: `/tientien-mode team` in a real session writes the file
+  and a new session's hook shows `mode: team` (user). skip (user,
+  2026-12-04): not run live. The hook reading `team` from the file is
+  proven by step 5 and `tests/test_session_state_hook.py`; M4 used the
+  one-shot form (`/tientien-mode team <task>`), which restores `solo`, so
+  no session started in team mode.
 - [x] 7. Role files (user asked, 2026-12-02): `roles/{scout,test-author,
   builder,reviewer,skeptic}.md`, `scripts/gen_roles.py` writes
   `.claude/agents/tt-*.md` and `.codex/agents/tt-*.toml`; drift test,
   doctor checks roles for project terms. check.sh green (98 passed).
-- [ ] 8. Live try: a new Claude Code session lists `tt-scout` etc. as
+- [x] 8. Live try: a new Claude Code session lists `tt-scout` etc. as
   agent types (seen 2026-12-02 in the same session); `codex` in this repo
-  sees `tt-*` agents (`/agent`) — Codex side not checked.
+  sees `tt-*` agents (`/agent`). Claude side seen in the M4 session
+  (2026-12-03: `tt-builder`, `tt-reviewer`, `tt-scout`, `tt-skeptic`,
+  `tt-test-author`). Codex side skip: M4 ran the Codex roles (Test-author,
+  Reviewer) through `scripts/tt_run.py`, which does not need `/agent`
+  discovery; `.codex/agents/tt-*.toml` exist for all five roles.
 - [x] 9. Enforce permissions (user asked, 2026-12-02): `scripts/tt_guard.py`
   (snapshot/check, any vendor), `scripts/tt_run.py` (Codex sandbox per
   level, writers only in a linked worktree, run-only in a throwaway
@@ -92,3 +100,13 @@ Out of scope:
 - Focused proof: hook tests for missing, `team`, and unknown mode values.
 - Integration or end-to-end proof: run the hook with this repo's state.
 - Repository-required checks: `bash scripts/check.sh`, `tt-doctor`.
+
+## Result
+
+Solo is the default; `/tientien-mode team <task>` ran M4 steps 3–7 one-shot
+(Lead and Builder Claude; Test-author and Reviewer Codex through
+`tt_run.py`, writers in a linked worktree, `tt_guard.py` checks). Limits:
+a session started in persistent team mode was not tried live (step 6); the
+Codex `/agent` listing was not checked (step 8). Friction from the M4 run
+(tt-guard false positives on the Lead's concurrent edits; Codex could not
+commit in its worktree) is in `.tientien/state/friction.md`.

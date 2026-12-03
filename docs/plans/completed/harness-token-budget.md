@@ -4,7 +4,7 @@ Date: 2026-12-01
 
 ## Status
 
-Active (pending fresh rerun)
+Completed 2026-12-04 (fresh rerun measured on the M3/M4 sessions)
 
 ## Outcome
 
@@ -56,8 +56,8 @@ Out of scope: plugin or MCP changes, auto-compact settings.
 - [x] 3. Agent roles: `.claude/skills/tientien-mode/references/agents.md`
       (Gate 1 approved), one Non-negotiable and one route in `SKILL.md`;
       no `AGENTS.md` line (user choice).
-- [ ] 4. Fresh rerun: next milestone session, compare turns and median
-      context with the baseline above.
+- [x] 4. Fresh rerun: next milestone session, compare turns and median
+      context with the baseline above. Measured 2026-12-04 (see Result).
 
 ## Decisions
 
@@ -80,4 +80,18 @@ None.
 
 ## Result
 
-Pending fresh rerun.
+Measured 2026-12-04 from the session transcripts, one row per assistant
+message id (streamed duplicates removed, so the baseline reads 321 turns,
+not the 751 records counted above); context = input + cache read + cache
+creation tokens:
+
+| Session | Turns | Context median | Max | Turns > 400k |
+|---|---|---|---|---|
+| M2 baseline (704dd831) | 321 | 255k | 504k | 68 |
+| M4 (c6d95172, one compaction) | 213 | 173k | 255k | 0 |
+| 8 sessions after the hook (2026-12-02 to 12-04) | 59–235 | 99k–221k | 143k–428k | 0 in 7; 15 in one |
+
+The outcome holds: context per turn is lower and the 400k line is rarely
+crossed. Limits: turn counts depend on task size, so "fewer turns" is not
+shown; the drop also reflects shorter sessions and one compaction, not the
+hook alone.
