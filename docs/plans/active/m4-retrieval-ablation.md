@@ -217,7 +217,7 @@ Luật 36/2024/QH15"
 
 ## Needs your input
 
-- [ ] 2026-12-03 — Merge the Codex step 2 tests (`test/m4-step2`, 51
+- [x] 2026-12-03 — (user: yes; squashed, branch deleted) Merge the Codex step 2 tests (`test/m4-step2`, 51
   tests in `tests/test_eval_paired.py` and
   `tests/test_eval_citation_attempts.py`, passing on this branch) into
   `feat/m4-retrieval-ablation`? (ADR 0001 rule 8 / agents.md: needs your
