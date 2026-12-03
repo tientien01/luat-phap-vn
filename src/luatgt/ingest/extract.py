@@ -47,6 +47,12 @@ def _nfc(text: str) -> str:
 _RANGE = r"(?:từ\s+)*([\d.]+)(?: đồng)? đến ([\d.]+)(?: đồng)?"
 _FINE = re.compile(rf"phạt tiền {_RANGE}", re.IGNORECASE)
 _ORG = re.compile(rf"đối với cá nhân,\s*{_RANGE} đối với tổ chức", re.IGNORECASE)
+# a lead whose only subject is an organization: no individual's fine
+_ORG_ONLY = re.compile(
+    rf"\s*phạt tiền {_RANGE}\s+đối với\s+(?:các\s+)?"
+    r"(?:tổ chức|doanh nghiệp|cơ sở|đơn vị|trung tâm)",
+    re.IGNORECASE,
+)
 _WARNING = re.compile(r"phạt cảnh cáo", re.IGNORECASE)
 # "giấy phép lái xe (khi điều khiển máy kéo), chứng chỉ ... từ 02 tháng đến 04 tháng"
 _SUSPENSION = re.compile(
@@ -250,6 +256,8 @@ def _extract(
                     problems.leaves[leaf] = None
                     continue
                 org = None if warning else org_fine_range(d.lead)
+                if fine and org is None and _ORG_ONLY.match(_nfc(d.lead)):
+                    fine, org = None, fine  # "Phạt tiền ... đối với tổ chức ..."
                 rec = Violation(
                     leaf,
                     document_id,

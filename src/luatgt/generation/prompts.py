@@ -53,10 +53,14 @@ def render_records(records: Sequence[Violation]) -> str:
     lines = ["Bản ghi mức phạt trích từ văn bản (dùng để đối chiếu con số):"]
     for r in records:
         bits = [VEHICLES.get(r.vehicle_type or "", "mọi đối tượng")]
-        if r.fine_min is None or r.fine_max is None:
-            bits.append("phạt cảnh cáo")
-        else:
+        if r.fine_min is not None and r.fine_max is not None:
             bits.append(f"phạt tiền từ {_vnd(r.fine_min)} đến {_vnd(r.fine_max)}")
+        elif r.org_fine_min is None:
+            bits.append("phạt cảnh cáo")
+        if r.org_fine_min is not None and r.org_fine_max is not None:
+            bits.append(
+                f"tổ chức: phạt tiền từ {_vnd(r.org_fine_min)} đến {_vnd(r.org_fine_max)}"
+            )
         if r.suspension_min_months is not None:
             bits.append(
                 "tước quyền sử dụng giấy phép lái xe từ "

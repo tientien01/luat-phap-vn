@@ -26,7 +26,8 @@ def _related(a: str, b: str) -> bool:
 
 
 def _record_amounts(r: Violation) -> set[tuple[str, int]]:
-    out = {("vnd", v) for v in (r.fine_min, r.fine_max) if v is not None}
+    fines = (r.fine_min, r.fine_max, r.org_fine_min, r.org_fine_max)
+    out = {("vnd", v) for v in fines if v is not None}
     out |= {
         ("months", v)
         for v in (r.suspension_min_months, r.suspension_max_months)
