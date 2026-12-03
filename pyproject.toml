@@ -9,8 +9,10 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "bm25s>=0.3.17",
+    "fastapi>=0.165.1",
     "openai>=3.62.2",
     "pyvi>=0.1.1",
+    "uvicorn>=0.55.0",
 ]
 
 [project.scripts]
@@ -22,6 +24,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "mypy>=2.4.1",
     "pre-commit>=4.7.0",
     "pypdf>=7.2.0",

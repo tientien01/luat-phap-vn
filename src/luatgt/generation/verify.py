@@ -14,6 +14,11 @@ from luatgt.ingest.extract import Violation
 _RAW_ID = re.compile(r"\d+/\d{4}/[^\s#\]\[,;]+#D\w+(?:\.K\w+)?(?:\.\w+)?")
 
 
+def raw_ids(text: str) -> list[str]:
+    """Provision ids written as such: "[168/2024/NĐ-CP#D7.K7.c]"."""
+    return _RAW_ID.findall(text)
+
+
 @dataclass(frozen=True)
 class Check:
     ok: bool
@@ -47,7 +52,7 @@ def verify(
     problems: list[str] = []
     in_context = [pid for p in context for pid in p.provision_ids]
     # natural citations, plus raw ids ("[168/2024/NĐ-CP#D7.K7.c]", §7.2 step 5)
-    cited = parse_citations(answer) + _RAW_ID.findall(answer)
+    cited = parse_citations(answer) + raw_ids(answer)
     for cid in dict.fromkeys(cited):
         if cid not in corpus_ids:
             problems.append(f"trích dẫn không tồn tại: {cid}")

@@ -103,8 +103,14 @@ class Pipeline:
         idx = self._record_index.search(query.rewritten_query, K_RECORDS, allowed)
         return [self.records[i] for i in idx]
 
-    def answer(self, question: str, current: date) -> Generated:
-        period = question_period(question, current) if self.temporal else None
+    def answer(
+        self, question: str, current: date, as_of: date | None = None
+    ) -> Generated:
+        """`as_of` (the API's date picker) overrides a date in the question."""
+        if as_of is not None:
+            period: Period | None = (as_of, as_of)
+        else:
+            period = question_period(question, current) if self.temporal else None
         query = (
             understand(self.understand_chat, question) if self.understand_chat else None
         )
