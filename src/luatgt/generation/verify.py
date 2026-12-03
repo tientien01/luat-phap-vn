@@ -60,12 +60,23 @@ def verify(
             problems.append(f"trích dẫn không có trong ngữ cảnh: {cid}")
     if n := citation_attempts(answer):
         problems.append(f"{n} trích dẫn thiếu số hiệu văn bản (ví dụ 168/2024/NĐ-CP)")
-    if REFUSAL.lower() not in answer.lower():
+    if not answer.strip():
+        problems.append("câu trả lời rỗng")
+    elif REFUSAL.lower() not in answer.lower():
+        # amounts must come from the cited sources (plan M5 step 5); an answer
+        # citing nothing is checked against everything it was shown
+        cites = list(dict.fromkeys(cited))
+
+        def backs(ids: Sequence[str]) -> bool:
+            return not cites or any(_related(c, i) for c in cites for i in ids)
+
         allowed: set[tuple[str, int]] = set()
         for p in context:
-            allowed |= set(parse_amounts(p.text).ordered)
+            if backs(p.provision_ids):
+                allowed |= set(parse_amounts(p.text).ordered)
         for r in records:
-            allowed |= _record_amounts(r)
+            if backs([r.provision_id, *r.source_ids]):
+                allowed |= _record_amounts(r)
         units = {"vnd": "đồng", "months": "tháng", "points": "điểm"}
         for kind, value in dict.fromkeys(parse_amounts(answer).ordered):
             if (kind, value) not in allowed:

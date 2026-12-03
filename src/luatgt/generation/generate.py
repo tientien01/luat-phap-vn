@@ -156,7 +156,7 @@ class Pipeline:
             context += expand(context, self.chunks, self.graph, period)
         records = self._lookup(context, period, query)
         passages = [passage(c) for c in context]
-        prompt = messages(question, current, passages, records)
+        prompt = messages(question, current, passages, records, as_of)
         text = self.chat.chat(prompt)
         problems: tuple[str, ...] = ()
         retries = 0

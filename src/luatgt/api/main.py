@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from luatgt.generation.citations import parse_citations
@@ -41,6 +43,20 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     as_of: date | None = None
     stream: bool = False
+
+    @field_validator("as_of", mode="before")
+    @classmethod
+    def _iso_date(cls, v: object) -> object:
+        if v is not None and not isinstance(v, str):  # no epoch numbers
+            raise ValueError("as_of must be a YYYY-MM-DD string or null")
+        return v
+
+    @field_validator("stream", mode="before")
+    @classmethod
+    def _bool(cls, v: object) -> object:
+        if not isinstance(v, bool):  # no "off", 0, "false"
+            raise ValueError("stream must be a boolean")  # noqa: TRY004 (pydantic wants ValueError)
+        return v
 
     @field_validator("question")
     @classmethod
@@ -178,6 +194,14 @@ def create_app(
         yield
 
     app = FastAPI(title="LuatGT-RAG", version="0.1.0", lifespan=lifespan)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:
+        # the default echoes `input`: a 1 MB question would come back whole
+        detail = [
+            {k: e[k] for k in ("loc", "msg", "type") if k in e} for e in exc.errors()
+        ]
+        return JSONResponse({"detail": detail}, status_code=422)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:

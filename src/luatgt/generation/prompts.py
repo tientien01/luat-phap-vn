@@ -81,8 +81,14 @@ def messages(
     current: date,
     passages: Sequence[Passage] = (),
     records: Sequence[Violation] = (),
+    as_of: date | None = None,
 ) -> list[dict[str, str]]:
     parts = [f"Hôm nay là ngày {current:%d/%m/%Y}."]
+    if as_of is not None:  # the API's date picker beats a date in the question
+        parts.append(
+            f"Áp dụng quy định có hiệu lực vào ngày {as_of:%d/%m/%Y} "
+            "(ngày người hỏi chọn), kể cả khi câu hỏi nêu ngày khác."
+        )
     parts += [f"[{i}] ({p.document_id})\n{p.text}" for i, p in enumerate(passages, 1)]
     if records:
         parts.append(render_records(records))
