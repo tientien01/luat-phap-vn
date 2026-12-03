@@ -141,11 +141,18 @@ reports append-only per run_id.
   `paired_summary`, `eval/compare.py`; SPEC v0.12. Measured: check.sh 438
   passed with the Codex tests; the four stored runs hold 1 attempt in all
   (B1 test).
-- [ ] 3. E1 point-level chunks.
-- [ ] 4. E2 hybrid.
-- [ ] 5. E3 temporal filter + date parser.
-- [ ] 6. E4 reference expansion.
-- [ ] 7. E5 reranker.
+- [x] 3–7. E1–E5 implemented (team mode; Lead built, Codex Test-author,
+  Codex reviewer + ecc rag-pipeline-reviewer). Commits d6fb0c2 index
+  (E1), fc39325 hybrid + `bm25s`/`pyvi` (E2), 8f00489 period parser (E3),
+  5b639a7 expansion (E4), d0e1adc reranker (E5), e41447b E configs in
+  `run_eval`, 4fa14cf, d5013e7 review fixes (Decisions). Codex tests on
+  `test/m4-steps3-7` (369a9a9, 7b9dbe4, 92f7168; 66 tests; merge waits for
+  the user's OK): 17 regression tests fail on 4fa14cf, pass on d5013e7.
+  Measured: 5,762 chunks; every gold id has a chunk valid in its
+  question's parsed period, and every sample's `as_of` lies in that
+  period (179/179); decree reference graph 1,976 edges;
+  `validate_dataset` v1 179 samples, 0 problems after re-consolidation
+  (JSON now in reading order); check.sh 523 passed with the Codex tests.
 - [ ] 8. Dev + test runs, README, Result, branch review.
 
 ## Decisions
@@ -229,6 +236,24 @@ Luật 36/2024/QH15"
   and its effect shows in the answer metrics.
 - 2026-12-03 (auto): `bm25s` and `pyvi` are main dependencies (product
   retrieval, §8); measured: both install and run on Python 3.12/Windows.
+
+- 2026-12-03 (auto, review triage steps 3–7; Codex reviewer + ecc
+  rag-pipeline-reviewer): fixed in d5013e7 — empty retrieval scored None
+  (now 0 for retrieving configs); "từ ngày … đến nay", "từ 2022 đến ngày
+  …" (C002 lost its gold chunk, measured), bare `m/yyyy`, "năm yyyy" in a
+  document name, year 0; expansion via clause/article ancestors,
+  round-robin cap, decrees only (15/2012 lists remedial measures in
+  general: 205 edges to one Article, measured); consolidated JSON exported
+  in reading order (inserted "2a"/"1a vào trước" were appended last); 143
+  chunks over 512 tokens → bge-m3 at 2048, reranker at 1024 (names carry
+  the length, so caches never mix); empty own-content units dropped.
+  Dismissed — `current` = max `as_of` is the dataset's pinned date (M3
+  behavior, same for B1); rerank/expand order (Decision above); duplicate
+  BM25 query tokens (standard BM25 query weighting); several versions in
+  top 10 (C needs them). For the Result: E1 differs from B1 in corpus
+  (consolidated versions vs enacted text) and in chunking, and a law
+  Article chunk credits every clause id it holds (as B1's packed chunks
+  do); temporal precision for E means "interval holds `as_of`".
 
 ## Needs your input
 
@@ -382,7 +407,7 @@ only retrieval changes between rows.
 `src/luatgt/retrieval/rerank.py` (step 7)
 - `Reranker` protocol: `name`, `score(query, texts) -> list[float]`.
 - `BgeReranker`: `BAAI/bge-reranker-v2-m3` at a pinned revision,
-  sentence-transformers `CrossEncoder`, fp32, max length 512, lazy import.
+  sentence-transformers `CrossEncoder`, fp32, max length 1024 (name ends `#max1024`), lazy import; E embeds with bge-m3 at 2048 tokens.
 - `CachedReranker(inner, path)`: JSON cache, key sha256 of (inner.name,
   query, text) length-prefixed; scores only misses; atomic write.
 - `rerank(query, chunks, reranker, k) -> list[Chunk]`: score desc, ties by
