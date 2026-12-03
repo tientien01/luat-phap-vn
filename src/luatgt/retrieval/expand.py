@@ -75,10 +75,15 @@ def expand(
     per_hit: list[list[Chunk]] = []
     for hit in hits:
         found: list[Chunk] = []
+        # pairwise overlaps of intervals on a line give one common day (Helly)
+        hit_last = hit.valid_to - timedelta(days=1) if hit.valid_to else date.max
         for pid in hit.provision_ids:
             for target in _with_ancestors(pid):  # "khoản 1" covers its points
                 for src, start, end in graph.get(target, ()):
-                    if not overlaps(start, end, period):
+                    if not (
+                        overlaps(start, end, period)
+                        and overlaps(start, end, (hit.valid_from, hit_last))
+                    ):
                         continue
                     last = end - timedelta(days=1) if end else date.max  # inclusive
                     for c in holding.get(src, []):
@@ -86,6 +91,9 @@ def expand(
                             c.id not in seen
                             and overlaps(c.valid_from, c.valid_to, period)
                             and overlaps(c.valid_from, c.valid_to, (start, last))
+                            and overlaps(
+                                c.valid_from, c.valid_to, (hit.valid_from, hit_last)
+                            )
                         ):
                             seen.add(c.id)
                             found.append(c)

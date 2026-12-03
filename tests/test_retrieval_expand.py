@@ -145,6 +145,27 @@ def test_expand_obeys_intervals_distinctness_hit_order_and_limit() -> None:
     ]
 
 
+def test_expand_requires_overlap_with_the_hit_version() -> None:
+    # Codex branch review P4: a cross-period query must not attach a penalty
+    # version to hit wording it never applied to.
+    from luatgt.ingest.index import Chunk
+    from luatgt.retrieval.expand import expand
+
+    change = date(2026, 1, 1)
+    old_hit = Chunk(
+        f"{ARTICLE}.K5.e@2020", "old", DECREE, (f"{ARTICLE}.K5.e",), START, change
+    )
+    old_penalty = Chunk(
+        f"{ARTICLE}.K15.a@2025", "old", DECREE, (f"{ARTICLE}.K15.a",), START, change
+    )
+    new_penalty = Chunk(
+        f"{ARTICLE}.K15.a@2026", "new", DECREE, (f"{ARTICLE}.K15.a",), change, None
+    )
+    graph = {f"{ARTICLE}.K5.e": [(f"{ARTICLE}.K15.a", START, None)]}
+    period = (START, date(2026, 12, 2))
+    assert expand([old_hit], [old_penalty, new_penalty], graph, period) == [old_penalty]
+
+
 def test_expand_follows_hit_ancestors_shares_limit_and_skips_laws(
     tmp_path: Path,
 ) -> None:
