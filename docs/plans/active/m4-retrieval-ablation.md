@@ -153,11 +153,11 @@ reports append-only per run_id.
   period (179/179); decree reference graph 1,976 edges;
   `validate_dataset` v1 179 samples, 0 problems after re-consolidation
   (JSON now in reading order); check.sh 523 passed with the Codex tests.
-- [ ] 8. Dev + test runs, README, Result, branch review. Done: dev runs
+- [x] 8. Dev + test runs, README, Result, branch review. Dev runs
   (988aa58) and test runs, one per config with the user's OK (4329db1);
-  B1 → E1 gap analysis; README ablation table; Result. Open: codex branch
-  review (`/codex:review --base main --background`), then PR with the
-  user's OK.
+  B1 → E1 gap analysis; README ablation table; Result (86ac8ed); codex
+  branch review: 6 findings, 4 fixed (dd43c91–6295a32), 2 deferred
+  (Decisions 2026-12-04); dev rerun (558cf53). PR opened with the user's OK.
 
 ## Decisions
 
