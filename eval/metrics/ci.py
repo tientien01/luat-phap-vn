@@ -24,3 +24,18 @@ def bootstrap_ci[T](
     # nan = undefined on that resample (e.g. refusal precision with no refusals)
     low, high = np.nanpercentile(stats, [tail, 100 - tail])
     return float(statistic(items)), float(low), float(high)
+
+
+def paired_bootstrap_diff(
+    a: Sequence[float],
+    b: Sequence[float],
+    n_resamples: int = 1000,
+    seed: int = 0,
+    level: float = 0.95,
+) -> tuple[float, float, float]:
+    """(mean(a) - mean(b), low, high); a[i] and b[i] are the same sample under
+    two configs, so each resample keeps the pairs together."""
+    if len(a) != len(b) or not a:
+        raise ValueError("paired_bootstrap_diff needs two equal, non-empty lists")
+    diffs = [x - y for x, y in zip(a, b, strict=True)]
+    return bootstrap_ci(diffs, n_resamples=n_resamples, seed=seed, level=level)

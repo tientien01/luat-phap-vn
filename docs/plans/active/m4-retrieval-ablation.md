@@ -128,7 +128,13 @@ reports append-only per run_id.
   67/2020 + 88/2025); 100/2019, 46/2016, 23/2008, 123/2021 outputs
   byte-identical to before; 118/2025 export 214 → 59 provisions;
   `validate_dataset` v1: 179 samples, 0 problems; check.sh 399 passed.
-- [ ] 2. Citation precision fix, paired bootstrap, rescore B0/B1.
+- [ ] 2. Citation precision fix, paired bootstrap, rescore B0/B1 (team
+  mode). Codex Test-author tests on `test/m4-step2` (dab7ce1, 86ba4ae; 32
+  tests; merge waits for the user's OK). Code: `citation_attempts`,
+  `citation_precision(..., unparsed)`, `paired_bootstrap_diff`,
+  `paired_summary`, `eval/compare.py`; SPEC v0.12. Measured: check.sh 438
+  passed with the Codex tests; the four stored runs hold 1 attempt in all
+  (B1 test).
 - [ ] 3. E1 point-level chunks.
 - [ ] 4. E2 hybrid.
 - [ ] 5. E3 temporal filter + date parser.
@@ -182,6 +188,20 @@ reports append-only per run_id.
 - 2026-12-03 (auto, Test-author ruling): "one phrase edit per listed
   target" in the card meant the M2 shape (one Command, every target);
   the Codex test was revised by the Test-author, not by the Builder.
+
+- 2026-12-03 (auto): an unparseable citation attempt is an article
+  mention ("Điều N") outside any parsed citation with no document number
+  after it in its segment (newline, `;`, or `.` + space). Measured on the
+  stored runs: most unparsed mentions are correct list citations ("khoản 1
+  Điều 3 và khoản 1 Điều 47 Luật 36/2024/QH15"); counting those would
+  penalize the parser's gap, not the answer.
+- 2026-12-03 (auto): paired differences come from a separate CLI,
+  `eval/compare.py RUN BASE`, writing `paired-vs-<base run_id>.json/.md`
+  into the run folder; works on stored runs, no model calls.
+- 2026-12-03 (auto, Test-author ruling): case "Điều 6
+Luật 36/2024/QH15"
+  is a parsed citation (M3 parser allows a newline), so it is no attempt;
+  the Codex test was revised by the Test-author.
 
 ## Needs your input
 
