@@ -43,15 +43,13 @@ class E:
         if name not in CONFIGS:
             raise ValueError(f"unknown config {name!r}")
         level = CONFIGS.index(name) + 1
-        if level >= 4 and graph is None:
-            raise ValueError(f"{name} needs a reference graph")
         if level >= 5 and reranker is None:
             raise ValueError(f"{name} needs a reranker")
         self.name = name
         self.chat = chat
         self.chunks = list(chunks)
         self.temporal = level >= 3
-        self.graph = graph if level >= 4 else None
+        self.graph = (graph or {}) if level >= 4 else None  # no graph: no expansion
         self.reranker = reranker if level >= 5 else None
         self.k_context = k_context
         self.k_retrieve = k_retrieve
