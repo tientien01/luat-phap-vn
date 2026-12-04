@@ -249,7 +249,7 @@ steps 1–3 (profile route).
   none, report E8 as "no measured change". Recommend (a): M7 already
   grows the set and reviews gold, and M6a keeps its one test run. Blocks:
   nothing in M6a.
-- [ ] 2026-12-04 — **Which models the API serves (step 2).** The API still
+- [x] 2026-12-04 — **Which models the API serves (step 2).** User chose (a) ONNX int8 (2026-12-04). The API still
   runs the torch models. On dev, int8 costs no measurable quality
   (fine accuracy −0.01 [−0.04, 0.00], one answer of 117 flips) and peaks
   at ~2.1 GB RAM vs ~5.3 GB for torch, which does not fit the planned
