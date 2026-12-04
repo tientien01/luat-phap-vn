@@ -174,14 +174,18 @@ revert the commit. Eval runs are append-only folders.
   1 retry, 0 low confidence; latency p50 3.3 s, p95 4.8 s (rerank scores
   cached from M4, so live latency is higher). Codex tests on
   `test/m5-e6e7` (9) and `test/m5-citlist` (6).
-- [~] 6. Test runs done, once each (user OK #3): `E6-test-20261204T012851Z`,
+- [x] 6. Test runs done, once each (user OK #3): `E6-test-20261204T012851Z`,
   `E7-test-20261204T013249Z`, paired vs B1, E5 and E6. E7 test: fine acc.
   0.93 (= E5 and E6), citation P 0.80 (vs E5 −0.09 [−0.16, −0.02], same
   extra-Point effect as dev), Recall@10 1.00, MRR 0.91, temporal P 0.90,
   refusal P/R 1.00/1.00 (group E 6/6); E7 vs E6: no metric moves outside
-  ±0.02 except refusal_correct C +0.11 [0.00, 0.33]. Left: README table
-  (B0–E5 rows change after the rescore: e.g. E5 test citation P 0.85 →
-  0.90), spot-check precision (#5).
+  ±0.02 except refusal_correct C +0.11 [0.00, 0.33]. Latency p50 3.1 s,
+  p95 4.5 s (cached rerank scores). README: tables regenerated from the
+  rescored summaries (B0–E7) and the paired files, which were stale for
+  E1–E5 (e.g. E4 vs E3 citation P −0.09 → −0.05) and are regenerated; E6/E7
+  notes, spot-check precision. After the extractor fix, E7 rerun on dev
+  only (user OK): `E7-dev-20261204T020357Z` vs `E7-dev-20261203T192239Z`
+  fine acc. +0.01 [0.00, +0.04], citation P −0.01 [−0.03, 0.00].
 - [~] 7. API `/api/ask`, `/api/health` (ccacecf); Codex tests
   `test/m5-api` (16, pass); Codex security review: 0 high, 4 medium,
   5 low; fixed in 68b74a1 (regression tests `test/m5-secfix`, 5, pass).
