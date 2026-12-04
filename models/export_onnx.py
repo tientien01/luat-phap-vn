@@ -4,11 +4,14 @@ Writes `models/onnx/<model>/<fp32|int8>/` with `model.onnx` (+ external
 data for fp32), `tokenizer.json` and `export.json`, then checks each ONNX
 model against the torch model on a few Vietnamese texts.
 
-Usage: uv run --group embed --group ingest python models/export_onnx.py
+Usage: uv run --group embed --group ingest python models/export_onnx.py [--force]
+Exports are built in `<model>.staging/`, checked against torch, then
+swapped in; an existing export is kept unless --force.
 Set TMP/TEMP to a roomy drive first: the fp32 export holds ~2 GB per model.
 """
 
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -33,8 +36,7 @@ TEXTS = [
 QUERY = "Xe máy vượt đèn đỏ bị phạt bao nhiêu tiền?"
 
 
-def export(model_id: str, revision: str, reranker: bool) -> Path:
-    root = OUT / model_id.split("/")[1]
+def export(model_id: str, revision: str, reranker: bool, root: Path) -> Path:
     fp32, int8 = root / "fp32", root / "int8"
     tok = AutoTokenizer.from_pretrained(model_id, revision=revision)
     cls = AutoModelForSequenceClassification if reranker else AutoModel
@@ -77,28 +79,51 @@ def export(model_id: str, revision: str, reranker: bool) -> Path:
     return root
 
 
-def check(root: Path, reranker: bool) -> None:
+# parity bars vs torch; int8 bars sit above the first export's 0.984 / 0.104
+MIN_COSINE = {"fp32": 0.999, "int8": 0.95}
+MAX_SCORE_DELTA = {"fp32": 0.01, "int8": 0.2}
+
+
+def check(root: Path, reranker: bool) -> bool:
     """Self-check: ONNX vs the torch class the eval runs used."""
-    if reranker:
-        want = np.array(BgeReranker().score(QUERY, TEXTS))
-        for p in ("fp32", "int8"):
+    ok = True
+    for p in ("fp32", "int8"):
+        if reranker:
+            want = np.array(BgeReranker().score(QUERY, TEXTS))
             got = np.array(OnnxReranker(root / p).score(QUERY, TEXTS))
-            print(f"{root.name} {p}: max |Δscore| {np.abs(got - want).max():.4f}")
-    else:
-        want = BgeM3Embedder().encode(TEXTS)
-        for p in ("fp32", "int8"):
+            delta = float(np.abs(got - want).max())
+            good = bool(np.isfinite(got).all()) and delta <= MAX_SCORE_DELTA[p]
+            print(f"{root.name} {p}: max |Δscore| {delta:.4f}")
+        else:
+            want = BgeM3Embedder().encode(TEXTS)
             got = OnnxEmbedder(root / p).encode(TEXTS)
-            cos = (got * want).sum(axis=1)
-            print(f"{root.name} {p}: min cosine to torch {cos.min():.4f}")
+            cos = float((got * want).sum(axis=1).min())
+            good = bool(np.isfinite(got).all()) and cos >= MIN_COSINE[p]
+            print(f"{root.name} {p}: min cosine to torch {cos:.4f}")
+        ok = ok and good
+    return ok
 
 
 def main() -> int:
+    force = "--force" in sys.argv[1:]
     for model_id, revision, reranker in (
         (BgeM3Embedder.MODEL, BgeM3Embedder.REVISION, False),
         (BgeReranker.MODEL, BgeReranker.REVISION, True),
     ):
-        root = export(model_id, revision, reranker)
-        check(root, reranker)
+        root = OUT / model_id.split("/")[1]
+        if root.exists() and not force:
+            # cache keys name model+revision+precision only: a new export under
+            # the same name would mix with vectors cached from the old one
+            print(f"{root} exists; pass --force and clear data/processed/e caches")
+            return 1
+        staged = root.with_name(root.name + ".staging")
+        shutil.rmtree(staged, ignore_errors=True)
+        export(model_id, revision, reranker, staged)
+        if not check(staged, reranker):
+            print(f"{staged}: parity check failed; live export left untouched")
+            return 1
+        shutil.rmtree(root, ignore_errors=True)
+        staged.rename(root)  # publish only a complete, checked export
         for d in root.iterdir():
             size = sum(f.stat().st_size for f in d.iterdir()) / 2**20
             print(f"{d}: {size:,.0f} MiB")

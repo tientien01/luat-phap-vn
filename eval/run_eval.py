@@ -199,7 +199,7 @@ def main(
     )
     parser.add_argument("--lookup", choices=("context", "query"), default="context")
     parser.add_argument("--refuse-below", type=float, default=None)
-    # E configs: models/export_onnx.py exports instead of torch (plan M6a step 2)
+    # E configs only: models/export_onnx.py exports instead of torch (M6a step 2)
     parser.add_argument("--onnx", choices=("fp32", "int8"), default=None)
     parser.add_argument(
         "--retrieve-with", choices=("rewritten", "both"), default=E8_RETRIEVE_WITH
@@ -218,6 +218,9 @@ def main(
     parser.add_argument("--current", type=date.fromisoformat, default=None)
     parser.add_argument("--allow-test-rerun", action="store_true")
     args = parser.parse_args(argv)
+    if args.onnx and args.config in ("B0", "B1"):
+        print(f"--onnx is for E configs, not {args.config}", file=sys.stderr)
+        return 1
     if args.split == "test" and args.retrieve_with != E8_RETRIEVE_WITH:
         # §11.4: test runs once, for the variant dev picked (plan M6a step 1)
         print(f"--retrieve-with {args.retrieve_with}: dev only", file=sys.stderr)

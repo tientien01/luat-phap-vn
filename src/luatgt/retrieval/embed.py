@@ -83,6 +83,7 @@ class OnnxEmbedder:
 
     def __init__(self, model_dir: Path, max_seq_length: int = 512) -> None:
         self._session, self._tok, meta = load_onnx(model_dir, max_seq_length)
+        self._max = max_seq_length
         self.name = (
             f"{meta['model']}@{meta['revision']}"
             + ("" if max_seq_length == 512 else f"#max{max_seq_length}")
@@ -100,9 +101,12 @@ class OnnxEmbedder:
         return np.concatenate(parts).astype(np.float32)
 
     def count_tokens(self, text: str) -> int:
-        # shortcut: capped at max_seq_length by truncation; exact while the
-        # chunk limit (800, ingest/index.py) stays below it
-        return len(self._tok.encode(text, add_special_tokens=False).ids)
+        # the tokenizer truncates at max_seq_length, so a count there may be
+        # larger in truth: fail loudly rather than under-count for chunking
+        n = len(self._tok.encode(text, add_special_tokens=False).ids)
+        if n >= self._max:
+            raise ValueError(f"token count capped at {self._max}; text is longer")
+        return n
 
 
 def encode_cached(

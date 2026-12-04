@@ -34,16 +34,17 @@ def peak_rss_mib() -> float:
 
         c = Counters()
         c.cb = ctypes.sizeof(c)
-        k32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
         k32.GetCurrentProcess.restype = ctypes.c_void_p  # 64-bit pseudo handle
         get = k32.K32GetProcessMemoryInfo
         get.argtypes = [ctypes.c_void_p, ctypes.POINTER(Counters), ctypes.c_ulong]
         if not get(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
-            raise OSError(ctypes.get_last_error())
+            raise ctypes.WinError(ctypes.get_last_error())  # type: ignore[attr-defined]
         return c.peak_ws / 2**20
     import resource
 
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024  # KiB on Linux
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return rss / 2**20 if sys.platform == "darwin" else rss / 1024  # B vs KiB
 
 
 def one(backend: str, n: int) -> dict[str, object]:
