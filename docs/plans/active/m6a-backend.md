@@ -92,8 +92,16 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   citation required); done command green (609 + tt-doctor). Tests merged
   (user OK, e736c75). Codex review: 3 high, 3 medium, all verified and
   fixed (see Decisions); regression tests on `test/m6a-step1-fixes`.
-  First dev runs stopped before any report (fixes change E7/E8). Pending:
-  regression tests, dev runs E7 / E8 rewritten / E8 both.
+  First dev runs stopped before any report (fixes change E7/E8).
+  Regression tests merged (user OK, f1ddfd7). Dev runs (117 samples):
+  `E7-dev-20261204T052702Z` vs `E7-dev-20261204T020357Z`: every metric
+  0.00 (fine acc. 0.976, citation P −0.00 [−0.02, +0.01]), retries 2 vs 1.
+  `E8-dev-20261204T053404Z` (rewritten) vs new E7: all 0.00 though top-10
+  differs on 67/117 (Recall@10 1.00 and MRR 0.96 at ceiling; dev has no
+  colloquial-behavior question, M5 note). `E8-dev-20261204T060139Z`
+  (both) vs new E7: fine acc. 0.00, Recall@10/MRR 0.00, citation P +0.02
+  [0.01, 0.04]; vs B1: fine acc. +0.65 [0.54, 0.75]. Picked `both`; API
+  switched to E8. Pending: Codex fix of the E8 default regression test.
 - [ ] 2. ONNX int8.
 - [ ] 3. Postgres + pgvector + Docker Compose.
 - [ ] 4. Rest of §9.
@@ -109,6 +117,10 @@ steps 1–3 (profile route).
 - 2026-12-04 (user): split M6 into M6a (this plan) and M6b (SPA + Azure),
   one branch and one PR each; team mode.
 - 2026-12-04 (user, M5 #7): findings 1–3 first in M6, with new dev runs.
+- 2026-12-04 (user): colloquial-behavior slice (20–30 questions with
+  "vượt đèn đỏ", "kẹp ba", "lạng lách"…, gold reviewed by the user) goes
+  into M7's eval-set growth; it is what can measure E8's finding-1 gain.
+  M6a reports E8 as measured on dev/test without it.
 - 2026-12-04 (auto): no tag for M6a; tag `m6` after M6b meets M6's
   "Done when" (decision 0001 tags milestones; M6 is one milestone).
 - 2026-12-04 (auto, step 1 review): (1) refusal wording no longer skips
@@ -120,6 +132,11 @@ steps 1–3 (profile route).
   whole; (6) `--retrieve-with` other than `E8_RETRIEVE_WITH` is dev only.
   Kept: a passage holding several provisions backs all its amounts for any
   of them (point chunks make this rare).
+- 2026-12-04 (auto): E8 = `both`, not the tie rule's `rewritten`: fine
+  accuracy and Recall@10 tie (ceiling), but `both` raises citation
+  precision (+0.02 [0.01, 0.04] vs E7 and vs `rewritten`), a §1.5 target
+  metric, and keeps the question's own candidates. Dev cannot show the
+  finding-1 benefit; see Needs your input (colloquial slice).
 - 2026-12-04 (auto): the finding-1 winner is named E8; SPEC §11.3 gains
   the row only with the user's OK (Needs your input).
 
@@ -131,6 +148,14 @@ steps 1–3 (profile route).
   (b) keep it out of the SPEC table, README only. Recommend (a): the
   ablation table is the project's claim, so every row belongs in the SPEC.
   Blocks: the PR.
+- [x] 2026-12-04 — **Colloquial-behavior slice.** User chose (a): M7. Retrieval with the
+  rewritten query targets street words ("vượt đèn đỏ", "kẹp ba", "lạng
+  lách"); the benchmark has none, so dev shows no gain (Recall@10 already
+  1.00). Options: (a) add 20–30 such questions with gold you review, in
+  M7 (eval set to 300); (b) add them now in M6a before the test run; (c)
+  none, report E8 as "no measured change". Recommend (a): M7 already
+  grows the set and reviews gold, and M6a keeps its one test run. Blocks:
+  nothing in M6a.
 - [ ] 2026-12-04 — **Langfuse keys (step 4).** Tracing needs a Langfuse
   Cloud project; you create it and put the keys in `.env` (never read by
   the agent). Until then tracing is a no-op. Blocks: the tracing proof only.

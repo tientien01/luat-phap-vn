@@ -178,7 +178,7 @@ def _tested_before(reports: Path, config: str, sha: str) -> Path | None:
     return None
 
 
-E8_RETRIEVE_WITH = "rewritten"  # the E8 variant dev picked (plan M6a step 1)
+E8_RETRIEVE_WITH = "both"  # the E8 variant dev picked (plan M6a step 1)
 
 
 def main(
