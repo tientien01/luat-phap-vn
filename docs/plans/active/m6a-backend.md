@@ -115,6 +115,16 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   E9 = E8 + it. Proof: Codex tests first; dev no-regression vs
   `E8-dev-20261204T060139Z`; a live probe list (5–10 questions, gold you
   review) as evidence only; real measurement with the M7 colloquial slice.
+  Codex tests on `test/m6a-step1b` (12685e7, merged d898568); built
+  9b9e7b5; done command green. `E9-dev-20261204T062647Z` vs E8: fine
+  acc., citation recall, Recall@10 0.00 on every slice; MRR +0.02 [0.00,
+  0.05]; citation P −0.03 [−0.05, −0.00]; temporal P −0.01 [−0.01,
+  −0.00] (C −0.05). Per-question check (17 changed): both drops are
+  scoring artifacts, answers not worse (see Decisions). Probes
+  (`probes-20261204T065929Z.json`, 10 questions): E8 7/10, E9 8/10 (P07
+  fixed); P01 still cites the railway crossing (2024), P02 now cites the
+  right Article 7 but the wrong clause (K4.c, right: K7.c).
+  Pending: Codex review of step 1b.
 - [ ] 2. ONNX int8.
 - [ ] 3. Postgres + pgvector + Docker Compose.
 - [ ] 4. Rest of §9.
@@ -150,6 +160,15 @@ steps 1–3 (profile route).
   precision (+0.02 [0.01, 0.04] vs E7 and vs `rewritten`), a §1.5 target
   metric, and keeps the question's own candidates. Dev cannot show the
   finding-1 benefit; see Needs your input (colloquial slice).
+- 2026-12-04 (user): E9 meets "dev no-regression". Its citation
+  precision drop comes from extra citations of supplementary-penalty
+  clauses (points, suspension, confiscation; e.g. `100/2019#D5.K11.b` is
+  the suspension source of `D5.K2.đ`), which gold omits; its temporal
+  precision drop is on C (period) questions, where the filter swaps
+  wrong-vehicle in-force passages for right-vehicle expired ones, and the
+  metric scores one `as_of`. Metrics stay unchanged in M6a; M7 adds
+  supplementary-penalty sources to gold and a period-aware temporal
+  precision for C.
 - 2026-12-04 (auto): the finding-1 winner is named E8; SPEC §11.3 gains
   the row only with the user's OK (Needs your input).
 
