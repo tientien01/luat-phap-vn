@@ -45,8 +45,14 @@ class FakeRuntime:
         self.runs: list[tuple[None, dict[str, np.ndarray]]] = []
         self.input_names = DEFAULT_INPUTS
         self.token_ids: dict[str | tuple[str, str], int] = {}
-        self.output = np.array([])
-        self.hidden_states: np.ndarray | None = None
+        self.output_rows = np.array([])
+        self.batch_limit = 0
+
+    def configure_batch(self, cls, batch_size, monkeypatch):
+        assert type(cls.BATCH) is int and cls.BATCH > 0
+        if batch_size is not None:
+            monkeypatch.setattr(cls, "BATCH", batch_size)
+        self.batch_limit = cls.BATCH if batch_size is None else batch_size
 
     def session(self, path: str, *args: object, **kwargs: object) -> "FakeRuntime":
         self.model_paths.append(path)
@@ -64,13 +70,14 @@ class FakeRuntime:
 
     def encode_batch(self, items: list[str | tuple[str, str]]) -> list[SimpleNamespace]:
         assert isinstance(items, list)
+        assert 0 < len(items) <= self.batch_limit, "encode_batch exceeded BATCH"
         self.batches.append(items.copy())
         return [
             SimpleNamespace(
-                ids=[self.token_ids.get(item, 10 + index), 0],
+                ids=[self.token_ids[item], 0],
                 attention_mask=[1, 0],
             )
-            for index, item in enumerate(items)
+            for item in items
         ]
 
     def encode(self, text: str, *, add_special_tokens: bool = True) -> SimpleNamespace:
@@ -82,10 +89,9 @@ class FakeRuntime:
 
     def run(self, outputs: None, feeds: dict[str, np.ndarray]) -> list[np.ndarray]:
         self.runs.append((outputs, feeds))
-        first = self.output
-        if self.hidden_states is not None:
-            first = self.hidden_states[feeds["input_ids"][:, 0]]
-        return [first, np.array([-999.0])]
+        token_ids = feeds["input_ids"][:, 0]
+        assert 0 < len(token_ids) <= self.batch_limit, "session.run exceeded BATCH"
+        return [self.output_rows[token_ids], np.array([-999.0])]
 
 
 @pytest.fixture
@@ -96,6 +102,13 @@ def runtime(monkeypatch: pytest.MonkeyPatch) -> FakeRuntime:
     )
     monkeypatch.setitem(sys.modules, "tokenizers", SimpleNamespace(Tokenizer=fake))
     return fake
+
+
+@pytest.fixture(
+    params=[pytest.param(None, id="default"), pytest.param(1, id="batch-1")]
+)
+def batch_size(request):
+    return request.param
 
 
 @pytest.mark.parametrize("module, class_name, model, limit", RUNTIMES)
@@ -181,52 +194,69 @@ def test_names(tmp_path, runtime):
 @pytest.mark.parametrize("module, class_name, model, limit", RUNTIMES)
 @pytest.mark.parametrize("has_token_types", [False, True])
 def test_tokenizer_use(
-    module, class_name, model, limit, has_token_types, tmp_path, runtime
+    module,
+    class_name,
+    model,
+    limit,
+    has_token_types,
+    tmp_path,
+    runtime,
+    batch_size,
+    monkeypatch,
 ):
     # Task card 4, Tokenizer use; M6a backend plan, Approach step 2.
+    # Batch update task card, tokenizer and session call limits and input order.
     cls = getattr(importlib.import_module(module), class_name)
+    runtime.configure_batch(cls, batch_size, monkeypatch)
     write_export(tmp_path, model)
     if has_token_types:
         runtime.input_names = ("token_type_ids", *DEFAULT_INPUTS)
     expected_limit = 256 if has_token_types else limit
     if module == EMBED[0]:
-        runtime.output = np.ones((len(TEXTS), 2, 3), dtype=np.float32)
+        expected_items = TEXTS
+        runtime.token_ids = {item: index for index, item in enumerate(expected_items)}
+        runtime.output_rows = np.ones((len(TEXTS), 2, 3), dtype=np.float32)
         embedder = (
             cls(tmp_path, max_seq_length=256) if has_token_types else cls(tmp_path)
         )
         embedder.encode(TEXTS)
-        expected_batch = TEXTS
     else:
-        runtime.output = np.zeros((len(TEXTS), 1), dtype=np.float32)
+        expected_items = [(QUERY, text) for text in TEXTS]
+        runtime.token_ids = {item: index for index, item in enumerate(expected_items)}
+        runtime.output_rows = np.zeros((len(TEXTS), 1), dtype=np.float32)
         reranker = cls(tmp_path, max_length=256) if has_token_types else cls(tmp_path)
         reranker.score(QUERY, TEXTS)
-        expected_batch = [(QUERY, text) for text in TEXTS]
 
     assert runtime.truncation == [expected_limit]
     assert runtime.padding_calls >= 1
-    assert runtime.batches == [expected_batch]
-    [(outputs, feeds)] = runtime.runs
-    assert outputs is None
-    assert set(feeds) == set(runtime.input_names)
-    assert all(feed.dtype == np.int64 for feed in feeds.values())
-    np.testing.assert_array_equal(feeds["input_ids"], [[10, 0], [11, 0]])
-    np.testing.assert_array_equal(feeds["attention_mask"], [[1, 0], [1, 0]])
-    if has_token_types:
-        np.testing.assert_array_equal(feeds["token_type_ids"], [[0, 0], [0, 0]])
+    assert [item for batch in runtime.batches for item in batch] == expected_items
+    for batch, (outputs, feeds) in zip(runtime.batches, runtime.runs, strict=True):
+        assert outputs is None
+        assert set(feeds) == set(runtime.input_names)
+        assert all(feed.dtype == np.int64 for feed in feeds.values())
+        np.testing.assert_array_equal(
+            feeds["input_ids"], [[runtime.token_ids[item], 0] for item in batch]
+        )
+        np.testing.assert_array_equal(feeds["attention_mask"], [[1, 0]] * len(batch))
+        if has_token_types:
+            np.testing.assert_array_equal(
+                feeds["token_type_ids"], [[0, 0]] * len(batch)
+            )
 
 
-def test_embedder_math(tmp_path, runtime):
+def test_embedder_math(tmp_path, runtime, batch_size, monkeypatch):
     # Task card 5, Embedder math; SPEC §8.1, embedding consistency.
+    # Batch update task card, output rows and input order across calls.
     from luatgt.retrieval.embed import OnnxEmbedder
 
     write_export(tmp_path, EMBED[2])
+    runtime.configure_batch(OnnxEmbedder, batch_size, monkeypatch)
     embedder = OnnxEmbedder(tmp_path)
-    assert isinstance(OnnxEmbedder.BATCH, int) and OnnxEmbedder.BATCH > 0
-    texts = [f"{TEXTS[i % len(TEXTS)]} ({i})" for i in range(OnnxEmbedder.BATCH + 1)]
+    texts = [f"{TEXTS[i % len(TEXTS)]} ({i})" for i in range(runtime.batch_limit + 1)]
     runtime.token_ids = {text: i for i, text in enumerate(texts)}
     cls_rows = np.column_stack((np.arange(1, len(texts) + 1), np.full(len(texts), 3)))
     other_rows = np.tile([0, 10], (len(texts), 1))
-    runtime.hidden_states = np.stack((cls_rows, other_rows), axis=1).astype(np.float32)
+    runtime.output_rows = np.stack((cls_rows, other_rows), axis=1).astype(np.float32)
     expected = cls_rows / np.linalg.norm(cls_rows, axis=1, keepdims=True)
 
     vectors = embedder.encode(texts)
@@ -234,7 +264,6 @@ def test_embedder_math(tmp_path, runtime):
     assert vectors.dtype == np.float32
     np.testing.assert_allclose(vectors, expected, rtol=1e-6)
     assert len(runtime.runs) == len(runtime.batches) >= 2
-    assert all(0 < len(batch) <= OnnxEmbedder.BATCH for batch in runtime.batches)
     assert [item for batch in runtime.batches for item in batch] == texts
 
     calls = len(runtime.runs)
@@ -245,21 +274,31 @@ def test_embedder_math(tmp_path, runtime):
 
 
 @pytest.mark.parametrize("column_logits", [False, True])
-def test_reranker_math(tmp_path, runtime, column_logits):
+def test_reranker_math(tmp_path, runtime, column_logits, batch_size, monkeypatch):
     # Task card 6, Reranker math; M6a backend plan, Approach step 2.
+    # Batch update task card, output rows and input order across calls.
     from luatgt.retrieval.rerank import CachedReranker, OnnxReranker
 
     int8_dir = tmp_path / "int8"
     write_export(int8_dir, RERANK[2])
+    runtime.configure_batch(OnnxReranker, batch_size, monkeypatch)
     scorer = OnnxReranker(int8_dir)
     assert scorer.score(QUERY, []) == []
     assert runtime.runs == []
 
-    logits = np.array([np.log(3), -np.log(3)], dtype=np.float32)
-    runtime.output = logits[:, None] if column_logits else logits
-    scores = scorer.score(QUERY, TEXTS)
+    extra_texts = [f"{TEXTS[0]} ({i})" for i in range(runtime.batch_limit - 1)]
+    texts = [TEXTS[0], *extra_texts, TEXTS[1]]
+    runtime.token_ids = {(QUERY, text): i for i, text in enumerate(texts)}
+    expected = np.linspace(0.75, 0.25, len(texts))
+    logits = np.log(expected / (1 - expected)).astype(np.float32)
+    runtime.output_rows = logits[:, None] if column_logits else logits
+    scores = scorer.score(QUERY, texts)
     assert all(type(score) is float for score in scores)
-    assert scores == pytest.approx([0.75, 0.25])
+    assert scores == pytest.approx(expected)
+    assert len(runtime.runs) == len(runtime.batches) >= 2
+    assert [item for batch in runtime.batches for item in batch] == [
+        (QUERY, text) for text in texts
+    ]
 
     cache_path = tmp_path / "scores.json"
     cache = CachedReranker(scorer, cache_path)
@@ -271,7 +310,7 @@ def test_reranker_math(tmp_path, runtime, column_logits):
 
     fp32_dir = tmp_path / "fp32"
     write_export(fp32_dir, RERANK[2], precision="fp32")
-    runtime.output = -runtime.output
+    runtime.output_rows = -runtime.output_rows
     other_precision = CachedReranker(OnnxReranker(fp32_dir), cache_path)
     assert other_precision.score(QUERY, TEXTS) == pytest.approx([0.25, 0.75])
     assert len(runtime.runs) > calls
