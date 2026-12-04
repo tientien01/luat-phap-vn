@@ -141,7 +141,26 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   and E9's P02 the overtaking clause (`168/2024#D7.K4.c`). Vehicle
   filtering is done; the colloquial-meaning gap is M7's slice (untested
   guess: rerank scores the user's wording, not the rewrite).
-- [ ] 2. ONNX int8.
+- [ ] 2. ONNX int8. Codex tests (`test/m6a-step2`, 1c5e8ac: 12 fail at
+  7354b85, merged 1187e25). Built 75a37b2: `models/export_onnx.py`
+  (torch.onnx + onnxruntime dynamic int8; `optimum-onnx` conflicts with
+  sentence-transformers), `OnnxEmbedder`/`OnnxReranker` (onnxruntime +
+  tokenizers only), `run_eval --onnx fp32|int8`. Export check vs torch
+  (3 texts): fp32 cosine 1.0000, reranker |Δ| 0.0000; int8 cosine ≥ 0.984,
+  reranker |Δ| ≤ 0.104. Sizes 2,179/2,183 MiB fp32 → 559/560 MiB int8.
+  Found: int8 vectors moved up to 0.027 with batch-mates' padding (fp32
+  0); fixed with one item per call (f1a3a4f; 160 chunks 39.6 s vs 51.1 s
+  at batch 16), tests made batch-agnostic by Codex (merged b44e2d6).
+  `E9-dev-20261204T144254Z` (int8) vs `E9-dev-20261204T062647Z` (torch):
+  fine acc. −0.01 [−0.04, 0.00], citation P −0.01 [−0.04, +0.01],
+  Recall@10 0.00, MRR −0.00 [−0.01, 0.00], refusals 10 vs 10; top-10
+  identical on 7/117 only; one answer flips (B045 cites `D6.K7.b`).
+  `eval/bench_models.py` (30 dev questions: encode + rerank 20 chunks,
+  `bench-models-20261204.jsonl`): peak RAM torch 5,275 MiB, ONNX fp32
+  3,296, int8 2,066; load 22.0 / 5.3 / 3.8 s; p50 torch 40.2→27.5 s,
+  fp32 10.2→12.1 s, int8 5.6→13.7 s across two runs (laptop noise; order
+  not stable, latency to be measured on Azure in M6b).
+  Pending: reviews; API backend choice (Needs your input).
 - [ ] 3. Postgres + pgvector + Docker Compose.
 - [ ] 4. Rest of §9.
 - [ ] 5. Test split, README, branch review, PR.
@@ -185,6 +204,11 @@ steps 1–3 (profile route).
   metric scores one `as_of`. Metrics stay unchanged in M6a; M7 adds
   supplementary-penalty sources to gold and a period-aware temporal
   precision for C.
+- 2026-12-04 (auto, step 2): no ONNX fp32 dev run: it matches torch
+  (cosine 1.0000, reranker |Δ| 0.0000), so the torch E9 run is the fp32
+  baseline; saves one Azure dev run.
+- 2026-12-04 (auto, step 2): ONNX models run one item per call: int8
+  dynamic quantization made results depend on batch-mates (measured).
 - 2026-12-04 (auto): the finding-1 winner is named E8; SPEC §11.3 gains
   the row only with the user's OK (Needs your input).
 
@@ -204,6 +228,17 @@ steps 1–3 (profile route).
   none, report E8 as "no measured change". Recommend (a): M7 already
   grows the set and reviews gold, and M6a keeps its one test run. Blocks:
   nothing in M6a.
+- [ ] 2026-12-04 — **Which models the API serves (step 2).** The API still
+  runs the torch models. On dev, int8 costs no measurable quality
+  (fine accuracy −0.01 [−0.04, 0.00], one answer of 117 flips) and peaks
+  at ~2.1 GB RAM vs ~5.3 GB for torch, which does not fit the planned
+  4 GiB container (§8.1); speed on this laptop was too noisy to rank.
+  Options: (a) API serves ONNX int8 (SPEC §8.1's choice), corpus
+  embeddings recomputed with it; (b) ONNX fp32 (same answers as torch,
+  ~3.3 GB, tight in 4 GiB); (c) keep torch. Recommend (a): it is what the
+  SPEC already decided, the dev cost is within noise, and it is the only
+  option with headroom in 4 GiB. Blocks: step 3 (the DB stores the
+  vectors of the chosen model).
 - [ ] 2026-12-04 — **Langfuse keys (step 4).** Tracing needs a Langfuse
   Cloud project; you create it and put the keys in `.env` (never read by
   the agent). Until then tracing is a no-op. Blocks: the tracing proof only.

@@ -34,8 +34,12 @@ def peak_rss_mib() -> float:
 
         c = Counters()
         c.cb = ctypes.sizeof(c)
-        handle = ctypes.windll.kernel32.GetCurrentProcess()  # type: ignore[attr-defined]
-        ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(c), c.cb)  # type: ignore[attr-defined]
+        k32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        k32.GetCurrentProcess.restype = ctypes.c_void_p  # 64-bit pseudo handle
+        get = k32.K32GetProcessMemoryInfo
+        get.argtypes = [ctypes.c_void_p, ctypes.POINTER(Counters), ctypes.c_ulong]
+        if not get(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            raise OSError(ctypes.get_last_error())
         return c.peak_ws / 2**20
     import resource
 

@@ -1,0 +1,3 @@
+{"backend": "torch", "questions": 30, "load_s": 22.0, "p50_ms": 27522, "p95_ms": 44501, "peak_rss_mib": 5275}
+{"backend": "fp32", "questions": 30, "load_s": 5.3, "p50_ms": 12147, "p95_ms": 14392, "peak_rss_mib": 3296}
+{"backend": "int8", "questions": 30, "load_s": 3.8, "p50_ms": 13655, "p95_ms": 18503, "peak_rss_mib": 2066}
