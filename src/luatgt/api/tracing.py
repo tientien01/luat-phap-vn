@@ -26,7 +26,9 @@ class LangfuseTracer:
         self.client = langfuse.Langfuse(
             public_key=env["LANGFUSE_PUBLIC_KEY"],
             secret_key=env["LANGFUSE_SECRET_KEY"],
-            host=env.get("LANGFUSE_HOST") or None,  # default: Langfuse Cloud EU
+            # region URL (e.g. https://jp.cloud.langfuse.com); keys work only
+            # in their region. LANGFUSE_HOST is the SDK's older name.
+            base_url=env.get("LANGFUSE_BASE_URL") or env.get("LANGFUSE_HOST") or None,
         )
 
     def record(self, *, trace_id: str, question: str, **fields: Any) -> None:
