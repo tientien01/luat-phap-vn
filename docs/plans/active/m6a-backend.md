@@ -141,7 +141,7 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   and E9's P02 the overtaking clause (`168/2024#D7.K4.c`). Vehicle
   filtering is done; the colloquial-meaning gap is M7's slice (untested
   guess: rerank scores the user's wording, not the rewrite).
-- [ ] 2. ONNX int8. Codex tests (`test/m6a-step2`, 1c5e8ac: 12 fail at
+- [x] 2. ONNX int8. Codex tests (`test/m6a-step2`, 1c5e8ac: 12 fail at
   7354b85, merged 1187e25). Built 75a37b2: `models/export_onnx.py`
   (torch.onnx + onnxruntime dynamic int8; `optimum-onnx` conflicts with
   sentence-transformers), `OnnxEmbedder`/`OnnxReranker` (onnxruntime +
@@ -160,7 +160,28 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   3,296, int8 2,066; load 22.0 / 5.3 / 3.8 s; p50 torch 40.2→27.5 s,
   fp32 10.2→12.1 s, int8 5.6→13.7 s across two runs (laptop noise; order
   not stable, latency to be measured on Azure in M6b).
-  Pending: reviews; API backend choice (Needs your input).
+  Reviews: `ecc:rag-pipeline-reviewer` approve with conditions (parity on
+  3 texts only; dev at ceiling; refusal threshold); Codex 7 medium/low, no
+  high. Checked on existing runs: top-1 retrieved agrees 107/110, mean
+  top-10 overlap 0.87, top rerank score int8−torch mean −0.002 (max
+  0.096), 0 answer/refuse flips at 0.5 (`dirty` was only friction.md).
+  Corpus parity: int8 vs torch on all 5,266 chunks cosine min 0.970 (p50
+  0.979); fp32 vs torch on the 50 longest (≤ 966 tokens) + 200 random
+  1.00000; reranker on 20 dev questions × 35 chunks (5 longest incl.):
+  fp32 |Δ| 0.00000 (long pairs too), int8 max 0.132, p95 0.048, Spearman
+  mean 0.963 (min 0.903), candidate top-1 14/20, 0 threshold crossings.
+  Fixed (1a5b8ef, Codex regressions merged 338187c): staged and checked
+  exports, no overwrite without --force, capped token counts raise,
+  `--onnx` rejected for B0/B1, bench memory API. Not applicable: GPU vs
+  CPU (torch here is the CPU build). Parked: an artifact fingerprint in
+  the ONNX cache keys (needs a name-contract change; `--force` +
+  clearing caches guards it today).
+  API serves ONNX int8 (user (a); Codex tests merged aaf017c; 70f5b32).
+  Done command green (714 + tt-doctor). Live probes on the int8 API
+  (`probes-20261204T170559Z.json`): E9 8/10, same citations as torch.
+  A parity run that loaded six models at once peaked at 11.8 GB and grew
+  the C: page file until C: had ~0.5 GB free; heavy checks now run one
+  model per process.
 - [ ] 3. Postgres + pgvector + Docker Compose.
 - [ ] 4. Rest of §9.
 - [ ] 5. Test split, README, branch review, PR.
