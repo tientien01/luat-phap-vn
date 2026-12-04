@@ -76,7 +76,10 @@ class OnnxEmbedder:
     """bge-m3 dense vectors from an ONNX export: CLS token, L2-normalized,
     as sentence-transformers' bge-m3 pipeline does."""
 
-    BATCH = 16
+    # int8 (dynamic) scales activations per batch, so padding from batch-mates
+    # moved a vector by up to 0.027; alone it is order-free and was faster
+    # (160 chunks: 39.6 s vs 51.1 s at 16, measured)
+    BATCH = 1
 
     def __init__(self, model_dir: Path, max_seq_length: int = 512) -> None:
         self._session, self._tok, meta = load_onnx(model_dir, max_seq_length)

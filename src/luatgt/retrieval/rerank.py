@@ -51,7 +51,7 @@ class OnnxReranker:
     """bge-reranker-v2-m3 from an ONNX export; sigmoid of the logit, the scale
     CrossEncoder gives one-label models (REFUSE_BELOW relies on it)."""
 
-    BATCH = 8  # 1,024-token pairs: bounds attention memory on CPU
+    BATCH = 1  # int8 scores must not depend on batch-mates (see OnnxEmbedder)
 
     def __init__(self, model_dir: Path, max_length: int = 1024) -> None:
         self._session, self._tok, meta = load_onnx(model_dir, max_length)
