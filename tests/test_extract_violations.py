@@ -373,3 +373,168 @@ def test_extract_document_fine_amounts_appear_verbatim_in_sources(
                 literal,
                 record.source_ids,
             )
+
+
+# Regressions from the M5 spot check (data/reports/
+# spot_check_violations_2026-12-04_reviewed.yaml), on the real wording.
+SUSPENSION_THEN_ACCIDENT = (
+    "Thực hiện hành vi quy định tại điểm c khoản 5; khoản 7 Điều này bị tước "
+    "quyền sử dụng Giấy phép lái xe từ 02 tháng đến 04 tháng. Thực hiện hành vi "
+    "quy định tại một trong các điểm, khoản sau của Điều này mà gây tai nạn giao "
+    "thông thì bị tước quyền sử dụng Giấy phép lái xe từ 02 tháng đến 04 tháng: "
+    "điểm c khoản 7 Điều này;"
+)
+
+
+def _one_point_article(extra: str, *, title: str = CAR_TITLE) -> list[Provision]:
+    return [
+        _provision("5", heading=title),
+        _provision("5", "4", text=FINE_4_TO_6),
+        _provision("5", "4", "a", text=RED_LIGHT),
+        _provision("5", "7", text=FINE_8_TO_10),
+        _provision("5", "7", "c", text=SWERVING),
+        _provision("5", "11", text=ADDITIONAL_PENALTIES),
+        _provision("5", "11", "c", text=extra),
+    ]
+
+
+def _by_id(provisions: list[Provision]) -> dict[str, extract.Violation]:
+    records, _ = extract.extract_document(DOCUMENT, provisions, _versions(provisions))
+    return {r.provision_id: r for r in records}
+
+
+def test_unconditional_sentence_counts_when_a_later_sentence_is_conditional() -> None:
+    # 100/2019 D5.K11.c (spot check #14): the accident sentence is separate.
+    provisions = _one_point_article(SUSPENSION_THEN_ACCIDENT)
+    records, problems = extract.extract_document(
+        DOCUMENT, provisions, _versions(provisions)
+    )
+    swerving = {r.provision_id: r for r in records}[
+        provision_id(DOCUMENT, "5", "7", "c")
+    ]
+    assert (swerving.suspension_min_months, swerving.suspension_max_months) == (2, 4)
+    assert provision_id(DOCUMENT, "5", "11", "c") in swerving.source_ids
+    assert provision_id(DOCUMENT, "5", "11", "c") in problems  # the accident part
+
+
+def test_parenthesized_condition_only_holds_back_its_own_group() -> None:
+    # 46/2016 D23.K8.a (spot check #21): "(trường hợp ...)" qualifies Khoản 4 only.
+    text = (
+        "Thực hiện hành vi quy định tại Khoản 4 (trường hợp vượt trên 50% đến "
+        "100% số người quy định được phép chở của phương tiện); Điểm c Khoản 7 "
+        "Điều này bị tước quyền sử dụng Giấy phép lái xe từ 01 tháng đến 03 tháng;"
+    )
+    by_id = _by_id(_one_point_article(text))
+    swerving = by_id[provision_id(DOCUMENT, "5", "7", "c")]
+    red_light = by_id[provision_id(DOCUMENT, "5", "4", "a")]
+    assert (swerving.suspension_min_months, swerving.suspension_max_months) == (1, 3)
+    assert red_light.suspension_min_months is None
+
+
+def test_points_with_a_vehicle_qualifier_apply_to_that_vehicle_only() -> None:
+    # 168/2024 D21.K13.a (spot check #13).
+    text = (
+        "Thực hiện hành vi quy định tại điểm c khoản 7 Điều này bị trừ điểm "
+        "giấy phép lái xe (khi điều khiển xe ô tô) 02 điểm;"
+    )
+    car = _by_id(_one_point_article(text))[provision_id(DOCUMENT, "5", "7", "c")]
+    assert car.points_deducted == 2
+    assert any(text in o for o in car.other_penalties)  # condition stays readable
+
+    tractor_title = "Xử phạt người điều khiển máy kéo vi phạm quy tắc giao thông"
+    tractor = _by_id(_one_point_article(text, title=tractor_title))[
+        provision_id(DOCUMENT, "5", "7", "c")
+    ]
+    assert tractor.points_deducted is None
+    assert any(text in o for o in tractor.other_penalties)
+
+
+def test_a_record_ends_when_a_source_text_changes() -> None:
+    # 100/2019 D5.K3.h (spot check #19): D5.K11.b is amended on 2022-01-01.
+    first, amended = date(2020, 1, 1), date(2022, 1, 1)
+    old = (
+        "Thực hiện hành vi quy định tại điểm a khoản 4; điểm c khoản 7 Điều này "
+        "bị tước quyền sử dụng Giấy phép lái xe từ 01 tháng đến 03 tháng;"
+    )
+    new = old.replace("điểm a khoản 4; ", "")
+    provisions = _one_point_article(old)
+    extra_id = provision_id(DOCUMENT, "5", "11", "c")
+    versions = [v for v in _versions(provisions, first) if v.provision_id != extra_id]
+    versions += [
+        Version(extra_id, "", old, first, amended, None),
+        Version(extra_id, "", new, amended, None, None),
+    ]
+    records, _ = extract.extract_document(DOCUMENT, provisions, versions)
+    swerving = [
+        (r.valid_from, r.valid_to, r.suspension_min_months)
+        for r in records
+        if r.provision_id == provision_id(DOCUMENT, "5", "7", "c")
+    ]
+    assert swerving == [(first, amended, 1), (amended, None, 1)]
+
+
+def test_organization_only_lead_is_not_an_individual_fine() -> None:
+    # 100/2019 D28.K8 (spot check #11, fixed in 7c5b4cf without a test).
+    provisions = [
+        _provision("28", heading="Xử phạt các hành vi vi phạm quy định về vận tải"),
+        _provision(
+            "28",
+            "8",
+            text=(
+                "Phạt tiền từ 20.000.000 đồng đến 40.000.000 đồng đối với đơn vị "
+                "sản xuất, lắp ráp, nhập khẩu thiết bị giám sát hành trình của xe "
+                "ô tô thực hiện một trong các hành vi sau:"
+            ),
+        ),
+        _provision("28", "8", "b", text="Không báo cáo về việc cập nhật Firmware;"),
+    ]
+    (record,) = _by_id(provisions).values()
+    assert (record.fine_min, record.fine_max) == (None, None)
+    assert (record.org_fine_min, record.org_fine_max) == (20_000_000, 40_000_000)
+
+
+def test_a_later_sentence_without_its_own_reference_goes_to_review() -> None:
+    # Review finding: "Trường hợp gây tai nạn ..." names no Point itself.
+    text = (
+        "Thực hiện hành vi quy định tại điểm c khoản 7 Điều này bị tước quyền sử "
+        "dụng Giấy phép lái xe từ 01 tháng đến 03 tháng. Trường hợp gây tai nạn "
+        "giao thông thì bị tước quyền sử dụng Giấy phép lái xe từ 02 tháng đến "
+        "04 tháng."
+    )
+    provisions = _one_point_article(text)
+    records, problems = extract.extract_document(
+        DOCUMENT, provisions, _versions(provisions)
+    )
+    swerving = {r.provision_id: r for r in records}[
+        provision_id(DOCUMENT, "5", "7", "c")
+    ]
+    assert (swerving.suspension_min_months, swerving.suspension_max_months) == (1, 3)
+    assert provision_id(DOCUMENT, "5", "11", "c") in problems
+
+
+def test_qualified_points_need_a_known_matching_vehicle() -> None:
+    # Review finding: an unknown qualifier must not match an Article with no vehicle.
+    text = (
+        "Thực hiện hành vi quy định tại điểm c khoản 7 Điều này bị trừ điểm giấy "
+        "phép lái xe (khi điều khiển xe chở người bốn bánh có gắn động cơ) 02 điểm;"
+    )
+    title = "Xử phạt chủ phương tiện vi phạm quy định liên quan đến giao thông"
+    record = _by_id(_one_point_article(text, title=title))[
+        provision_id(DOCUMENT, "5", "7", "c")
+    ]
+    assert record.points_deducted is None
+
+
+def test_conditional_repeat_offence_with_trailing_semicolon_stays_in_others() -> None:
+    # 168/2024 D32.K17.d: the trailing ";" must not count as a last group.
+    repeat = (
+        "Tái phạm hành vi quy định tại khoản 7 Điều này (trong trường hợp chở vượt "
+        "trên 100% số người quy định được phép chở của phương tiện);"
+    )
+    provisions = [
+        *_one_point_article(SUSPENSION)[:5],
+        _provision("5", "17", text="Tịch thu phương tiện đối với chủ xe thực hiện:"),
+        _provision("5", "17", "d", text=repeat),
+    ]
+    swerving = _by_id(provisions)[provision_id(DOCUMENT, "5", "7", "c")]
+    assert any(repeat in o for o in swerving.other_penalties)

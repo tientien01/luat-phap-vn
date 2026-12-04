@@ -4,7 +4,8 @@ additional-penalty provisions ("Thực hiện hành vi quy định tại ... Đi
 bị ...") give suspension, licence points or other penalties to the Points
 they name. Every amount is parsed from, so occurs verbatim in, its source.
 Conditional suspensions or points ("gây tai nạn", "trường hợp", "tái phạm")
-go to manual review instead of a record.
+go to manual review instead of a record; the condition holds back only its own
+sentence, or its own "; " reference group when it sits in parentheses.
 
 Usage: uv run python -m luatgt.ingest.extract"""
 
@@ -59,8 +60,15 @@ _SUSPENSION = re.compile(
     r"tước quyền sử dụng giấy phép lái xe[^;.]{0,200}?từ (\d+) tháng đến (\d+) tháng",
     re.IGNORECASE,
 )
-_POINTS = re.compile(r"trừ điểm giấy phép lái xe (\d+) điểm", re.IGNORECASE)
+# "trừ điểm giấy phép lái xe (khi điều khiển xe ô tô) 02 điểm" (168/2024 D21)
+_POINTS = re.compile(
+    r"trừ điểm giấy phép lái xe (?:\(khi điều khiển ([^)]*)\) )?(\d+) điểm",
+    re.IGNORECASE,
+)
 _CONDITION = re.compile(r"gây tai nạn|trường hợp|tái phạm", re.IGNORECASE)
+_PAREN_CONDITION = re.compile(rf"\([^)]*(?:{_CONDITION.pattern})[^)]*\)", re.IGNORECASE)
+# a sentence ends at ". " before any capital, accented ones included
+_SENTENCE = re.compile(r"(?<=\.)\s+(?=[^\W\d_])")
 _OTHER = re.compile(r"tịch thu|buộc", re.IGNORECASE)
 _VERB = re.compile(r"\s(?:thì\s+)?(?:còn\s+)?(?:bị|buộc)\s", re.IGNORECASE)
 _EXTERNAL = re.compile(r"nghị định|luật|thông tư", re.IGNORECASE)
@@ -106,7 +114,14 @@ def suspension_range(text: str) -> tuple[int, int] | None:
 
 def points(text: str) -> int | None:
     m = _POINTS.search(_nfc(text))
-    return int(m[1]) if m else None
+    return int(m[2]) if m else None
+
+
+def _points_vehicle(text: str) -> str | None:
+    """The vehicle a points deduction is limited to, as in "(khi điều khiển xe ô
+    tô)"; None when unlimited."""
+    m = _POINTS.search(_nfc(text))
+    return m[1] if m else None
 
 
 def vehicle_type(article_title: str) -> str | None:
@@ -135,6 +150,28 @@ class _Draft:
     suspension: tuple[int, int] | None = None
     points: int | None = None
     others: tuple[str, ...] = ()
+
+
+def _drop_conditional_groups(text: str) -> tuple[str, bool]:
+    """`text` without the "; " reference groups a parenthesized condition
+    qualifies ("Khoản 4 (trường hợp vượt ...); Điểm c Khoản 3 Điều này bị
+    ..."), and whether any was dropped. The last group, which names the
+    Article, is never dropped: such a text stays whole (manual review)."""
+    start = text.find("quy định tại")
+    if start < 0:
+        return text, False
+    start += len("quy định tại")
+    verb = _VERB.search(text, start)
+    end = verb.start() if verb else len(text)
+    segment = text[start:end]
+    core = segment.rstrip("; ")  # "... Điều này (trường hợp ...);" has no empty group
+    groups = core.split(";")
+    if _PAREN_CONDITION.search(groups[-1]) or not any(
+        _PAREN_CONDITION.search(g) for g in groups
+    ):
+        return text, False
+    kept = [g for g in groups if not _PAREN_CONDITION.search(g)]
+    return text[:start] + ";".join(kept) + segment[len(core) :] + text[end:], True
 
 
 def _targets(article: Provision, text: str) -> list[str]:
@@ -168,6 +205,7 @@ def _drafts_at(
     vers: dict[str, list[Version]],
     day: date,
     problems: _Problems,
+    vtype: str | None,
 ) -> dict[str, _Draft]:
     """Drafts for the Article's fine leaves as the text stands on `day`."""
     drafts: dict[str, _Draft] = {}
@@ -193,33 +231,79 @@ def _drafts_at(
         leaves = pts if children.get(clause.id) else [(clause, cv.content)]
         for unit, text in leaves:
             drafts[unit.id] = _Draft(text, cv.content, frozenset({unit.id, clause.id}))
-    for prov, text, shown in extra:
-        ids = _targets(article, text)
-        hit = [d for d in drafts if any(d == t or d.startswith(t + ".") for t in ids)]
-        if not hit:
-            continue
-        flat = _nfc(text)
-        susp, pts_ = suspension_range(flat), points(flat)
-        several = len(_SUSPENSION.findall(flat)) > 1
-        if several or ((susp or pts_) and _CONDITION.search(flat)):
-            problems.extra[prov.id] = None  # conditional: manual review
-            continue
-        for leaf in hit:
-            d = drafts[leaf]
-            d.sources |= {prov.id}
-            if (susp is None and pts_ is None) or _OTHER.search(flat):
-                d.others += (shown,)
-            if susp is not None:
-                if d.suspension not in (None, susp):
-                    problems.extra[prov.id] = None
-                d.suspension = susp
-            if pts_ is not None:
-                d.points = pts_
+    for prov, whole, whole_shown in extra:
+        parts = _SENTENCE.split(_nfc(whole))
+        # split only before capitals; "... 1. bị ..." stays one sentence
+        sentences = parts if all(t[0].isupper() for t in parts) else [_nfc(whole)]
+        if not any(_hit(drafts, _targets(article, t)) for t in sentences):
+            continue  # names none of this Article's fine leaves: nothing to review
+        lead = _nfc(whole_shown[: len(whole_shown) - len(whole)])  # "" or "<lead> "
+        for text in sentences:
+            if (
+                len(sentences) > 1
+                and not _targets(article, text)
+                and (
+                    _SUSPENSION.search(text)
+                    or _POINTS.search(text)
+                    or _CONDITION.search(text)
+                )
+            ):
+                problems.extra[prov.id] = None  # its Points are in another sentence
+                continue
+            # one sentence of several is shown with the lead, without the others
+            _apply_extra(article, drafts, prov, text, lead + text, problems, vtype)
     return drafts
+
+
+def _hit(drafts: dict[str, _Draft], ids: list[str]) -> list[str]:
+    return [d for d in drafts if any(d == t or d.startswith(t + ".") for t in ids)]
+
+
+def _apply_extra(
+    article: Provision,
+    drafts: dict[str, _Draft],
+    prov: Provision,
+    text: str,
+    shown: str,
+    problems: _Problems,
+    vtype: str | None,
+) -> None:
+    """Adds one additional-penalty sentence to the drafts it names."""
+    flat, dropped = _drop_conditional_groups(_nfc(text))
+    hit = _hit(drafts, _targets(article, flat))
+    if dropped:
+        problems.extra[prov.id] = None  # the conditional groups: manual review
+    if not hit:
+        return
+    susp, pts_ = suspension_range(flat), points(flat)
+    limited = _points_vehicle(flat)
+    if limited is not None and (
+        vehicle_type(limited) is None or vehicle_type(limited) != vtype
+    ):
+        pts_ = None  # another vehicle's deduction; the text stays in others
+    several = len(_SUSPENSION.findall(flat)) > 1
+    if several or ((susp or pts_) and _CONDITION.search(flat)):
+        problems.extra[prov.id] = None  # conditional: manual review
+        return
+    for leaf in hit:
+        d = drafts[leaf]
+        d.sources |= {prov.id}
+        if (susp is None and pts_ is None) or _OTHER.search(flat) or limited:
+            d.others += (shown,)
+        if susp is not None:
+            if d.suspension not in (None, susp):
+                problems.extra[prov.id] = None
+            d.suspension = susp
+        if pts_ is not None:
+            d.points = pts_
 
 
 def _same(a: Violation, b: Violation) -> bool:
     return replace(a, valid_from=b.valid_from, valid_to=b.valid_to) == b
+
+
+def _texts(ids: Sequence[str], vers: dict[str, list[Version]], day: date) -> list[str]:
+    return [v.content if (v := _at(vers.get(i, []), day)) else "" for i in ids]
 
 
 def _extract(
@@ -249,7 +333,8 @@ def _extract(
                 continue  # not a penalty Article, or rail (SPEC §1.4)
             vtype = vehicle_type(title) if _DRIVER_TITLE.match(title.lstrip()) else None
             end = bounds[i + 1] if i + 1 < len(bounds) else None
-            for leaf, d in _drafts_at(article, children, vers, day, problems).items():
+            drafts = _drafts_at(article, children, vers, day, problems, vtype)
+            for leaf, d in drafts.items():
                 warning = _WARNING.match(_nfc(d.lead).lstrip()) is not None
                 fine = None if warning else fine_range(d.lead)
                 if fine is None and not warning:
@@ -276,7 +361,14 @@ def _extract(
                     org[1] if org else None,
                 )
                 j = last.get(leaf)
-                if j is not None and out[j].valid_to == day and _same(out[j], rec):
+                if (
+                    j is not None
+                    and out[j].valid_to == day
+                    and _same(out[j], rec)
+                    # an amended source text starts a new record (spot check #19)
+                    and _texts(rec.source_ids, vers, bounds[i - 1])
+                    == _texts(rec.source_ids, vers, day)
+                ):
                     out[j] = replace(out[j], valid_to=end)
                 else:
                     last[leaf] = len(out)

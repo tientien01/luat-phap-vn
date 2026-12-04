@@ -1,0 +1,815 @@
+- provision_id: 46/2016/NĐ-CP#D20.K2.b
+  vehicle_type: car
+  fine_min: 1000000
+  fine_max: 3000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi phạm quy
+    định tại Khoản 1, Khoản 2, Khoản 3, Khoản 4 Điều này còn bị áp dụng các biện pháp khắc phục hậu quả:
+    Buộc phải khắc phục vi phạm, thu dọn vật liệu, rác, chất phế thải và khôi phục lại tình trạng ban
+    đầu đã bị thay đổi do vi phạm hành chính gây ra; nếu gây ô nhiễm môi trường phải thực hiện các biện
+    pháp khắc phục tình trạng ô nhiễm môi trường.'
+  valid_from: '2016-08-01'
+  valid_to: '2020-01-01'
+  article_title: Xử phạt người điều khiển xe ô tô, máy kéo và các loại xe tương tự xe ô tô vi phạm quy
+    định về bảo vệ môi trường khi tham gia giao thông
+  sources:
+    46/2016/NĐ-CP#D20.K2: 'Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng đối với một trong các hành vi
+      vi phạm sau đây:'
+    46/2016/NĐ-CP#D20.K2.b: Chở hàng rời, chất thải, vật liệu xây dựng dễ rơi vãi mà không có mui, bạt
+      che đậy hoặc có mui, bạt che đậy nhưng vẫn để rơi vãi; chở hàng hoặc chất thải để nước chảy xuống
+      mặt đường gây mất an toàn giao thông và vệ sinh môi trường;
+    46/2016/NĐ-CP#D20.K6: 'Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực
+      hiện hành vi vi phạm quy định tại Khoản 1, Khoản 2, Khoản 3, Khoản 4 Điều này còn bị áp dụng các
+      biện pháp khắc phục hậu quả: Buộc phải khắc phục vi phạm, thu dọn vật liệu, rác, chất phế thải và
+      khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây ra; nếu gây ô nhiễm môi
+      trường phải thực hiện các biện pháp khắc phục tình trạng ô nhiễm môi trường.'
+  verdict: ok
+  note: null
+- provision_id: 100/2019/NĐ-CP#D5.K3.g
+  vehicle_type: car
+  fine_min: 800000
+  fine_max: 1000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2020-01-01'
+  valid_to: '2025-01-01'
+  article_title: Xử phạt người điều khiển xe ô tô và các loại xe tương tự xe ô tô vi phạm quy tắc giao
+    thông đường bộ
+  sources:
+    100/2019/NĐ-CP#D5.K3: 'Phạt tiền từ 800.000 đồng đến 1.000.000 đồng đối với người điều khiển xe thực
+      hiện một trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D5.K3.g: Không sử dụng hoặc sử dụng không đủ đèn chiếu sáng trong thời gian từ 19 giờ
+      ngày hôm trước đến 05 giờ ngày hôm sau, khi sương mù, thời tiết xấu hạn chế tầm nhìn; sử dụng đèn
+      chiếu xa khi tránh xe đi ngược chiều;
+  verdict: null
+  note: null
+- provision_id: 168/2024/NĐ-CP#D26.K4.đ
+  vehicle_type: null
+  fine_min: 3000000
+  fine_max: 4000000
+  org_fine_min: 6000000
+  org_fine_max: 8000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - Ngoài việc bị phạt tiền, cá nhân, tổ chức thực hiện hành vi vi phạm quy định tại điểm c khoản 2; điểm
+    a, điểm b, điểm đ, điểm g khoản 4; điểm b, điểm c, điểm d, điểm đ, điểm e, điểm g khoản 7; điểm c
+    khoản 8 Điều này còn bị áp dụng các hình thức xử phạt bổ sung tước quyền sử dụng phù hiệu từ 01 tháng
+    đến 03 tháng (nếu có hoặc đã được cấp) đối với xe vi phạm.
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng
+    các biện pháp khắc phục hậu quả sau đây: Thực hiện hành vi quy định tại điểm đ, điểm e khoản 4; điểm
+    c, điểm g, điểm k khoản 7 Điều này buộc lắp đặt thiết bị giám sát hành trình, thiết bị ghi nhận hình
+    ảnh người lái xe, thiết bị ghi nhận hình ảnh khoang chở khách, dây đai an toàn, ghế ngồi cho trẻ em
+    mầm non, học sinh tiểu học trên xe theo đúng quy định;'
+  valid_from: '2026-08-15'
+  valid_to: null
+  article_title: Xử phạt các hành vi vi phạm quy định về trật tự, an toàn giao thông đường bộ trong vận
+    tải đường bộ, dịch vụ hỗ trợ vận tải đường bộ
+  sources:
+    168/2024/NĐ-CP#D26.K12: Ngoài việc bị phạt tiền, cá nhân, tổ chức thực hiện hành vi vi phạm quy định
+      tại điểm c khoản 2; điểm a, điểm b, điểm đ, điểm g khoản 4; điểm b, điểm c, điểm d, điểm đ, điểm
+      e, điểm g khoản 7; điểm c khoản 8 Điều này còn bị áp dụng các hình thức xử phạt bổ sung tước quyền
+      sử dụng phù hiệu từ 01 tháng đến 03 tháng (nếu có hoặc đã được cấp) đối với xe vi phạm.
+    168/2024/NĐ-CP#D26.K13.c: Thực hiện hành vi quy định tại điểm đ, điểm e khoản 4; điểm c, điểm g, điểm
+      k khoản 7 Điều này buộc lắp đặt thiết bị giám sát hành trình, thiết bị ghi nhận hình ảnh người lái
+      xe, thiết bị ghi nhận hình ảnh khoang chở khách, dây đai an toàn, ghế ngồi cho trẻ em mầm non, học
+      sinh tiểu học trên xe theo đúng quy định;
+    168/2024/NĐ-CP#D26.K4: 'Phạt tiền từ 3.000.000 đồng đến 4.000.000 đồng đối với cá nhân, từ 6.000.000
+      đồng đến 8.000.000 đồng đối với tổ chức kinh doanh vận tải, dịch vụ hỗ trợ vận tải thực hiện một
+      trong các hành vi vi phạm sau đây:'
+    168/2024/NĐ-CP#D26.K4.đ: Sử dụng xe ô tô kinh doanh vận tải hành khách không có dây đai an toàn tại
+      các vị trí ghế ngồi, giường nằm theo quy định (trừ xe buýt nội tỉnh);
+  verdict: ok
+  note: null
+- provision_id: 100/2019/NĐ-CP#D12.K6.d
+  vehicle_type: null
+  fine_min: 4000000
+  fine_max: 6000000
+  org_fine_min: 8000000
+  org_fine_max: 12000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng
+    các biện pháp khắc phục hậu quả sau đây: Thực hiện hành vi quy định tại khoản 3; khoản 4; điểm b,
+    điểm c, điểm d khoản 5; điểm a, điểm b, điểm c, điểm d, điểm e, điểm g, điểm h, điểm i khoản 6; khoản
+    7; điểm a khoản 8 Điều này buộc phải thu dọn rác, chất phế thải, phương tiện, vật tư, vật liệu, hàng
+    hóa, máy móc, thiết bị, biển hiệu, biển quảng cáo, các loại vật dụng khác và khôi phục lại tình trạng
+    ban đầu đã bị thay đổi do vi phạm hành chính gây ra;'
+  valid_from: '2020-01-01'
+  valid_to: '2026-03-01'
+  article_title: Xử phạt các hành vi vi phạm quy định về sử dụng, khai thác trong phạm vi đất dành cho
+    đường bộ
+  sources:
+    100/2019/NĐ-CP#D12.K10.d: Thực hiện hành vi quy định tại khoản 3; khoản 4; điểm b, điểm c, điểm d
+      khoản 5; điểm a, điểm b, điểm c, điểm d, điểm e, điểm g, điểm h, điểm i khoản 6; khoản 7; điểm a
+      khoản 8 Điều này buộc phải thu dọn rác, chất phế thải, phương tiện, vật tư, vật liệu, hàng hóa,
+      máy móc, thiết bị, biển hiệu, biển quảng cáo, các loại vật dụng khác và khôi phục lại tình trạng
+      ban đầu đã bị thay đổi do vi phạm hành chính gây ra;
+    100/2019/NĐ-CP#D12.K6: 'Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng đối với cá nhân, từ 8.000.000
+      đồng đến 12.000.000 đồng đối với tổ chức thực hiện một trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D12.K6.d: Sử dụng trái phép đất của đường bộ hoặc hành lang an toàn đường bộ làm nơi
+      tập kết hoặc trung chuyển hàng hóa, vật tư, vật liệu xây dựng, máy móc, thiết bị, các loại vật dụng
+      khác;
+  verdict: ok
+  note: null
+- provision_id: 100/2019/NĐ-CP#D30.K13.e
+  vehicle_type: null
+  fine_min: 28000000
+  fine_max: 32000000
+  org_fine_min: 56000000
+  org_fine_max: 64000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng
+    các biện pháp khắc phục hậu quả sau đây: Thực hiện hành vi vi phạm quy định tại điểm g, điểm h, điểm
+    i khoản 7; điểm c khoản 8; điểm d, điểm đ khoản 9; điểm a khoản 10; khoản 11; khoản 12; khoản 13;
+    khoản 14 Điều này nếu gây hư hại cầu, đường phải khôi phục lại tình trạng ban đầu đã bị thay đổi do
+    vi phạm hành chính gây ra;'
+  valid_from: '2022-01-01'
+  valid_to: '2025-01-01'
+  article_title: Xử phạt chủ phương tiện vi phạm quy định liên quan đến giao thông đường bộ
+  sources:
+    100/2019/NĐ-CP#D30.K13: 'Phạt tiền từ 28.000.000 đồng đến 32.000.000 đồng đối với cá nhân, từ 56.000.000
+      đồng đến 64.000.000 đồng đối với tổ chức là chủ xe ô tô, máy kéo, xe máy chuyên dùng và các loại
+      xe tương tự xe ô tô thực hiện một trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D30.K13.e: Giao phương tiện hoặc để cho người làm công, người đại diện điều khiển phương
+      tiện thực hiện hành vi vi phạm quy định tại điểm b khoản 4 Điều 33 Nghị định này hoặc trực tiếp
+      điều khiển phương tiện thực hiện hành vi vi phạm quy định tại điểm b khoản 4 Điều 33 Nghị định này;
+    100/2019/NĐ-CP#D30.K16.e: Thực hiện hành vi vi phạm quy định tại điểm g, điểm h, điểm i khoản 7; điểm
+      c khoản 8; điểm d, điểm đ khoản 9; điểm a khoản 10; khoản 11; khoản 12; khoản 13; khoản 14 Điều
+      này nếu gây hư hại cầu, đường phải khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành
+      chính gây ra;
+  verdict: null
+  note: null
+- provision_id: 100/2019/NĐ-CP#D28.K7.e
+  vehicle_type: null
+  fine_min: 7000000
+  fine_max: 10000000
+  org_fine_min: 14000000
+  org_fine_max: 20000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị phạt tiền, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng các hình thức
+    xử phạt bổ sung sau đây: Thực hiện hành vi quy định tại điểm h khoản 2; điểm a, điểm b, điểm d, điểm
+    đ, điểm e, điểm g, điểm h, điểm l, điểm o, điểm p, điểm q, điểm r, điểm s, điểm t khoản 4; điểm d,
+    điểm đ, điểm e, điểm g, điểm i, điểm k, điểm l, điểm m, điểm n, điểm o, điểm p, điểm q khoản 6; điểm
+    e, điểm i khoản 7 Điều này bị tước quyền sử dụng phù hiệu (biển hiệu) từ 01 tháng đến 03 tháng (nếu
+    có hoặc đã được cấp) đối với xe vi phạm;'
+  valid_from: '2020-01-01'
+  valid_to: '2022-01-01'
+  article_title: Xử phạt các hành vi vi phạm quy định về vận tải đường bộ, dịch vụ hỗ trợ vận tải đường
+    bộ
+  sources:
+    100/2019/NĐ-CP#D28.K10.a: Thực hiện hành vi quy định tại điểm h khoản 2; điểm a, điểm b, điểm d, điểm
+      đ, điểm e, điểm g, điểm h, điểm l, điểm o, điểm p, điểm q, điểm r, điểm s, điểm t khoản 4; điểm
+      d, điểm đ, điểm e, điểm g, điểm i, điểm k, điểm l, điểm m, điểm n, điểm o, điểm p, điểm q khoản
+      6; điểm e, điểm i khoản 7 Điều này bị tước quyền sử dụng phù hiệu (biển hiệu) từ 01 tháng đến 03
+      tháng (nếu có hoặc đã được cấp) đối với xe vi phạm;
+    100/2019/NĐ-CP#D28.K7: 'Phạt tiền từ 7.000.000 đồng đến 10.000.000 đồng đối với cá nhân, từ 14.000.000
+      đồng đến 20.000.000 đồng đối với tổ chức kinh doanh vận tải, dịch vụ hỗ trợ vận tải thực hiện một
+      trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D28.K7.e: Không thực hiện việc cung cấp các thông tin trên Lệnh vận chuyển của từng
+      chuyến xe buýt, xe chạy tuyến cố định theo quy định;
+  verdict: ok
+  note: null
+- provision_id: 100/2019/NĐ-CP#D16.K3.đ
+  vehicle_type: car
+  fine_min: 800000
+  fine_max: 1000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển xe thực hiện hành vi vi phạm còn bị áp
+    dụng các biện pháp khắc phục hậu quả sau đây: Thực hiện hành vi quy định tại khoản 1; khoản 2; điểm
+    b, điểm c, điểm d, điểm đ khoản 3; điểm d, điểm đ khoản 4 Điều này buộc phải lắp đầy đủ thiết bị hoặc
+    thay thế thiết bị đủ tiêu chuẩn an toàn kỹ thuật hoặc khôi phục lại tính năng kỹ thuật của thiết bị
+    theo quy định;'
+  valid_from: '2020-01-01'
+  valid_to: '2022-01-01'
+  article_title: Xử phạt người điều khiển xe ô tô (bao gồm cả rơ moóc hoặc sơ mi rơ moóc được kéo theo)
+    và các loại xe tương tự xe ô tô vi phạm quy định về điều kiện của phương tiện khi tham gia giao thông
+  sources:
+    100/2019/NĐ-CP#D16.K3: 'Phạt tiền từ 800.000 đồng đến 1.000.000 đồng đối với một trong các hành vi
+      vi phạm sau đây:'
+    100/2019/NĐ-CP#D16.K3.đ: Điều khiển xe ô tô tải có kích thước thùng xe không đúng thiết kế của nhà
+      sản xuất hoặc thiết kế đã đăng ký với cơ quan đăng ký xe hoặc thiết kế cải tạo đã được cơ quan có
+      thẩm quyền phê duyệt (kể cả rơ moóc và sơ mi rơ moóc);
+    100/2019/NĐ-CP#D16.K7.a: Thực hiện hành vi quy định tại khoản 1; khoản 2; điểm b, điểm c, điểm d,
+      điểm đ khoản 3; điểm d, điểm đ khoản 4 Điều này buộc phải lắp đầy đủ thiết bị hoặc thay thế thiết
+      bị đủ tiêu chuẩn an toàn kỹ thuật hoặc khôi phục lại tính năng kỹ thuật của thiết bị theo quy định;
+  verdict: ok
+  note: null
+- provision_id: 46/2016/NĐ-CP#D30.K9.đ
+  vehicle_type: null
+  fine_min: 6000000
+  fine_max: 8000000
+  org_fine_min: 12000000
+  org_fine_max: 16000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng
+    các biện pháp khắc phục hậu quả sau đây: Thực hiện hành vi vi phạm quy định tại Điểm đ Khoản 9, Điểm
+    b Khoản 10 Điều này nếu gây hư hại cầu, đường buộc phải khôi phục lại tình trạng ban đầu đã bị thay
+    đổi do vi phạm hành chính gây ra.'
+  valid_from: '2016-08-01'
+  valid_to: '2020-01-01'
+  article_title: Xử phạt chủ phương tiện vi phạm quy định liên quan đến giao thông đường bộ
+  sources:
+    46/2016/NĐ-CP#D30.K15.e: Thực hiện hành vi vi phạm quy định tại Điểm đ Khoản 9, Điểm b Khoản 10 Điều
+      này nếu gây hư hại cầu, đường buộc phải khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm
+      hành chính gây ra.
+    46/2016/NĐ-CP#D30.K9: 'Phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng đối với cá nhân, từ 12.000.000
+      đồng đến 16.000.000 đồng đối với tổ chức là chủ xe ô tô, máy kéo, xe máy chuyên dùng và các loại
+      xe tương tự xe ô tô thực hiện một trong các hành vi vi phạm sau đây:'
+    46/2016/NĐ-CP#D30.K9.đ: Giao phương tiện hoặc để cho người làm công, người đại diện điều khiển phương
+      tiện thực hiện hành vi vi phạm quy định tại Điểm b Khoản 2 Điều 25 Nghị định này hoặc trực tiếp
+      điều khiển phương tiện thực hiện hành vi vi phạm quy định tại Điểm b Khoản 2 Điều 25 Nghị định này;
+  verdict: null
+  note: null
+- provision_id: 100/2019/NĐ-CP#D30.K13.d
+  vehicle_type: null
+  fine_min: 28000000
+  fine_max: 32000000
+  org_fine_min: 56000000
+  org_fine_max: 64000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng
+    các biện pháp khắc phục hậu quả sau đây: Thực hiện hành vi vi phạm quy định tại điểm g, điểm h, điểm
+    i khoản 7; điểm c khoản 8; điểm d, điểm đ khoản 9; điểm a khoản 10; khoản 11; khoản 12; khoản 13;
+    khoản 14 Điều này nếu gây hư hại cầu, đường phải khôi phục lại tình trạng ban đầu đã bị thay đổi do
+    vi phạm hành chính gây ra;'
+  valid_from: '2022-01-01'
+  valid_to: '2025-01-01'
+  article_title: Xử phạt chủ phương tiện vi phạm quy định liên quan đến giao thông đường bộ
+  sources:
+    100/2019/NĐ-CP#D30.K13: 'Phạt tiền từ 28.000.000 đồng đến 32.000.000 đồng đối với cá nhân, từ 56.000.000
+      đồng đến 64.000.000 đồng đối với tổ chức là chủ xe ô tô, máy kéo, xe máy chuyên dùng và các loại
+      xe tương tự xe ô tô thực hiện một trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D30.K13.d: Giao phương tiện hoặc để cho người làm công, người đại diện điều khiển phương
+      tiện thực hiện hành vi vi phạm quy định tại điểm d khoản 3 Điều 25 Nghị định này hoặc trực tiếp
+      điều khiển phương tiện thực hiện hành vi vi phạm quy định tại điểm d khoản 3 Điều 25 Nghị định này;
+    100/2019/NĐ-CP#D30.K16.e: Thực hiện hành vi vi phạm quy định tại điểm g, điểm h, điểm i khoản 7; điểm
+      c khoản 8; điểm d, điểm đ khoản 9; điểm a khoản 10; khoản 11; khoản 12; khoản 13; khoản 14 Điều
+      này nếu gây hư hại cầu, đường phải khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành
+      chính gây ra;
+  verdict: null
+  note: null
+- provision_id: 168/2024/NĐ-CP#D32.K7.g
+  vehicle_type: null
+  fine_min: 4000000
+  fine_max: 6000000
+  org_fine_min: 8000000
+  org_fine_max: 12000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng
+    các biện pháp khắc phục hậu quả sau đây: Thực hiện hành vi vi phạm quy định tại điểm đ, điểm e, điểm
+    g khoản 7; điểm c khoản 9; điểm b, điểm c khoản 11; điểm a, điểm b, điểm c khoản 13; điểm a, điểm
+    b, điểm c, điểm d, điểm đ, điểm e, điểm g khoản 14; khoản 15; điểm a, điểm b khoản 16 Điều này nếu
+    gây hư hại cầu, đường phải khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây
+    ra;'
+  valid_from: '2025-01-01'
+  valid_to: null
+  article_title: Xử phạt, trừ điểm giấy phép lái xe đối với chủ phương tiện vi phạm quy định liên quan
+    đến giao thông đường bộ
+  sources:
+    168/2024/NĐ-CP#D32.K19.e: Thực hiện hành vi vi phạm quy định tại điểm đ, điểm e, điểm g khoản 7; điểm
+      c khoản 9; điểm b, điểm c khoản 11; điểm a, điểm b, điểm c khoản 13; điểm a, điểm b, điểm c, điểm
+      d, điểm đ, điểm e, điểm g khoản 14; khoản 15; điểm a, điểm b khoản 16 Điều này nếu gây hư hại cầu,
+      đường phải khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây ra;
+    168/2024/NĐ-CP#D32.K7: 'Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng đối với cá nhân, từ 8.000.000
+      đồng đến 12.000.000 đồng đối với tổ chức là chủ xe ô tô (kể cả rơ moóc và sơ mi rơ moóc), xe chở
+      người bốn bánh có gắn động cơ, xe chở hàng bốn bánh có gắn động cơ, xe máy chuyên dùng và các loại
+      xe tương tự xe ô tô thực hiện một trong các hành vi vi phạm sau đây:'
+    168/2024/NĐ-CP#D32.K7.g: Giao phương tiện hoặc để cho người làm công, người đại diện điều khiển phương
+      tiện thực hiện hành vi vi phạm quy định tại điểm b khoản 2 Điều 21 của Nghị định này hoặc trực tiếp
+      điều khiển phương tiện thực hiện hành vi vi phạm quy định tại điểm b khoản 2 Điều 21 của Nghị định
+      này;
+  verdict: null
+  note: null
+- provision_id: 100/2019/NĐ-CP#D28.K8.b
+  vehicle_type: null
+  fine_min: 20000000
+  fine_max: 40000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2022-01-01'
+  valid_to: '2025-01-01'
+  article_title: Xử phạt các hành vi vi phạm quy định về vận tải đường bộ, dịch vụ hỗ trợ vận tải đường
+    bộ
+  sources:
+    100/2019/NĐ-CP#D28.K8: 'Phạt tiền từ 20.000.000 đồng đến 40.000.000 đồng đối với đơn vị sản xuất,
+      lắp ráp, nhập khẩu thiết bị giám sát hành trình của xe ô tô, đơn vị cung cấp phần mềm ứng dụng hỗ
+      trợ kết nối vận tải thực hiện một trong các hành vi sau:'
+    100/2019/NĐ-CP#D28.K8.b: Đơn vị sản xuất, lắp ráp, nhập khẩu thiết bị giám sát hành trình của xe ô
+      tô không báo cáo về việc cập nhật, thay đổi Firmware của thiết bị theo quy định;
+  verdict: wrong
+  note: "fine_min và fine_max phải là null; org_fine_min = 20000000, org_fine_max = 40000000. D28.K8 chỉ xử phạt các đơn vị sản xuất, lắp ráp, nhập khẩu thiết bị hoặc cung cấp phần mềm."
+- provision_id: 46/2016/NĐ-CP#D46.K6
+  vehicle_type: null
+  fine_min: 600000
+  fine_max: 800000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2016-08-01'
+  valid_to: '2020-01-01'
+  article_title: Xử phạt các hành vi vi phạm quy định về quy tắc giao thông tại đường ngang, cầu chung,
+    hầm
+  sources:
+    46/2016/NĐ-CP#D46.K6: Phạt tiền từ 600.000 đồng đến 800.000 đồng đối với người điều khiển xe ô tô,
+      các loại xe tương tự xe ô tô dừng xe, đỗ xe, quay đầu xe trong phạm vi đường ngang, cầu chung; không
+      chấp hành hiệu lệnh, chỉ dẫn của biển báo hiệu, vạch kẻ đường khi đi qua đường ngang, cầu chung.
+  verdict: null
+  note: null
+- provision_id: 168/2024/NĐ-CP#D21.K2.c
+  vehicle_type: car
+  fine_min: 800000
+  fine_max: 1000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi phạm còn
+    bị trừ điểm giấy phép lái xe như sau: Thực hiện hành vi quy định tại điểm b, điểm c, điểm đ khoản
+    2; điểm a khoản 3; khoản 4; khoản 5; điểm c, điểm d, điểm đ khoản 6 Điều này bị trừ điểm giấy phép
+    lái xe (khi điều khiển xe ô tô) 02 điểm;'
+  valid_from: '2025-01-01'
+  valid_to: null
+  article_title: Xử phạt, trừ điểm giấy phép lái xe của người điều khiển xe ô tô tải, máy kéo (bao gồm
+    cả rơ moóc hoặc sơ mi rơ moóc được kéo theo) và các loại xe tương tự xe ô tô vận chuyển hàng hóa vi
+    phạm quy định về bảo đảm trật tự, an toàn giao thông đường bộ với xe ô tô vận chuyển hàng hóa
+  sources:
+    168/2024/NĐ-CP#D21.K13.a: Thực hiện hành vi quy định tại điểm b, điểm c, điểm đ khoản 2; điểm a khoản
+      3; khoản 4; khoản 5; điểm c, điểm d, điểm đ khoản 6 Điều này bị trừ điểm giấy phép lái xe (khi điều
+      khiển xe ô tô) 02 điểm;
+    168/2024/NĐ-CP#D21.K2: 'Phạt tiền từ 800.000 đồng đến 1.000.000 đồng đối với một trong các hành vi
+      vi phạm sau đây:'
+    168/2024/NĐ-CP#D21.K2.c: Chở người trên mui xe;
+  verdict: wrong
+  note: "points_deducted phải là 2 đối với xe ô tô (vehicle_type: car), theo D21.K13.a. Điều kiện khi điều khiển xe ô tô cần được giữ nguyên; không áp dụng cho máy kéo chỉ vì cùng Điều 21. other_penalties đã có nội dung nhưng trường điểm còn null."
+- provision_id: 100/2019/NĐ-CP#D5.K7.c
+  vehicle_type: car
+  fine_min: 10000000
+  fine_max: 12000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2020-01-01'
+  valid_to: '2025-01-01'
+  article_title: Xử phạt người điều khiển xe ô tô và các loại xe tương tự xe ô tô vi phạm quy tắc giao
+    thông đường bộ
+  sources:
+    100/2019/NĐ-CP#D5.K7: 'Phạt tiền từ 10.000.000 đồng đến 12.000.000 đồng đối với người điều khiển xe
+      thực hiện một trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D5.K7.c: Điều khiển xe chạy quá tốc độ quy định trên 35 km/h.
+  verdict: wrong
+  note: "suspension_min_months = 2, suspension_max_months = 4. D5.K11.c câu thứ nhất áp dụng toàn bộ khoản 7, không kèm điều kiện gây tai nạn; bổ sung nguồn D5.K11.c (đang thiếu trong sources)."
+- provision_id: 168/2024/NĐ-CP#D32.K7.e
+  vehicle_type: null
+  fine_min: 4000000
+  fine_max: 6000000
+  org_fine_min: 8000000
+  org_fine_max: 12000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị phạt tiền, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng các hình thức
+    xử phạt bổ sung như sau: Thực hiện hành vi quy định tại điểm e khoản 7, điểm b khoản 11, điểm a khoản
+    13, khoản 15, điểm b khoản 16 Điều này mà phương tiện đó có thùng xe, khối lượng hàng hóa cho phép
+    chuyên chở không đúng theo quy định hiện hành thì còn bị tước quyền sử dụng chứng nhận kiểm định an
+    toàn kỹ thuật và bảo vệ môi trường và tem kiểm định của phương tiện từ 01 tháng đến 03 tháng;'
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng
+    các biện pháp khắc phục hậu quả sau đây: Thực hiện hành vi quy định tại điểm e khoản 7, điểm b khoản
+    11, điểm a khoản 13, khoản 15, điểm b khoản 16 Điều này mà phương tiện đó có thùng xe, khối lượng
+    hàng hóa cho phép chuyên chở không đúng theo quy định hiện hành thì còn bị buộc thực hiện điều chỉnh
+    thùng xe theo đúng quy định hiện hành, đăng kiểm lại và điều chỉnh lại khối lượng hàng hóa cho phép
+    chuyên chở ghi trong chứng nhận kiểm định an toàn kỹ thuật và bảo vệ môi trường theo quy định hiện
+    hành trước khi đưa phương tiện ra tham gia giao thông;'
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng
+    các biện pháp khắc phục hậu quả sau đây: Thực hiện hành vi vi phạm quy định tại điểm đ, điểm e, điểm
+    g khoản 7; điểm c khoản 9; điểm b, điểm c khoản 11; điểm a, điểm b, điểm c khoản 13; điểm a, điểm
+    b, điểm c, điểm d, điểm đ, điểm e, điểm g khoản 14; khoản 15; điểm a, điểm b khoản 16 Điều này nếu
+    gây hư hại cầu, đường phải khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây
+    ra;'
+  valid_from: '2026-08-15'
+  valid_to: null
+  article_title: Xử phạt, trừ điểm giấy phép lái xe đối với chủ phương tiện vi phạm quy định liên quan
+    đến giao thông đường bộ
+  sources:
+    168/2024/NĐ-CP#D32.K18.c: Thực hiện hành vi quy định tại điểm e khoản 7, điểm b khoản 11, điểm a khoản
+      13, khoản 15, điểm b khoản 16 Điều này mà phương tiện đó có thùng xe, khối lượng hàng hóa cho phép
+      chuyên chở không đúng theo quy định hiện hành thì còn bị tước quyền sử dụng chứng nhận kiểm định
+      an toàn kỹ thuật và bảo vệ môi trường và tem kiểm định của phương tiện từ 01 tháng đến 03 tháng;
+    168/2024/NĐ-CP#D32.K19.e: Thực hiện hành vi vi phạm quy định tại điểm đ, điểm e, điểm g khoản 7; điểm
+      c khoản 9; điểm b, điểm c khoản 11; điểm a, điểm b, điểm c khoản 13; điểm a, điểm b, điểm c, điểm
+      d, điểm đ, điểm e, điểm g khoản 14; khoản 15; điểm a, điểm b khoản 16 Điều này nếu gây hư hại cầu,
+      đường phải khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây ra;
+    168/2024/NĐ-CP#D32.K19.đ: Thực hiện hành vi quy định tại điểm e khoản 7, điểm b khoản 11, điểm a khoản
+      13, khoản 15, điểm b khoản 16 Điều này mà phương tiện đó có thùng xe, khối lượng hàng hóa cho phép
+      chuyên chở không đúng theo quy định hiện hành thì còn bị buộc thực hiện điều chỉnh thùng xe theo
+      đúng quy định hiện hành, đăng kiểm lại và điều chỉnh lại khối lượng hàng hóa cho phép chuyên chở
+      ghi trong chứng nhận kiểm định an toàn kỹ thuật và bảo vệ môi trường theo quy định hiện hành trước
+      khi đưa phương tiện ra tham gia giao thông;
+    168/2024/NĐ-CP#D32.K7: 'Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng đối với cá nhân, từ 8.000.000
+      đồng đến 12.000.000 đồng đối với tổ chức là chủ xe ô tô (kể cả rơ moóc và sơ mi rơ moóc), xe chở
+      người bốn bánh có gắn động cơ, xe chở hàng bốn bánh có gắn động cơ, xe máy chuyên dùng và các loại
+      xe tương tự xe ô tô thực hiện một trong các hành vi vi phạm sau đây:'
+    168/2024/NĐ-CP#D32.K7.e: Giao phương tiện hoặc để cho người làm công, người đại diện điều khiển phương
+      tiện thực hiện hành vi vi phạm quy định tại điểm a, điểm d khoản 2 Điều 21 của Nghị định này hoặc
+      trực tiếp điều khiển phương tiện thực hiện hành vi vi phạm quy định tại điểm a, điểm d khoản 2 Điều
+      21 của Nghị định này;
+  verdict: null
+  note: null
+- provision_id: 100/2019/NĐ-CP#D11.K9
+  vehicle_type: null
+  fine_min: 4000000
+  fine_max: 6000000
+  org_fine_min: 8000000
+  org_fine_max: 12000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2020-01-01'
+  valid_to: '2022-01-01'
+  article_title: Xử phạt các hành vi vi phạm khác về quy tắc giao thông đường bộ
+  sources:
+    100/2019/NĐ-CP#D11.K9: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng đối với cá nhân, từ 8.000.000
+      đồng đến 12.000.000 đồng đối với tổ chức thực hiện hành vi cản trở hoặc không chấp hành yêu cầu
+      thanh tra, kiểm tra, kiểm soát của người thi hành công vụ, trừ các hành vi vi phạm quy định tại
+      khoản 9, điểm b, điểm d khoản 10 Điều 5; điểm g, điểm i khoản 8, khoản 9 Điều 6; điểm b, điểm d
+      khoản 9 Điều 7; điểm d khoản 4 Điều 8; điểm b khoản 6 Điều 33 Nghị định này.
+  verdict: null
+  note: null
+- provision_id: 100/2019/NĐ-CP#D30.K4a
+  vehicle_type: null
+  fine_min: 800000
+  fine_max: 1000000
+  org_fine_min: 1600000
+  org_fine_max: 2000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng
+    các biện pháp khắc phục hậu quả sau đây: Thực hiện hành vi quy định tại khoản 4a, điểm g khoản 8 Điều
+    này buộc phải thực hiện đúng quy định về biển số, quy định về kẻ chữ trên thành xe và cửa xe;'
+  valid_from: '2022-01-01'
+  valid_to: '2025-01-01'
+  article_title: Xử phạt chủ phương tiện vi phạm quy định liên quan đến giao thông đường bộ
+  sources:
+    100/2019/NĐ-CP#D30.K16.c: Thực hiện hành vi quy định tại khoản 4a, điểm g khoản 8 Điều này buộc phải
+      thực hiện đúng quy định về biển số, quy định về kẻ chữ trên thành xe và cửa xe;
+    100/2019/NĐ-CP#D30.K4a: Phạt tiền từ 800.000 đồng đến 1.000.000 đồng đối với cá nhân, từ 1.600.000
+      đồng đến 2.000.000 đồng đối với tổ chức là chủ xe mô tô, xe gắn máy và các loại xe tương tự xe mô
+      tô không thực hiện đúng quy định về biển số, trừ các hành vi vi phạm quy định tại điểm i, điểm k
+      khoản 5 Điều này.
+  verdict: null
+  note: null
+- provision_id: 168/2024/NĐ-CP#D32.K8.h
+  vehicle_type: null
+  fine_min: 4000000
+  fine_max: 6000000
+  org_fine_min: 8000000
+  org_fine_max: 12000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị phạt tiền, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị áp dụng các hình thức
+    xử phạt bổ sung như sau: Thực hiện hành vi quy định tại điểm g, điểm h khoản 8; điểm c khoản 12; điểm
+    d khoản 13 Điều này bị tịch thu biển số; tịch thu biển số, thiết bị thay đổi biển số;'
+  valid_from: '2025-01-01'
+  valid_to: null
+  article_title: Xử phạt, trừ điểm giấy phép lái xe đối với chủ phương tiện vi phạm quy định liên quan
+    đến giao thông đường bộ
+  sources:
+    168/2024/NĐ-CP#D32.K18.a: Thực hiện hành vi quy định tại điểm g, điểm h khoản 8; điểm c khoản 12;
+      điểm d khoản 13 Điều này bị tịch thu biển số; tịch thu biển số, thiết bị thay đổi biển số;
+    168/2024/NĐ-CP#D32.K8: 'Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng đối với cá nhân, từ 8.000.000
+      đến 12.000.000 đồng đối với tổ chức là chủ xe mô tô, xe gắn máy và các loại xe tương tự xe mô tô,
+      các loại xe tương tự xe gắn máy thực hiện một trong các hành vi vi phạm sau đây:'
+    168/2024/NĐ-CP#D32.K8.h: Đưa phương tiện không gắn biển số (đối với loại xe có quy định phải gắn biển
+      số) tham gia giao thông; đưa phương tiện gắn biển số không đúng với chứng nhận đăng ký xe hoặc gắn
+      biển số không do cơ quan có thẩm quyền cấp tham gia giao thông.
+  verdict: ok
+  note: null
+- provision_id: 100/2019/NĐ-CP#D5.K3.h
+  vehicle_type: car
+  fine_min: 800000
+  fine_max: 1000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: 1
+  suspension_max_months: 3
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2020-01-01'
+  valid_to: '2025-01-01'
+  article_title: Xử phạt người điều khiển xe ô tô và các loại xe tương tự xe ô tô vi phạm quy tắc giao
+    thông đường bộ
+  sources:
+    100/2019/NĐ-CP#D5.K11.b: Thực hiện hành vi quy định tại điểm đ khoản 2; điểm h, điểm i khoản 3; khoản
+      4; điểm a, điểm b, điểm d, điểm đ, điểm g, điểm h, điểm i khoản 5 Điều này bị tước quyền sử dụng
+      Giấy phép lái xe từ 01 tháng đến 03 tháng;
+    100/2019/NĐ-CP#D5.K3: 'Phạt tiền từ 800.000 đồng đến 1.000.000 đồng đối với người điều khiển xe thực
+      hiện một trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D5.K3.h: Điều khiển xe ô tô kéo theo xe khác, vật khác (trừ trường hợp kéo theo một
+      rơ moóc, sơ mi rơ moóc hoặc một xe ô tô, xe máy chuyên dùng khác khi xe này không tự chạy được);
+      điều khiển xe ô tô đẩy xe khác, vật khác; điều khiển xe kéo rơ moóc, sơ mi rơ moóc kéo thêm rơ moóc
+      hoặc xe khác, vật khác; không nối chắc chắn, an toàn giữa xe kéo và xe được kéo khi kéo nhau;
+  verdict: wrong
+  note: "valid_to phải là 2022-01-01 nếu bản ghi gắn với phiên bản sources năm 2020: D5.K11.b bị sửa bởi 123/2021/NĐ-CP#D2.K34.c. Mức tước 1–3 tháng không đổi đối với điểm h; cần phiên bản kế tiếp hoặc provenance theo thời gian nếu gộp khoảng hiệu lực."
+- provision_id: 46/2016/NĐ-CP#D12.K5.a
+  vehicle_type: null
+  fine_min: 4000000
+  fine_max: 6000000
+  org_fine_min: 8000000
+  org_fine_max: 12000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi quy định tại Khoản 1,
+    Khoản 2, Khoản 3, Khoản 4, Khoản 5, Khoản 6, Khoản 7, Khoản 8 Điều này còn bị áp dụng các biện pháp
+    khắc phục hậu quả sau đây: Buộc phải dỡ bỏ các công trình xây dựng trái phép, biển quảng cáo, di dời
+    cây trồng trái phép, thu dọn rác, vật tư, vật liệu, chất phế thải, hàng hóa, máy móc, thiết bị, các
+    loại vật dụng và khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây ra.'
+  valid_from: '2016-08-01'
+  valid_to: '2020-01-01'
+  article_title: Xử phạt các hành vi vi phạm quy định về sử dụng, khai thác trong phạm vi đất dành cho
+    đường bộ
+  sources:
+    46/2016/NĐ-CP#D12.K5: 'Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng đối với cá nhân, từ 8.000.000
+      đồng đến 12.000.000 đồng đối với tổ chức thực hiện một trong các hành vi vi phạm sau đây:'
+    46/2016/NĐ-CP#D12.K5.a: Đổ, để trái phép vật liệu, chất phế thải trong phạm vi đất dành cho đường
+      bộ, trừ các hành vi vi phạm quy định tại Khoản 3, Khoản 4 Điều 20 Nghị định này;
+    46/2016/NĐ-CP#D12.K9: 'Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi
+      quy định tại Khoản 1, Khoản 2, Khoản 3, Khoản 4, Khoản 5, Khoản 6, Khoản 7, Khoản 8 Điều này còn
+      bị áp dụng các biện pháp khắc phục hậu quả sau đây: Buộc phải dỡ bỏ các công trình xây dựng trái
+      phép, biển quảng cáo, di dời cây trồng trái phép, thu dọn rác, vật tư, vật liệu, chất phế thải,
+      hàng hóa, máy móc, thiết bị, các loại vật dụng và khôi phục lại tình trạng ban đầu đã bị thay đổi
+      do vi phạm hành chính gây ra.'
+  verdict: ok
+  note: null
+- provision_id: 46/2016/NĐ-CP#D23.K5.a
+  vehicle_type: car
+  fine_min: 1000000
+  fine_max: 2000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2016-08-01'
+  valid_to: '2020-01-01'
+  article_title: Xử phạt người điều khiển xe ô tô chở hành khách, ô tô chở người vi phạm quy định về vận
+    tải đường bộ
+  sources:
+    46/2016/NĐ-CP#D23.K5: 'Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng đối với một trong các hành vi
+      vi phạm sau đây:'
+    46/2016/NĐ-CP#D23.K5.a: Để người lên, xuống xe khi xe đang chạy;
+  verdict: wrong
+  note: "suspension_min_months = 1, suspension_max_months = 3. D23.K8.a nêu đích danh điểm a khoản 5, điều kiện vượt số người chỉ áp dụng khoản 2 và khoản 4; bổ sung nguồn D23.K8.a (đang thiếu trong sources)."
+- provision_id: 46/2016/NĐ-CP#D46.K8.a
+  vehicle_type: null
+  fine_min: 3000000
+  fine_max: 5000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties:
+  - Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi phạm quy
+    định tại Khoản 8 Điều này còn bị áp dụng biện pháp khắc phục hậu quả, buộc khôi phục lại tình trạng
+    ban đầu đã bị thay đổi do vi phạm hành chính gây ra.
+  valid_from: '2016-08-01'
+  valid_to: '2020-01-01'
+  article_title: Xử phạt các hành vi vi phạm quy định về quy tắc giao thông tại đường ngang, cầu chung,
+    hầm
+  sources:
+    46/2016/NĐ-CP#D46.K10: Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực
+      hiện hành vi vi phạm quy định tại Khoản 8 Điều này còn bị áp dụng biện pháp khắc phục hậu quả, buộc
+      khôi phục lại tình trạng ban đầu đã bị thay đổi do vi phạm hành chính gây ra.
+    46/2016/NĐ-CP#D46.K8: 'Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng đối với người điều khiển phương
+      tiện giao thông đường bộ vi phạm một trong các hành vi sau đây:'
+    46/2016/NĐ-CP#D46.K8.a: Điều khiển phương tiện giao thông cơ giới đường bộ làm hỏng cần chắn, giàn
+      chắn, các thiết bị khác tại đường ngang;
+  verdict: null
+  note: null
+- provision_id: 168/2024/NĐ-CP#D39.K1.đ
+  vehicle_type: null
+  fine_min: 2000000
+  fine_max: 3000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2025-01-01'
+  valid_to: null
+  article_title: Xử phạt các hành vi vi phạm quy định về đào tạo, sát hạch lái xe
+  sources:
+    168/2024/NĐ-CP#D39.K1: 'Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng đối với giáo viên dạy lái xe
+      thực hiện một trong các hành vi vi phạm sau đây:'
+    168/2024/NĐ-CP#D39.K1.đ: Không có giáo án của môn học được phân công giảng dạy theo quy định hoặc
+      có giáo án nhưng không phù hợp với môn được phân công giảng dạy;
+  verdict: null
+  note: null
+- provision_id: 100/2019/NĐ-CP#D30.K9.c
+  vehicle_type: null
+  fine_min: 6000000
+  fine_max: 8000000
+  org_fine_min: 12000000
+  org_fine_max: 16000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2020-01-01'
+  valid_to: '2025-01-01'
+  article_title: Xử phạt chủ phương tiện vi phạm quy định liên quan đến giao thông đường bộ
+  sources:
+    100/2019/NĐ-CP#D30.K9: 'Phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng đối với cá nhân, từ 12.000.000
+      đồng đến 16.000.000 đồng đối với tổ chức là chủ xe ô tô, máy kéo, xe máy chuyên dùng và các loại
+      xe tương tự xe ô tô thực hiện một trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D30.K9.c: Đưa xe cơ giới, xe máy chuyên dùng không có Giấy chứng nhận hoặc tem kiểm
+      định an toàn kỹ thuật và bảo vệ môi trường (đối với loại xe có quy định phải kiểm định) hoặc có
+      nhưng đã hết hạn sử dụng từ 01 tháng trở lên (kể cả rơ moóc và sơ mi rơ moóc) tham gia giao thông;
+  verdict: null
+  note: null
+- provision_id: 100/2019/NĐ-CP#D5.K1.e
+  vehicle_type: car
+  fine_min: 200000
+  fine_max: 400000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2020-01-01'
+  valid_to: '2022-01-01'
+  article_title: Xử phạt người điều khiển xe ô tô và các loại xe tương tự xe ô tô vi phạm quy tắc giao
+    thông đường bộ
+  sources:
+    100/2019/NĐ-CP#D5.K1: 'Phạt tiền từ 200.000 đồng đến 400.000 đồng đối với người điều khiển xe thực
+      hiện một trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D5.K1.e: Không gắn biển báo hiệu ở phía trước xe kéo, phía sau xe được kéo; điều khiển
+      xe kéo rơ moóc không có biển báo hiệu theo quy định;
+  verdict: ok
+  note: null
+- provision_id: 168/2024/NĐ-CP#D12.K2.g
+  vehicle_type: null
+  fine_min: 200000
+  fine_max: 250000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2025-01-01'
+  valid_to: null
+  article_title: Xử phạt, trừ điểm giấy phép lái xe các hành vi vi phạm khác về quy tắc giao thông đường
+    bộ; sử dụng lòng đường, vỉa hè vào mục đích khác
+  sources:
+    168/2024/NĐ-CP#D12.K2: 'Phạt tiền từ 200.000 đồng đến 250.000 đồng đối với cá nhân thực hiện một trong
+      các hành vi vi phạm sau đây:'
+    168/2024/NĐ-CP#D12.K2.g: Phơi thóc, lúa, rơm, rạ, nông, lâm, hải sản trên đường bộ; đặt máy tuốt lúa
+      trên đường bộ.
+  verdict: null
+  note: null
+- provision_id: 168/2024/NĐ-CP#D7.K8.a
+  vehicle_type: motorbike
+  fine_min: 6000000
+  fine_max: 8000000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: 4
+  other_penalties: []
+  valid_from: '2025-01-01'
+  valid_to: null
+  article_title: Xử phạt, trừ điểm giấy phép lái của người điều khiển xe mô tô, xe gắn máy, các loại xe
+    tương tự xe mô tô và các loại xe tương tự xe gắn máy vi phạm quy tắc giao thông đường bộ
+  sources:
+    168/2024/NĐ-CP#D7.K13.b: Thực hiện hành vi quy định tại điểm đ khoản 4; điểm a khoản 6; điểm c, điểm
+      d, điểm đ khoản 7; điểm a khoản 8 Điều này bị trừ điểm giấy phép lái xe 04 điểm;
+    168/2024/NĐ-CP#D7.K8: 'Phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng đối với người điều khiển xe
+      thực hiện một trong các hành vi vi phạm sau đây:'
+    168/2024/NĐ-CP#D7.K8.a: Điều khiển xe chạy quá tốc độ quy định trên 20 km/h;
+  verdict: null
+  note: null
+- provision_id: 100/2019/NĐ-CP#D28.K4.s
+  vehicle_type: null
+  fine_min: 3000000
+  fine_max: 4000000
+  org_fine_min: 6000000
+  org_fine_max: 8000000
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2026-03-01'
+  valid_to: '2026-05-15'
+  article_title: Xử phạt các hành vi vi phạm quy định về vận tải đường bộ, dịch vụ hỗ trợ vận tải đường
+    bộ
+  sources:
+    100/2019/NĐ-CP#D28.K4: 'Phạt tiền từ 3.000.000 đồng đến 4.000.000 đồng đối với cá nhân, từ 6.000.000
+      đồng đến 8.000.000 đồng đối với tổ chức kinh doanh vận tải, dịch vụ hỗ trợ vận tải thực hiện một
+      trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D28.K4.s: Kinh doanh vận tải hành khách theo hợp đồng, kinh doanh vận tải khách du
+      lịch không thực hiện đúng quy định về đón, trả khách tại trụ sở chính, trụ sở chi nhánh, văn phòng
+      đại diện hoặc tại một địa điểm cố định khác do đơn vị kinh doanh vận tải thuê, hợp tác kinh doanh;
+  verdict: ok
+  note: null
+- provision_id: 46/2016/NĐ-CP#D23.K3.h
+  vehicle_type: car
+  fine_min: 600000
+  fine_max: 800000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2016-08-01'
+  valid_to: '2020-01-01'
+  article_title: Xử phạt người điều khiển xe ô tô chở hành khách, ô tô chở người vi phạm quy định về vận
+    tải đường bộ
+  sources:
+    46/2016/NĐ-CP#D23.K3: 'Phạt tiền từ 600.000 đồng đến 800.000 đồng đối với một trong các hành vi vi
+      phạm sau đây:'
+    46/2016/NĐ-CP#D23.K3.h: Điều khiển xe vận chuyển hành khách không có nhân viên phục vụ trên xe đối
+      với những xe quy định phải có nhân viên phục vụ;
+  verdict: null
+  note: null
+- provision_id: 100/2019/NĐ-CP#D7.K1.a
+  vehicle_type: tractor
+  fine_min: 100000
+  fine_max: 200000
+  org_fine_min: null
+  org_fine_max: null
+  suspension_min_months: null
+  suspension_max_months: null
+  points_deducted: null
+  other_penalties: []
+  valid_from: '2020-01-01'
+  valid_to: '2025-01-01'
+  article_title: Xử phạt người điều khiển máy kéo, xe máy chuyên dùng (sau đây gọi chung là xe) vi phạm
+    quy tắc giao thông đường bộ
+  sources:
+    100/2019/NĐ-CP#D7.K1: 'Phạt tiền từ 100.000 đồng đến 200.000 đồng đối với người điều khiển xe thực
+      hiện một trong các hành vi vi phạm sau đây:'
+    100/2019/NĐ-CP#D7.K1.a: Không chấp hành hiệu lệnh, chỉ dẫn của biển báo hiệu, vạch kẻ đường, trừ các
+      hành vi vi phạm quy định tại điểm a, điểm b, điểm c, điểm d, điểm đ, điểm e khoản 2; điểm a, điểm
+      b, điểm c, điểm đ, điểm h, điểm i khoản 3; điểm a, điểm b, điểm c, điểm d, điểm đ, điểm g khoản
+      4; điểm a, điểm c, điểm đ khoản 5; điểm a, điểm b khoản 6; điểm a khoản 7; điểm a, điểm b khoản
+      8 Điều này;
+  verdict: null
+  note: null

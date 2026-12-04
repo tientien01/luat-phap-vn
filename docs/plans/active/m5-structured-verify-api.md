@@ -255,6 +255,17 @@ it; suggest `/tientien-mode team` for steps 2 and 5.
   the threshold and the model; L2 (date check before the understanding
   call) kept: the E7 test locks the call order; one cheap call — cost
   control is M6. Rate limit, auth, CORS: M6.
+- 2026-12-04 (auto, spot-check fixes): an additional-penalty text is read
+  per sentence (a "gây tai nạn" sentence no longer holds back the
+  unconditional one before it); a parenthesized condition holds back only
+  its own "; " reference group; points "(khi điều khiển xe ô tô)" count only
+  when that vehicle is the Article's; a record ends where a source text is
+  amended. Records 2,268 → 2,295 (splits); 64 suspensions and 16 points
+  filled; no existing value changed. Independent review: 1 high (a later
+  sentence with no reference of its own dropped silently → now manual
+  review), 3 low fixed, 1 low kept (only the first qualified points phrase
+  is read: missing, not wrong; one such text in the corpus). E6/E7 dev and
+  test runs used the pre-fix records (`violations_sha256 6e02…`).
 - 2026-12-04 (auto): `E7-test-20261204T013249Z` records `dirty: true` only
   because the E6 test report folder was still untracked; code was e0ba65d
   unchanged (E6 test run: `dirty: false`).
@@ -307,7 +318,11 @@ Decisions. #3 had no recommendation, so it is asked again at step 6.
   (`data/reports/spot_check_violations_2026-12-04_precheck.yaml`): 26
   match, 4 mismatch (#11, 14, 19, 21). User grades those 4 plus 10 random
   matches (seed 20261204): #1, 3, 4, 6, 7, 13, 18, 20, 25, 28. Proposed:
-  an omitted unconditional suspension counts as `wrong`. 30 random
+  an omitted unconditional suspension counts as `wrong`. User graded
+  (`..._reviewed.yaml`): 9 ok, 5 wrong (#11, 13, 14, 19, 21; #13 was a
+  Codex "match"). Spot-check precision 25/30 = 83.3% (Wilson 66.4–92.7%);
+  human-graded 9/14 = 64.3% (38.8–83.7%). #11 was already fixed in 7c5b4cf
+  (the sheet predates it); #13, 14, 19, 21 fixed after (records-v2). 30 random
   records (seed 20261204) in
   `data/reports/spot_check_violations_2026-12-04.yaml`, each with its
   source texts. Codex pre-checks them (as in M2, where the agent

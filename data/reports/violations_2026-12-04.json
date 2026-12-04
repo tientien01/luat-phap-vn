@@ -1,13 +1,13 @@
 {
   "100/2019/NĐ-CP": {
-    "records": 966,
+    "records": 978,
     "fine_leaves": 744,
     "fine_coverage": 1.0,
     "warning_only": 66,
-    "with_org_fine": 343,
-    "with_suspension": 196,
+    "with_org_fine": 346,
+    "with_suspension": 244,
     "with_points": 0,
-    "with_other": 420,
+    "with_other": 422,
     "leaf_problems": [],
     "review_problems": [
       "100/2019/NĐ-CP#D5.K11.c",
@@ -33,14 +33,14 @@
     ]
   },
   "168/2024/NĐ-CP": {
-    "records": 729,
+    "records": 744,
     "fine_leaves": 647,
     "fine_coverage": 1.0,
     "warning_only": 51,
-    "with_org_fine": 200,
+    "with_org_fine": 213,
     "with_suspension": 17,
-    "with_points": 170,
-    "with_other": 245,
+    "with_points": 188,
+    "with_other": 260,
     "leaf_problems": [],
     "review_problems": [
       "168/2024/NĐ-CP#D20.K10.b",
@@ -63,7 +63,7 @@
     "fine_coverage": 1.0,
     "warning_only": 45,
     "with_org_fine": 186,
-    "with_suspension": 92,
+    "with_suspension": 117,
     "with_points": 0,
     "with_other": 231,
     "leaf_problems": [],
