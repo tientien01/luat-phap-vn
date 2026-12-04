@@ -219,6 +219,22 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   tracer (no-op without keys, never fails a request). Done command green
   (715 + 6 DB-skipped + tt-doctor). An M5 test that rejected
   `stream: true` lost that case (now accepted).
+  Docker fixed by the user (disk image moved to D:, restart): the step 3
+  and 4 [DB] tests pass (34/34 after 45aa972: `PgDense` chunks optional,
+  violations must name corpus provisions). Rebuilt image; `docker
+  compose up`: health in ~15 s, 1.83 GiB RAM; `/api/ask` (helmet,
+  2025-06-01) 200 in 13.8 s, high, cites `168/2024/NĐ-CP#D7.K2.h`; SSE 56
+  tokens + `done` in 12.9 s (one example each, not a measurement).
+  Codex review + security: high (several X-Forwarded-For fields; SSE
+  keeps working after a disconnect), medium (limiter pruning, CORS `*`,
+  same-id reload, body read before the limit, Langfuse gets the
+  question), low (history race, NUL → 500). Fixed: last field's last
+  hop, SSE stops at the next token after a disconnect, daily pruning
+  keeping live minutes, `*` rejected, NUL → 422, history in one query,
+  loader says to restart the API. Kept: Langfuse input (SPEC §8.1, only
+  with keys); body before the limit (Azure ingress caps bodies).
+  Regression tests `test/m6a-step4-fixes` (bf05146: 4 fail at 45aa972, 5
+  pass after; merge waits for the user).
 - [ ] 5. Test split, README, branch review, PR.
 
 Risk tier: High (reported numbers, user input to external APIs, secrets).

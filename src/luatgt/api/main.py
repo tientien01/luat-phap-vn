@@ -5,17 +5,17 @@ Per-IP rate limit, CORS and Langfuse tracing from the environment (M6a).
 Run: uv run --group embed --env-file .env uvicorn luatgt.api.main:app
 Environment: AZURE_OPENAI_* as in eval (AZURE_OPENAI_ANSWER_DEPLOYMENT)."""
 
+import asyncio
 import json
 import logging
 import math
 import os
-import queue
 import re
 import threading
 import time
 import uuid
 from collections import deque
-from collections.abc import AsyncIterator, Callable, Collection, Iterator, Mapping
+from collections.abc import AsyncIterator, Callable, Collection, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass
 from datetime import date
@@ -241,6 +241,13 @@ class FeedbackRequest(BaseModel):
     rating: int
     comment: str | None = Field(default=None, max_length=2000)
 
+    @field_validator("comment")
+    @classmethod
+    def _text(cls, v: str | None) -> str | None:
+        if v is not None and "\0" in v:  # Postgres text cannot hold NUL
+            raise ValueError("comment contains a NUL character")
+        return v
+
     @field_validator("rating", mode="before")
     @classmethod
     def _thumb(cls, v: object) -> object:
@@ -268,6 +275,9 @@ class Settings:
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> "Settings":
+        origins = env.get("LUATGT_CORS_ORIGINS", "")
+        if "*" in origins:  # §8.2: the SPA's domain only
+            raise ValueError("LUATGT_CORS_ORIGINS must list origins, not '*'")
         return cls(
             int(env.get("LUATGT_RATE_PER_MINUTE", cls.rate_per_minute)),
             int(env.get("LUATGT_RATE_PER_DAY", cls.rate_per_day)),
@@ -292,6 +302,7 @@ class RateLimiter:
         self.per_minute, self.per_day, self.clock = per_minute, per_day, clock
         self.minute: dict[str, deque[float]] = {}
         self.day: dict[str, tuple[int, int]] = {}  # key -> (day number, count)
+        self.today = int(clock() // 86400)
         self.lock = threading.Lock()
 
     def acquire(self, key: str) -> int | None:
@@ -299,9 +310,12 @@ class RateLimiter:
         now = self.clock()
         today = int(now // 86400)
         with self.lock:
-            if len(self.day) > 10_000:  # bound memory: forget past days' keys
+            if today != self.today:  # once a day: forget idle keys, keep live minutes
+                self.today = today
                 self.day = {k: v for k, v in self.day.items() if v[0] == today}
-                self.minute = {k: q for k, q in self.minute.items() if k in self.day}
+                self.minute = {
+                    k: q for k, q in self.minute.items() if q and q[-1] > now - 60
+                }
             hits = self.minute.setdefault(key, deque())
             while hits and hits[0] <= now - 60:
                 hits.popleft()
@@ -318,13 +332,24 @@ class RateLimiter:
 
 
 def _client_ip(request: Request, trusted_proxy: bool) -> str:
-    if (
-        trusted_proxy
-    ):  # the ingress appends the real peer last; earlier entries are the client's
-        forwarded = request.headers.get("x-forwarded-for", "")
-        if last := forwarded.rsplit(",", 1)[-1].strip():
+    if trusted_proxy:
+        # the ingress appends the real peer last; earlier hops, and earlier
+        # header fields, are whatever the client sent
+        fields = request.headers.getlist("x-forwarded-for")
+        if fields and (last := fields[-1].rsplit(",", 1)[-1].strip()):
             return last
     return request.client.host if request.client else "unknown"
+
+
+class _Disconnected(Exception):
+    """The SSE client went away; stops the pipeline thread."""
+
+
+def _no_nul(value: str | None, *loc: str) -> None:
+    if value is not None and "\0" in value:  # Postgres text cannot hold NUL
+        raise RequestValidationError(
+            [{"loc": loc, "msg": "NUL character", "type": "value_error"}]
+        )
 
 
 def _sse(event: str, data: Any) -> str:
@@ -428,16 +453,26 @@ def create_app(
         trace(request, trace_id, body, out.model_dump(mode="json"))
         return out
 
-    def stream(
+    async def stream(
         request: Request,
         body: AskRequest,
         app_pipeline: Pipeline,
         current: date,
         trace_id: str,
         known: Collection[str] | None,
-    ) -> Iterator[str]:
-        """Runs the pipeline in a thread; its callbacks feed this generator."""
-        events: queue.Queue[tuple[str, Any]] = queue.Queue()
+    ) -> AsyncIterator[str]:
+        """Runs the pipeline in a thread; its callbacks feed this generator.
+        A client that disconnects stops the pipeline at its next token."""
+        loop = asyncio.get_running_loop()
+        events: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
+        gone = threading.Event()
+
+        def put(event: str, data: Any) -> None:
+            if gone.is_set():
+                if event in ("token", "retry"):
+                    raise _Disconnected  # unwinds the pipeline: no more LLM work
+                return
+            loop.call_soon_threadsafe(events.put_nowait, (event, data))
 
         def run() -> None:
             try:
@@ -445,27 +480,33 @@ def create_app(
                     body.question,
                     current,
                     as_of=body.as_of,
-                    on_token=lambda t: events.put(("token", {"text": t})),
-                    on_retry=lambda: events.put(("retry", {})),
+                    on_token=lambda t: put("token", {"text": t}),
+                    on_retry=lambda: put("retry", {}),
                 )
                 out = respond(gen, current, trace_id, known).model_dump(mode="json")
                 trace(request, trace_id, body, out)
-                events.put(("done", out))
+                put("done", out)
+            except _Disconnected:
+                trace(request, trace_id, body, {"error": "client disconnected"})
             except Exception:
                 log.exception("ask failed (trace %s)", trace_id)
                 trace(request, trace_id, body, {"error": "upstream failure"})
                 detail = f"upstream failure, trace_id {trace_id}"
-                events.put(("error", {"detail": detail, "trace_id": trace_id}))
+                put("error", {"detail": detail, "trace_id": trace_id})
 
         threading.Thread(target=run, daemon=True).start()
-        while True:
-            event, data = events.get()
-            yield _sse(event, data)
-            if event in ("done", "error"):
-                return
+        try:
+            while True:
+                event, data = await events.get()
+                yield _sse(event, data)
+                if event in ("done", "error"):
+                    return
+        finally:  # done, or cancelled by Starlette on a client disconnect
+            gone.set()
 
     @app.get("/api/provisions/{provision_id:path}/history")
     def history(provision_id: str, request: Request) -> dict[str, Any]:
+        _no_nul(provision_id, "path", "provision_id")
         versions = get_store(request).history(provision_id)
         if versions is None:
             raise HTTPException(404, "unknown provision")
@@ -479,6 +520,7 @@ def create_app(
         as_of: date | None = None,
         limit: int = Query(default=100, ge=1, le=500),
     ) -> dict[str, Any]:
+        _no_nul(tag, "query", "tag")
         if vehicle_type is not None and vehicle_type not in VEHICLE_TYPES:
             raise RequestValidationError(
                 [{"loc": ("query", "vehicle_type"), "msg": "unknown vehicle type",

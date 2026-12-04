@@ -140,19 +140,22 @@ class PgStore:
         self.db = db
 
     def history(self, provision_id: str) -> list[dict[str, Any]] | None:
-        with connection(self.db) as conn:
-            if not conn.execute(
-                "SELECT 1 FROM provisions WHERE id = %s", (provision_id,)
-            ).fetchone():
-                return None
-            cur = conn.execute(
-                "SELECT provision_id, content, valid_from, valid_to, amended_by"
-                " FROM provision_versions WHERE provision_id = %s"
-                " ORDER BY valid_from, id",
+        with connection(self.db) as conn:  # one statement: one snapshot
+            rows = conn.execute(
+                "SELECT v.content, v.valid_from, v.valid_to, v.amended_by"
+                " FROM provisions p LEFT JOIN provision_versions v"
+                " ON v.provision_id = p.id WHERE p.id = %s"
+                " ORDER BY v.valid_from, v.id",
                 (provision_id,),
-            )
-            names = [d.name for d in cur.description or []]
-            return [dict(zip(names, r, strict=True)) for r in cur]
+            ).fetchall()
+        if not rows:
+            return None
+        return [
+            {"provision_id": provision_id, "content": c, "valid_from": f,
+             "valid_to": t, "amended_by": a}
+            for c, f, t, a in rows
+            if f is not None  # a provision with no version: LEFT JOIN nulls
+        ]  # fmt: skip
 
     def violations(
         self, vehicle_type: str | None, tag: str | None, as_of: date, limit: int

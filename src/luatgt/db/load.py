@@ -3,6 +3,9 @@ directly to the DB). Content tables are replaced in one transaction;
 `feedback` is kept.
 
     DATABASE_URL=postgresql://... uv run python -m luatgt.db.load
+
+Restart the API after a reload: it keeps the chunk texts, BM25 index and
+records it read at startup, while dense search reads the new vectors.
 """
 
 import json
