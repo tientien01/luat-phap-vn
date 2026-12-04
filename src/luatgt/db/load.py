@@ -65,12 +65,17 @@ def load(
     chunks = load_chunks(embedder.count_tokens, folder)
     if not chunks:  # a wrong path must not empty the served corpus
         raise ValueError(f"no chunks from {folder}; the database is unchanged")
+    known = {p["id"] for d in docs for p in d["provisions"]}
+    records = load_violations(violations)
+    if missing := sorted({r.provision_id for r in records} - known):
+        raise ValueError(  # checked before any write: the DB stays as it was
+            f"{len(missing)} violation provisions are not in {folder}, e.g. {missing[0]}"
+        )
     schema.apply(conn)
     conn.commit()
     register_vector(conn)
     vectors = embed.encode_cached(embedder, [c.text for c in chunks], cache_dir)
     graph = load_graph(folder)
-    records = load_violations(violations)
     with conn.transaction(), conn.cursor() as cur:
         cur.execute(f"TRUNCATE {', '.join(schema.CONTENT)}")
         for d in docs:

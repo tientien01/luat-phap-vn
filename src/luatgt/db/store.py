@@ -97,10 +97,13 @@ class PgDense(Dense):
     chunk id, so a reload of the DB under a running API cannot shift them;
     chunks added by the reload stay unseen until a restart."""
 
-    def __init__(self, db: Db, embedder: Embedder, chunks: Sequence[Chunk]) -> None:
+    def __init__(
+        self, db: Db, embedder: Embedder, chunks: Sequence[Chunk] | None = None
+    ) -> None:
         self.db = db
         self.embedder = embedder
-        self.ids = [c.id for c in chunks]
+        self.chunks = chunks  # None: positions are the DB's `ord` (no reload safety)
+        self.ids = [c.id for c in chunks or []]
         self.pos = {c: i for i, c in enumerate(self.ids)}
 
     def search(
@@ -110,17 +113,23 @@ class PgDense(Dense):
             return []
         vec = self.embedder.encode([query])[0]
         text = "[" + ",".join(str(float(x)) for x in vec) + "]"  # exact float32
-        where = "" if allowed is None else "WHERE id = ANY(%(allowed)s)"
+        key = "ord" if self.chunks is None else "id"
+        where = "" if allowed is None else f"WHERE {key} = ANY(%(allowed)s)"
+        keys = sorted(set(allowed or []))
         with connection(self.db) as conn:
             rows = conn.execute(
-                f"SELECT id FROM chunks {where}"
+                f"SELECT {key} FROM chunks {where}"
                 " ORDER BY embedding <#> %(q)s::vector, ord LIMIT %(k)s",
                 {
                     "q": text,
                     "k": k,
-                    "allowed": [self.ids[i] for i in sorted(set(allowed or []))],
+                    "allowed": keys
+                    if self.chunks is None
+                    else [self.ids[i] for i in keys],
                 },
             ).fetchall()
+        if self.chunks is None:
+            return [r[0] for r in rows]
         return [self.pos[r[0]] for r in rows if r[0] in self.pos]
 
 
