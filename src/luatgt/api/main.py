@@ -7,8 +7,9 @@ Environment: AZURE_OPENAI_* as in eval (AZURE_OPENAI_ANSWER_DEPLOYMENT)."""
 import json
 import logging
 import os
+import re
 import uuid
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Collection
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import date
@@ -28,6 +29,7 @@ from luatgt.ingest.index import doc_label
 
 log = logging.getLogger("luatgt.api")
 
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 REFUSE_BELOW = 0.5  # E7 threshold picked on dev (plan M5 Decisions)
 MESSAGES = {
     "out_of_scope": (
@@ -47,7 +49,8 @@ class AskRequest(BaseModel):
     @field_validator("as_of", mode="before")
     @classmethod
     def _iso_date(cls, v: object) -> object:
-        if v is not None and not isinstance(v, str):  # no epoch numbers
+        # pydantic also takes epoch numbers and datetimes; §9 says a date
+        if v is not None and not (isinstance(v, str) and _ISO_DATE.fullmatch(v)):
             raise ValueError("as_of must be a YYYY-MM-DD string or null")
         return v
 
@@ -96,10 +99,13 @@ def _related(a: str, b: str) -> bool:
     return a == b or a.startswith(b + ".") or b.startswith(a + ".")
 
 
-def citations(gen: Generated) -> list[Citation]:
-    """Each id the answer cites, with the context text that backs it."""
+def citations(gen: Generated, known: Collection[str] | None = None) -> list[Citation]:
+    """Each id the answer cites, with the context text that backs it; an id
+    outside `known` (the corpus) gets no card, not its parent's text."""
     out: list[Citation] = []
     for pid in dict.fromkeys(parse_citations(gen.text) + raw_ids(gen.text)):
+        if known is not None and pid not in known:
+            continue
         chunk = next(
             (c for c in gen.context if any(_related(pid, p) for p in c.provision_ids)),
             None,
@@ -131,7 +137,9 @@ def citations(gen: Generated) -> list[Citation]:
     return out
 
 
-def respond(gen: Generated, today: date, trace_id: str) -> AskResponse:
+def respond(
+    gen: Generated, today: date, trace_id: str, known: Collection[str] | None = None
+) -> AskResponse:
     as_of = gen.period[0] if gen.period else today
     refused = gen.refusal is not None or gen.text.strip().upper().startswith(
         "KHÔNG TÌM THẤY QUY ĐỊNH"
@@ -140,7 +148,7 @@ def respond(gen: Generated, today: date, trace_id: str) -> AskResponse:
         answer=MESSAGES.get(gen.refusal, MESSAGES[None]) if refused else gen.text,
         as_of_used=as_of,
         intent=gen.query.intent if gen.query else None,
-        citations=[] if refused else citations(gen),  # US-05 AC3
+        citations=[] if refused else citations(gen, known),  # US-05 AC3
         structured=(
             None if refused or not gen.records else [asdict(r) for r in gen.records]
         ),
@@ -151,6 +159,9 @@ def respond(gen: Generated, today: date, trace_id: str) -> AskResponse:
 
 def build_pipeline() -> Pipeline:
     """The E7 configuration over the local corpus (needs the `embed` group)."""
+    deployment = os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", "")
+    if not deployment:  # checked before minutes of model loading
+        raise RuntimeError("AZURE_OPENAI_ANSWER_DEPLOYMENT is not set")
     from luatgt.ingest.extract import load_violations
     from luatgt.ingest.index import load_chunks
     from luatgt.llm import AzureChat
@@ -160,7 +171,7 @@ def build_pipeline() -> Pipeline:
     from luatgt.retrieval.rerank import BgeReranker
 
     corpus = Path(os.environ.get("LUATGT_CORPUS", "data/processed/consolidated"))
-    chat = AzureChat(os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", ""))
+    chat = AzureChat(deployment)
     embedder = BgeM3Embedder(2048)
     chunks = load_chunks(embedder.count_tokens, corpus)
     texts = [c.text for c in chunks]
@@ -204,7 +215,7 @@ def create_app(
         return JSONResponse({"detail": detail}, status_code=422)
 
     @app.get("/api/health")
-    def health() -> dict[str, str]:
+    async def health() -> dict[str, str]:  # on the loop: asks hold the workers
         return {"status": "ok"}
 
     # sync handler: FastAPI runs it in a worker thread, so CPU models do not
@@ -220,7 +231,8 @@ def create_app(
         except Exception:  # LLM or model failure: no internals to the client
             log.exception("ask failed (trace %s)", trace_id)
             raise HTTPException(502, f"upstream failure, trace_id {trace_id}") from None
-        return respond(gen, current, trace_id)
+        known = getattr(request.app.state.pipeline, "corpus_ids", None)
+        return respond(gen, current, trace_id, known)
 
     return app
 

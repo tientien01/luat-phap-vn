@@ -295,6 +295,8 @@ def _apply_extra(
                 problems.extra[prov.id] = None
             d.suspension = susp
         if pts_ is not None:
+            if d.points not in (None, pts_):
+                problems.extra[prov.id] = None
             d.points = pts_
 
 
