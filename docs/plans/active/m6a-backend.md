@@ -258,10 +258,14 @@ steps 1–3 (profile route).
   `/api/ask` JSON.
 - 2026-12-05 (user): per-IP limit on `/api/ask`: 10/minute and 100/day by
   default (env-configurable), in memory (one replica).
+- 2026-12-05 (user): §11.3 gains E8 and E9; E9 is the full system.
+- 2026-12-05 (user): removed the three hadoop Docker images to free disk;
+  merged `test/m6a-step3` (c9b95fb).
 
 ## Needs your input
 
-- [ ] 2026-12-04 — **SPEC §11.3 ablation row E8.** Retrieval with the
+- [x] 2026-12-04 — **SPEC §11.3 ablation row E8.** User chose (a), with E9
+  too (2026-12-05). Retrieval with the
   rewritten query is a new ablation row; SPEC lists E1–E7. Options: (a)
   add "E8 = E7 + retrieval with the rewritten query" to §11.3 with the PR;
   (b) keep it out of the SPEC table, README only. Recommend (a): the
@@ -286,7 +290,8 @@ steps 1–3 (profile route).
   SPEC already decided, the dev cost is within noise, and it is the only
   option with headroom in 4 GiB. Blocks: step 3 (the DB stores the
   vectors of the chosen model).
-- [ ] 2026-12-04 — **Langfuse keys (step 4).** Tracing needs a Langfuse
+- [ ] 2026-12-04 — **Langfuse keys (step 4).** User agreed (2026-12-05):
+  build tracing as a no-op without keys; keys come later, before the PR. Tracing needs a Langfuse
   Cloud project; you create it and put the keys in `.env` (never read by
   the agent). Until then tracing is a no-op. Blocks: the tracing proof only.
 
