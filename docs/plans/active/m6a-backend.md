@@ -196,7 +196,29 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   built; `docker compose up` + `/api/ask` not yet proven: Docker Desktop
   stopped while C: fell to 3.1 GB free. Pending: that proof,
   `ecc:rag-pipeline-reviewer` + Codex review.
-- [ ] 4. Rest of §9.
+  Reviews: `ecc:rag-pipeline-reviewer` (no ranking defect; medium:
+  empty DB starts, pool never closed) and Codex (high: a DB reload under
+  a running API shifts `ord` positions; an empty corpus folder truncates
+  the served corpus; medium: lock waits, fresh-volume startup). Fixed in
+  8ccf792 (results by chunk id, `ValueError` before any write on an empty
+  corpus, `check_embedder` on empty/missing tables, pool closed, 15 s
+  statement timeout); regression tests in the step 4 card (10–12).
+  Not fixed (low): `context_header` lacks the parent clause fine (no
+  reader yet); duplicate `allowed` positions (the pipeline never sends
+  them). Docker: the first image layer was corrupted when C: filled
+  (empty `tokenizer.json`, container exit 135); the rebuild was stopped at
+  0.3 GB free on C:; Docker Desktop then lost its host port forwarding.
+- [ ] 4. Rest of §9. Codex tests on `test/m6a-step4` (e1b9160: 19 fail at 78c4a55;
+  on 8ccf792 20 pass, 6 [DB] skipped: Docker lost its host ports; merge
+  waits for the user; the Lead fixed the DB env name its card had
+  garbled). Built
+  8ccf792: SSE (`token`/`retry`/`done`/`error`), history, violations,
+  feedback (503 without a DB), per-IP limit 10/min + 100/day (429 +
+  Retry-After; last X-Forwarded-For hop only with
+  `LUATGT_TRUSTED_PROXY=1`), CORS from `LUATGT_CORS_ORIGINS`, Langfuse
+  tracer (no-op without keys, never fails a request). Done command green
+  (715 + 6 DB-skipped + tt-doctor). An M5 test that rejected
+  `stream: true` lost that case (now accepted).
 - [ ] 5. Test split, README, branch review, PR.
 
 Risk tier: High (reported numbers, user input to external APIs, secrets).
@@ -261,6 +283,9 @@ steps 1–3 (profile route).
 - 2026-12-05 (user): §11.3 gains E8 and E9; E9 is the full system.
 - 2026-12-05 (user): removed the three hadoop Docker images to free disk;
   merged `test/m6a-step3` (c9b95fb).
+- 2026-12-05 (auto, step 4): feedback returns 204; `rating` is -1 or 1
+  (👍/👎); `tag` matches `behavior_text` (no tags are extracted yet);
+  `limit` 1..500, default 100; history needs the DB (503 otherwise).
 
 ## Needs your input
 
