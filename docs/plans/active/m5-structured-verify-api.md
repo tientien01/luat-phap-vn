@@ -174,8 +174,14 @@ revert the commit. Eval runs are append-only folders.
   1 retry, 0 low confidence; latency p50 3.3 s, p95 4.8 s (rerank scores
   cached from M4, so live latency is higher). Codex tests on
   `test/m5-e6e7` (9) and `test/m5-citlist` (6).
-- [ ] 6. Test runs (Needs your input #3), README table (B0–E5 rows change
-  after the rescore: e.g. E5 test citation P 0.85 → 0.90), spot-check.
+- [~] 6. Test runs done, once each (user OK #3): `E6-test-20261204T012851Z`,
+  `E7-test-20261204T013249Z`, paired vs B1, E5 and E6. E7 test: fine acc.
+  0.93 (= E5 and E6), citation P 0.80 (vs E5 −0.09 [−0.16, −0.02], same
+  extra-Point effect as dev), Recall@10 1.00, MRR 0.91, temporal P 0.90,
+  refusal P/R 1.00/1.00 (group E 6/6); E7 vs E6: no metric moves outside
+  ±0.02 except refusal_correct C +0.11 [0.00, 0.33]. Left: README table
+  (B0–E5 rows change after the rescore: e.g. E5 test citation P 0.85 →
+  0.90), spot-check precision (#5).
 - [~] 7. API `/api/ask`, `/api/health` (ccacecf); Codex tests
   `test/m5-api` (16, pass); Codex security review: 0 high, 4 medium,
   5 low; fixed in 68b74a1 (regression tests `test/m5-secfix`, 5, pass).
@@ -249,13 +255,17 @@ it; suggest `/tientien-mode team` for steps 2 and 5.
   the threshold and the model; L2 (date check before the understanding
   call) kept: the E7 test locks the call order; one cheap call — cost
   control is M6. Rate limit, auth, CORS: M6.
+- 2026-12-04 (auto): `E7-test-20261204T013249Z` records `dirty: true` only
+  because the E6 test report folder was still untracked; code was e0ba65d
+  unchanged (E6 test run: `dirty: false`).
 - 2026-12-04 (auto): refusal threshold sweep reads `top_score` from one E7
   dev run without a threshold (`results.jsonl` `info`), then one E7 dev
   run with the chosen threshold confirms it.
 
 ## Needs your input
 
-- [ ] 2026-12-04 — **#6 Merge the Codex test branches.** Five branches of
+- [x] 2026-12-04 — **#6 Merge the Codex test branches.** Done (user OK):
+  six squash commits d3744ed..e0ba65d, 593 tests green. Five branches of
   acceptance and regression tests written by Codex, all passing on this
   branch (588 + 5 tests with them): `test/m5-step2` (12, extraction),
   `test/m5-steps3-5` (12, query understanding + verify), `test/m5-e6e7`
@@ -283,7 +293,7 @@ Decisions. #3 had no recommendation, so it is asked again at step 6.
   deployment (e.g. a mini model) in Azure and give its name in `.env`.
   Recommend (a): one fewer variable while measuring E6; cost is small at
   eval scale. Blocks: nothing (step 3 reads the deployment name from env).
-- [ ] 2026-12-04 — **#3 Test split runs.** One test run each for E6 and
+- [x] 2026-12-04 — **#3 Test split runs.** User OK; run once each. One test run each for E6 and
   E7 at step 6 (§11.4 allows at most one per milestone). OK in advance,
   or ask at step 6? Blocks: step 6 test half.
 - [x] 2026-12-04 — **#4 API scope.** Roadmap M5 only names `/api/ask`.
@@ -292,7 +302,12 @@ Decisions. #3 had no recommendation, so it is asked again at step 6.
   the DB, `/history` and `/violations` have no user before the SPA.
   Blocks: step 7.
 
-- [ ] 2026-12-04 — **#5 Spot-check of violation records.** 30 random
+- [ ] 2026-12-04 — **#5 Spot-check of violation records.** User chose the
+  recommendation. Codex pre-check
+  (`data/reports/spot_check_violations_2026-12-04_precheck.yaml`): 26
+  match, 4 mismatch (#11, 14, 19, 21). User grades those 4 plus 10 random
+  matches (seed 20261204): #1, 3, 4, 6, 7, 13, 18, 20, 25, 28. Proposed:
+  an omitted unconditional suspension counts as `wrong`. 30 random
   records (seed 20261204) in
   `data/reports/spot_check_violations_2026-12-04.yaml`, each with its
   source texts. Codex pre-checks them (as in M2, where the agent
