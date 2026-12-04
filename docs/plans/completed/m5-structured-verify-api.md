@@ -363,7 +363,7 @@ Decisions. #3 had no recommendation, so it is asked again at step 6.
   the DB, `/history` and `/violations` have no user before the SPA.
   Blocks: step 7.
 
-- [ ] 2026-12-04 — **#5 Spot-check of violation records.** User chose the
+- [x] 2026-12-04 — **#5 Spot-check of violation records.** User chose the
   recommendation. Codex pre-check
   (`data/reports/spot_check_violations_2026-12-04_precheck.yaml`): 26
   match, 4 mismatch (#11, 14, 19, 21). User grades those 4 plus 10 random
