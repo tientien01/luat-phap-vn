@@ -199,6 +199,8 @@ def main(
     )
     parser.add_argument("--lookup", choices=("context", "query"), default="context")
     parser.add_argument("--refuse-below", type=float, default=None)
+    # E configs: models/export_onnx.py exports instead of torch (plan M6a step 2)
+    parser.add_argument("--onnx", choices=("fp32", "int8"), default=None)
     parser.add_argument(
         "--retrieve-with", choices=("rewritten", "both"), default=E8_RETRIEVE_WITH
     )
@@ -299,20 +301,37 @@ def main(
         from luatgt.retrieval.expand import load_graph
 
         if embedder is None or chunks is None:
-            bge = BgeM3Embedder(MAX_SEQ_LENGTH)
+            from luatgt.retrieval.embed import OnnxEmbedder
+
+            enc: BgeM3Embedder | OnnxEmbedder
+            if args.onnx:
+                enc = OnnxEmbedder(
+                    Path("models/onnx/bge-m3") / args.onnx, MAX_SEQ_LENGTH
+                )
+            else:
+                enc = BgeM3Embedder(MAX_SEQ_LENGTH)
             if embedder is None:
-                embedder = bge
+                embedder = enc
             if chunks is None:
-                chunks = load_chunks(bge.count_tokens, args.corpus)
+                chunks = load_chunks(enc.count_tokens, args.corpus)
         if graph is None and args.config in ("E4", "E5", "E6", "E7", "E8", "E9"):
             graph = load_graph(args.corpus)
         if args.config in ("E1", "E2", "E3", "E4"):
             reranker = None  # recorded only when used
         elif reranker is None:
-            from luatgt.retrieval.rerank import BgeReranker, CachedReranker
+            from luatgt.retrieval.rerank import (
+                BgeReranker,
+                CachedReranker,
+                OnnxReranker,
+            )
 
             cache = Path("data/processed/e/rerank-cache.json")
-            reranker = CachedReranker(BgeReranker(), cache)
+            inner = (
+                OnnxReranker(Path("models/onnx/bge-reranker-v2-m3") / args.onnx)
+                if args.onnx
+                else BgeReranker()
+            )
+            reranker = CachedReranker(inner, cache)  # keyed by name: no mixing
         records = None
         if args.config in ("E6", "E7", "E8", "E9"):
             from luatgt.ingest.extract import load_violations

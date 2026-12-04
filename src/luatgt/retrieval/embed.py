@@ -3,10 +3,11 @@ vector cache keyed by model and texts; shared by eval and the API."""
 
 import hashlib
 import importlib
+import json
 import uuid
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 import numpy as np
 
@@ -36,6 +37,69 @@ class BgeM3Embedder:
 
     def count_tokens(self, text: str) -> int:
         return len(self._model.tokenizer.encode(text, add_special_tokens=False))
+
+
+XLMR_PAD_ID = 1  # both bge models are XLM-RoBERTa: "<pad>" is id 1
+
+
+def load_onnx(model_dir: Path, max_length: int) -> tuple[Any, Any, dict[str, str]]:
+    """Session, truncating+padding tokenizer and export.json of an ONNX export
+    (`models/export_onnx.py`); no torch (§8.1)."""
+    paths = [model_dir / f for f in ("model.onnx", "tokenizer.json", "export.json")]
+    for p in paths:
+        if not p.exists():
+            raise FileNotFoundError(f"ONNX export file missing: {p}")
+    ort = importlib.import_module("onnxruntime")
+    session = ort.InferenceSession(str(paths[0]), providers=["CPUExecutionProvider"])
+    tok = importlib.import_module("tokenizers").Tokenizer.from_file(str(paths[1]))
+    tok.enable_truncation(max_length=max_length)
+    tok.enable_padding(pad_id=XLMR_PAD_ID, pad_token="<pad>")
+    meta = json.loads(paths[2].read_text(encoding="utf-8"))
+    return session, tok, meta
+
+
+def run_onnx(session: Any, encodings: Sequence[Any]) -> np.ndarray:
+    """First output of `session` on tokenizer `encodings` (the inputs it declares)."""
+    ids = np.array([e.ids for e in encodings], dtype=np.int64)
+    arrays = {
+        "input_ids": ids,
+        "attention_mask": np.array(
+            [e.attention_mask for e in encodings], dtype=np.int64
+        ),
+        "token_type_ids": np.zeros_like(ids),
+    }
+    feeds = {i.name: arrays[i.name] for i in session.get_inputs()}
+    return np.asarray(session.run(None, feeds)[0])
+
+
+class OnnxEmbedder:
+    """bge-m3 dense vectors from an ONNX export: CLS token, L2-normalized,
+    as sentence-transformers' bge-m3 pipeline does."""
+
+    BATCH = 16
+
+    def __init__(self, model_dir: Path, max_seq_length: int = 512) -> None:
+        self._session, self._tok, meta = load_onnx(model_dir, max_seq_length)
+        self.name = (
+            f"{meta['model']}@{meta['revision']}"
+            + ("" if max_seq_length == 512 else f"#max{max_seq_length}")
+            + f"#onnx-{meta['precision']}"
+        )
+
+    def encode(self, texts: Sequence[str]) -> np.ndarray:
+        parts = []
+        for i in range(0, len(texts), self.BATCH):
+            batch = self._tok.encode_batch(list(texts[i : i + self.BATCH]))
+            cls = run_onnx(self._session, batch)[:, 0]
+            parts.append(cls / np.linalg.norm(cls, axis=1, keepdims=True))
+        if not parts:
+            return np.zeros((0,), dtype=np.float32)
+        return np.concatenate(parts).astype(np.float32)
+
+    def count_tokens(self, text: str) -> int:
+        # shortcut: capped at max_seq_length by truncation; exact while the
+        # chunk limit (800, ingest/index.py) stays below it
+        return len(self._tok.encode(text, add_special_tokens=False).ids)
 
 
 def encode_cached(

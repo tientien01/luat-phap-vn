@@ -10,8 +10,10 @@ requires-python = ">=3.12"
 dependencies = [
     "bm25s>=0.3.17",
     "fastapi>=0.165.1",
+    "onnxruntime>=1.32.0",
     "openai>=3.62.2",
     "pyvi>=0.1.1",
+    "tokenizers>=0.23.3",
     "uvicorn>=0.55.0",
 ]
 
@@ -42,6 +44,7 @@ eval = [
     "numpy>=2.5.5",
 ]
 ingest = [
+    "onnx>=1.23.2",
     "pypdf>=7.2.0",
     "python-docx>=1.2.0",
     "pyyaml>=6.0.4",
