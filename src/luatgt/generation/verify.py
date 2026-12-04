@@ -1,6 +1,7 @@
 """Citation and number verification (SPEC §7.2 step 6, US-06 AC2): every
 citation parses, exists and lies in the context; every amount the answer
-states (VND, months, points) occurs in the context or a violation record."""
+states (VND, months, points) occurs in the context or a violation record
+cited in its own sentence; a substantive answer cites something."""
 
 import re
 from collections.abc import Collection, Sequence
@@ -11,6 +12,8 @@ from luatgt.generation.citations import REFUSAL, citation_attempts, parse_citati
 from luatgt.generation.numbers import parse_amounts
 from luatgt.ingest.extract import Violation
 
+# "800.000" stays whole: a sentence ends at a newline or [.!?] before a space
+_SENTENCE_END = re.compile(r"\n|[.!?](?=\s|$)")
 _RAW_ID = re.compile(r"\d+/\d{4}/[^\s#\]\[,;]+#D\w+(?:\.K\w+)?(?:\.\w+)?")
 
 
@@ -43,6 +46,24 @@ def _record_amounts(r: Violation) -> set[tuple[str, int]]:
     return out
 
 
+def _allowed(
+    cites: Sequence[str], context: Sequence[Passage], records: Sequence[Violation]
+) -> set[tuple[str, int]]:
+    """Amounts in the sources the citations point to; no citation → all."""
+
+    def backs(ids: Sequence[str]) -> bool:
+        return not cites or any(_related(c, i) for c in cites for i in ids)
+
+    out: set[tuple[str, int]] = set()
+    for p in context:
+        if backs(p.provision_ids):
+            out |= set(parse_amounts(p.text).ordered)
+    for r in records:
+        if backs([r.provision_id, *r.source_ids]):
+            out |= _record_amounts(r)
+    return out
+
+
 def verify(
     answer: str,
     context: Sequence[Passage],
@@ -63,24 +84,20 @@ def verify(
     if not answer.strip():
         problems.append("câu trả lời rỗng")
     elif REFUSAL.lower() not in answer.lower():
-        # amounts must come from the cited sources (plan M5 step 5); an answer
-        # citing nothing is checked against everything it was shown
         cites = list(dict.fromkeys(cited))
-
-        def backs(ids: Sequence[str]) -> bool:
-            return not cites or any(_related(c, i) for c in cites for i in ids)
-
-        allowed: set[tuple[str, int]] = set()
-        for p in context:
-            if backs(p.provision_ids):
-                allowed |= set(parse_amounts(p.text).ordered)
-        for r in records:
-            if backs([r.provision_id, *r.source_ids]):
-                allowed |= _record_amounts(r)
+        if not cites:
+            problems.append("câu trả lời không có trích dẫn nào")
         units = {"vnd": "đồng", "months": "tháng", "points": "điểm"}
-        for kind, value in dict.fromkeys(parse_amounts(answer).ordered):
-            if (kind, value) not in allowed:
-                problems.append(f"con số không có trong nguồn: {value:,} {units[kind]}")
+        for sentence in _SENTENCE_END.split(answer):
+            # an amount must come from a source its own sentence cites; a
+            # sentence citing nothing is checked against all the answer cites
+            own = parse_citations(sentence) + raw_ids(sentence) or cites
+            allowed = _allowed(own, context, records)
+            for kind, value in dict.fromkeys(parse_amounts(sentence).ordered):
+                if (kind, value) not in allowed:
+                    problems.append(
+                        f"con số không có trong nguồn: {value:,} {units[kind]}"
+                    )
     return Check(not problems, tuple(problems))
 
 

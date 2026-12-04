@@ -15,13 +15,14 @@ from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import Chunk
 from luatgt.llm import ChatModel
 from luatgt.retrieval.expand import expand
-from luatgt.retrieval.hybrid import Bm25, Dense, Tokenize, hybrid, tokenize
+from luatgt.retrieval.hybrid import Bm25, Dense, Tokenize, hybrid, rrf, tokenize
 from luatgt.retrieval.query_understanding import Query, understand
 from luatgt.retrieval.rerank import Reranker, rerank_scored
 from luatgt.retrieval.temporal import Period, overlaps, question_period
 
 K_CANDIDATES = 30  # fused hits per query (§7.2 step 2b)
 K_RECORDS = 5  # records the query lookup (E6 variant b) adds
+RETRIEVE_WITH = ("question", "rewritten", "both")
 
 
 def passage(c: Chunk) -> Passage:
@@ -55,7 +56,8 @@ class Pipeline:
     `temporal` False → no period filter; `graph` None → no expansion;
     `reranker` None → no rerank; `records` None → no structured lookup;
     `understand_chat` None → no query understanding; `corpus_ids` None → no
-    verification."""
+    verification. `retrieve_with` picks the candidate query: the question,
+    the understood rewrite, or both fused; rerank always scores the question."""
 
     chat: ChatModel
     chunks: Sequence[Chunk]
@@ -72,7 +74,17 @@ class Pipeline:
     refuse_below: float | None = None  # top rerank score threshold (§7.3)
     earliest: date | None = None  # first corpus date (§7.3, US-02 AC4)
     tokenize: Tokenize = tokenize
+    retrieve_with: str = "question"
     _record_index: Bm25 | None = field(default=None, init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        if self.retrieve_with not in RETRIEVE_WITH:
+            raise ValueError(f"retrieve_with must be one of {RETRIEVE_WITH}")
+
+    def _candidates(self, text: str, allowed: list[int] | None) -> list[int]:
+        if self.bm25:
+            return hybrid(text, self.bm25, self.dense, K_CANDIDATES, allowed)
+        return self.dense.search(text, K_CANDIDATES, allowed)
 
     def _lookup(
         self, context: Sequence[Chunk], period: Period | None, query: Query | None
@@ -135,11 +147,14 @@ class Pipeline:
                 if overlaps(c.valid_from, c.valid_to, period)
             ]
         )
-        idx = (
-            hybrid(question, self.bm25, self.dense, K_CANDIDATES, allowed)
-            if self.bm25
-            else self.dense.search(question, K_CANDIDATES, allowed)
-        )
+        rewrite = query.rewritten_query if query is not None else question
+        if self.retrieve_with == "question" or rewrite == question:
+            idx = self._candidates(question, allowed)
+        elif self.retrieve_with == "rewritten":
+            idx = self._candidates(rewrite, allowed)
+        else:
+            both = [self._candidates(t, allowed) for t in (question, rewrite)]
+            idx = rrf(both)[:K_CANDIDATES]
         ranked = [self.chunks[i] for i in idx]
         top: float | None = None
         if self.reranker is not None:
