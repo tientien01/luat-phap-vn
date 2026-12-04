@@ -218,8 +218,20 @@ class FixedReranker:
 
 @pytest.mark.parametrize(
     ("retrieve_args", "expected_exit"),
-    [([], 0), (["--retrieve-with", "both"], 1)],
-    ids=["default", "override"],
+    [
+        ([], 0),
+        (
+            [
+                "--retrieve-with",
+                default := __import__(
+                    "eval.run_eval", fromlist=["E8_RETRIEVE_WITH"]
+                ).E8_RETRIEVE_WITH,
+            ],
+            0,
+        ),
+        (["--retrieve-with", "both" if default == "rewritten" else "rewritten"], 1),
+    ],
+    ids=["implicit-default", "explicit-default", "override"],
 )
 def test_e8_test_split_requires_default_retrieval(
     retrieve_args: list[str],
