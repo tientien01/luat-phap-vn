@@ -2,7 +2,7 @@
 off (E8) and on (E9) on a small user-reviewed list. Evidence, not a metric:
 no split, no CI.
 
-Usage: uv run --group embed --env-file .env python eval/probe.py
+Usage: uv run --env-file .env python eval/probe.py
 """
 
 import json

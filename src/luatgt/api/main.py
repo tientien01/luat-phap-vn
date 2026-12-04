@@ -158,21 +158,22 @@ def respond(
 
 
 def build_pipeline() -> Pipeline:
-    """The E9 configuration over the local corpus (needs the `embed` group)."""
+    """The E9 configuration over the local corpus, with the ONNX int8 models
+    (`models/export_onnx.py`; user choice, plan M6a step 2): no torch."""
     deployment = os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", "")
     if not deployment:  # checked before minutes of model loading
         raise RuntimeError("AZURE_OPENAI_ANSWER_DEPLOYMENT is not set")
     from luatgt.ingest.extract import load_violations
     from luatgt.ingest.index import load_chunks
     from luatgt.llm import AzureChat
-    from luatgt.retrieval.embed import BgeM3Embedder, encode_cached
+    from luatgt.retrieval.embed import OnnxEmbedder, encode_cached
     from luatgt.retrieval.expand import load_graph
     from luatgt.retrieval.hybrid import Bm25, Dense
-    from luatgt.retrieval.rerank import BgeReranker
+    from luatgt.retrieval.rerank import OnnxReranker
 
     corpus = Path(os.environ.get("LUATGT_CORPUS", "data/processed/consolidated"))
     chat = AzureChat(deployment)
-    embedder = BgeM3Embedder(2048)
+    embedder = OnnxEmbedder(Path("models/onnx/bge-m3/int8"), 2048)
     chunks = load_chunks(embedder.count_tokens, corpus)
     texts = [c.text for c in chunks]
     ids = {
@@ -187,7 +188,7 @@ def build_pipeline() -> Pipeline:
         bm25=Bm25(texts),
         temporal=True,
         graph=load_graph(corpus),
-        reranker=BgeReranker(),
+        reranker=OnnxReranker(Path("models/onnx/bge-reranker-v2-m3/int8")),
         records=load_violations(),
         understand_chat=chat,
         corpus_ids=ids,
