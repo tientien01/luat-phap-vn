@@ -322,7 +322,7 @@ Decisions. #3 had no recommendation, so it is asked again at step 6.
   (`..._reviewed.yaml`): 9 ok, 5 wrong (#11, 13, 14, 19, 21; #13 was a
   Codex "match"). Spot-check precision 25/30 = 83.3% (Wilson 66.4–92.7%);
   human-graded 9/14 = 64.3% (38.8–83.7%). #11 was already fixed in 7c5b4cf
-  (the sheet predates it); #13, 14, 19, 21 fixed after (records-v2). 30 random
+  (the sheet predates it); #13, 14, 19, 21 fixed in c5bb0dc (new `violations.jsonl`). 30 random
   records (seed 20261204) in
   `data/reports/spot_check_violations_2026-12-04.yaml`, each with its
   source texts. Codex pre-checks them (as in M2, where the agent
