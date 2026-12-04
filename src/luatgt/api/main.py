@@ -166,30 +166,59 @@ def build_pipeline() -> Pipeline:
     from luatgt.ingest.extract import load_violations
     from luatgt.ingest.index import load_chunks
     from luatgt.llm import AzureChat
+    from luatgt.retrieval import embed
     from luatgt.retrieval.embed import OnnxEmbedder, encode_cached
     from luatgt.retrieval.expand import load_graph
     from luatgt.retrieval.hybrid import Bm25, Dense
     from luatgt.retrieval.rerank import OnnxReranker
 
-    corpus = Path(os.environ.get("LUATGT_CORPUS", "data/processed/consolidated"))
     chat = AzureChat(deployment)
-    embedder = OnnxEmbedder(Path("models/onnx/bge-m3/int8"), 2048)
-    chunks = load_chunks(embedder.count_tokens, corpus)
+    embedder = OnnxEmbedder(embed.SERVING_DIR, embed.SERVING_MAX)
+    url = os.environ.get("DATABASE_URL")
+    if url:  # Postgres + pgvector (plan M6a step 3)
+        from psycopg_pool import ConnectionPool
+
+        from luatgt.db import store
+
+        pool = ConnectionPool(  # check: Azure drops idle connections
+            url,
+            min_size=1,
+            max_size=4,
+            kwargs={"connect_timeout": 10},  # a dead host fails instead of hanging
+            check=ConnectionPool.check_connection,
+            open=True,
+        )
+        with pool.connection() as conn:
+            store.check_embedder(conn, embedder.name)
+            chunks = store.read_chunks(conn)
+            ids = store.read_corpus_ids(conn)
+            graph = store.read_graph(conn)
+            records = store.read_violations(conn)
+        dense: Dense = store.PgDense(pool, embedder)
+    else:  # the processed files, as eval reads them
+        corpus = Path(os.environ.get("LUATGT_CORPUS", "data/processed/consolidated"))
+        chunks = load_chunks(embedder.count_tokens, corpus)
+        ids = {
+            p["id"]
+            for f in sorted(corpus.glob("*.json"))
+            for p in json.loads(f.read_text(encoding="utf-8"))["provisions"]
+        }
+        graph = load_graph(corpus)
+        records = load_violations()
+        vectors = encode_cached(
+            embedder, [c.text for c in chunks], Path("data/processed/e")
+        )
+        dense = Dense(vectors, embedder)
     texts = [c.text for c in chunks]
-    ids = {
-        p["id"]
-        for f in sorted(corpus.glob("*.json"))
-        for p in json.loads(f.read_text(encoding="utf-8"))["provisions"]
-    }
     return Pipeline(
         chat,
         chunks,
-        Dense(encode_cached(embedder, texts, Path("data/processed/e")), embedder),
+        dense,
         bm25=Bm25(texts),
         temporal=True,
-        graph=load_graph(corpus),
+        graph=graph,
         reranker=OnnxReranker(Path("models/onnx/bge-reranker-v2-m3/int8")),
-        records=load_violations(),
+        records=records,
         understand_chat=chat,
         corpus_ids=ids,
         refuse_below=REFUSE_BELOW,

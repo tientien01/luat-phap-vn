@@ -11,6 +11,10 @@ from typing import Any, Protocol
 
 import numpy as np
 
+# the API's embedder (plan M6a step 2); the DB loader embeds with the same one
+SERVING_DIR = Path("models/onnx/bge-m3/int8")
+SERVING_MAX = 2048
+
 
 class Embedder(Protocol):
     name: str

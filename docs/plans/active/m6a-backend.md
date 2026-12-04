@@ -182,7 +182,20 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   A parity run that loaded six models at once peaked at 11.8 GB and grew
   the C: page file until C: had ~0.5 GB free; heavy checks now run one
   model per process.
-- [ ] 3. Postgres + pgvector + Docker Compose.
+- [ ] 3. Postgres + pgvector + Docker Compose. Codex tests on
+  `test/m6a-step3` (d5617e2: 7 fail at e36b680; 8 pass on the build with
+  Postgres; merge waits for the user). Built `luatgt.db` (schema, loader
+  `python -m luatgt.db.load`, read-back, `PgDense`), API reads the DB when
+  `DATABASE_URL` is set (file path unchanged otherwise), SPEC §6 updated.
+  Done command green (714 + tt-doctor). Parity on the real corpus
+  (`dbparity.py`): chunks, corpus ids, violations, graph equal to the
+  files; dense top-30 (all, as_of-filtered) and top-100 identical on all
+  351 dev lists (117 × 3). Load: 12 documents, 8,974 provisions, 9,975
+  versions, 1,976 references, 2,295 violations, 5,266 chunks.
+  Dockerfile (2.82 GB image: runtime group + int8 models) and compose
+  built; `docker compose up` + `/api/ask` not yet proven: Docker Desktop
+  stopped while C: fell to 3.1 GB free. Pending: that proof,
+  `ecc:rag-pipeline-reviewer` + Codex review.
 - [ ] 4. Rest of §9.
 - [ ] 5. Test split, README, branch review, PR.
 
