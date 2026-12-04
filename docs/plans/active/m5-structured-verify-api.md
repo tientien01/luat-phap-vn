@@ -186,11 +186,29 @@ revert the commit. Eval runs are append-only folders.
   notes, spot-check precision. After the extractor fix, E7 rerun on dev
   only (user OK): `E7-dev-20261204T020357Z` vs `E7-dev-20261203T192239Z`
   fine acc. +0.01 [0.00, +0.04], citation P −0.01 [−0.03, 0.00].
-- [~] 7. API `/api/ask`, `/api/health` (ccacecf); Codex tests
+- [x] 7. API `/api/ask`, `/api/health` (ccacecf); Codex tests
   `test/m5-api` (16, pass); Codex security review: 0 high, 4 medium,
   5 low; fixed in 68b74a1 (regression tests `test/m5-secfix`, 5, pass).
-  Left: one real end-to-end call (`uv run --group embed --env-file .env
-  uvicorn luatgt.api.main:app`, then POST a question), pasted here.
+  End-to-end against Azure (2026-12-04, 0ad00b9, `uv run --group embed
+  --env-file .env uvicorn luatgt.api.main:app --port 8765`):
+  - `GET /api/health` → `{"status":"ok"}`.
+  - `POST /api/ask {"question":"Xe máy vượt đèn đỏ bị phạt bao nhiêu
+    tiền?","as_of":"2024-06-01"}` → 200 in 27 s: "… phạt tiền từ 800.000
+    đồng đến 1.000.000 đồng theo khoản 5 Điều 47 Nghị định 100/2019/NĐ-CP",
+    `as_of_used` 2024-06-01, intent `fine_lookup`, confidence `high`, one
+    citation `100/2019/NĐ-CP#D47.K5`, `trace_id` a UUID. **Wrong
+    citation**: D47.K5 is red light at a railway crossing ("khi đèn đỏ đã
+    bật sáng"); the right one is D6.K4.e ("Không chấp hành hiệu lệnh của
+    đèn tín hiệu giao thông"), same amount. Verification cannot see it
+    (cited provision in context, amounts in its text); no benchmark
+    question uses "vượt đèn đỏ" for a road signal. Follow-up below.
+  - `POST /api/ask` "Đi xe máy không đội mũ bảo hiểm bị phạt bao nhiêu?",
+    `as_of` null → 200 in 109 s (live CPU reranking): 400.000–600.000
+    đồng, `168/2024/NĐ-CP#D7.K2.h`, `as_of_used` 2026-12-04, `structured`
+    holds that record. Correct.
+  - `POST /api/ask` "Thủ tục ly hôn đơn phương cần giấy tờ gì?" → 200 in
+    1.5 s: refusal text, intent `out_of_scope`, no citations, `structured`
+    null. Correct.
 - [ ] 8. Result, branch review, PR (user OK).
 
 Risk tier: High (reported numbers, authority behavior, user input to an
