@@ -190,10 +190,12 @@ def test_api_default_pipeline_uses_e9(
     # build_pipeline imports these dependencies locally.
     monkeypatch.setattr(llm, "AzureChat", lambda _: FakeChat(lambda _: REFUSAL))
     monkeypatch.setattr(embed, "BgeM3Embedder", lambda *_: ApiEmbedder())
+    monkeypatch.setattr(embed, "OnnxEmbedder", lambda *args, **kwargs: ApiEmbedder())
     monkeypatch.setattr(
         embed, "encode_cached", lambda model, texts, *_: model.encode(texts)
     )
     monkeypatch.setattr(rerank, "BgeReranker", FixedReranker)
+    monkeypatch.setattr(rerank, "OnnxReranker", lambda *args, **kwargs: FixedReranker())
     monkeypatch.setattr(index, "load_chunks", lambda *args, **kwargs: [MOTORBIKE])
     monkeypatch.setattr(expand, "load_graph", lambda *args, **kwargs: {})
     monkeypatch.setattr(validate_dataset, "load_corpus", lambda *args, **kwargs: {})
