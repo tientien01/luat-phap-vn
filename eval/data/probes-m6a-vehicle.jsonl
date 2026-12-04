@@ -1,0 +1,10 @@
+{"id": "P01", "question": "Xe máy vượt đèn đỏ bị phạt bao nhiêu tiền?", "as_of": "2024-06-01", "gold": "100/2019/NĐ-CP#D6.K4.e"}
+{"id": "P02", "question": "Xe máy vượt đèn đỏ bị phạt bao nhiêu tiền?", "as_of": "2026-12-04", "gold": "168/2024/NĐ-CP#D7.K7.c"}
+{"id": "P03", "question": "Ô tô vượt đèn đỏ bị phạt bao nhiêu?", "as_of": "2026-12-04", "gold": "168/2024/NĐ-CP#D6.K9.b"}
+{"id": "P04", "question": "Ô tô vượt đèn đỏ bị phạt bao nhiêu?", "as_of": "2024-06-01", "gold": "100/2019/NĐ-CP#D5.K5.a"}
+{"id": "P05", "question": "Đi xe đạp vượt đèn đỏ có bị phạt không?", "as_of": "2026-12-04", "gold": "168/2024/NĐ-CP#D9.K2.đ"}
+{"id": "P06", "question": "Đi xe máy không đội mũ bảo hiểm phạt bao nhiêu?", "as_of": "2026-12-04", "gold": "168/2024/NĐ-CP#D7.K2.h"}
+{"id": "P07", "question": "Uống chút bia rồi chạy xe máy, nồng độ cồn dưới 50 mg thì bị phạt sao?", "as_of": "2026-12-04", "gold": "168/2024/NĐ-CP#D7.K6.a"}
+{"id": "P08", "question": "Lái ô tô cầm điện thoại bị phạt bao nhiêu?", "as_of": "2026-12-04", "gold": "168/2024/NĐ-CP#D6.K5.h"}
+{"id": "P09", "question": "Đi xe máy nghe điện thoại bị phạt bao nhiêu?", "as_of": "2024-06-01", "gold": "100/2019/NĐ-CP#D6.K4.h"}
+{"id": "P10", "question": "Lái ô tô có nồng độ cồn dưới 50 mg bị phạt sao?", "as_of": "2024-06-01", "gold": "100/2019/NĐ-CP#D5.K6.c"}

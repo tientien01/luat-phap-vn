@@ -1,6 +1,6 @@
 """Run a baseline over one split and write its report (plan M3, step 8).
 
-Usage: uv run python eval/run_eval.py --config B0|B1|E1..E8 --split dev|test
+Usage: uv run python eval/run_eval.py --config B0|B1|E1..E9 --split dev|test
 [--dataset PATH] [--corpus DIR] [--reports DIR] [--current YYYY-MM-DD]
 [--allow-test-rerun] [--lookup context|query] [--refuse-below SCORE]
 [--violations PATH]
@@ -194,7 +194,7 @@ def main(
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--config",
-        choices=("B0", "B1", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"),
+        choices=("B0", "B1", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9"),
         required=True,
     )
     parser.add_argument("--lookup", choices=("context", "query"), default="context")
@@ -304,7 +304,7 @@ def main(
                 embedder = bge
             if chunks is None:
                 chunks = load_chunks(bge.count_tokens, args.corpus)
-        if graph is None and args.config in ("E4", "E5", "E6", "E7", "E8"):
+        if graph is None and args.config in ("E4", "E5", "E6", "E7", "E8", "E9"):
             graph = load_graph(args.corpus)
         if args.config in ("E1", "E2", "E3", "E4"):
             reranker = None  # recorded only when used
@@ -314,7 +314,7 @@ def main(
             cache = Path("data/processed/e/rerank-cache.json")
             reranker = CachedReranker(BgeReranker(), cache)
         records = None
-        if args.config in ("E6", "E7", "E8"):
+        if args.config in ("E6", "E7", "E8", "E9"):
             from luatgt.ingest.extract import load_violations
 
             records = load_violations(args.violations)
@@ -343,7 +343,9 @@ def main(
             extra = {
                 "lookup": args.lookup,
                 "refuse_below": args.refuse_below,
-                "retrieve_with": args.retrieve_with if args.config == "E8" else None,
+                "retrieve_with": args.retrieve_with
+                if args.config in ("E8", "E9")
+                else None,
                 "records_version": RECORDS_VERSION,
                 "qu_prompt_version": QU_VERSION,
                 "violations": args.violations.as_posix(),

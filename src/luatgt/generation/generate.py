@@ -3,7 +3,7 @@
 → expansion [→ structured lookup] → prompt → chat [→ verify, retry once].
 Brackets are the M5 steps (E6, E7), off unless configured."""
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -57,7 +57,9 @@ class Pipeline:
     `reranker` None → no rerank; `records` None → no structured lookup;
     `understand_chat` None → no query understanding; `corpus_ids` None → no
     verification. `retrieve_with` picks the candidate query: the question,
-    the understood rewrite, or both fused; rerank always scores the question."""
+    the understood rewrite, or both fused; rerank always scores the question.
+    `vehicle_filter` drops candidates from Articles of another vehicle than
+    the understood one (SPEC §7.2 2a; vehicles from the records)."""
 
     chat: ChatModel
     chunks: Sequence[Chunk]
@@ -75,11 +77,30 @@ class Pipeline:
     earliest: date | None = None  # first corpus date (§7.3, US-02 AC4)
     tokenize: Tokenize = tokenize
     retrieve_with: str = "question"
+    vehicle_filter: bool = False
     _record_index: Bm25 | None = field(default=None, init=False, repr=False)
+    _article_vehicle: dict[str, str] | None = field(
+        default=None, init=False, repr=False
+    )
 
     def __post_init__(self) -> None:
         if self.retrieve_with not in RETRIEVE_WITH:
             raise ValueError(f"retrieve_with must be one of {RETRIEVE_WITH}")
+
+    def _vehicle_ok(self, vehicle: str | None) -> Callable[[Chunk], bool]:
+        """Chunk test: an Article of the chunk is `vehicle`'s or names none."""
+        if not (self.vehicle_filter and vehicle and self.records):
+            return lambda c: True
+        if self._article_vehicle is None:
+            self._article_vehicle = {
+                r.provision_id.split(".")[0]: r.vehicle_type
+                for r in self.records
+                if r.vehicle_type is not None
+            }
+        known = self._article_vehicle
+        return lambda c: any(
+            known.get(pid.split(".")[0], vehicle) == vehicle for pid in c.provision_ids
+        )
 
     def _candidates(self, text: str, allowed: list[int] | None) -> list[int]:
         if self.bm25:
@@ -138,13 +159,15 @@ class Pipeline:
             return Generated(
                 REFUSAL, (), (), period=period, query=query, refusal="out_of_range"
             )
+        vehicle_ok = self._vehicle_ok(query.vehicle_type if query else None)
         allowed = (
             None
-            if period is None
+            if period is None and not (self.vehicle_filter and query)
             else [
                 i
                 for i, c in enumerate(self.chunks)
-                if overlaps(c.valid_from, c.valid_to, period)
+                if (period is None or overlaps(c.valid_from, c.valid_to, period))
+                and vehicle_ok(c)
             ]
         )
         rewrite = query.rewritten_query if query is not None else question

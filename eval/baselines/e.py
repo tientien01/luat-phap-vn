@@ -1,8 +1,9 @@
-"""E1–E8: the cumulative ablation of SPEC §11.3 (plan M4 steps 3–7, M5
+"""E1–E9: the cumulative ablation of SPEC §11.3 (plan M4 steps 3–7, M5
 steps 4–5). E1 point chunks, dense only; E2 + BM25/RRF; E3 + period filter;
 E4 + reference expansion; E5 + reranker; E6 + structured lookup; E7 + query
 understanding, refusal and citation/number verification; E8 + candidates
-retrieved with the understood rewrite (plan M6a step 1). Prompt and chat
+retrieved with the understood rewrite (plan M6a step 1); E9 + candidates
+limited to the understood vehicle's Articles (step 1b). Prompt and chat
 model as in B1. The pipeline lives in `luatgt.generation.generate`."""
 
 from collections.abc import Collection, Mapping, Sequence
@@ -21,7 +22,7 @@ from luatgt.retrieval.rerank import Reranker
 
 __all__ = ["CONFIGS", "K_CANDIDATES", "MAX_SEQ_LENGTH", "E", "passage"]
 
-CONFIGS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8")
+CONFIGS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9")
 MAX_SEQ_LENGTH = 2048  # bge-m3 input; E chunks reach ~1,900 tokens (measured)
 
 
@@ -79,6 +80,7 @@ class E:
             earliest=min(c.valid_from for c in self.chunks) if level >= 7 else None,
             tokenize=tokenize,
             retrieve_with=retrieve_with if level >= 8 else "question",
+            vehicle_filter=level >= 9,
         )
 
     def answer(self, sample: Sample, current: date) -> Answer:
