@@ -232,6 +232,19 @@ steps 1–3 (profile route).
   dynamic quantization made results depend on batch-mates (measured).
 - 2026-12-04 (auto): the finding-1 winner is named E8; SPEC §11.3 gains
   the row only with the user's OK (Needs your input).
+- 2026-12-05 (user): step 3 stores retrieval chunks in a new `chunks`
+  table (id, ord, text, document_id, provision_ids, validity, embedding
+  vector(1024)); `provision_versions.embedding` is dropped; SPEC §6 is
+  updated in the PR. `references_` gains the referencing version's
+  validity (load_graph needs it).
+- 2026-12-05 (user): dense search runs in pgvector, exact (no HNSW on the
+  filtered query), ordered by inner product then chunk order; dev parity
+  vs step 2 is measured and reported.
+- 2026-12-05 (user): SSE streams tokens; a failed verification emits
+  `retry` and streams the rewrite; the last event `done` carries the full
+  `/api/ask` JSON.
+- 2026-12-05 (user): per-IP limit on `/api/ask`: 10/minute and 100/day by
+  default (env-configurable), in memory (one replica).
 
 ## Needs your input
 
