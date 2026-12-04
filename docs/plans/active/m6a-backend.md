@@ -86,7 +86,7 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
 ## Progress
 
 - [x] 0. Branch `feat/m6a-backend`, plan saved (Gate 1: user 2026-12-04).
-- [ ] 1. M5 findings 1–3. Codex tests on `test/m6a-step1` (e617d6c,
+- [x] 1. M5 findings 1–3 (abca45e). Codex tests on `test/m6a-step1` (e617d6c,
   25 tests: 18 fail on 4b11391, 25 pass on 3a135b1; merge waits for the
   user). Built 3a135b1 (`retrieve_with`, E8, per-sentence amounts,
   citation required); done command green (609 + tt-doctor). Tests merged
@@ -102,6 +102,19 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   (both) vs new E7: fine acc. 0.00, Recall@10/MRR 0.00, citation P +0.02
   [0.01, 0.04]; vs B1: fine acc. +0.65 [0.54, 0.75]. Picked `both`; API
   switched to E8. Pending: Codex fix of the E8 default regression test.
+- [ ] 1b. Vehicle-type filter (user OK 2026-12-04). Live check after step
+  1 (API on E8, one example, not a measurement): "Xe máy vượt đèn đỏ bị
+  phạt bao nhiêu tiền?" → as_of 2024-06-01 cites `100/2019/NĐ-CP#D47.K5`
+  (railway crossing; right: `D6.K4.e`), as_of today cites
+  `168/2024/NĐ-CP#D8.K7.c` (Article 8 = special-use machinery, 6–8 M;
+  right: `D7.K7.c`), 21 s each. Cause: "xe máy" matches "xe máy chuyên
+  dùng"; query understanding finds `motorbike` but retrieval ignores it.
+  Fix (SPEC §7.2 2a "by vehicle_type"): `Pipeline.vehicle_filter` keeps
+  candidates whose Article's vehicle (from the violation records) is the
+  understood vehicle or none; no understood vehicle → no filter. Config
+  E9 = E8 + it. Proof: Codex tests first; dev no-regression vs
+  `E8-dev-20261204T060139Z`; a live probe list (5–10 questions, gold you
+  review) as evidence only; real measurement with the M7 colloquial slice.
 - [ ] 2. ONNX int8.
 - [ ] 3. Postgres + pgvector + Docker Compose.
 - [ ] 4. Rest of §9.
