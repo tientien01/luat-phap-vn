@@ -171,9 +171,8 @@ def test_ask_passes_explicit_date_and_reports_date_used(
         {"question": " \t\n "},
         {"question": "a" * 1001},
         {"question": QUESTION, "as_of": "2025-02-30"},
-        {"question": QUESTION, "stream": True},
-    ],
-    ids=["empty", "whitespace", "too-long", "invalid-date", "streaming"],
+    ],  # stream: true is accepted since M6a step 4 (SSE)
+    ids=["empty", "whitespace", "too-long", "invalid-date"],
 )
 def test_ask_rejects_invalid_request_before_calling_pipeline(
     request_body: dict[str, str | bool],

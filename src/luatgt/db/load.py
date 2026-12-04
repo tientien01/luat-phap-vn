@@ -56,9 +56,6 @@ def load(
 ) -> dict[str, int]:
     import yaml  # dev/ingest dependency: the loader runs offline, not in the API
 
-    schema.apply(conn)
-    conn.commit()
-    register_vector(conn)
     docs = [
         json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))
     ]
@@ -66,6 +63,11 @@ def load(
         e["id"]: e for e in yaml.safe_load(sources.read_text(encoding="utf-8")) or []
     }
     chunks = load_chunks(embedder.count_tokens, folder)
+    if not chunks:  # a wrong path must not empty the served corpus
+        raise ValueError(f"no chunks from {folder}; the database is unchanged")
+    schema.apply(conn)
+    conn.commit()
+    register_vector(conn)
     vectors = embed.encode_cached(embedder, [c.text for c in chunks], cache_dir)
     graph = load_graph(folder)
     records = load_violations(violations)

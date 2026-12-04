@@ -136,10 +136,29 @@ class Pipeline:
         idx = self._record_index.search(query.rewritten_query, K_RECORDS, allowed)
         return [self.records[i] for i in idx]
 
+    def _write(
+        self, prompt: list[dict[str, str]], on_token: Callable[[str], None] | None
+    ) -> str:
+        stream = getattr(self.chat, "stream", None)
+        if on_token is None or stream is None:
+            return self.chat.chat(prompt)
+        parts = []
+        for piece in stream(prompt):
+            on_token(piece)
+            parts.append(piece)
+        return "".join(parts)
+
     def answer(
-        self, question: str, current: date, as_of: date | None = None
+        self,
+        question: str,
+        current: date,
+        as_of: date | None = None,
+        on_token: Callable[[str], None] | None = None,
+        on_retry: Callable[[], None] | None = None,
     ) -> Generated:
-        """`as_of` (the API's date picker) overrides a date in the question."""
+        """`as_of` (the API's date picker) overrides a date in the question.
+        `on_token` streams the answer as written (SSE); `on_retry` says a
+        failed verification is about to rewrite it."""
         if as_of is not None:
             period: Period | None = (as_of, as_of)
         else:
@@ -198,7 +217,7 @@ class Pipeline:
         records = self._lookup(context, period, query)
         passages = [passage(c) for c in context]
         prompt = messages(question, current, passages, records, as_of)
-        text = self.chat.chat(prompt)
+        text = self._write(prompt, on_token)
         problems: tuple[str, ...] = ()
         retries = 0
         if self.corpus_ids is not None:
@@ -206,7 +225,9 @@ class Pipeline:
             check = verify(text, evidence, self.corpus_ids, records)
             if not check.ok:
                 retries = 1
-                text = self.chat.chat(retry_messages(prompt, text, check))
+                if on_retry is not None:
+                    on_retry()
+                text = self._write(retry_messages(prompt, text, check), on_token)
                 check = verify(text, evidence, self.corpus_ids, records)
             problems = check.problems
         return Generated(

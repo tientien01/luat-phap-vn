@@ -1,30 +1,39 @@
-"""FastAPI app (SPEC §9, plan M5 step 7): `POST /api/ask` runs the E9 pipeline,
-`GET /api/health`. Streaming, feedback, history and violations are M6.
+"""FastAPI app (SPEC §9): `POST /api/ask` runs the E9 pipeline (SSE with
+`stream: true`), provision history, violations lookup, feedback, health.
+Per-IP rate limit, CORS and Langfuse tracing from the environment (M6a).
 
 Run: uv run --group embed --env-file .env uvicorn luatgt.api.main:app
 Environment: AZURE_OPENAI_* as in eval (AZURE_OPENAI_ANSWER_DEPLOYMENT)."""
 
 import json
 import logging
+import math
 import os
+import queue
 import re
+import threading
+import time
 import uuid
-from collections.abc import AsyncIterator, Callable, Collection
+from collections import deque
+from collections.abc import AsyncIterator, Callable, Collection, Iterator, Mapping
 from contextlib import asynccontextmanager
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
+from luatgt.api.tracing import Tracer, make_tracer
 from luatgt.generation.citations import parse_citations
 from luatgt.generation.generate import Generated, Pipeline
 from luatgt.generation.prompts import cite
 from luatgt.generation.verify import raw_ids
+from luatgt.ingest.extract import VEHICLE_TYPES, Violation
 from luatgt.ingest.index import doc_label
 
 log = logging.getLogger("luatgt.api")
@@ -67,13 +76,6 @@ class AskRequest(BaseModel):
         if not v.strip():
             raise ValueError("question is blank")
         return v.strip()
-
-    @field_validator("stream")
-    @classmethod
-    def _no_stream(cls, v: bool) -> bool:
-        if v:
-            raise ValueError("streaming is not available yet")
-        return v
 
 
 class Citation(BaseModel):
@@ -157,6 +159,11 @@ def respond(
     )
 
 
+def _configure(conn: Any) -> None:
+    conn.autocommit = True  # reads only; no idle-in-transaction sessions
+    conn.execute("SET statement_timeout = '15s'")  # a locked table fails, not hangs
+
+
 def build_pipeline() -> Pipeline:
     """The E9 configuration over the local corpus, with the ONNX int8 models
     (`models/export_onnx.py`; user choice, plan M6a step 2): no torch."""
@@ -185,6 +192,7 @@ def build_pipeline() -> Pipeline:
             min_size=1,
             max_size=4,
             kwargs={"connect_timeout": 10},  # a dead host fails instead of hanging
+            configure=_configure,
             check=ConnectionPool.check_connection,
             open=True,
         )
@@ -194,7 +202,7 @@ def build_pipeline() -> Pipeline:
             ids = store.read_corpus_ids(conn)
             graph = store.read_graph(conn)
             records = store.read_violations(conn)
-        dense: Dense = store.PgDense(pool, embedder)
+        dense: Dense = store.PgDense(pool, embedder, chunks)
     else:  # the processed files, as eval reads them
         corpus = Path(os.environ.get("LUATGT_CORPUS", "data/processed/consolidated"))
         chunks = load_chunks(embedder.count_tokens, corpus)
@@ -228,15 +236,137 @@ def build_pipeline() -> Pipeline:
     )
 
 
+class FeedbackRequest(BaseModel):
+    trace_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    rating: int
+    comment: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("rating", mode="before")
+    @classmethod
+    def _thumb(cls, v: object) -> object:
+        if isinstance(v, bool) or v not in (-1, 1):
+            raise ValueError("rating must be -1 or 1")
+        return v
+
+
+class Store(Protocol):
+    def history(self, provision_id: str) -> list[dict[str, Any]] | None: ...
+
+    def violations(
+        self, vehicle_type: str | None, tag: str | None, as_of: date, limit: int
+    ) -> list[Violation]: ...
+
+    def add_feedback(self, trace_id: str, rating: int, comment: str | None) -> None: ...
+
+
+@dataclass(frozen=True)
+class Settings:
+    rate_per_minute: int = 10  # user decision 2026-12-05 (SPEC §8.4 budget)
+    rate_per_day: int = 100
+    cors_origins: tuple[str, ...] = ()  # the SPA's domain only (§8.2)
+    trusted_proxy: bool = False  # behind Azure ingress: client IP from X-Forwarded-For
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str] = os.environ) -> "Settings":
+        return cls(
+            int(env.get("LUATGT_RATE_PER_MINUTE", cls.rate_per_minute)),
+            int(env.get("LUATGT_RATE_PER_DAY", cls.rate_per_day)),
+            tuple(
+                o.strip()
+                for o in env.get("LUATGT_CORS_ORIGINS", "").split(",")
+                if o.strip()
+            ),
+            env.get("LUATGT_TRUSTED_PROXY", "") == "1",
+        )
+
+
+class RateLimiter:
+    """Per-key limits: a sliding minute and a fixed UTC day. Only accepted
+    requests count.
+    shortcut: in memory, so one replica and reset on restart; move to the
+    DB or Redis if the API ever runs more than one replica."""
+
+    def __init__(
+        self, per_minute: int, per_day: int, clock: Callable[[], float]
+    ) -> None:
+        self.per_minute, self.per_day, self.clock = per_minute, per_day, clock
+        self.minute: dict[str, deque[float]] = {}
+        self.day: dict[str, tuple[int, int]] = {}  # key -> (day number, count)
+        self.lock = threading.Lock()
+
+    def acquire(self, key: str) -> int | None:
+        """None when allowed, else the seconds to wait."""
+        now = self.clock()
+        today = int(now // 86400)
+        with self.lock:
+            if len(self.day) > 10_000:  # bound memory: forget past days' keys
+                self.day = {k: v for k, v in self.day.items() if v[0] == today}
+                self.minute = {k: q for k, q in self.minute.items() if k in self.day}
+            hits = self.minute.setdefault(key, deque())
+            while hits and hits[0] <= now - 60:
+                hits.popleft()
+            day, count = self.day.get(key, (today, 0))
+            if day != today:
+                count = 0
+            if count >= self.per_day:
+                return max(1, math.ceil((today + 1) * 86400 - now))
+            if len(hits) >= self.per_minute:
+                return max(1, math.ceil(hits[0] + 60 - now))
+            hits.append(now)
+            self.day[key] = (today, count + 1)
+            return None
+
+
+def _client_ip(request: Request, trusted_proxy: bool) -> str:
+    if (
+        trusted_proxy
+    ):  # the ingress appends the real peer last; earlier entries are the client's
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if last := forwarded.rsplit(",", 1)[-1].strip():
+            return last
+    return request.client.host if request.client else "unknown"
+
+
+def _sse(event: str, data: Any) -> str:
+    return (
+        f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False, default=str)}\n\n"
+    )
+
+
 def create_app(
-    pipeline: Pipeline | None = None, today: Callable[[], date] = date.today
+    pipeline: Pipeline | None = None,
+    today: Callable[[], date] = date.today,
+    store: Store | None = None,
+    tracer: Tracer | None = None,
+    settings: Settings | None = None,
+    clock: Callable[[], float] = time.time,
 ) -> FastAPI:
+    settings = settings or Settings.from_env()
+    limiter = RateLimiter(settings.rate_per_minute, settings.rate_per_day, clock)
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.pipeline = pipeline or build_pipeline()
+        db = getattr(getattr(app.state.pipeline, "dense", None), "db", None)
+        app.state.store = store
+        if store is None and db is not None:
+            from luatgt.db.store import PgStore
+
+            app.state.store = PgStore(db)
+        app.state.tracer = tracer or make_tracer()
         yield
+        close = getattr(db, "close", None)
+        if pipeline is None and close is not None:
+            close()  # the pool build_pipeline opened
 
     app = FastAPI(title="LuatGT-RAG", version="0.1.0", lifespan=lifespan)
+    if settings.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(settings.cors_origins),
+            allow_methods=["GET", "POST"],
+            allow_headers=["Content-Type"],
+        )
 
     @app.exception_handler(RequestValidationError)
     async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -246,6 +376,23 @@ def create_app(
         ]
         return JSONResponse({"detail": detail}, status_code=422)
 
+    def get_store(request: Request) -> Store:
+        found: Store | None = getattr(request.app.state, "store", None)
+        if found is None:
+            raise HTTPException(503, "no database configured")
+        return found
+
+    def trace(request: Request, trace_id: str, body: AskRequest, out: Any) -> None:
+        try:
+            request.app.state.tracer.record(
+                trace_id=trace_id,
+                question=body.question,
+                as_of=body.as_of,
+                response=out,
+            )
+        except Exception:  # tracing must never fail an answer
+            log.exception("tracing failed (trace %s)", trace_id)
+
     @app.get("/api/health")
     async def health() -> dict[str, str]:  # on the loop: asks hold the workers
         return {"status": "ok"}
@@ -253,18 +400,98 @@ def create_app(
     # sync handler: FastAPI runs it in a worker thread, so CPU models do not
     # block the event loop
     @app.post("/api/ask", response_model=AskResponse)
-    def ask(body: AskRequest, request: Request) -> AskResponse:
+    def ask(body: AskRequest, request: Request) -> Any:
+        wait = limiter.acquire(_client_ip(request, settings.trusted_proxy))
+        if wait is not None:
+            return JSONResponse(
+                {"detail": "too many requests"},
+                status_code=429,
+                headers={"Retry-After": str(wait)},
+            )
         trace_id = uuid.uuid4().hex
         current = today()
-        try:
-            gen = request.app.state.pipeline.answer(
-                body.question, current, as_of=body.as_of
+        app_pipeline = request.app.state.pipeline
+        known = getattr(app_pipeline, "corpus_ids", None)
+        if body.stream:
+            return StreamingResponse(
+                stream(request, body, app_pipeline, current, trace_id, known),
+                media_type="text/event-stream",
+                headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
             )
+        try:
+            gen = app_pipeline.answer(body.question, current, as_of=body.as_of)
         except Exception:  # LLM or model failure: no internals to the client
             log.exception("ask failed (trace %s)", trace_id)
+            trace(request, trace_id, body, {"error": "upstream failure"})
             raise HTTPException(502, f"upstream failure, trace_id {trace_id}") from None
-        known = getattr(request.app.state.pipeline, "corpus_ids", None)
-        return respond(gen, current, trace_id, known)
+        out = respond(gen, current, trace_id, known)
+        trace(request, trace_id, body, out.model_dump(mode="json"))
+        return out
+
+    def stream(
+        request: Request,
+        body: AskRequest,
+        app_pipeline: Pipeline,
+        current: date,
+        trace_id: str,
+        known: Collection[str] | None,
+    ) -> Iterator[str]:
+        """Runs the pipeline in a thread; its callbacks feed this generator."""
+        events: queue.Queue[tuple[str, Any]] = queue.Queue()
+
+        def run() -> None:
+            try:
+                gen = app_pipeline.answer(
+                    body.question,
+                    current,
+                    as_of=body.as_of,
+                    on_token=lambda t: events.put(("token", {"text": t})),
+                    on_retry=lambda: events.put(("retry", {})),
+                )
+                out = respond(gen, current, trace_id, known).model_dump(mode="json")
+                trace(request, trace_id, body, out)
+                events.put(("done", out))
+            except Exception:
+                log.exception("ask failed (trace %s)", trace_id)
+                trace(request, trace_id, body, {"error": "upstream failure"})
+                detail = f"upstream failure, trace_id {trace_id}"
+                events.put(("error", {"detail": detail, "trace_id": trace_id}))
+
+        threading.Thread(target=run, daemon=True).start()
+        while True:
+            event, data = events.get()
+            yield _sse(event, data)
+            if event in ("done", "error"):
+                return
+
+    @app.get("/api/provisions/{provision_id:path}/history")
+    def history(provision_id: str, request: Request) -> dict[str, Any]:
+        versions = get_store(request).history(provision_id)
+        if versions is None:
+            raise HTTPException(404, "unknown provision")
+        return {"provision_id": provision_id, "versions": versions}
+
+    @app.get("/api/violations")
+    def violations(
+        request: Request,
+        vehicle_type: str | None = None,
+        tag: str | None = Query(default=None, max_length=200),
+        as_of: date | None = None,
+        limit: int = Query(default=100, ge=1, le=500),
+    ) -> dict[str, Any]:
+        if vehicle_type is not None and vehicle_type not in VEHICLE_TYPES:
+            raise RequestValidationError(
+                [{"loc": ("query", "vehicle_type"), "msg": "unknown vehicle type",
+                  "type": "value_error"}]
+            )  # fmt: skip
+        day = as_of or today()
+        found = get_store(request).violations(vehicle_type, tag or None, day, limit)
+        return {"as_of": day, "violations": [asdict(v) for v in found]}
+
+    @app.post("/api/feedback", status_code=204)
+    def feedback(body: FeedbackRequest, request: Request) -> Response:
+        get_store(request).add_feedback(body.trace_id, body.rating, body.comment)
+        return Response(status_code=204)
 
     return app
 

@@ -1,7 +1,7 @@
 """LLM provider abstraction (SPEC §8.1): Azure OpenAI chat and a test fake."""
 
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any, Protocol
 
 import openai
@@ -53,6 +53,24 @@ class AzureChat:
             self.usage["prompt_tokens"] += u.prompt_tokens or 0
             self.usage["completion_tokens"] += u.completion_tokens or 0
         return resp.choices[0].message.content or ""
+
+    def stream(self, messages: list[dict[str, str]]) -> Iterator[str]:
+        """The reply in pieces as the model writes it (SSE, plan M6a step 4)."""
+        msgs: Any = messages
+        chunks = self._client.chat.completions.create(
+            model=self.name,
+            messages=msgs,
+            temperature=0,
+            stream=True,
+            stream_options={"include_usage": True},  # last chunk: usage only
+        )
+        self.usage["calls"] += 1
+        for chunk in chunks:
+            if (u := getattr(chunk, "usage", None)) is not None:
+                self.usage["prompt_tokens"] += u.prompt_tokens or 0
+                self.usage["completion_tokens"] += u.completion_tokens or 0
+            if chunk.choices and (piece := chunk.choices[0].delta.content):
+                yield piece
 
 
 class FakeChat:

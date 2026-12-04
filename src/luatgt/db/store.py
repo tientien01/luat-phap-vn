@@ -2,9 +2,10 @@
 (SPEC §7.2 step 2b). Each reader returns exactly what its file-based
 counterpart returns, in the same order (plan M6a step 3 parity)."""
 
-from collections.abc import Collection, Iterator
+from collections.abc import Collection, Iterator, Sequence
 from contextlib import contextmanager, nullcontext
 from datetime import date
+from typing import Any
 
 import psycopg
 from psycopg_pool import ConnectionPool
@@ -35,13 +36,15 @@ def read_corpus_ids(conn: psycopg.Connection) -> set[str]:
     return {r[0] for r in conn.execute("SELECT id FROM provisions")}
 
 
-def read_violations(conn: psycopg.Connection) -> list[Violation]:
-    cur = conn.execute(
-        "SELECT provision_id, document_id, vehicle_type, behavior_text, fine_min,"
-        " fine_max, suspension_min_months, suspension_max_months,"
-        " points_deducted, other_penalties, source_ids, valid_from, valid_to,"
-        " org_fine_min, org_fine_max FROM violations ORDER BY id"
-    )
+_VIOLATION_COLUMNS = (
+    "provision_id, document_id, vehicle_type, behavior_text, fine_min,"
+    " fine_max, suspension_min_months, suspension_max_months,"
+    " points_deducted, other_penalties, source_ids, valid_from, valid_to,"
+    " org_fine_min, org_fine_max"
+)
+
+
+def _violations(cur: psycopg.Cursor[Any]) -> list[Violation]:
     names = [d.name for d in cur.description or []]
     out = []
     for row in cur:
@@ -50,6 +53,12 @@ def read_violations(conn: psycopg.Connection) -> list[Violation]:
         d["source_ids"] = tuple(d["source_ids"])
         out.append(Violation(**d))
     return out
+
+
+def read_violations(conn: psycopg.Connection) -> list[Violation]:
+    return _violations(
+        conn.execute(f"SELECT {_VIOLATION_COLUMNS} FROM violations ORDER BY id")
+    )
 
 
 def read_graph(
@@ -66,7 +75,14 @@ def read_graph(
 
 def check_embedder(conn: psycopg.Connection, name: str) -> None:
     """Corpus and query vectors must come from one model (SPEC §8.1)."""
-    stored = {r[0] for r in conn.execute("SELECT DISTINCT embedder FROM chunks")}
+    hint = "load the corpus with python -m luatgt.db.load"
+    try:
+        stored = {r[0] for r in conn.execute("SELECT DISTINCT embedder FROM chunks")}
+    except psycopg.errors.UndefinedTable:
+        conn.rollback()
+        raise RuntimeError(f"the database has no tables; {hint}") from None
+    if not stored:
+        raise RuntimeError(f"the database has no chunks; {hint}")
     if stored - {name}:
         raise RuntimeError(
             f"DB chunks embedded with {sorted(stored)}, API embedder is {name!r};"
@@ -76,11 +92,16 @@ def check_embedder(conn: psycopg.Connection, name: str) -> None:
 
 class PgDense(Dense):
     """`Dense` with the vectors in pgvector: exact inner-product search, ties
-    by chunk order, so rankings match the in-memory search."""
+    by chunk order, so rankings match the in-memory search. Results are
+    positions in `chunks`, the list the API loaded at startup, matched by
+    chunk id, so a reload of the DB under a running API cannot shift them;
+    chunks added by the reload stay unseen until a restart."""
 
-    def __init__(self, db: Db, embedder: Embedder) -> None:
+    def __init__(self, db: Db, embedder: Embedder, chunks: Sequence[Chunk]) -> None:
         self.db = db
         self.embedder = embedder
+        self.ids = [c.id for c in chunks]
+        self.pos = {c: i for i, c in enumerate(self.ids)}
 
     def search(
         self, query: str, k: int, allowed: Collection[int] | None = None
@@ -89,11 +110,62 @@ class PgDense(Dense):
             return []
         vec = self.embedder.encode([query])[0]
         text = "[" + ",".join(str(float(x)) for x in vec) + "]"  # exact float32
-        where = "" if allowed is None else "WHERE ord = ANY(%(allowed)s)"
+        where = "" if allowed is None else "WHERE id = ANY(%(allowed)s)"
         with connection(self.db) as conn:
             rows = conn.execute(
-                f"SELECT ord FROM chunks {where}"
+                f"SELECT id FROM chunks {where}"
                 " ORDER BY embedding <#> %(q)s::vector, ord LIMIT %(k)s",
-                {"q": text, "k": k, "allowed": sorted(allowed or [])},
+                {
+                    "q": text,
+                    "k": k,
+                    "allowed": [self.ids[i] for i in sorted(set(allowed or []))],
+                },
             ).fetchall()
-        return [r[0] for r in rows]
+        return [self.pos[r[0]] for r in rows if r[0] in self.pos]
+
+
+class PgStore:
+    """History, structured lookup and feedback for the API (SPEC §9)."""
+
+    def __init__(self, db: Db) -> None:
+        self.db = db
+
+    def history(self, provision_id: str) -> list[dict[str, Any]] | None:
+        with connection(self.db) as conn:
+            if not conn.execute(
+                "SELECT 1 FROM provisions WHERE id = %s", (provision_id,)
+            ).fetchone():
+                return None
+            cur = conn.execute(
+                "SELECT provision_id, content, valid_from, valid_to, amended_by"
+                " FROM provision_versions WHERE provision_id = %s"
+                " ORDER BY valid_from, id",
+                (provision_id,),
+            )
+            names = [d.name for d in cur.description or []]
+            return [dict(zip(names, r, strict=True)) for r in cur]
+
+    def violations(
+        self, vehicle_type: str | None, tag: str | None, as_of: date, limit: int
+    ) -> list[Violation]:
+        with connection(self.db) as conn:
+            return _violations(
+                conn.execute(
+                    f"SELECT {_VIOLATION_COLUMNS} FROM violations"
+                    " WHERE valid_from <= %(d)s AND (valid_to IS NULL OR %(d)s < valid_to)"
+                    " AND (%(v)s::text IS NULL OR vehicle_type = %(v)s)"
+                    # strpos, not LIKE: a user's % or _ is plain text
+                    " AND (%(t)s::text IS NULL"
+                    " OR strpos(lower(behavior_text), lower(%(t)s)) > 0)"
+                    " ORDER BY id LIMIT %(n)s",
+                    {"d": as_of, "v": vehicle_type, "t": tag, "n": limit},
+                )
+            )
+
+    def add_feedback(self, trace_id: str, rating: int, comment: str | None) -> None:
+        with connection(self.db) as conn:
+            conn.execute(
+                "INSERT INTO feedback (trace_id, rating, comment) VALUES (%s, %s, %s)",
+                (trace_id, rating, comment),
+            )
+            conn.commit()
