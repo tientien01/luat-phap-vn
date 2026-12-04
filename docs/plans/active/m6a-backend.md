@@ -261,6 +261,16 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   `Any` types from `app.state`, startup reads not in one snapshot.
   Regression tests `test/m6a-branch-fixes` (59b664c: 20 fail at 805f020,
   20 pass after; merge waits for the user).
+  Live: a feedback POST lands in Postgres and as a `user_feedback` score
+  with its comment on the Langfuse trace (US-07 AC1). Round 2 (Codex,
+  fix diff only): high, an SSE ask whose body never runs kept its slot;
+  medium, a failure while preparing an ask kept its slot, and the pool
+  stayed open on empty records. Fixed: `_Slot` released exactly once on
+  every path (worker end, never-started body via `weakref.finalize`,
+  thread start failure, preparation failure); records checked inside the
+  pool guard. Regression tests `test/m6a-slot-fixes` (890cbf3: 5 fail at
+  5f80533, 5 pass after; merge waits for the user). Review loop closed
+  (two rounds).
 
 Risk tier: High (reported numbers, user input to external APIs, secrets).
 Team mode: Codex Test-author before each behavior step, Codex Reviewer per
@@ -427,4 +437,25 @@ rules), Storybook (the playground route is enough).
 
 ## Result
 
-Pending.
+Pending the PR. Verified so far (2026-12-05):
+
+- Steps 1–4 done with Codex acceptance tests first and review fixes with
+  regression tests; done command green with Postgres (see Progress).
+- `docker compose up` serves E9 from Postgres + pgvector with the ONNX
+  int8 models (1.8 GiB RAM); `/api/ask`, SSE, feedback and Langfuse
+  traces and scores checked live once each.
+- Test split, one run: E9 vs B1 fine accuracy +0.54 [+0.39, +0.72]; vs E7
+  inconclusive on every metric (−0.02 [−0.11, +0.07]).
+
+Limits: E8's gain is unmeasured until M7's colloquial slice; the vehicle
+filter drops "xe bánh xích" questions (Article filed under cars); the
+rate limiter and ask slots are per process (one replica); live latency
+is M6b's (Azure).
+
+Debt (shortcuts with their upgrade trigger): in-memory rate limiter →
+DB/Redis when more than one replica; DB reload needs an API restart →
+reload endpoint or versioned chunks if reloads become routine; ONNX cache
+keys lack an artifact fingerprint → add it when exports change often.
+
+Follow-up: M6b (SPA + Azure deploy) from the proposal above; M7 fixes
+the vehicle-filter miss with the colloquial slice.

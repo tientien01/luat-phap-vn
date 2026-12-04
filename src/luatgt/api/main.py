@@ -14,8 +14,9 @@ import re
 import threading
 import time
 import uuid
+import weakref
 from collections import deque
-from collections.abc import AsyncIterator, Callable, Collection, Mapping
+from collections.abc import AsyncIterator, Callable, Collection, Mapping, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass
 from datetime import date
@@ -159,6 +160,11 @@ def respond(
     )
 
 
+def _require(records: Sequence[Violation]) -> None:
+    if not records:  # E9's vehicle filter and the lookup would silently turn off
+        raise RuntimeError("no violation records; run luatgt.ingest.extract / db.load")
+
+
 def _configure(conn: Any) -> None:
     conn.autocommit = True  # reads only; no idle-in-transaction sessions
     conn.execute("SET statement_timeout = '15s'")  # a locked table fails, not hangs
@@ -203,6 +209,7 @@ def build_pipeline() -> Pipeline:
                 ids = store.read_corpus_ids(conn)
                 graph = store.read_graph(conn)
                 records = store.read_violations(conn)
+            _require(records)
         except Exception:
             pool.close()
             raise
@@ -217,12 +224,11 @@ def build_pipeline() -> Pipeline:
         }
         graph = load_graph(corpus)
         records = load_violations()
+        _require(records)
         vectors = encode_cached(
             embedder, [c.text for c in chunks], Path("data/processed/e")
         )
         dense = Dense(vectors, embedder)
-    if not records:  # E9's vehicle filter and the lookup would silently turn off
-        raise RuntimeError("no violation records; run luatgt.ingest.extract / db.load")
     texts = [c.text for c in chunks]
     return Pipeline(
         chat,
@@ -355,6 +361,21 @@ def _client_ip(request: Request, trusted_proxy: bool) -> str:
     return request.client.host if request.client else "unknown"
 
 
+class _Slot:
+    """One concurrent-ask slot, released exactly once by whoever ends the ask."""
+
+    def __init__(self, slots: threading.BoundedSemaphore) -> None:
+        self.slots = slots
+        self.held = True
+        self.lock = threading.Lock()
+
+    def release(self) -> None:
+        with self.lock:
+            if self.held:
+                self.held = False
+                self.slots.release()
+
+
 class _Disconnected(Exception):
     """The SSE client went away; stops the pipeline thread."""
 
@@ -455,29 +476,38 @@ def create_app(
             raise HTTPException(
                 503, "busy, try again shortly", headers={"Retry-After": "5"}
             )
+        slot = _Slot(slots)
+        streaming = False
         try:
             throttle(request, limiter)
-        except HTTPException:
-            slots.release()
-            raise
-        trace_id = uuid.uuid4().hex
-        current = today()
-        app_pipeline = request.app.state.pipeline
-        known = getattr(app_pipeline, "corpus_ids", None)
-        if body.stream:  # the stream's worker releases the slot
-            return StreamingResponse(
-                stream(request, body, app_pipeline, current, trace_id, known),
-                media_type="text/event-stream",
-                headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-            )
-        try:
-            gen = app_pipeline.answer(body.question, current, as_of=body.as_of)
-        except Exception:  # LLM or model failure: no internals to the client
-            log.exception("ask failed (trace %s)", trace_id)
-            trace(request, trace_id, body, {"error": "upstream failure"})
-            raise HTTPException(502, f"upstream failure, trace_id {trace_id}") from None
+            trace_id = uuid.uuid4().hex
+            current = today()
+            app_pipeline = request.app.state.pipeline
+            known = getattr(app_pipeline, "corpus_ids", None)
+            if body.stream:  # the stream owns the slot from here
+                events = stream(
+                    request, body, app_pipeline, current, trace_id, known, slot
+                )
+                # a body Starlette never iterates (client gone before the
+                # headers) is collected without running: free the slot then
+                weakref.finalize(events, slot.release)
+                streaming = True
+                return StreamingResponse(
+                    events,
+                    media_type="text/event-stream",
+                    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+                )
+            try:
+                gen = app_pipeline.answer(body.question, current, as_of=body.as_of)
+            except Exception:  # LLM or model failure: no internals to the client
+                log.exception("ask failed (trace %s)", trace_id)
+                trace(request, trace_id, body, {"error": "upstream failure"})
+                raise HTTPException(
+                    502, f"upstream failure, trace_id {trace_id}"
+                ) from None
         finally:
-            slots.release()
+            if not streaming:
+                slot.release()
         out = respond(gen, current, trace_id, known)
         trace(request, trace_id, body, out.model_dump(mode="json"))
         return out
@@ -489,12 +519,14 @@ def create_app(
         current: date,
         trace_id: str,
         known: Collection[str] | None,
+        slot: _Slot,
     ) -> AsyncIterator[str]:
         """Runs the pipeline in a thread; its callbacks feed this generator.
         A client that disconnects stops the pipeline at its next token."""
         loop = asyncio.get_running_loop()
         events: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
         gone = threading.Event()
+        worker_started = threading.Event()
 
         def put(event: str, data: Any) -> None:
             if gone.is_set():
@@ -507,6 +539,7 @@ def create_app(
                 pass
 
         def run() -> None:
+            worker_started.set()
             try:
                 gen = app_pipeline.answer(
                     body.question,
@@ -526,10 +559,10 @@ def create_app(
                 detail = f"upstream failure, trace_id {trace_id}"
                 put("error", {"detail": detail, "trace_id": trace_id})
             finally:
-                slots.release()
+                slot.release()
 
-        threading.Thread(target=run, daemon=True).start()
         try:
+            threading.Thread(target=run, daemon=True).start()
             while True:
                 event, data = await events.get()
                 yield _sse(event, data)
@@ -537,6 +570,8 @@ def create_app(
                     return
         finally:  # done, or cancelled by Starlette on a client disconnect
             gone.set()
+            if not worker_started.is_set():  # the worker never ran: free its slot
+                slot.release()
 
     @app.get("/api/provisions/{provision_id:path}/history")
     def history(provision_id: str, request: Request) -> dict[str, Any]:
