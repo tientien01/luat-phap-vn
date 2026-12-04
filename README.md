@@ -18,16 +18,22 @@ Answer model: Azure OpenAI `gpt-4.1` (deployment `answer-main`), temperature 0.
 | Config | Fine accuracy | Citation P | Citation R | Recall@10 | Temporal precision | Refusal P / R |
 |---|---|---|---|---|---|---|
 | B0 closed-book | 0.20 [0.09, 0.30] | 0.02 [0.00, 0.05] | 0.02 [0.00, 0.05] | – | – | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
-| B1 naive RAG | 0.37 [0.24, 0.52] | 0.22 [0.12, 0.33] | 0.23 [0.13, 0.34] | 0.65 [0.53, 0.77] | 0.45 [0.40, 0.51] | 0.83 [0.50, 1.00] / 0.83 [0.43, 1.00] |
-| E1 point chunks | 0.85 [0.74, 0.93] | 0.90 [0.82, 0.97] | 0.87 [0.78, 0.95] | 0.96 [0.90, 1.00] | 0.40 [0.35, 0.45] | 0.67 [0.33, 1.00] / 1.00 [1.00, 1.00] |
-| E2 + BM25/RRF | 0.83 [0.72, 0.93] | 0.80 [0.69, 0.90] | 0.81 [0.71, 0.91] | 0.91 [0.83, 0.98] | 0.44 [0.39, 0.49] | 1.00 [1.00, 1.00] / 1.00 [1.00, 1.00] |
-| E3 + period filter | 0.91 [0.83, 0.98] | 0.87 [0.78, 0.95] | 0.88 [0.79, 0.96] | 0.95 [0.88, 0.99] | 0.91 [0.86, 0.96] | 0.86 [0.54, 1.00] / 1.00 [1.00, 1.00] |
-| E4 + reference expansion | 0.89 [0.80, 0.98] | 0.78 [0.66, 0.88] | 0.78 [0.66, 0.88] | 0.95 [0.88, 0.99] | 0.91 [0.86, 0.96] | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
-| E5 + reranker | 0.93 [0.85, 1.00] | 0.85 [0.76, 0.93] | 0.85 [0.75, 0.93] | 1.00 [1.00, 1.00] | 0.90 [0.84, 0.96] | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
+| B1 naive RAG | 0.37 [0.24, 0.52] | 0.22 [0.12, 0.32] | 0.25 [0.14, 0.36] | 0.65 [0.53, 0.77] | 0.45 [0.40, 0.51] | 0.83 [0.50, 1.00] / 0.83 [0.43, 1.00] |
+| E1 point chunks | 0.85 [0.74, 0.93] | 0.89 [0.81, 0.96] | 0.87 [0.78, 0.95] | 0.96 [0.90, 1.00] | 0.40 [0.35, 0.45] | 0.67 [0.33, 1.00] / 1.00 [1.00, 1.00] |
+| E2 + BM25/RRF | 0.83 [0.72, 0.93] | 0.80 [0.69, 0.89] | 0.83 [0.73, 0.92] | 0.91 [0.83, 0.98] | 0.44 [0.39, 0.49] | 1.00 [1.00, 1.00] / 1.00 [1.00, 1.00] |
+| E3 + period filter | 0.91 [0.83, 0.98] | 0.88 [0.79, 0.95] | 0.90 [0.81, 0.97] | 0.95 [0.88, 0.99] | 0.91 [0.86, 0.96] | 0.86 [0.54, 1.00] / 1.00 [1.00, 1.00] |
+| E4 + reference expansion | 0.89 [0.80, 0.98] | 0.83 [0.73, 0.91] | 0.87 [0.78, 0.95] | 0.95 [0.88, 0.99] | 0.91 [0.86, 0.96] | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
+| E5 + reranker | 0.93 [0.85, 1.00] | 0.90 [0.83, 0.96] | 0.94 [0.88, 0.99] | 1.00 [1.00, 1.00] | 0.90 [0.84, 0.96] | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
+| E6 + violation records | 0.93 [0.85, 1.00] | 0.81 [0.72, 0.89] | 0.90 [0.82, 0.96] | 1.00 [1.00, 1.00] | 0.90 [0.84, 0.96] | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
+| E7 + verification, refusal | 0.93 [0.85, 1.00] | 0.80 [0.72, 0.88] | 0.92 [0.85, 0.97] | 1.00 [1.00, 1.00] | 0.90 [0.83, 0.96] | 1.00 [1.00, 1.00] / 1.00 [1.00, 1.00] |
 
-E1–E5 are cumulative (SPEC §11.3): each adds one step to the one before.
+E1–E7 are cumulative (SPEC §11.3): each adds one step to the one before.
 All retrieve 30 candidates and give the answer model the top 5, with the
-same prompt and model as B1.
+same prompt and model as B1. E6 adds the structured violation records of
+the context provisions (fine range, licence suspension, points) as a block
+in the prompt; E7 adds a query-understanding call, citation and number
+verification with one regeneration, and refusal (out-of-scope intent, top
+rerank score below 0.5, `as_of` outside the corpus).
 
 Fine accuracy by group (test). A C answer counts only when it states each
 change date and each period's amounts in order:
@@ -41,6 +47,8 @@ change date and each period's amounts in order:
 | E3 | 0.95 [0.85, 1.00] n=20 | 0.94 [0.82, 1.00] n=17 | 0.78 [0.44, 1.00] n=9 | 0.60 [0.30, 0.90] n=10 |
 | E4 | 0.95 [0.85, 1.00] n=20 | 0.88 [0.71, 1.00] n=17 | 0.78 [0.44, 1.00] n=9 | 0.60 [0.30, 0.90] n=10 |
 | E5 | 1.00 [1.00, 1.00] n=20 | 1.00 [1.00, 1.00] n=17 | 0.67 [0.33, 0.89] n=9 | 0.80 [0.50, 1.00] n=10 |
+| E6 | 1.00 [1.00, 1.00] n=20 | 1.00 [1.00, 1.00] n=17 | 0.67 [0.33, 0.89] n=9 | 0.80 [0.50, 1.00] n=10 |
+| E7 | 1.00 [1.00, 1.00] n=20 | 1.00 [1.00, 1.00] n=17 | 0.67 [0.33, 0.89] n=9 | 0.80 [0.50, 1.00] n=10 |
 
 Paired differences on test (all groups; 95% CI from resampling the same
 questions for both runs, `eval/compare.py`). "vs previous" is each step's
@@ -48,15 +56,17 @@ own effect:
 
 | Config | Fine acc. vs B1 | Citation P vs B1 | Fine acc. vs previous | Citation P vs previous | MRR vs previous | Temporal precision vs previous |
 |---|---|---|---|---|---|---|
-| E1 | +0.48 [+0.33, +0.63] | +0.67 [+0.54, +0.80] | – | – | – | – |
-| E2 | +0.46 [+0.30, +0.61] | +0.57 [+0.42, +0.71] | −0.02 [−0.13, +0.09] | −0.11 [−0.20, −0.02] | −0.00 [−0.08, +0.07] | +0.04 [−0.00, +0.08] |
-| E3 | +0.54 [+0.41, +0.70] | +0.64 [+0.51, +0.77] | +0.09 [+0.02, +0.17] | +0.07 [+0.02, +0.14] | +0.20 [+0.13, +0.28] | +0.48 [+0.41, +0.54] |
-| E4 | +0.52 [+0.37, +0.67] | +0.57 [+0.42, +0.71] | −0.02 [−0.07, +0.00] | −0.09 [−0.18, −0.02] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
-| E5 | +0.57 [+0.41, +0.72] | +0.62 [+0.48, +0.75] | +0.04 [−0.04, +0.13] | +0.09 [+0.00, +0.18] | +0.05 [+0.00, +0.11] | −0.01 [−0.02, +0.00] |
+| E1 | +0.48 [+0.33, +0.63] | +0.66 [+0.54, +0.79] | – | – | – | – |
+| E2 | +0.46 [+0.30, +0.61] | +0.57 [+0.42, +0.71] | −0.02 [−0.13, +0.09] | −0.10 [−0.19, −0.02] | −0.00 [−0.08, +0.07] | +0.04 [−0.00, +0.08] |
+| E3 | +0.54 [+0.41, +0.70] | +0.66 [+0.52, +0.78] | +0.09 [+0.02, +0.17] | +0.08 [+0.03, +0.15] | +0.20 [+0.13, +0.28] | +0.48 [+0.41, +0.54] |
+| E4 | +0.52 [+0.37, +0.67] | +0.62 [+0.47, +0.74] | −0.02 [−0.07, +0.00] | −0.05 [−0.11, −0.01] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| E5 | +0.57 [+0.41, +0.72] | +0.67 [+0.54, +0.79] | +0.04 [−0.04, +0.13] | +0.08 [+0.00, +0.17] | +0.05 [+0.00, +0.11] | −0.01 [−0.02, +0.00] |
+| E6 | +0.57 [+0.41, +0.72] | +0.59 [+0.45, +0.71] | +0.00 [+0.00, +0.00] | −0.09 [−0.16, −0.01] | +0.01 [+0.00, +0.03] | −0.00 [−0.01, +0.00] |
+| E7 | +0.57 [+0.41, +0.72] | +0.58 [+0.45, +0.70] | +0.00 [+0.00, +0.00] | −0.01 [−0.04, +0.03] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
 
 Runs: `eval/reports/B0-test-20261202T172233Z/`,
 `eval/reports/B1-test-20261202T172533Z/`, `eval/reports/E1-test-…/` to
-`E5-test-…/` (config, commit, dataset and corpus hashes, token usage,
+`E7-test-…/` (config, commit, dataset and corpus hashes, token usage,
 per-sample answers; paired comparisons in `paired-vs-*.md`). Dev runs are
 stored next to them.
 
@@ -104,12 +114,31 @@ What the numbers say, and what they do not:
   +0.09 fine accuracy, MRR +0.20, temporal precision 0.44 → 0.91.
 - BM25 (E2) does not help, and it hurts colloquial questions (0.70 → 0.40
   on test): their words rarely match the legal text.
-- Reference expansion (E4) lowers citation precision (−0.09): the model
+- Reference expansion (E4) lowers citation precision (−0.05): the model
   also cites the added penalty clauses that gold does not list. Fine
   accuracy does not change.
-- The reranker (E5) adds +0.09 citation precision and +0.05 MRR, with
+- The reranker (E5) adds +0.08 citation precision and +0.05 MRR, with
   intervals touching 0; fine accuracy +0.04 is not shown. It runs on CPU:
   about 1 hour for the 62 test questions.
+- The violation records (E6) do not move fine accuracy (0.93, the same 43
+  of 46 questions as E5) and lower citation precision −0.09 [−0.16, −0.01]:
+  with the suspension and points in front of it, the model also cites the
+  additional-penalty Points, which gold does not list (the E4 effect again).
+  They are what the API returns as `structured` (US-01 AC4).
+- Verification and refusal (E7) change no answer metric on test (every
+  difference vs E6 within ±0.02). All 6 group E traps are refused (refusal
+  P/R 1.00/1.00, E5 0.86/1.00): 2 by intent, 1 by the score threshold, 3 by
+  the model; 1 regeneration, no low-confidence answer. Latency p50 3.1 s,
+  p95 4.5 s per question, with the reranker scores cached from M4; live
+  reranking on CPU adds tens of seconds.
+- The violation records are rule-based; a 30-record spot check measured
+  83.3% precision (25/30, 95% CI 66.4–92.7%; 14 graded by hand, 16 by a
+  model pre-check). The four extractor errors it found (conditional
+  sentences, a parenthesized condition, vehicle-limited points, a record
+  spanning an amended source) were fixed after the E6/E7 test runs, which
+  used the earlier records. Rerun on dev only: E7 fine accuracy +0.01
+  [0.00, +0.04], citation precision −0.01 [−0.03, 0.00]
+  (`eval/reports/E7-dev-20261204T020357Z/`).
 - C (cross-period) stays the hardest group at 0.67–0.78 with n = 9, and
   temporal precision on C is lower than B1's for every E config (E5 −0.14):
   an E chunk counts only when its interval holds `as_of`, while a C
@@ -131,9 +160,11 @@ not in git: download each file listed in `data/sources.yaml` by hand into
 uv sync --group embed
 uv run python -m luatgt.ingest.fetch        # every listed file exists, hash matches
 uv run python -m luatgt.ingest.consolidate  # writes data/processed/consolidated/
+uv run --group ingest python -m luatgt.ingest.extract  # violation records for E6/E7
 uv run python eval/validate_dataset.py --current 2026-12-02 eval/data/luatgt-temporalqa-v1.jsonl
 uv run --env-file .env python eval/run_eval.py --config B0 --split dev
 uv run --env-file .env python eval/run_eval.py --config B1 --split dev
 uv run --group embed --env-file .env python eval/run_eval.py --config E5 --split dev  # E1..E5
+uv run --group embed --env-file .env python eval/run_eval.py --config E7 --refuse-below 0.5 --split dev  # E6 without --refuse-below
 uv run python eval/compare.py eval/reports/<E run> eval/reports/<B1 run>
 ```

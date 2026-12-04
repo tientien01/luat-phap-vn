@@ -73,9 +73,15 @@ class CachedReranker:
         return [self._cache[k] for k in keys]
 
 
+def rerank_scored[T: HasText](
+    query: str, items: Sequence[T], reranker: Reranker, k: int
+) -> list[tuple[T, float]]:
+    scores = reranker.score(query, [c.text for c in items])
+    order = sorted(range(len(items)), key=lambda i: -scores[i])  # stable on ties
+    return [(items[i], scores[i]) for i in order[:k]]
+
+
 def rerank[T: HasText](
     query: str, items: Sequence[T], reranker: Reranker, k: int
 ) -> list[T]:
-    scores = reranker.score(query, [c.text for c in items])
-    order = sorted(range(len(items)), key=lambda i: -scores[i])  # stable on ties
-    return [items[i] for i in order[:k]]
+    return [item for item, _ in rerank_scored(query, items, reranker, k)]
