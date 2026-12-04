@@ -314,7 +314,7 @@ it; suggest `/tientien-mode team` for steps 2 and 5.
 
 ## Needs your input
 
-- [ ] 2026-12-04 — **#7 Parked branch-review findings 1–3.** Codex found
+- [x] 2026-12-04 — **#7 Parked branch-review findings 1–3.** User chose (a): ship as measured; 1–3 first in M6. Codex found
   that E7 asks the model for a legal rewrite of the question but retrieves
   with the original wording (finding 1: likely cause of the "vượt đèn
   đỏ" → railway citation), and that verification accepts an answer with
