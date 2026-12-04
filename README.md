@@ -26,6 +26,7 @@ Answer model: Azure OpenAI `gpt-4.1` (deployment `answer-main`), temperature 0.
 | E5 + reranker | 0.93 [0.85, 1.00] | 0.90 [0.83, 0.96] | 0.94 [0.88, 0.99] | 1.00 [1.00, 1.00] | 0.90 [0.84, 0.96] | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
 | E6 + violation records | 0.93 [0.85, 1.00] | 0.81 [0.72, 0.89] | 0.90 [0.82, 0.96] | 1.00 [1.00, 1.00] | 0.90 [0.84, 0.96] | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
 | E7 + verification, refusal | 0.93 [0.85, 1.00] | 0.80 [0.72, 0.88] | 0.92 [0.85, 0.97] | 1.00 [1.00, 1.00] | 0.90 [0.83, 0.96] | 1.00 [1.00, 1.00] / 1.00 [1.00, 1.00] |
+| E9 + rewrite retrieval, vehicle filter, ONNX int8 (served) | 0.91 [0.83, 0.98] | 0.80 [0.72, 0.88] | 0.90 [0.81, 0.96] | 0.96 [0.91, 1.00] | 0.91 [0.85, 0.96] | 0.86 [0.50, 1.00] / 1.00 [1.00, 1.00] |
 
 E1–E7 are cumulative (SPEC §11.3): each adds one step to the one before.
 All retrieve 30 candidates and give the answer model the top 5, with the
@@ -33,7 +34,11 @@ same prompt and model as B1. E6 adds the structured violation records of
 the context provisions (fine range, licence suspension, points) as a block
 in the prompt; E7 adds a query-understanding call, citation and number
 verification with one regeneration, and refusal (out-of-scope intent, top
-rerank score below 0.5, `as_of` outside the corpus).
+rerank score below 0.5, `as_of` outside the corpus). E8 also retrieves with
+the understood rewrite of the question and fuses both candidate lists (dev
+only: no change measured, dev has no colloquial wording to gain on). E9, the
+configuration the API serves, adds a vehicle-type filter on candidates and
+runs the embedder and reranker as ONNX int8 (`models/export_onnx.py`).
 
 Fine accuracy by group (test). A C answer counts only when it states each
 change date and each period's amounts in order:
@@ -49,6 +54,7 @@ change date and each period's amounts in order:
 | E5 | 1.00 [1.00, 1.00] n=20 | 1.00 [1.00, 1.00] n=17 | 0.67 [0.33, 0.89] n=9 | 0.80 [0.50, 1.00] n=10 |
 | E6 | 1.00 [1.00, 1.00] n=20 | 1.00 [1.00, 1.00] n=17 | 0.67 [0.33, 0.89] n=9 | 0.80 [0.50, 1.00] n=10 |
 | E7 | 1.00 [1.00, 1.00] n=20 | 1.00 [1.00, 1.00] n=17 | 0.67 [0.33, 0.89] n=9 | 0.80 [0.50, 1.00] n=10 |
+| E9 | 0.90 [0.75, 1.00] n=20 | 0.94 [0.82, 1.00] n=17 | 0.89 [0.67, 1.00] n=9 | 0.90 [0.70, 1.00] n=10 |
 
 Paired differences on test (all groups; 95% CI from resampling the same
 questions for both runs, `eval/compare.py`). "vs previous" is each step's
@@ -63,6 +69,7 @@ own effect:
 | E5 | +0.57 [+0.41, +0.72] | +0.67 [+0.54, +0.79] | +0.04 [−0.04, +0.13] | +0.08 [+0.00, +0.17] | +0.05 [+0.00, +0.11] | −0.01 [−0.02, +0.00] |
 | E6 | +0.57 [+0.41, +0.72] | +0.59 [+0.45, +0.71] | +0.00 [+0.00, +0.00] | −0.09 [−0.16, −0.01] | +0.01 [+0.00, +0.03] | −0.00 [−0.01, +0.00] |
 | E7 | +0.57 [+0.41, +0.72] | +0.58 [+0.45, +0.70] | +0.00 [+0.00, +0.00] | −0.01 [−0.04, +0.03] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| E9 (vs E7) | +0.54 [+0.39, +0.72] | +0.58 [+0.44, +0.71] | −0.02 [−0.11, +0.07] | +0.00 [−0.06, +0.06] | +0.01 [−0.06, +0.07] | +0.01 [−0.01, +0.02] |
 
 Runs: `eval/reports/B0-test-20261202T172233Z/`,
 `eval/reports/B1-test-20261202T172533Z/`, `eval/reports/E1-test-…/` to
@@ -139,6 +146,18 @@ What the numbers say, and what they do not:
   used the earlier records. Rerun on dev only: E7 fine accuracy +0.01
   [0.00, +0.04], citation precision −0.01 [−0.03, 0.00]
   (`eval/reports/E7-dev-20261204T020357Z/`).
+- E9 vs E7 on test is inconclusive overall (fine accuracy −0.02
+  [−0.11, +0.07]; every interval holds 0). Seven questions change: C008,
+  C015 (cross-period, now both periods) and D009 gain; A047 and B022 lose
+  because query understanding calls a "xe bánh xích" (tracked vehicle) a
+  tractor while its Article is filed under cars, so the vehicle filter drops
+  the gold clause (a known limit of the filter, fixed with M7's measurement);
+  A045 and B048 lose at generation (gold retrieved, the model cites another
+  clause or answers "not found"). The colloquial slice gains MRR +0.19
+  [0.00, +0.38] (n = 13). Run: `eval/reports/E9-test-20261204T183355Z/`.
+- ONNX int8 vs torch (dev, 117 questions): fine accuracy −0.01 [−0.04,
+  0.00], one answer flips; peak RAM 2.1 GB vs 5.3 GB, which fits the 4 GiB
+  container (SPEC §8.1).
 - C (cross-period) stays the hardest group at 0.67–0.78 with n = 9, and
   temporal precision on C is lower than B1's for every E config (E5 −0.14):
   an E chunk counts only when its interval holds `as_of`, while a C
@@ -166,5 +185,28 @@ uv run --env-file .env python eval/run_eval.py --config B0 --split dev
 uv run --env-file .env python eval/run_eval.py --config B1 --split dev
 uv run --group embed --env-file .env python eval/run_eval.py --config E5 --split dev  # E1..E5
 uv run --group embed --env-file .env python eval/run_eval.py --config E7 --refuse-below 0.5 --split dev  # E6 without --refuse-below
+uv run --env-file .env python eval/run_eval.py --config E9 --onnx int8 --refuse-below 0.5 --split dev
 uv run python eval/compare.py eval/reports/<E run> eval/reports/<B1 run>
 ```
+
+## API (local)
+
+The API serves E9 from Postgres + pgvector (SPEC §9): `POST /api/ask`
+(`"stream": true` for server-sent events `token`, `retry`, `done`, `error`),
+`GET /api/provisions/{id}/history`, `GET /api/violations`,
+`POST /api/feedback`, `GET /api/health`. It needs the ONNX int8 exports in
+`models/onnx/` and the Azure OpenAI variables in `.env`.
+
+```bash
+uv run --group ingest --group embed python models/export_onnx.py  # once: int8 models
+docker compose up -d db                                           # DB_PORT=5434 if 5432 is taken
+DATABASE_URL=postgresql://luatgt:luatgt@127.0.0.1:5432/luatgt uv run python -m luatgt.db.load
+docker compose up -d --build api                                  # http://127.0.0.1:8000
+```
+
+Optional settings: `LUATGT_RATE_PER_MINUTE` / `LUATGT_RATE_PER_DAY` (per-IP
+limit on `/api/ask`, default 10 and 100), `LUATGT_CORS_ORIGINS` (comma-separated
+web origins, no `*`), `LUATGT_TRUSTED_PROXY=1` (client IP from the last
+`X-Forwarded-For` hop, behind Azure ingress only), `LANGFUSE_PUBLIC_KEY`,
+`LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` (tracing; off without keys).
+Restart the API after reloading the DB.

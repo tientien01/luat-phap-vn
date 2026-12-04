@@ -235,7 +235,18 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   with keys); body before the limit (Azure ingress caps bodies).
   Regression tests `test/m6a-step4-fixes` (bf05146: 4 fail at 45aa972, 5
   pass after; merge waits for the user).
-- [ ] 5. Test split, README, branch review, PR.
+- [ ] 5. Test split, README, branch review, PR. Langfuse proven
+  (user keys, region `jp` via `LANGFUSE_BASE_URL`, fixed in 9ecd2d0): the
+  `ask` observation of trace `49602e11…` is on Langfuse. Test split, once
+  (user OK): `E9-test-20261204T183355Z` (int8, refuse 0.5, current
+  2026-12-02, 62 questions, 0 empty, 121 chat calls). vs B1: fine acc.
+  +0.54 [+0.39, +0.72], citation P +0.58 [+0.44, +0.71]. vs E7: every
+  interval holds 0 (fine acc. −0.02 [−0.11, +0.07], citation P +0.00,
+  MRR +0.01, temporal P +0.01); C 0.89 vs 0.67, colloquial MRR +0.19
+  [0.00, +0.38]. Changed questions: C008, C015, D009 gain; A047, B022
+  lose to the vehicle filter ("xe bánh xích" understood as tractor, its
+  Article filed under cars); A045, B048 lose at generation (gold
+  retrieved). README updated (E9 rows, int8, API section).
 
 Risk tier: High (reported numbers, user input to external APIs, secrets).
 Team mode: Codex Test-author before each behavior step, Codex Reviewer per
@@ -302,6 +313,10 @@ steps 1–3 (profile route).
 - 2026-12-05 (auto, step 4): feedback returns 204; `rating` is -1 or 1
   (👍/👎); `tag` matches `behavior_text` (no tags are extracted yet);
   `limit` 1..500, default 100; history needs the DB (503 otherwise).
+- 2026-12-05 (auto): keep E9 as the served config: on test it ties E7
+  (all CIs hold 0) and it fixes the red-light/vehicle cases found live;
+  its "xe bánh xích" miss goes to M7 with the colloquial slice (no test
+  rerun in M6a, SPEC §11.4).
 
 ## Needs your input
 
