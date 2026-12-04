@@ -102,7 +102,7 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   (both) vs new E7: fine acc. 0.00, Recall@10/MRR 0.00, citation P +0.02
   [0.01, 0.04]; vs B1: fine acc. +0.65 [0.54, 0.75]. Picked `both`; API
   switched to E8. Pending: Codex fix of the E8 default regression test.
-- [ ] 1b. Vehicle-type filter (user OK 2026-12-04). Live check after step
+- [x] 1b. Vehicle-type filter (user OK 2026-12-04). Live check after step
   1 (API on E8, one example, not a measurement): "Xe máy vượt đèn đỏ bị
   phạt bao nhiêu tiền?" → as_of 2024-06-01 cites `100/2019/NĐ-CP#D47.K5`
   (railway crossing; right: `D6.K4.e`), as_of today cites
@@ -124,7 +124,23 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   (`probes-20261204T065929Z.json`, 10 questions): E8 7/10, E9 8/10 (P07
   fixed); P01 still cites the railway crossing (2024), P02 now cites the
   right Article 7 but the wrong clause (K4.c, right: K7.c).
-  Pending: Codex review of step 1b.
+  Codex review: 3 medium, 3 low. Fixed (user OK): empty candidates →
+  `low_score` refusal without an answer call; E6–E9 reject an empty
+  violations file; API serves E9; probes require the gold passage in
+  context and no verification problem. Regression tests on
+  `test/m6a-step1b-fixes` (4bbbb73: 6 fail at db9469c, merged 8974ea1);
+  fix f132286; done command green (686 + tt-doctor). Parked: findings 1
+  (Article → vehicle ignores validity) and 2 (a title naming several
+  vehicles keeps the first); neither occurs today (47 Articles, one
+  vehicle each), both matter when the corpus grows.
+  Probe rerun with the stricter check (`probes-20261204T132412Z.json`):
+  E8 7/10, E9 8/10, same as before. P01 and P02 fail in retrieval (gold
+  not in context): the law says "không chấp hành hiệu lệnh của đèn tín
+  hiệu giao thông", not "vượt đèn đỏ", so P01 matches the railway-crossing
+  clause (`100/2019#D47.K5`: "vượt đường ngang… khi đèn đỏ đã bật sáng")
+  and E9's P02 the overtaking clause (`168/2024#D7.K4.c`). Vehicle
+  filtering is done; the colloquial-meaning gap is M7's slice (untested
+  guess: rerank scores the user's wording, not the rewrite).
 - [ ] 2. ONNX int8.
 - [ ] 3. Postgres + pgvector + Docker Compose.
 - [ ] 4. Rest of §9.
