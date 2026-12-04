@@ -184,7 +184,10 @@ class Pipeline:
             scored = rerank_scored(question, ranked, self.reranker, len(ranked))
             ranked = [c for c, _ in scored]
             top = scored[0][1] if scored else None
-        if self.refuse_below is not None and (top is None or top < self.refuse_below):
+        # no candidate left (filters) → refuse rather than answer from nothing
+        if not ranked or (
+            self.refuse_below is not None and (top is None or top < self.refuse_below)
+        ):
             return Generated(
                 REFUSAL, tuple(ranked), (), period=period, query=query,
                 top_score=top, refusal="low_score",

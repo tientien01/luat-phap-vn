@@ -318,6 +318,9 @@ def main(
             from luatgt.ingest.extract import load_violations
 
             records = load_violations(args.violations)
+            if not records:  # would silently turn off lookup and the E9 filter
+                print(f"{args.violations}: no violation records", file=sys.stderr)
+                return 1
         answerer = E(
             args.config,
             chat,

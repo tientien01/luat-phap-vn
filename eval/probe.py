@@ -30,15 +30,31 @@ def main() -> int:
         for p in probes:
             day = date.fromisoformat(p["as_of"])
             g = pipeline.answer(p["question"], day, day)
+            gold = p["gold"]
             cited = list(dict.fromkeys(parse_citations(g.text) + raw_ids(g.text)))
-            hit = any(c == p["gold"] or c.startswith(p["gold"] + ".") for c in cited)
-            out.append({"config": name, "id": p["id"], "hit": hit, "cited": cited,
+            cites = any(c == gold or c.startswith(gold + ".") for c in cited)
+            # the gold point sits in a chunk of itself, an ancestor or a descendant
+            in_context = any(
+                pid == gold or gold.startswith(pid + ".") or pid.startswith(gold + ".")
+                for c in g.context
+                for pid in c.provision_ids
+            )
+            hit = cites and in_context and not g.problems
+            out.append({"config": name, "id": p["id"], "hit": hit, "cites": cites,
+                        "in_context": in_context, "problems": list(g.problems),
+                        "cited": cited,
                         "vehicle": g.query.vehicle_type if g.query else None,
                         "answer": g.text})  # fmt: skip
-            print(name, p["id"], "OK " if hit else "BAD", cited, flush=True)
+            print(name, p["id"], "OK " if hit else "BAD", cited,
+                  "" if in_context else "(gold not in context)",
+                  "" if not g.problems else f"problems={list(g.problems)}",
+                  flush=True)  # fmt: skip
     for name in ("E8", "E9"):
         hits = sum(bool(r["hit"]) for r in out if r["config"] == name)
-        print(f"{name}: {hits}/{len(probes)} cite the gold provision")
+        print(
+            f"{name}: {hits}/{len(probes)} cite the gold provision, "
+            "backed by the context, with no verification problem"
+        )
     path = Path("eval/reports") / f"probes-{datetime.now(UTC):%Y%m%dT%H%M%SZ}.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(path)

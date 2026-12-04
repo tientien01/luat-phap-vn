@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -247,8 +248,16 @@ def test_e8_test_split_requires_default_retrieval(
     dataset = tmp_path / "questions.jsonl"
     reports = tmp_path / "reports"
     violations = tmp_path / "violations.jsonl"
-    violations.touch()
     pid = f"{D168}#D7.K4.a"
+    # step 1b review: E6–E9 now reject an empty violations file
+    record = {"provision_id": pid, "document_id": D168, "vehicle_type": "motorbike",
+              "behavior_text": "Không giảm tốc độ", "fine_min": 800_000,
+              "fine_max": 1_000_000, "suspension_min_months": None,
+              "suspension_max_months": None, "points_deducted": None,
+              "other_penalties": [], "source_ids": [pid],
+              "valid_from": "2025-01-01", "valid_to": None,
+              "org_fine_min": None, "org_fine_max": None}  # fmt: skip
+    violations.write_text(json.dumps(record) + "\n", encoding="utf-8")
     fine = "Phạt tiền từ 800.000 đồng đến 1.000.000 đồng"
     answer = f"{fine} [{pid}]."
     sample = Sample(

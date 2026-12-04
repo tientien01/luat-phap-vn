@@ -1,4 +1,4 @@
-"""FastAPI app (SPEC §9, plan M5 step 7): `POST /api/ask` runs the E8 pipeline,
+"""FastAPI app (SPEC §9, plan M5 step 7): `POST /api/ask` runs the E9 pipeline,
 `GET /api/health`. Streaming, feedback, history and violations are M6.
 
 Run: uv run --group embed --env-file .env uvicorn luatgt.api.main:app
@@ -158,7 +158,7 @@ def respond(
 
 
 def build_pipeline() -> Pipeline:
-    """The E8 configuration over the local corpus (needs the `embed` group)."""
+    """The E9 configuration over the local corpus (needs the `embed` group)."""
     deployment = os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", "")
     if not deployment:  # checked before minutes of model loading
         raise RuntimeError("AZURE_OPENAI_ANSWER_DEPLOYMENT is not set")
@@ -194,6 +194,7 @@ def build_pipeline() -> Pipeline:
         refuse_below=REFUSE_BELOW,
         earliest=min(c.valid_from for c in chunks),
         retrieve_with="both",  # E8 variant picked on dev (plan M6a step 1)
+        vehicle_filter=True,  # E9 (plan M6a step 1b)
     )
 
 
