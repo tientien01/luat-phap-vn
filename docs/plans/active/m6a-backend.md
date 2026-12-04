@@ -135,6 +135,60 @@ steps 1–3 (profile route).
   Cloud project; you create it and put the keys in `.env` (never read by
   the agent). Until then tracing is a no-op. Blocks: the tracing proof only.
 
+- [ ] 2026-12-04 — **M6b UI direction (before M6b starts).** SPEC §10 fixes
+  what the UI holds; how it looks is yours to decide. Answer: (1) style —
+  minimal chat or legal-lookup page; light/dark; (2) mood and main color —
+  formal or modern/friendly; (3) layout — multi-turn chat or one question
+  per result page; citation panel right or below; (4) 2–3 reference sites,
+  each with the trait to learn ("how X shows citations"); (5) audience
+  first — portfolio/CV or real users. Blocks: M6b mockups.
+- [ ] 2026-12-04 — **M6b tooling (you install; it grants agents tools).**
+  Claude: `pnpm dlx shadcn@latest mcp init --client claude`, then `/mcp`.
+  Codex: add `[mcp_servers.shadcn]` (`command = "npx"`,
+  `args = ["shadcn@latest", "mcp"]`) to `~/.codex/config.toml`; install
+  OpenAI's `frontend-skill` (check its name in `openai/skills` first).
+  Recommend both: shadcn/ui is the SPEC §8.2 choice, and a blind
+  Claude-vs-Codex mockup is fair only if Codex has design guidance too.
+  Blocks: nothing (mockups can start without them).
+
+## M6b proposal (draft for its own plan)
+
+Agreed with the user 2026-12-04; becomes `docs/plans/active/m6b-*.md`
+when M6a is merged. Authority: SPEC §10 decides content, §8.2 the stack;
+`DESIGN.md` only the look (tokens, type, spacing, components); a conflict
+goes to the user, SPEC wins until then.
+
+1. Inputs: the UI-direction answers and references above.
+2. `DESIGN.md` (Google Labs DESIGN.md format, `ecc:design-system`):
+   tokens, a font checked on real Vietnamese text ("Tước quyền sử dụng
+   giấy phép lái xe từ 01 tháng đến 03 tháng"), negative list (purple
+   gradients, decorative cards/badges/shadows, heavy motion, centered
+   marketing hero). If design dials are used: low variance and motion,
+   medium density (taste-skill defaults 8/6/4 are for landing pages).
+3. Blind mockups: Claude and Codex each build one static mockup alone
+   (user OK for the Codex build, `cap:arena-build`), real content only:
+   the M5 `/api/ask` answers (red light, helmet, divorce refusal).
+4. Human taste gate: the user picks or merges (annotate with
+   `ecc:plan-canvas`).
+5. Build (Vite + React + TS, Tailwind + shadcn/ui, TanStack Query,
+   `openapi-typescript`) with a dev-only `/playground` showing every
+   component in every state: loading, streaming, empty, error, waking-up
+   (cold start), refusal, low confidence, out-of-range date, success,
+   hover, focus.
+6. Visual loop per section: render → screenshot (Chrome DevTools MCP /
+   Playwright) → fresh-context Codex review with screenshots or repro
+   steps → one scoped fix round; at most two rounds per section.
+7. Stop when: every state is in the playground, axe/Lighthouse shows no
+   serious accessibility issue (keyboard flow, WCAG 2.2 AA contrast),
+   Vitest + one Playwright E2E pass, and the user approves. Then save a
+   few approved screenshots as baselines (fonts differ Windows vs CI
+   Linux, so few), and deploy (Bicep, GitHub Actions OIDC, budget alerts,
+   cold start measured).
+
+Skipped on purpose: custom illustrations, Agentation (Chrome DevTools MCP
+and plan-canvas cover it), extra community taste skills (conflicting
+rules), Storybook (the playground route is enough).
+
 ## Validation
 
 - Focused proof: Test-author suites per step; done command.
