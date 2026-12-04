@@ -4,7 +4,7 @@ Date: 2026-12-04
 
 ## Status
 
-Active — plan approved 2026-12-04 (team mode).
+Completed 2026-12-04 (PR #22, squash commit `a31952f`, tag `m5`)
 
 ## Outcome
 
@@ -209,10 +209,10 @@ revert the commit. Eval runs are append-only folders.
   - `POST /api/ask` "Thủ tục ly hôn đơn phương cần giấy tờ gì?" → 200 in
     1.5 s: refusal text, intent `out_of_scope`, no citations, `structured`
     null. Correct.
-- [~] 8. Result drafted; Codex branch review (3 high, 9 medium, 2 low):
+- [x] 8. Result drafted; Codex branch review (3 high, 9 medium, 2 low):
   fixed 4, 7 (points), 12, 13, 14 with regressions
   (`tests/test_m5_branch_review_fixes.py`, 8); the rest parked (Decisions,
-  Needs your input #7). 609 tests green. Left: PR (user OK).
+  Needs your input #7). 609 tests green. PR #22 merged, tag `m5`.
 
 Risk tier: High (reported numbers, authority behavior, user input to an
 external API) → tests first for each step's acceptance, independent
