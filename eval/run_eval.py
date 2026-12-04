@@ -178,6 +178,9 @@ def _tested_before(reports: Path, config: str, sha: str) -> Path | None:
     return None
 
 
+E8_RETRIEVE_WITH = "rewritten"  # the E8 variant dev picked (plan M6a step 1)
+
+
 def main(
     argv: Sequence[str] | None = None,
     chat: ChatModel | None = None,
@@ -197,7 +200,7 @@ def main(
     parser.add_argument("--lookup", choices=("context", "query"), default="context")
     parser.add_argument("--refuse-below", type=float, default=None)
     parser.add_argument(
-        "--retrieve-with", choices=("rewritten", "both"), default="rewritten"
+        "--retrieve-with", choices=("rewritten", "both"), default=E8_RETRIEVE_WITH
     )
     parser.add_argument(
         "--violations", type=Path, default=Path("data/processed/violations.jsonl")
@@ -213,6 +216,10 @@ def main(
     parser.add_argument("--current", type=date.fromisoformat, default=None)
     parser.add_argument("--allow-test-rerun", action="store_true")
     args = parser.parse_args(argv)
+    if args.split == "test" and args.retrieve_with != E8_RETRIEVE_WITH:
+        # §11.4: test runs once, for the variant dev picked (plan M6a step 1)
+        print(f"--retrieve-with {args.retrieve_with}: dev only", file=sys.stderr)
+        return 1
 
     try:
         everything = load_samples(args.dataset)

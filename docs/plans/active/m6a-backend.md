@@ -86,7 +86,14 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
 ## Progress
 
 - [x] 0. Branch `feat/m6a-backend`, plan saved (Gate 1: user 2026-12-04).
-- [ ] 1. M5 findings 1–3.
+- [ ] 1. M5 findings 1–3. Codex tests on `test/m6a-step1` (e617d6c,
+  25 tests: 18 fail on 4b11391, 25 pass on 3a135b1; merge waits for the
+  user). Built 3a135b1 (`retrieve_with`, E8, per-sentence amounts,
+  citation required); done command green (609 + tt-doctor). Tests merged
+  (user OK, e736c75). Codex review: 3 high, 3 medium, all verified and
+  fixed (see Decisions); regression tests on `test/m6a-step1-fixes`.
+  First dev runs stopped before any report (fixes change E7/E8). Pending:
+  regression tests, dev runs E7 / E8 rewritten / E8 both.
 - [ ] 2. ONNX int8.
 - [ ] 3. Postgres + pgvector + Docker Compose.
 - [ ] 4. Rest of §9.
@@ -104,6 +111,15 @@ steps 1–3 (profile route).
 - 2026-12-04 (user, M5 #7): findings 1–3 first in M6, with new dev runs.
 - 2026-12-04 (auto): no tag for M6a; tag `m6` after M6b meets M6's
   "Done when" (decision 0001 tags milestones; M6 is one milestone).
+- 2026-12-04 (auto, step 1 review): (1) refusal wording no longer skips
+  the amount check (was so since M5), only the citation requirement; (2) a
+  record's fine is backed only by its own provision, its suspension and
+  points also by its sources; (3–5) sentences end at [.!?] (closing
+  markdown allowed, not after "TP."/"Q."…), a blank line, a list item, or a
+  line break after a citation, so wrapped amounts and citation lists stay
+  whole; (6) `--retrieve-with` other than `E8_RETRIEVE_WITH` is dev only.
+  Kept: a passage holding several provisions backs all its amounts for any
+  of them (point chunks make this rare).
 - 2026-12-04 (auto): the finding-1 winner is named E8; SPEC §11.3 gains
   the row only with the user's OK (Needs your input).
 
