@@ -14,9 +14,14 @@ log = logging.getLogger("luatgt.api")
 class Tracer(Protocol):
     def record(self, *, trace_id: str, question: str, **fields: Any) -> None: ...
 
+    def score(self, *, trace_id: str, rating: int, comment: str | None) -> None: ...
+
 
 class NoopTracer:
     def record(self, *, trace_id: str, question: str, **fields: Any) -> None:
+        pass
+
+    def score(self, *, trace_id: str, rating: int, comment: str | None) -> None:
         pass
 
 
@@ -40,6 +45,11 @@ class LangfuseTracer:
             output=response,
             metadata=fields,
         ).end()  # exported in the background by the SDK
+
+    def score(self, *, trace_id: str, rating: int, comment: str | None) -> None:
+        self.client.create_score(
+            trace_id=trace_id, name="user_feedback", value=rating, comment=comment
+        )
 
 
 def make_tracer(env: Mapping[str, str] = os.environ) -> Tracer:

@@ -44,7 +44,7 @@ class E:
         lookup: str = "context",
         corpus_ids: Collection[str] | None = None,
         refuse_below: float | None = None,
-        retrieve_with: str = "rewritten",
+        retrieve_with: str = "both",  # E8/E9 as picked on dev (plan M6a)
     ) -> None:
         if name not in CONFIGS:
             raise ValueError(f"unknown config {name!r}")

@@ -36,7 +36,8 @@ in the prompt; E7 adds a query-understanding call, citation and number
 verification with one regeneration, and refusal (out-of-scope intent, top
 rerank score below 0.5, `as_of` outside the corpus). E8 also retrieves with
 the understood rewrite of the question and fuses both candidate lists (dev
-only: no change measured, dev has no colloquial wording to gain on). E9, the
+only: citation precision +0.02 [+0.01, +0.04] vs E7, no other change; dev
+has no colloquial wording for the rewrite to gain on). E9, the
 configuration the API serves, adds a vehicle-type filter on candidates and
 runs the embedder and reranker as ONNX int8 (`models/export_onnx.py`).
 
@@ -158,7 +159,8 @@ What the numbers say, and what they do not:
 - ONNX int8 vs torch (dev, 117 questions): fine accuracy −0.01 [−0.04,
   0.00], one answer flips; peak RAM 2.1 GB vs 5.3 GB, which fits the 4 GiB
   container (SPEC §8.1).
-- C (cross-period) stays the hardest group at 0.67–0.78 with n = 9, and
+- C (cross-period) stays the hardest group at 0.67–0.78 for E1–E7 (E9:
+  0.89 [0.67, 1.00]) with n = 9, and
   temporal precision on C is lower than B1's for every E config (E5 −0.14):
   an E chunk counts only when its interval holds `as_of`, while a C
   question needs every period's version.
@@ -185,6 +187,7 @@ uv run --env-file .env python eval/run_eval.py --config B0 --split dev
 uv run --env-file .env python eval/run_eval.py --config B1 --split dev
 uv run --group embed --env-file .env python eval/run_eval.py --config E5 --split dev  # E1..E5
 uv run --group embed --env-file .env python eval/run_eval.py --config E7 --refuse-below 0.5 --split dev  # E6 without --refuse-below
+uv run --group embed --group ingest python models/export_onnx.py  # once: ONNX exports for --onnx
 uv run --env-file .env python eval/run_eval.py --config E9 --onnx int8 --refuse-below 0.5 --split dev
 uv run python eval/compare.py eval/reports/<E run> eval/reports/<B1 run>
 ```
@@ -198,7 +201,7 @@ The API serves E9 from Postgres + pgvector (SPEC §9): `POST /api/ask`
 `models/onnx/` and the Azure OpenAI variables in `.env`.
 
 ```bash
-uv run --group ingest --group embed python models/export_onnx.py  # once: int8 models
+uv run --group embed --group ingest python models/export_onnx.py  # once: int8 models
 docker compose up -d db                                           # DB_PORT=5434 if 5432 is taken
 DATABASE_URL=postgresql://luatgt:luatgt@127.0.0.1:5432/luatgt uv run python -m luatgt.db.load
 docker compose up -d --build api                                  # http://127.0.0.1:8000
@@ -208,5 +211,6 @@ Optional settings: `LUATGT_RATE_PER_MINUTE` / `LUATGT_RATE_PER_DAY` (per-IP
 limit on `/api/ask`, default 10 and 100), `LUATGT_CORS_ORIGINS` (comma-separated
 web origins, no `*`), `LUATGT_TRUSTED_PROXY=1` (client IP from the last
 `X-Forwarded-For` hop, behind Azure ingress only), `LANGFUSE_PUBLIC_KEY`,
-`LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` (tracing; off without keys).
+`LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` (tracing and feedback scores;
+off without keys), `LUATGT_MAX_CONCURRENT_ASKS` (default 4; more get 503).
 Restart the API after reloading the DB.

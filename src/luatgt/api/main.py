@@ -190,18 +190,22 @@ def build_pipeline() -> Pipeline:
         pool = ConnectionPool(  # check: Azure drops idle connections
             url,
             min_size=1,
-            max_size=4,
+            max_size=8,  # > max_concurrent_asks: other routes keep a connection
             kwargs={"connect_timeout": 10},  # a dead host fails instead of hanging
             configure=_configure,
             check=ConnectionPool.check_connection,
             open=True,
         )
-        with pool.connection() as conn:
-            store.check_embedder(conn, embedder.name)
-            chunks = store.read_chunks(conn)
-            ids = store.read_corpus_ids(conn)
-            graph = store.read_graph(conn)
-            records = store.read_violations(conn)
+        try:
+            with pool.connection() as conn:
+                store.check_embedder(conn, embedder.name)
+                chunks = store.read_chunks(conn)
+                ids = store.read_corpus_ids(conn)
+                graph = store.read_graph(conn)
+                records = store.read_violations(conn)
+        except Exception:
+            pool.close()
+            raise
         dense: Dense = store.PgDense(pool, embedder, chunks)
     else:  # the processed files, as eval reads them
         corpus = Path(os.environ.get("LUATGT_CORPUS", "data/processed/consolidated"))
@@ -217,6 +221,8 @@ def build_pipeline() -> Pipeline:
             embedder, [c.text for c in chunks], Path("data/processed/e")
         )
         dense = Dense(vectors, embedder)
+    if not records:  # E9's vehicle filter and the lookup would silently turn off
+        raise RuntimeError("no violation records; run luatgt.ingest.extract / db.load")
     texts = [c.text for c in chunks]
     return Pipeline(
         chat,
@@ -272,13 +278,14 @@ class Settings:
     rate_per_day: int = 100
     cors_origins: tuple[str, ...] = ()  # the SPA's domain only (§8.2)
     trusted_proxy: bool = False  # behind Azure ingress: client IP from X-Forwarded-For
+    max_concurrent_asks: int = 4  # asks running at once; more get 503 (CPU, LLM budget)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> "Settings":
         origins = env.get("LUATGT_CORS_ORIGINS", "")
         if "*" in origins:  # §8.2: the SPA's domain only
             raise ValueError("LUATGT_CORS_ORIGINS must list origins, not '*'")
-        return cls(
+        settings = cls(
             int(env.get("LUATGT_RATE_PER_MINUTE", cls.rate_per_minute)),
             int(env.get("LUATGT_RATE_PER_DAY", cls.rate_per_day)),
             tuple(
@@ -287,7 +294,14 @@ class Settings:
                 if o.strip()
             ),
             env.get("LUATGT_TRUSTED_PROXY", "") == "1",
+            int(env.get("LUATGT_MAX_CONCURRENT_ASKS", cls.max_concurrent_asks)),
         )
+        if min(settings.rate_per_minute, settings.rate_per_day,
+               settings.max_concurrent_asks) < 1:  # fmt: skip
+            raise ValueError(
+                "LUATGT_RATE_* and LUATGT_MAX_CONCURRENT_ASKS must be >= 1"
+            )
+        return settings
 
 
 class RateLimiter:
@@ -368,6 +382,16 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     limiter = RateLimiter(settings.rate_per_minute, settings.rate_per_day, clock)
+    # history, violations, feedback: no LLM cost, but DB rows and scans
+    light = RateLimiter(60, 60 * 60 * 24, clock)
+    slots = threading.BoundedSemaphore(settings.max_concurrent_asks)
+
+    def throttle(request: Request, which: RateLimiter) -> None:
+        wait = which.acquire(_client_ip(request, settings.trusted_proxy))
+        if wait is not None:
+            raise HTTPException(
+                429, "too many requests", headers={"Retry-After": str(wait)}
+            )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -391,6 +415,7 @@ def create_app(
             allow_origins=list(settings.cors_origins),
             allow_methods=["GET", "POST"],
             allow_headers=["Content-Type"],
+            expose_headers=["Retry-After"],  # the SPA reads how long to wait
         )
 
     @app.exception_handler(RequestValidationError)
@@ -426,18 +451,20 @@ def create_app(
     # block the event loop
     @app.post("/api/ask", response_model=AskResponse)
     def ask(body: AskRequest, request: Request) -> Any:
-        wait = limiter.acquire(_client_ip(request, settings.trusted_proxy))
-        if wait is not None:
-            return JSONResponse(
-                {"detail": "too many requests"},
-                status_code=429,
-                headers={"Retry-After": str(wait)},
+        if not slots.acquire(blocking=False):  # before the quota: a 503 costs none
+            raise HTTPException(
+                503, "busy, try again shortly", headers={"Retry-After": "5"}
             )
+        try:
+            throttle(request, limiter)
+        except HTTPException:
+            slots.release()
+            raise
         trace_id = uuid.uuid4().hex
         current = today()
         app_pipeline = request.app.state.pipeline
         known = getattr(app_pipeline, "corpus_ids", None)
-        if body.stream:
+        if body.stream:  # the stream's worker releases the slot
             return StreamingResponse(
                 stream(request, body, app_pipeline, current, trace_id, known),
                 media_type="text/event-stream",
@@ -449,6 +476,8 @@ def create_app(
             log.exception("ask failed (trace %s)", trace_id)
             trace(request, trace_id, body, {"error": "upstream failure"})
             raise HTTPException(502, f"upstream failure, trace_id {trace_id}") from None
+        finally:
+            slots.release()
         out = respond(gen, current, trace_id, known)
         trace(request, trace_id, body, out.model_dump(mode="json"))
         return out
@@ -472,7 +501,10 @@ def create_app(
                 if event in ("token", "retry"):
                     raise _Disconnected  # unwinds the pipeline: no more LLM work
                 return
-            loop.call_soon_threadsafe(events.put_nowait, (event, data))
+            try:
+                loop.call_soon_threadsafe(events.put_nowait, (event, data))
+            except RuntimeError:  # the loop closed (shutdown) under a finished client
+                pass
 
         def run() -> None:
             try:
@@ -493,6 +525,8 @@ def create_app(
                 trace(request, trace_id, body, {"error": "upstream failure"})
                 detail = f"upstream failure, trace_id {trace_id}"
                 put("error", {"detail": detail, "trace_id": trace_id})
+            finally:
+                slots.release()
 
         threading.Thread(target=run, daemon=True).start()
         try:
@@ -507,6 +541,7 @@ def create_app(
     @app.get("/api/provisions/{provision_id:path}/history")
     def history(provision_id: str, request: Request) -> dict[str, Any]:
         _no_nul(provision_id, "path", "provision_id")
+        throttle(request, light)
         versions = get_store(request).history(provision_id)
         if versions is None:
             raise HTTPException(404, "unknown provision")
@@ -521,6 +556,7 @@ def create_app(
         limit: int = Query(default=100, ge=1, le=500),
     ) -> dict[str, Any]:
         _no_nul(tag, "query", "tag")
+        throttle(request, light)
         if vehicle_type is not None and vehicle_type not in VEHICLE_TYPES:
             raise RequestValidationError(
                 [{"loc": ("query", "vehicle_type"), "msg": "unknown vehicle type",
@@ -532,7 +568,14 @@ def create_app(
 
     @app.post("/api/feedback", status_code=204)
     def feedback(body: FeedbackRequest, request: Request) -> Response:
+        throttle(request, light)
         get_store(request).add_feedback(body.trace_id, body.rating, body.comment)
+        try:  # US-07 AC1: the rating shows on the answer's Langfuse trace
+            request.app.state.tracer.score(
+                trace_id=body.trace_id, rating=body.rating, comment=body.comment
+            )
+        except Exception:  # the row is saved; tracing must not fail it
+            log.exception("feedback tracing failed (trace %s)", body.trace_id)
         return Response(status_code=204)
 
     return app

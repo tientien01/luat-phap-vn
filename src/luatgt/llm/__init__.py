@@ -38,6 +38,8 @@ class AzureChat:
             azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
             api_key=os.environ["AZURE_OPENAI_API_KEY"],
             api_version=os.environ["AZURE_OPENAI_API_VERSION"],
+            timeout=60,  # SDK default 600 s would hold an API worker through a stall
+            max_retries=1,
         )
 
     def __repr__(self) -> str:
@@ -65,12 +67,19 @@ class AzureChat:
             stream_options={"include_usage": True},  # last chunk: usage only
         )
         self.usage["calls"] += 1
-        for chunk in chunks:
-            if (u := getattr(chunk, "usage", None)) is not None:
-                self.usage["prompt_tokens"] += u.prompt_tokens or 0
-                self.usage["completion_tokens"] += u.completion_tokens or 0
-            if chunk.choices and (piece := chunk.choices[0].delta.content):
-                yield piece
+        try:
+            for chunk in chunks:
+                if (u := getattr(chunk, "usage", None)) is not None:
+                    self.usage["prompt_tokens"] += u.prompt_tokens or 0
+                    self.usage["completion_tokens"] += u.completion_tokens or 0
+                if not chunk.choices:
+                    continue
+                if chunk.choices[0].finish_reason == "content_filter":
+                    raise RuntimeError("answer cut by the content filter")
+                if piece := chunk.choices[0].delta.content:
+                    yield piece
+        finally:  # a consumer that stops early closes the HTTP stream too
+            chunks.close()
 
 
 class FakeChat:

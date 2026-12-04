@@ -247,6 +247,20 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   lose to the vehicle filter ("xe bánh xích" understood as tractor, its
   Article filed under cars); A045, B048 lose at generation (gold
   retrieved). README updated (E9 rows, int8, API section).
+  Branch review (Codex + `ecc:python-reviewer`): no Codex high; Claude
+  high: no LLM timeout and unbounded concurrent asks. Fixed: client
+  timeout 60 s / 1 retry; `LUATGT_MAX_CONCURRENT_ASKS` (4, 503 +
+  Retry-After, a 503 costs no quota, SSE holds its slot); settings ≥ 1;
+  history/violations/feedback limited to 60/min per IP; CORS exposes
+  Retry-After; feedback sent to Langfuse as a `user_feedback` score
+  (US-07 AC1); no start or load with empty violation records; `E()`
+  defaults to `both`; the SDK stream is closed early and a content-filter
+  cut raises; pool 8 and closed on a failed start; README claims fixed
+  (E8 dev citation P, C range, ONNX export step). Kept (low): usage
+  counters not atomic (unread by the API), limiter memory within a day,
+  `Any` types from `app.state`, startup reads not in one snapshot.
+  Regression tests `test/m6a-branch-fixes` (59b664c: 20 fail at 805f020,
+  20 pass after; merge waits for the user).
 
 Risk tier: High (reported numbers, user input to external APIs, secrets).
 Team mode: Codex Test-author before each behavior step, Codex Reviewer per

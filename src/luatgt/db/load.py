@@ -70,6 +70,10 @@ def load(
         raise ValueError(f"no chunks from {folder}; the database is unchanged")
     known = {p["id"] for d in docs for p in d["provisions"]}
     records = load_violations(violations)
+    if not records:  # the API refuses to start without them (E9 filter, lookup)
+        raise ValueError(
+            f"no violation records in {violations}; the database is unchanged"
+        )
     if missing := sorted({r.provision_id for r in records} - known):
         raise ValueError(  # checked before any write: the DB stays as it was
             f"{len(missing)} violation provisions are not in {folder}, e.g. {missing[0]}"
