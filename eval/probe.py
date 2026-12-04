@@ -14,11 +14,13 @@ from pathlib import Path
 from luatgt.api.main import build_pipeline
 from luatgt.generation.citations import parse_citations
 from luatgt.generation.verify import raw_ids
+from luatgt.ingest.fetch import utf8_stdio
 
 PROBES = Path("eval/data/probes-m6a-vehicle.jsonl")
 
 
 def main() -> int:
+    utf8_stdio()
     lines = PROBES.read_text(encoding="utf-8").splitlines()
     probes = [json.loads(line) for line in lines]
     base = build_pipeline()
