@@ -31,9 +31,10 @@ typography:
 spacing: [4, 8, 12, 16, 24, 32, 48] # px; 8-based
 radius: { control: 6, panel: 8, chip: 4 }
 layout:
-  content-max: 720px # answer column
-  panel: 400px # citation panel, desktop
-  breakpoint: 1024px # >= side panel on the right; < panel below the answer
+  sidebar: 240px # brand, "Hỏi đáp mới", Recent; hidden behind a menu < 1024px
+  content-max: 720px # thread column
+  panel: 400px # sources panel, only while a citation is open
+  breakpoint: 1024px # >= panel on the right; < panel as a bottom sheet
 motion: "150 ms ease-out on hover/focus/panel open; none when prefers-reduced-motion"
 ---
 
@@ -41,10 +42,13 @@ motion: "150 ms ease-out on hover/focus/panel open; none when prefers-reduced-mo
 
 ## Feel
 
-A legal lookup page, formal and quiet: a reference desk, not a chatbot. One
-question per result page; the page reads top to bottom like a short legal
-memo. Audience first: portfolio reviewers, so the first screen must show what
-the system does (temporal, cited answers) without a tour.
+A legal assistant, formal and quiet. Questions stack as a thread (SPEC §10:
+each answered independently), but each answer reads like a short legal memo,
+not chat banter. Calm over complete: one screen shows one answer and its key
+numbers; everything else (sources text, older periods, other states) is one
+click away, never all at once. Audience first: portfolio reviewers, so the
+empty screen must show what the system does (temporal, cited answers) without
+a tour.
 
 Learned from the references (look and flow only; no feature is in scope
 because a reference has it):
@@ -52,25 +56,39 @@ because a reference has it):
 - Harvey AI: restraint, one dark accent on white, generous type.
 - Perplexity: answer first, sources one click away, numbered markers.
 - NotebookLM: the source panel beside the answer, verbatim text checkable.
-- Vincent AI: legal answers with the authority shown next to the claim.
+- Vincent AI: a calm workspace shell (sidebar, one main surface).
 - Legislation.gov.uk: provision versions and validity dates as a timeline.
+- Thư Viện Pháp Luật: document number, article path and validity status
+  labels Vietnamese users already know.
 - iThong: fine amounts scannable at a glance.
-- LawMate: Vietnamese copy and labels that read naturally.
+
+The user's sketch `docs/UI/reference.svg` fixes the shell: sidebar, thread
+with the input at the bottom, sources panel on the right. Its colors are not
+used (navy stays, user decision 2026-12-05).
 
 ## Page
 
-1. Header: product name, one-line scope ("Tra cứu luật giao thông theo thời
-   điểm vi phạm"), nothing else.
-2. Disclaimer banner (SPEC §10, US-06 AC3): always visible, warning colors,
-   one line with the data date. Never dismissible.
-3. Ask: question textarea, "Ngày vi phạm" date picker (default today), one
-   primary button. Example questions as plain text links below.
-4. Result (after asking): answer column (720 px) with citations `[n]` as
-   chips; penalty cards under the answer; timeline when the intent is
-   `compare_over_time`; feedback row last.
-5. Citation panel: right side from 1024 px, below the answer under it.
-   Serif verbatim text, document title, Article/Clause/Point path, validity
-   interval.
+1. Sidebar (left, surface color): "LuatGT", a primary "+ Hỏi đáp mới"
+   button, "Gần đây" list of past questions (browser only). Nothing else in
+   M6b (no tool menu: user decision 2026-12-05).
+2. Disclaimer (SPEC §10, US-06 AC3): one muted line under the thread title,
+   always visible, with the data date. Not a colored banner: it must not
+   compete with the answer.
+3. Empty thread: one line of what LuatGT does and three example questions
+   as buttons; the input sits at the bottom, centered in the thread column.
+4. Thread: the question as a right-aligned plain bubble (surface color); the
+   answer below without a bubble: meta line "Áp dụng tại ngày dd/MM/yyyy",
+   answer text with `[n]` chips, then at most one penalty card per vehicle
+   type. Timeline only when the intent is `compare_over_time`, and then it
+   replaces the penalty cards. Feedback as two small icon buttons under the
+   answer; the comment box opens only after a click.
+5. Input (bottom, sticky): one textarea "Hỏi về mức phạt, ví dụ: xe máy vượt
+   đèn đỏ năm 2021…" and a send icon button; a hint line "Mỗi câu hỏi được
+   trả lời độc lập · ghi ngày vào câu hỏi nếu cần".
+6. Sources panel: closed by default; a `[n]` click opens it on the right
+   (bottom sheet below 1024 px) with "Nguồn pháp lý", the selected source
+   first: document number, Article/Clause/Point path, validity, serif
+   verbatim text. Other sources of that answer listed below as one-line rows.
 
 ## Components
 
@@ -92,7 +110,10 @@ because a reference has it):
 - Decorative cards, badges, shadows, icons that do not aid scanning.
 - Centered marketing hero, illustrations, stock photos.
 - Heavy or scroll-linked motion.
-- Chat bubbles or a multi-turn thread (the API answers one question alone).
+- An answer bubble, avatars, or wording that implies the assistant
+  remembers earlier questions (the API answers each one alone).
+- More than one emphasis per answer: bold only the amounts in the text.
+- Showing several states or all sources at once.
 - Text below 4.5:1 contrast, or a focus state without the ring.
 
 ## Checks

@@ -222,6 +222,19 @@ review (secrets, CORS, OIDC scope, firewall).
 - 2026-12-05 (auto): fonts Be Vietnam Pro (UI) + Noto Serif (verbatim
   legal text), self-hosted via @fontsource; navy `#1F3A5F`.
 
+- 2026-12-05 (user): both first mockups too dense; new shell from the
+  user's sketch `docs/UI/reference.svg` (sidebar, thread, sources panel),
+  references updated (Thư Viện Pháp Luật replaces LawMate). Choices:
+  no date picker — date from the question, "Áp dụng tại ngày" on each
+  answer (SPEC v0.13: §10, US-02 AC2, §8.2); a thread of independent
+  answers with a browser-only "Gần đây"; sidebar = "Hỏi đáp mới" + "Gần
+  đây" only (fine lookup, compare and library tools not in M6b); navy
+  stays. `DESIGN.md` and mockup `docs/design/mockups/v2.html` follow.
+- 2026-12-05 (user): the agent runs runbook parts D–G itself (overrides
+  the #4 split for these): image build and push, deployment, GitHub
+  settings, corpus load. Secrets go from `.env` or a generated password
+  straight into `az` through the environment, never printed or read.
+
 ## Needs your input
 
 - [x] 2026-12-04 — **#1 UI direction (answered, see Decisions) (carried from M6a).** SPEC §10 fixes
