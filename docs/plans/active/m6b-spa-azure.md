@@ -135,8 +135,27 @@ review (secrets, CORS, OIDC scope, firewall).
 - [x] 0. Plan approved by the user (gate 1), 2026-12-05.
 - [ ] 1. Backend on Azure: Bicep, budget alerts, identity, deploy-api,
   corpus loaded, cold start and latency measured.
-- [ ] 2. Design inputs answered; `DESIGN.md`.
+  - [x] Code (eae024f): `infra/main.bicep`, `infra/app.bicep`,
+    `infra/README.md` (runbook), `.github/workflows/deploy-api.yml`,
+    `models/int8-assets.sha256`, `eval/bench_api.py` (+3 tests). Codex
+    security review: 3 high, 7 medium, 2 low; all fixed except the
+    Postgres exposure (accepted, Decisions). Not compiled: no Azure CLI
+    or Bicep on this machine yet (binary download refused by auto mode).
+  - [ ] User runs `infra/README.md` steps 1–6 (HALT points, #4).
+  - [ ] Health, warm p50/p95, cold start (≥ 5 runs) on Azure.
+- [x] 2. Design inputs answered; `DESIGN.md` (da36849: tokens with
+  computed WCAG contrast, Vietnamese-first fonts, references, negative
+  list). Font rendering checked in the step 3 screenshot.
 - [ ] 3. Mockups; user picks.
+  - [x] Claude mockup `docs/design/mockups/claude.html` (real records and
+    provision text: red light 168/2024 D7.K7.c, timeline 46 → 100 →
+    100+123 → 168; states strip). Screenshot at 1280 px: all Vietnamese
+    diacritics render in both fonts. Found: native date input shows
+    `MM/dd/yyyy`; the SPA needs a `dd/MM/yyyy` picker.
+  - [ ] Codex blind mockup (`cap:arena-build`, needs the user's OK).
+  - [ ] User picks or merges (taste gate).
+  - Live answers not used: the local API got `ConnectTimeout` to the Azure
+    OpenAI endpoint (DNS ok, TCP 443 timeout, 2026-12-05).
 - [ ] 4. SPA build with playground, Vitest, visual loop.
 - [ ] 5. SPA on Azure: SWA, CORS, web CI job, Playwright E2E, a11y check.
 - [ ] 6. README, branch review, PR; `m6` tag after merge.
