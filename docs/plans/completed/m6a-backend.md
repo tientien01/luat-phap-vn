@@ -4,7 +4,8 @@ Date: 2026-12-04
 
 ## Status
 
-Active
+Completed 2026-12-05 (PR #24, squash commit `0b116ae`; no tag: `m6`
+follows M6b)
 
 ## Outcome
 
@@ -182,7 +183,7 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   A parity run that loaded six models at once peaked at 11.8 GB and grew
   the C: page file until C: had ~0.5 GB free; heavy checks now run one
   model per process.
-- [ ] 3. Postgres + pgvector + Docker Compose. Codex tests on
+- [x] 3. Postgres + pgvector + Docker Compose. Codex tests on
   `test/m6a-step3` (d5617e2: 7 fail at e36b680; 8 pass on the build with
   Postgres; merge waits for the user). Built `luatgt.db` (schema, loader
   `python -m luatgt.db.load`, read-back, `PgDense`), API reads the DB when
@@ -208,7 +209,7 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   them). Docker: the first image layer was corrupted when C: filled
   (empty `tokenizer.json`, container exit 135); the rebuild was stopped at
   0.3 GB free on C:; Docker Desktop then lost its host port forwarding.
-- [ ] 4. Rest of §9. Codex tests on `test/m6a-step4` (e1b9160: 19 fail at 78c4a55;
+- [x] 4. Rest of §9. Codex tests on `test/m6a-step4` (e1b9160: 19 fail at 78c4a55;
   on 8ccf792 20 pass, 6 [DB] skipped: Docker lost its host ports; merge
   waits for the user; the Lead fixed the DB env name its card had
   garbled). Built
@@ -235,7 +236,8 @@ Azure deploy, budget alerts, cold-start measurement. M7: full eval set.
   with keys); body before the limit (Azure ingress caps bodies).
   Regression tests `test/m6a-step4-fixes` (bf05146: 4 fail at 45aa972, 5
   pass after; merge waits for the user).
-- [ ] 5. Test split, README, branch review, PR. Langfuse proven
+- [x] 5. Test split, README, branch review, PR #24 (merged by the user
+  2026-12-05 as `0b116ae`). Langfuse proven
   (user keys, region `jp` via `LANGFUSE_BASE_URL`, fixed in 9ecd2d0): the
   `ask` observation of trace `49602e11…` is on Langfuse. Test split, once
   (user OK): `E9-test-20261204T183355Z` (int8, refuse 0.5, current
@@ -370,10 +372,13 @@ steps 1–3 (profile route).
   SPEC already decided, the dev cost is within noise, and it is the only
   option with headroom in 4 GiB. Blocks: step 3 (the DB stores the
   vectors of the chosen model).
-- [ ] 2026-12-04 — **Langfuse keys (step 4).** User agreed (2026-12-05):
+- [x] 2026-12-04 — **Langfuse keys (step 4).** Keys added by the user
+  2026-12-05 (region `jp`); traces and feedback scores verified. User agreed (2026-12-05):
   build tracing as a no-op without keys; keys come later, before the PR. Tracing needs a Langfuse
   Cloud project; you create it and put the keys in `.env` (never read by
   the agent). Until then tracing is a no-op. Blocks: the tracing proof only.
+
+Carried to the M6b plan (still open):
 
 - [ ] 2026-12-04 — **M6b UI direction (before M6b starts).** SPEC §10 fixes
   what the UI holds; how it looks is yours to decide. Answer: (1) style —
@@ -437,7 +442,7 @@ rules), Storybook (the playground route is enough).
 
 ## Result
 
-Pending the PR. Verified so far (2026-12-05):
+Merged as PR #24 (`0b116ae`). Verified (2026-12-05):
 
 - Steps 1–4 done with Codex acceptance tests first and review fixes with
   regression tests; done command green with Postgres (see Progress).
