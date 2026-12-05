@@ -1,5 +1,5 @@
-# SPEC §8.5: on `main`, build the API image (with the ONNX int8 models from a
-# hash-pinned GitHub Release, plan M6b #3) → GHCR → Azure Container Apps via
+# SPEC §8.5: on `main`, build the API image (the Dockerfile copies the ONNX
+# int8 models from a digest-pinned GHCR image, plan M6b #3) → GHCR → Azure Container Apps via
 # OIDC (no stored Azure secret). One-time setup: infra/README.md.
 # Actions are pinned by commit: this job can push images and deploy.
 name: Deploy API
@@ -13,7 +13,6 @@ on:
       - .dockerignore
       - pyproject.toml
       - uv.lock
-      - models/int8-assets.sha256
       - .github/workflows/deploy-api.yml
   workflow_dispatch:
 
@@ -25,7 +24,6 @@ concurrency:
   cancel-in-progress: false # never stop a half-finished rollout
 
 env:
-  MODELS_RELEASE: models-int8-v1
   IMAGE: ghcr.io/${{ github.repository }}-api
 
 jobs:
@@ -39,19 +37,6 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Download and verify the int8 models
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p /tmp/models
-          # only the archives the committed manifest names, each hash-checked
-          while read -r sum file; do
-            file="${file#\*}"
-            gh release download "$MODELS_RELEASE" --pattern "$file" --dir /tmp/models
-            echo "$sum  /tmp/models/$file" | sha256sum --check --strict
-            tar -xf "/tmp/models/$file"
-          done < models/int8-assets.sha256
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:

@@ -22,32 +22,32 @@ prompts, so they never land in a file or in PowerShell history.
    az bicep build --file infra/main.bicep --stdout > $null   # lint + compile
    ```
 
-2. Model release (plan M6b #3; once per model export). Git Bash, so the tar
-   bytes match the hashes pinned in `models/int8-assets.sha256`; after a new
-   export, regenerate that file from the uploaded tars:
+2. Models image (plan M6b #3; once per model export). The API `Dockerfile`
+   copies the int8 models from it, pinned by digest; after a new export,
+   push a new tag and put the printed digest into the `Dockerfile`:
 
-   ```bash
-   for m in bge-m3 bge-reranker-v2-m3; do tar -cf $m-int8.tar models/onnx/$m/int8; done
-   sha256sum *-int8.tar                         # must match models/int8-assets.sha256
-   gh release create models-int8-v1 *-int8.tar --title "ONNX int8 models" \
-     --notes "bge-m3 and bge-reranker-v2-m3, int8 (models/export_onnx.py)"
+   ```powershell
+   gh auth refresh --scopes write:packages
+   gh auth token | docker login ghcr.io -u tientien01 --password-stdin
+   $m = "ghcr.io/tientien01/luat-phap-vn-models:int8-v1"
+   docker build -f models/Dockerfile --label "org.opencontainers.image.source=https://github.com/tientien01/luat-phap-vn" -t $m .
+   docker push $m   # prints "digest: sha256:..."
    ```
 
 3. First image, from this machine: `deploy-api.yml` runs on `main` only, and
    the app needs an image to start. Docker Desktop must be running:
 
    ```powershell
-   gh auth refresh --scopes write:packages
-   gh auth token | docker login ghcr.io -u tientien01 --password-stdin
    $img = "ghcr.io/tientien01/luat-phap-vn-api:$(git rev-parse HEAD)"
    docker build --label "org.opencontainers.image.source=https://github.com/tientien01/luat-phap-vn" -t $img .
    docker push $img
    ```
 
-   Then on GitHub → your profile → Packages → `luat-phap-vn-api` → Package
-   settings: (a) Change visibility → Public, so Container Apps pulls without a
-   registry password; (b) Manage Actions access → add `luat-phap-vn` with the
-   Write role, so `deploy-api.yml` can push later images.
+   Then on GitHub → your profile → Packages, for both `luat-phap-vn-api` and
+   `luat-phap-vn-models` → Package settings: (a) Change visibility → Public,
+   so Container Apps and CI pull without a registry password; (b) Manage
+   Actions access → add `luat-phap-vn` (Write for `-api`, so
+   `deploy-api.yml` can push later images; Read for `-models`).
 
 4. Deploy the stack. `az` prompts (masked) for `azureOpenAiApiKey` and
    `dbAdminPassword` (20+ letters and digits: it goes into a URL). Endpoint,
