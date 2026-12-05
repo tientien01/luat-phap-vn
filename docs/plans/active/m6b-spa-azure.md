@@ -141,7 +141,16 @@ review (secrets, CORS, OIDC scope, firewall).
     security review: 3 high, 7 medium, 2 low; all fixed except the
     Postgres exposure (accepted, Decisions). Not compiled: no Azure CLI
     or Bicep on this machine yet (binary download refused by auto mode).
+  - [x] `az bicep build infra/main.bicep`: exit 0, no lint warning.
   - [ ] User runs `infra/README.md` steps 1–6 (HALT points, #4).
+  - Network (measured 2026-12-05, TCP 443 from the user's home network):
+    timeouts to 20.194.72.197 (Korea Central AI gateway, which every
+    name of the Azure OpenAI resource resolves to), 20.191.161.227 (Japan
+    East) and 20.205.243.161 (`uploads.github.com`, its only IP); reachable:
+    Southeast Asia and East Asia gateways, `ghcr.io`, `management.azure.com`.
+    So local `/api/ask` and the model release upload fail from this
+    network (two `gh release create` runs died on the second asset);
+    the resource itself is fine (user checked Portal).
   - [ ] Health, warm p50/p95, cold start (≥ 5 runs) on Azure.
 - [x] 2. Design inputs answered; `DESIGN.md` (da36849: tokens with
   computed WCAG contrast, Vietnamese-first fonts, references, negative
