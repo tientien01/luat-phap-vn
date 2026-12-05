@@ -1,0 +1,225 @@
+# Execution Plan: M6b React SPA and Azure deploy
+
+Date: 2026-12-05
+
+## Status
+
+Active (plan approved 2026-12-05; implementation waits for the user's go)
+
+## Outcome
+
+The second half of SPEC §13 M6, closing M6's "Done when":
+
+- A public Azure Static Web Apps URL serves the Vite + React SPA (§10),
+  calling the API on Azure Container Apps (scale to zero) backed by
+  Azure Database for PostgreSQL + pgvector.
+- Budget alerts at $10 / $25 / $50 are active.
+- Cold start (first response after scale-to-zero) and warm p50/p95 are
+  measured on Azure against the §1.5 targets (≤ 60 s, ≤ 8 s).
+- Everything is reproducible from Bicep (`infra/`) and GitHub Actions
+  (`deploy-api.yml`, `deploy-web.yml`; OIDC, no stored Azure secrets).
+- Tag `m6` after the PR is merged (decision 0001).
+
+## Context
+
+- Roadmap: `docs/roadmap.md` §13 (M6), risks §14.
+- UI content: `docs/product/api-ui.md` §9–10; stories US-01..08
+  (`docs/product/user-stories.md`), US-06 AC1 is the Playwright E2E.
+- Stack, deploy, budget, CI: `docs/architecture/stack-deployment.md`
+  §8.2–8.5; layout `docs/architecture/repo-layout.md` §12 (`web/`,
+  `infra/`, workflows).
+- Targets: SPEC §1.5 (latency, cold start, cost, accessibility).
+- M6a plan: `docs/plans/completed/m6a-backend.md` (M6b proposal, carried
+  Needs your input, Result → Limits and Debt).
+- Backend: `src/luatgt/api/main.py` (CORS via `LUATGT_CORS_ORIGINS`,
+  rate limit, SSE `token`/`retry`/`done`), `Dockerfile` (copies
+  gitignored `models/onnx/*/int8`, ~1.1 GB), `docker-compose.yml`,
+  `src/luatgt/db/load.py`, `.github/workflows/ci.yml`.
+
+## Scope
+
+In scope:
+
+- `web/`: Vite + React + TS SPA per §8.2/§10, dev-only `/playground` with
+  every component state, Vitest + one Playwright E2E (US-06).
+- `DESIGN.md` (look only; SPEC §10 decides content, SPEC wins a conflict).
+- `infra/`: Bicep for Container Apps (env + app), Postgres Flexible B1ms
+  (`vector` extension), Static Web Apps Free, budget alerts, identity.
+- Workflows: `ci.yml` gains a web job (eslint, Vitest);
+  `deploy-api.yml` (image → GHCR → Container Apps); `deploy-web.yml`.
+- Corpus loaded into Azure Postgres; secrets as Container Apps secrets.
+- Cold start and latency measured on Azure; README deploy section.
+
+Out of scope:
+
+- CI smoke eval (§8.5, ~20 questions): needs Azure OpenAI calls in CI;
+  M7 with the full eval set.
+- M7: full eval set, colloquial slice, vehicle-filter fix, HF release.
+- M6a debt (in-memory limiter, reload, ONNX fingerprint): triggers not
+  met (one replica).
+- Custom domain, Key Vault (§8.3 marks it optional), Storybook,
+  custom illustrations.
+
+## Approach
+
+Deploy the existing API first: it does not depend on the parked UI
+answers, and its unknowns (student-subscription policy, OIDC, model
+files in the image, Azure latency) are the largest risk.
+
+1. **Backend on Azure.**
+   - Bicep in `infra/`: resource group tags `project=luatgt`,
+     `env=prod`; region Southeast Asia or the closest allowed; Container
+     Apps env + app (~2 vCPU / 4 GiB, `minReplicas=0`, ingress port
+     8000, health probe `/api/health`); Postgres Flexible B1ms with
+     `azure.extensions=VECTOR`; budget alerts $10/$25/$50 to the user's
+     email (parameter, not committed); user-assigned managed identity
+     with a GitHub federated credential (works without Entra app
+     registration rights, which student tenants often lack).
+   - `deploy-api.yml` on `main`: get the int8 models (Needs your input
+     #3), build, push to GHCR, `az containerapp update` via OIDC.
+   - Load the corpus with `luatgt.db.load` from the local machine
+     (temporary firewall rule for the user's IP, removed after).
+   - Prove: `/api/ask` 200 from the public API URL; cold start measured
+     (≥ 5 runs after scale-to-zero); warm p50/p95 over the dev questions.
+2. **Design inputs and DESIGN.md.** Needs your input #1 answered; font
+   checked on real Vietnamese text; negative list from the M6a proposal.
+3. **Mockups and taste gate.** Blind mockups (Claude; Codex with the
+   user's OK, `cap:arena-build`) using real M5/M6a `/api/ask` answers
+   (red light, helmet, divorce refusal); the user picks or merges.
+4. **SPA build.** Vite + React + TS, Tailwind + shadcn/ui, TanStack
+   Query, `openapi-typescript` types from the FastAPI schema, fetch +
+   ReadableStream SSE parser, `react-markdown` citations `[n]` → Sheet
+   panel, date picker, penalty card, timeline, feedback, disclaimer
+   banner, waking-up state (3 s / 60 s, US-08). `/playground` shows every
+   state: loading, streaming, empty, error, waking-up, refusal, low
+   confidence, out-of-range date, success, hover, focus. Visual loop per
+   section: screenshot → fresh-context review → one fix round, at most
+   two rounds.
+5. **SPA on Azure.** Static Web Apps via Bicep + `deploy-web.yml`; API
+   `LUATGT_CORS_ORIGINS` = the SWA origin only; `ci.yml` web job.
+   Prove: Playwright E2E (US-06 AC1) against the public URL; axe or
+   Lighthouse with no serious issue (keyboard flow, WCAG 2.2 AA).
+6. **Ship.** README (live URL, deploy steps, measured cold start and
+   latency), branch review, PR (`playbooks/milestone-ship.md`); `m6` tag
+   after merge with the user's OK.
+
+Team mode roles (profile): Lead and Builder Claude; Test-author Codex
+writes Vitest/Playwright acceptance tests from §10 and US-01..08 before
+step 4; Reviewer and Skeptic Codex. Step 1 and 5 diffs get a security
+review (secrets, CORS, OIDC scope, firewall).
+
+## Risks And Recovery
+
+- Student subscription blocks a region, resource type or role
+  assignment: found in step 1 before any UI work; fall back to an
+  allowed region (§8.3), record it in Decisions.
+- Azure creates cost: every resource is in one resource group; budget
+  alerts are deployed first in step 1; `minReplicas=0` always;
+  `az group delete` removes everything, Bicep recreates it.
+- Model files (~1.1 GB, gitignored) are not in CI: Needs your input #3;
+  until answered, step 1 can deploy an image built and pushed locally
+  (still OIDC for the update).
+- Warm latency misses §1.5 (local M6a sample: 13.8 s for one ask, two
+  chat calls plus CPU rerank): measured and reported, not tuned in M6b
+  unless the user asks; tuning options go to Follow-up.
+- Cold start > 60 s with a ~1.5 GB image: measured; options (smaller
+  image, model on Azure Files) go to Follow-up, the UI waking-up state
+  covers the wait.
+- Public endpoint abuse runs up Azure OpenAI cost: the M6a per-IP limit
+  (10/min, 100/day) stays on; budget alerts catch the rest.
+- Recovery: one commit per step on `feat/m6b-spa-azure`; Azure state is
+  recreated from Bicep.
+
+## Progress
+
+- [x] 0. Plan approved by the user (gate 1), 2026-12-05.
+- [ ] 1. Backend on Azure: Bicep, budget alerts, identity, deploy-api,
+  corpus loaded, cold start and latency measured.
+- [ ] 2. Design inputs answered; `DESIGN.md`.
+- [ ] 3. Mockups; user picks.
+- [ ] 4. SPA build with playground, Vitest, visual loop.
+- [ ] 5. SPA on Azure: SWA, CORS, web CI job, Playwright E2E, a11y check.
+- [ ] 6. README, branch review, PR; `m6` tag after merge.
+
+## Decisions
+
+- 2026-12-04 (user, M6a): M6 split into M6a and M6b, one branch and one
+  PR each; the M6b proposal in the M6a plan is agreed; team mode.
+- 2026-12-04 (auto, M6a): tag `m6` after M6b meets M6's "Done when".
+- 2026-12-05 (auto): backend deploy moves before the UI work (the M6a
+  proposal had it last) — it does not wait on Needs your input #1 and
+  carries the largest unknowns.
+- 2026-12-05 (auto): user-assigned managed identity for GitHub OIDC
+  instead of an Entra app registration — needs only resource-group
+  rights.
+- 2026-12-05 (auto): CI smoke eval stays out of M6b (needs LLM calls in
+  CI; M7).
+- 2026-12-05 (user): plan approved; do not start step 1 until the user
+  says so.
+- 2026-12-05 (user, #1): UI direction as recommended — audience
+  portfolio/CV first; a legal-lookup page, one question per result page
+  (no multi-turn chat: the API answers each question alone); formal mood,
+  light theme, one muted main color (navy or deep green); citation panel
+  on the right on desktop, below on mobile.
+- 2026-12-05 (user): main color navy blue. Reference sites and the trait
+  to learn from each (look and flow only; SPEC §10 still decides what the
+  UI holds, a feature seen there is not in scope by default):
+  Harvey AI (overall style), Perplexity (AI Q&A layout), NotebookLM
+  (layout and source checking), Legora (organizing AI tools), Vincent AI
+  (legal answer presentation), Legislation.gov.uk (timeline, provision
+  versions), iThong (traffic fine lookup), LawMate (Vietnamese UX).
+- 2026-12-05 (user, #3): (a) the int8 models go to GitHub Release assets
+  once; `deploy-api.yml` downloads them and checks a committed sha256.
+- 2026-12-05 (user, #4): the agent writes Bicep and workflows and prints
+  each Azure command; the user runs `az login`, deployments, OIDC repo
+  variables, secrets and the alert email. Region `southeastasia`
+  (Singapore); a policy refusal is reported, not silently swapped.
+
+## Needs your input
+
+- [x] 2026-12-04 — **#1 UI direction (answered, see Decisions) (carried from M6a).** SPEC §10 fixes
+  what the UI holds; how it looks is yours. Answer: (1) style — minimal
+  chat or legal-lookup page; light/dark; (2) mood and main color —
+  formal or modern/friendly; (3) layout — multi-turn chat or one question
+  per result page; citation panel right or below; (4) 2–3 reference
+  sites, each with the trait to learn; (5) audience first —
+  portfolio/CV or real users. Blocks: steps 2–4 (step 1 goes ahead).
+- [ ] 2026-12-04 — **#2 Tooling (carried; you install, it grants agents
+  tools).** Claude: `pnpm dlx shadcn@latest mcp init --client claude`,
+  then `/mcp`. Codex: `[mcp_servers.shadcn]` (`command = "npx"`,
+  `args = ["shadcn@latest", "mcp"]`) in `~/.codex/config.toml`; OpenAI
+  `frontend-skill` (check its name in `openai/skills` first). Recommend
+  both. Blocks: nothing.
+- [x] 2026-12-05 — **#3 (answered: a) How the deploy image gets the ONNX int8 models.**
+  They are ~1.1 GB, gitignored, built locally by `models/export_onnx.py`;
+  CI cannot rebuild them cheaply (torch, ~6 GB). Options: (a) upload the
+  two int8 folders once as GitHub Release assets; `deploy-api.yml`
+  downloads them and checks a sha256 committed in the repo; (b) push
+  them to a Hugging Face model repo (fits M7's HF release; needs an HF
+  token as a GitHub secret); (c) build and push the image from your
+  machine only, CI just updates the app. Recommend (a): no new account
+  or secret, hash-pinned, CI stays the single deploy path (§8.5).
+  Blocks: `deploy-api.yml` from CI (step 1 can use (c) meanwhile).
+- [x] 2026-12-05 — **#4 (answered, see Decisions) Azure actions only you can do (HALT points).**
+  The agent writes Bicep and workflows; you run or approve: `az login`
+  and the first `az deployment` (creates billed resources), the GitHub
+  repo variables for OIDC (client id, tenant, subscription — not
+  secrets), Container Apps secrets (Azure OpenAI, Langfuse, DB password)
+  entered by you, never read by the agent, and the budget-alert email.
+  Recommend: the agent prints each exact command; you run it. Blocks:
+  step 1 deploy (Bicep can be written and validated with
+  `az bicep build` first).
+
+## Validation
+
+- Focused proof: `az bicep build` clean; Vitest + Test-author suites;
+  done command (`bash scripts/check.sh`) plus web lint and tests.
+- Integration or end-to-end proof: `/api/ask` on the public API URL;
+  Playwright E2E against the public SWA URL; axe/Lighthouse report;
+  cold start (≥ 5 runs) and warm p50/p95 with their limits stated.
+- Repository-required checks: `bash scripts/check.sh`; CI green on the
+  PR.
+
+## Result
+
+Complete after implementation.
