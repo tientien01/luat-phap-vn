@@ -175,6 +175,25 @@ review (secrets, CORS, OIDC scope, firewall).
   variables, secrets and the alert email. Region `southeastasia`
   (Singapore); a policy refusal is reported, not silently swapped.
 
+- 2026-12-05 (auto): the first API image is built and pushed from the
+  user's machine; `deploy-api.yml` is first proven on the M6b merge to
+  `main` — GitHub runs `workflow_dispatch` only for workflows already on
+  the default branch, and the app needs an image before it can start.
+- 2026-12-05 (auto): budget at subscription scope (covers Azure OpenAI,
+  which is outside the resource group), monthly, $50 with alerts at
+  20/50/100 % = $10/$25/$50; the app module waits for it.
+- 2026-12-05 (auto): OIDC subject `environment:production`; the
+  environment admits `main` only and the job also checks the ref. The
+  identity is Contributor on the container app and Reader on the group.
+- 2026-12-05 (auto): accepted risk (Codex review medium) — Postgres admits
+  Azure-hosted clients of any tenant and the app uses the admin login; the
+  data is public law text reloadable with `luatgt.db.load`. Revisit with a
+  VNet and an app role if private data is ever stored.
+- 2026-12-05 (auto): actions in `deploy-api.yml` pinned by commit (latest
+  majors: checkout v7, login-action v4, build-push v7, azure/login v3).
+- 2026-12-05 (auto): fonts Be Vietnam Pro (UI) + Noto Serif (verbatim
+  legal text), self-hosted via @fontsource; navy `#1F3A5F`.
+
 ## Needs your input
 
 - [x] 2026-12-04 — **#1 UI direction (answered, see Decisions) (carried from M6a).** SPEC §10 fixes

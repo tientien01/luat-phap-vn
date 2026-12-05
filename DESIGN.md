@@ -1,0 +1,104 @@
+---
+# Look only. SPEC §10 (docs/product/api-ui.md) decides what the UI holds and
+# §8.2 the stack; a conflict goes to the user and SPEC wins until then.
+name: LuatGT
+colors:
+  primary: "#1F3A5F" # navy; 11.5:1 on white
+  primary-hover: "#172E4D"
+  on-primary: "#FFFFFF"
+  focus: "#2E5A8F" # 2 px ring, offset 2 px; 7.1:1 on white
+  background: "#FFFFFF"
+  surface: "#F6F7F9" # page bands, panel background
+  text: "#1A1F2B" # 16.5:1
+  text-muted: "#5A6475" # 6.0:1 on white, 5.6:1 on surface
+  border: "#D5DAE1" # dividers only (decorative)
+  input-border: "#7D8696" # form controls, 3.7:1 (WCAG 1.4.11)
+  citation-bg: "#E9EEF5" # [n] chip; primary text on it 9.9:1
+  warning: { fg: "#7A4B00", bg: "#FFF6E5" } # low confidence; 6.9:1
+  danger: { fg: "#A8200D", bg: "#FDF1EF" } # errors; 6.6:1
+  success: { fg: "#05603A", bg: "#ECFDF3" } # feedback sent; 7.3:1
+typography:
+  sans: "Be Vietnam Pro" # UI and answer text; drawn for Vietnamese diacritics
+  serif: "Noto Serif" # verbatim legal text in the citation panel only
+  source: "@fontsource, self-hosted (vietnamese + latin subsets); no font CDN"
+  scale: # rem; line-height
+    display: [1.75, 1.3] # page title, once
+    title: [1.25, 1.4] # section headings
+    body: [1.0, 1.65] # answers: long Vietnamese lines need air
+    small: [0.875, 1.5] # metadata, validity dates
+    legal: [1.0, 1.75] # serif, verbatim provisions
+  weights: [400, 500, 600]
+spacing: [4, 8, 12, 16, 24, 32, 48] # px; 8-based
+radius: { control: 6, panel: 8, chip: 4 }
+layout:
+  content-max: 720px # answer column
+  panel: 400px # citation panel, desktop
+  breakpoint: 1024px # >= side panel on the right; < panel below the answer
+motion: "150 ms ease-out on hover/focus/panel open; none when prefers-reduced-motion"
+---
+
+# LuatGT design
+
+## Feel
+
+A legal lookup page, formal and quiet: a reference desk, not a chatbot. One
+question per result page; the page reads top to bottom like a short legal
+memo. Audience first: portfolio reviewers, so the first screen must show what
+the system does (temporal, cited answers) without a tour.
+
+Learned from the references (look and flow only; no feature is in scope
+because a reference has it):
+
+- Harvey AI: restraint, one dark accent on white, generous type.
+- Perplexity: answer first, sources one click away, numbered markers.
+- NotebookLM: the source panel beside the answer, verbatim text checkable.
+- Vincent AI: legal answers with the authority shown next to the claim.
+- Legislation.gov.uk: provision versions and validity dates as a timeline.
+- iThong: fine amounts scannable at a glance.
+- LawMate: Vietnamese copy and labels that read naturally.
+
+## Page
+
+1. Header: product name, one-line scope ("Tra cứu luật giao thông theo thời
+   điểm vi phạm"), nothing else.
+2. Disclaimer banner (SPEC §10, US-06 AC3): always visible, warning colors,
+   one line with the data date. Never dismissible.
+3. Ask: question textarea, "Ngày vi phạm" date picker (default today), one
+   primary button. Example questions as plain text links below.
+4. Result (after asking): answer column (720 px) with citations `[n]` as
+   chips; penalty cards under the answer; timeline when the intent is
+   `compare_over_time`; feedback row last.
+5. Citation panel: right side from 1024 px, below the answer under it.
+   Serif verbatim text, document title, Article/Clause/Point path, validity
+   interval.
+
+## Components
+
+- Penalty card: the one place a bordered box is allowed (it is the record).
+  Vehicle type as title; three rows: fine (VND, tabular numbers), license
+  suspension, points deducted; a "—" when none. No icons, no shadow.
+- Timeline: vertical list, one row per period: decree, validity interval,
+  fine range; "không đổi" for unchanged periods (US-03 AC2).
+- Citation chip: `[n]` in primary on citation-bg, a button (keyboard,
+  focus ring), opens and scrolls the panel to that source.
+- States, each with its own text, not a generic spinner: loading, streaming
+  (text appears in place, caret), waking-up (after 3 s, US-08), error with
+  retry, refusal (no citations, scope hint, US-05), low confidence
+  (warning band above the answer, US-06 AC2), out-of-range date (US-02 AC4).
+
+## Do not
+
+- Purple or any gradient; a second accent color.
+- Decorative cards, badges, shadows, icons that do not aid scanning.
+- Centered marketing hero, illustrations, stock photos.
+- Heavy or scroll-linked motion.
+- Chat bubbles or a multi-turn thread (the API answers one question alone).
+- Text below 4.5:1 contrast, or a focus state without the ring.
+
+## Checks
+
+- Fonts render all Vietnamese diacritics in the mockup screenshot (sample:
+  "Tước quyền sử dụng giấy phép lái xe từ 01 tháng đến 03 tháng").
+- Contrast ratios above are computed (WCAG 2.x formula), not estimated.
+- Keyboard: ask → read answer → open citation → close, without a mouse
+  (SPEC §1.5).
