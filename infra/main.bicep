@@ -3,8 +3,8 @@
 // (Azure OpenAI lives outside this resource group). Deploy: infra/README.md.
 targetScope = 'subscription'
 
-@description('Region for every resource (SPEC §8.3: Southeast Asia).')
-param location string = 'southeastasia'
+@description('Region for every resource (SPEC §8.3 fallback: the student policy blocks Southeast Asia).')
+param location string = 'eastasia'
 
 @description('Resource group holding the stack; `az group delete` removes it all.')
 param resourceGroupName string = 'rg-luatgt-prod'

@@ -56,7 +56,7 @@ prompts, so they never land in a file or in PowerShell history.
 
    ```powershell
    $lfs = Read-Host "Langfuse secret key" -AsSecureString
-   az deployment sub create --name luatgt --location southeastasia `
+   az deployment sub create --name luatgt --location eastasia `
      --template-file infra/main.bicep `
      --parameters apiImage=$img alertEmail="<you@example.com>" `
        azureOpenAiEndpoint="<endpoint>" azureOpenAiApiVersion="<version>" `

@@ -142,7 +142,36 @@ review (secrets, CORS, OIDC scope, firewall).
     Postgres exposure (accepted, Decisions). Not compiled: no Azure CLI
     or Bicep on this machine yet (binary download refused by auto mode).
   - [x] `az bicep build infra/main.bicep`: exit 0, no lint warning.
-  - [ ] User runs `infra/README.md` steps 1–6 (HALT points, #4).
+  - [x] Parts D–F done by the agent (user request): models image
+    `luat-phap-vn-models@sha256:ba572db4…`, API image
+    `luat-phap-vn-api:44afd397…` (both public, Actions access set);
+    deployment `luatgt-ea` in eastasia Succeeded (RG `rg-luatgt-prod`,
+    budget `luatgt-monthly`, `psql-luatgt-2awms6s4oo4ns`, env
+    `cae-luatgt-2awms6s4oo4ns`, app `ca-luatgt-api` min 0, identity
+    client id `7cee654f-…`); API URL
+    https://ca-luatgt-api.calmbush-cacc709a.eastasia.azurecontainerapps.io;
+    GitHub environment `production` (main only) and 4 repo variables set.
+  - [ ] **Resume here — G, corpus load (DB is empty, so the API cannot
+    start: `build_pipeline` needs violation records).** The user's
+    network cannot reach the Postgres IP (65.52.161.4, TCP 5432 timeout
+    even with a firewall rule), so the load must run inside Azure. Jobs
+    are refused ("express" environment). Next: a temporary container app
+    `ca-luatgt-load` from the loader image
+    `luat-phap-vn-api@sha256:a3da54e2…` (API image + `data/processed`
+    consolidated, violations.jsonl, `data/sources.yaml`, `data/processed/e`
+    *.npy; CMD `python -m luatgt.db.load && echo LOAD_OK || echo
+    LOAD_FAILED; sleep 3600`), created with `--min-replicas 1
+    --max-replicas 1 --cpu 2 --memory 4Gi`, secret `database-url` copied
+    in-process from `ca-luatgt-api` (never printed), env
+    `DATABASE_URL=secretref:database-url`; poll `az containerapp logs show
+    --type console` for LOAD_OK; **always delete the app after** (it costs
+    while running). Stopped 2026-12-05 before its first run; the app was
+    deleted, nothing is running. Then: delete the `loader-44afd39` tag
+    from GHCR, `/api/health` and `/api/ask` on Azure (answers whether
+    Azure reaches the OpenAI resource), bench warm and cold.
+  - The DB admin password is only in the app secret `database-url`
+    (rotated by redeploying `infra/main.bicep`); it is not stored
+    elsewhere.
   - Network (measured 2026-12-05, TCP 443 from the user's home network):
     timeouts to 20.194.72.197 (Korea Central AI gateway, which every
     name of the Azure OpenAI resource resolves to), 20.191.161.227 (Japan
@@ -161,8 +190,10 @@ review (secrets, CORS, OIDC scope, firewall).
     100+123 → 168; states strip). Screenshot at 1280 px: all Vietnamese
     diacritics render in both fonts. Found: native date input shows
     `MM/dd/yyyy`; the SPA needs a `dd/MM/yyyy` picker.
-  - [ ] Codex blind mockup (`cap:arena-build`, needs the user's OK).
-  - [ ] User picks or merges (taste gate).
+  - [x] Codex blind mockup `docs/design/mockups/codex.html`.
+  - [x] User: both too dense; new shell from `docs/UI/reference.svg`;
+    mockup `docs/design/mockups/v2.html` approved 2026-12-05 (taste gate
+    passed). Step 4 builds from v2 + `DESIGN.md`.
   - Live answers not used: the local API got `ConnectTimeout` to the Azure
     OpenAI endpoint (DNS ok, TCP 443 timeout, 2026-12-05).
 - [ ] 4. SPA build with playground, Vitest, visual loop.
@@ -234,6 +265,19 @@ review (secrets, CORS, OIDC scope, firewall).
   the #4 split for these): image build and push, deployment, GitHub
   settings, corpus load. Secrets go from `.env` or a generated password
   straight into `az` through the environment, never printed or read.
+
+- 2026-12-05 (auto, revises user #3a): the int8 models ship as a data-only
+  GHCR image (`models/Dockerfile`) that the API `Dockerfile` copies from,
+  pinned by digest (sha256:ba572db4…) — same integrity as the hash-pinned
+  Release, but the user's network cannot reach `uploads.github.com` (its
+  only IP times out) while `ghcr.io` works. `models/int8-assets.sha256`
+  removed; no Release exists.
+- 2026-12-05 (user): region `eastasia` (Hong Kong). The subscription
+  policy "Allowed resource deployment regions" refused `southeastasia`
+  (RequestDisallowedByAzure; allowed: eastasia, koreacentral,
+  centralindia, japanwest, indonesiacentral); eastasia is the closest and
+  reachable from the user's network. Nothing was created by the refused
+  deployment.
 
 ## Needs your input
 
