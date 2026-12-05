@@ -27,3 +27,6 @@ scripts/bin/harness.exe
 
 # tientien-mode personal working mode (solo | team); profile `mode` is the default
 .tientien/state/mode
+
+# ONNX exports (models/export_onnx.py), ~6 GB
+models/onnx/

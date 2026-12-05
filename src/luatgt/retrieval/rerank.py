@@ -9,6 +9,10 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
+import numpy as np
+
+from luatgt.retrieval.embed import load_onnx, run_onnx
+
 
 class Reranker(Protocol):
     name: str
@@ -41,6 +45,28 @@ class BgeReranker:
             return []
         scores = self._model.predict([(query, t) for t in texts])
         return [float(s) for s in scores]
+
+
+class OnnxReranker:
+    """bge-reranker-v2-m3 from an ONNX export; sigmoid of the logit, the scale
+    CrossEncoder gives one-label models (REFUSE_BELOW relies on it)."""
+
+    BATCH = 1  # int8 scores must not depend on batch-mates (see OnnxEmbedder)
+
+    def __init__(self, model_dir: Path, max_length: int = 1024) -> None:
+        self._session, self._tok, meta = load_onnx(model_dir, max_length)
+        self.name = (
+            f"{meta['model']}@{meta['revision']}#max{max_length}"
+            f"#onnx-{meta['precision']}"
+        )
+
+    def score(self, query: str, texts: Sequence[str]) -> list[float]:
+        out: list[float] = []
+        for i in range(0, len(texts), self.BATCH):
+            pairs = [(query, t) for t in texts[i : i + self.BATCH]]
+            logits = run_onnx(self._session, self._tok.encode_batch(pairs))
+            out += [float(s) for s in 1 / (1 + np.exp(-logits.reshape(len(pairs))))]
+        return out
 
 
 def _key(*parts: str) -> str:

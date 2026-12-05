@@ -87,6 +87,7 @@ _VEHICLES = (
     ("xe đạp", "bicycle"),
     ("người đi bộ", "pedestrian"),
 )
+VEHICLE_TYPES = frozenset(v for _, v in _VEHICLES)
 
 
 def _int(s: str) -> int:

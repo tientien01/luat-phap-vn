@@ -1,0 +1,9 @@
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!README.md
+!src/
+!models/onnx/bge-m3/int8/
+!models/onnx/bge-reranker-v2-m3/int8/
+**/__pycache__

@@ -1,7 +1,7 @@
 """LLM provider abstraction (SPEC §8.1): Azure OpenAI chat and a test fake."""
 
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any, Protocol
 
 import openai
@@ -38,6 +38,8 @@ class AzureChat:
             azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
             api_key=os.environ["AZURE_OPENAI_API_KEY"],
             api_version=os.environ["AZURE_OPENAI_API_VERSION"],
+            timeout=60,  # SDK default 600 s would hold an API worker through a stall
+            max_retries=1,
         )
 
     def __repr__(self) -> str:
@@ -53,6 +55,31 @@ class AzureChat:
             self.usage["prompt_tokens"] += u.prompt_tokens or 0
             self.usage["completion_tokens"] += u.completion_tokens or 0
         return resp.choices[0].message.content or ""
+
+    def stream(self, messages: list[dict[str, str]]) -> Iterator[str]:
+        """The reply in pieces as the model writes it (SSE, plan M6a step 4)."""
+        msgs: Any = messages
+        chunks = self._client.chat.completions.create(
+            model=self.name,
+            messages=msgs,
+            temperature=0,
+            stream=True,
+            stream_options={"include_usage": True},  # last chunk: usage only
+        )
+        self.usage["calls"] += 1
+        try:
+            for chunk in chunks:
+                if (u := getattr(chunk, "usage", None)) is not None:
+                    self.usage["prompt_tokens"] += u.prompt_tokens or 0
+                    self.usage["completion_tokens"] += u.completion_tokens or 0
+                if not chunk.choices:
+                    continue
+                if chunk.choices[0].finish_reason == "content_filter":
+                    raise RuntimeError("answer cut by the content filter")
+                if piece := chunk.choices[0].delta.content:
+                    yield piece
+        finally:  # a consumer that stops early closes the HTTP stream too
+            chunks.close()
 
 
 class FakeChat:

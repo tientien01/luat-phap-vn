@@ -3,7 +3,7 @@
 → expansion [→ structured lookup] → prompt → chat [→ verify, retry once].
 Brackets are the M5 steps (E6, E7), off unless configured."""
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -15,13 +15,14 @@ from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import Chunk
 from luatgt.llm import ChatModel
 from luatgt.retrieval.expand import expand
-from luatgt.retrieval.hybrid import Bm25, Dense, Tokenize, hybrid, tokenize
+from luatgt.retrieval.hybrid import Bm25, Dense, Tokenize, hybrid, rrf, tokenize
 from luatgt.retrieval.query_understanding import Query, understand
 from luatgt.retrieval.rerank import Reranker, rerank_scored
 from luatgt.retrieval.temporal import Period, overlaps, question_period
 
 K_CANDIDATES = 30  # fused hits per query (§7.2 step 2b)
 K_RECORDS = 5  # records the query lookup (E6 variant b) adds
+RETRIEVE_WITH = ("question", "rewritten", "both")
 
 
 def passage(c: Chunk) -> Passage:
@@ -55,7 +56,10 @@ class Pipeline:
     `temporal` False → no period filter; `graph` None → no expansion;
     `reranker` None → no rerank; `records` None → no structured lookup;
     `understand_chat` None → no query understanding; `corpus_ids` None → no
-    verification."""
+    verification. `retrieve_with` picks the candidate query: the question,
+    the understood rewrite, or both fused; rerank always scores the question.
+    `vehicle_filter` drops candidates from Articles of another vehicle than
+    the understood one (SPEC §7.2 2a; vehicles from the records)."""
 
     chat: ChatModel
     chunks: Sequence[Chunk]
@@ -72,7 +76,36 @@ class Pipeline:
     refuse_below: float | None = None  # top rerank score threshold (§7.3)
     earliest: date | None = None  # first corpus date (§7.3, US-02 AC4)
     tokenize: Tokenize = tokenize
+    retrieve_with: str = "question"
+    vehicle_filter: bool = False
     _record_index: Bm25 | None = field(default=None, init=False, repr=False)
+    _article_vehicle: dict[str, str] | None = field(
+        default=None, init=False, repr=False
+    )
+
+    def __post_init__(self) -> None:
+        if self.retrieve_with not in RETRIEVE_WITH:
+            raise ValueError(f"retrieve_with must be one of {RETRIEVE_WITH}")
+
+    def _vehicle_ok(self, vehicle: str | None) -> Callable[[Chunk], bool]:
+        """Chunk test: an Article of the chunk is `vehicle`'s or names none."""
+        if not (self.vehicle_filter and vehicle and self.records):
+            return lambda c: True
+        if self._article_vehicle is None:
+            self._article_vehicle = {
+                r.provision_id.split(".")[0]: r.vehicle_type
+                for r in self.records
+                if r.vehicle_type is not None
+            }
+        known = self._article_vehicle
+        return lambda c: any(
+            known.get(pid.split(".")[0], vehicle) == vehicle for pid in c.provision_ids
+        )
+
+    def _candidates(self, text: str, allowed: list[int] | None) -> list[int]:
+        if self.bm25:
+            return hybrid(text, self.bm25, self.dense, K_CANDIDATES, allowed)
+        return self.dense.search(text, K_CANDIDATES, allowed)
 
     def _lookup(
         self, context: Sequence[Chunk], period: Period | None, query: Query | None
@@ -103,10 +136,29 @@ class Pipeline:
         idx = self._record_index.search(query.rewritten_query, K_RECORDS, allowed)
         return [self.records[i] for i in idx]
 
+    def _write(
+        self, prompt: list[dict[str, str]], on_token: Callable[[str], None] | None
+    ) -> str:
+        stream = getattr(self.chat, "stream", None)
+        if on_token is None or stream is None:
+            return self.chat.chat(prompt)
+        parts = []
+        for piece in stream(prompt):
+            on_token(piece)
+            parts.append(piece)
+        return "".join(parts)
+
     def answer(
-        self, question: str, current: date, as_of: date | None = None
+        self,
+        question: str,
+        current: date,
+        as_of: date | None = None,
+        on_token: Callable[[str], None] | None = None,
+        on_retry: Callable[[], None] | None = None,
     ) -> Generated:
-        """`as_of` (the API's date picker) overrides a date in the question."""
+        """`as_of` (the API's date picker) overrides a date in the question.
+        `on_token` streams the answer as written (SSE); `on_retry` says a
+        failed verification is about to rewrite it."""
         if as_of is not None:
             period: Period | None = (as_of, as_of)
         else:
@@ -126,27 +178,35 @@ class Pipeline:
             return Generated(
                 REFUSAL, (), (), period=period, query=query, refusal="out_of_range"
             )
+        vehicle_ok = self._vehicle_ok(query.vehicle_type if query else None)
         allowed = (
             None
-            if period is None
+            if period is None and not (self.vehicle_filter and query)
             else [
                 i
                 for i, c in enumerate(self.chunks)
-                if overlaps(c.valid_from, c.valid_to, period)
+                if (period is None or overlaps(c.valid_from, c.valid_to, period))
+                and vehicle_ok(c)
             ]
         )
-        idx = (
-            hybrid(question, self.bm25, self.dense, K_CANDIDATES, allowed)
-            if self.bm25
-            else self.dense.search(question, K_CANDIDATES, allowed)
-        )
+        rewrite = query.rewritten_query if query is not None else question
+        if self.retrieve_with == "question" or rewrite == question:
+            idx = self._candidates(question, allowed)
+        elif self.retrieve_with == "rewritten":
+            idx = self._candidates(rewrite, allowed)
+        else:
+            both = [self._candidates(t, allowed) for t in (question, rewrite)]
+            idx = rrf(both)[:K_CANDIDATES]
         ranked = [self.chunks[i] for i in idx]
         top: float | None = None
         if self.reranker is not None:
             scored = rerank_scored(question, ranked, self.reranker, len(ranked))
             ranked = [c for c, _ in scored]
             top = scored[0][1] if scored else None
-        if self.refuse_below is not None and (top is None or top < self.refuse_below):
+        # no candidate left (filters) → refuse rather than answer from nothing
+        if not ranked or (
+            self.refuse_below is not None and (top is None or top < self.refuse_below)
+        ):
             return Generated(
                 REFUSAL, tuple(ranked), (), period=period, query=query,
                 top_score=top, refusal="low_score",
@@ -157,7 +217,7 @@ class Pipeline:
         records = self._lookup(context, period, query)
         passages = [passage(c) for c in context]
         prompt = messages(question, current, passages, records, as_of)
-        text = self.chat.chat(prompt)
+        text = self._write(prompt, on_token)
         problems: tuple[str, ...] = ()
         retries = 0
         if self.corpus_ids is not None:
@@ -165,7 +225,9 @@ class Pipeline:
             check = verify(text, evidence, self.corpus_ids, records)
             if not check.ok:
                 retries = 1
-                text = self.chat.chat(retry_messages(prompt, text, check))
+                if on_retry is not None:
+                    on_retry()
+                text = self._write(retry_messages(prompt, text, check), on_token)
                 check = verify(text, evidence, self.corpus_ids, records)
             problems = check.problems
         return Generated(

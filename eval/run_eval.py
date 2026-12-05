@@ -1,6 +1,6 @@
 """Run a baseline over one split and write its report (plan M3, step 8).
 
-Usage: uv run python eval/run_eval.py --config B0|B1|E1..E7 --split dev|test
+Usage: uv run python eval/run_eval.py --config B0|B1|E1..E9 --split dev|test
 [--dataset PATH] [--corpus DIR] [--reports DIR] [--current YYYY-MM-DD]
 [--allow-test-rerun] [--lookup context|query] [--refuse-below SCORE]
 [--violations PATH]
@@ -178,6 +178,9 @@ def _tested_before(reports: Path, config: str, sha: str) -> Path | None:
     return None
 
 
+E8_RETRIEVE_WITH = "both"  # the E8 variant dev picked (plan M6a step 1)
+
+
 def main(
     argv: Sequence[str] | None = None,
     chat: ChatModel | None = None,
@@ -191,11 +194,16 @@ def main(
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--config",
-        choices=("B0", "B1", "E1", "E2", "E3", "E4", "E5", "E6", "E7"),
+        choices=("B0", "B1", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9"),
         required=True,
     )
     parser.add_argument("--lookup", choices=("context", "query"), default="context")
     parser.add_argument("--refuse-below", type=float, default=None)
+    # E configs only: models/export_onnx.py exports instead of torch (M6a step 2)
+    parser.add_argument("--onnx", choices=("fp32", "int8"), default=None)
+    parser.add_argument(
+        "--retrieve-with", choices=("rewritten", "both"), default=E8_RETRIEVE_WITH
+    )
     parser.add_argument(
         "--violations", type=Path, default=Path("data/processed/violations.jsonl")
     )
@@ -210,6 +218,13 @@ def main(
     parser.add_argument("--current", type=date.fromisoformat, default=None)
     parser.add_argument("--allow-test-rerun", action="store_true")
     args = parser.parse_args(argv)
+    if args.onnx and args.config in ("B0", "B1"):
+        print(f"--onnx is for E configs, not {args.config}", file=sys.stderr)
+        return 1
+    if args.split == "test" and args.retrieve_with != E8_RETRIEVE_WITH:
+        # §11.4: test runs once, for the variant dev picked (plan M6a step 1)
+        print(f"--retrieve-with {args.retrieve_with}: dev only", file=sys.stderr)
+        return 1
 
     try:
         everything = load_samples(args.dataset)
@@ -289,25 +304,45 @@ def main(
         from luatgt.retrieval.expand import load_graph
 
         if embedder is None or chunks is None:
-            bge = BgeM3Embedder(MAX_SEQ_LENGTH)
+            from luatgt.retrieval.embed import OnnxEmbedder
+
+            enc: BgeM3Embedder | OnnxEmbedder
+            if args.onnx:
+                enc = OnnxEmbedder(
+                    Path("models/onnx/bge-m3") / args.onnx, MAX_SEQ_LENGTH
+                )
+            else:
+                enc = BgeM3Embedder(MAX_SEQ_LENGTH)
             if embedder is None:
-                embedder = bge
+                embedder = enc
             if chunks is None:
-                chunks = load_chunks(bge.count_tokens, args.corpus)
-        if graph is None and args.config in ("E4", "E5", "E6", "E7"):
+                chunks = load_chunks(enc.count_tokens, args.corpus)
+        if graph is None and args.config in ("E4", "E5", "E6", "E7", "E8", "E9"):
             graph = load_graph(args.corpus)
         if args.config in ("E1", "E2", "E3", "E4"):
             reranker = None  # recorded only when used
         elif reranker is None:
-            from luatgt.retrieval.rerank import BgeReranker, CachedReranker
+            from luatgt.retrieval.rerank import (
+                BgeReranker,
+                CachedReranker,
+                OnnxReranker,
+            )
 
             cache = Path("data/processed/e/rerank-cache.json")
-            reranker = CachedReranker(BgeReranker(), cache)
+            inner = (
+                OnnxReranker(Path("models/onnx/bge-reranker-v2-m3") / args.onnx)
+                if args.onnx
+                else BgeReranker()
+            )
+            reranker = CachedReranker(inner, cache)  # keyed by name: no mixing
         records = None
-        if args.config in ("E6", "E7"):
+        if args.config in ("E6", "E7", "E8", "E9"):
             from luatgt.ingest.extract import load_violations
 
             records = load_violations(args.violations)
+            if not records:  # would silently turn off lookup and the E9 filter
+                print(f"{args.violations}: no violation records", file=sys.stderr)
+                return 1
         answerer = E(
             args.config,
             chat,
@@ -322,6 +357,7 @@ def main(
             lookup=args.lookup,
             corpus_ids=set(corpus),
             refuse_below=args.refuse_below,
+            retrieve_with=args.retrieve_with,
         )
         if records is not None:
             from luatgt.generation.prompts import RECORDS_VERSION
@@ -332,6 +368,9 @@ def main(
             extra = {
                 "lookup": args.lookup,
                 "refuse_below": args.refuse_below,
+                "retrieve_with": args.retrieve_with
+                if args.config in ("E8", "E9")
+                else None,
                 "records_version": RECORDS_VERSION,
                 "qu_prompt_version": QU_VERSION,
                 "violations": args.violations.as_posix(),
