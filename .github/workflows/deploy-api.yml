@@ -1,0 +1,82 @@
+# SPEC §8.5: on `main`, build the API image (with the ONNX int8 models from a
+# hash-pinned GitHub Release, plan M6b #3) → GHCR → Azure Container Apps via
+# OIDC (no stored Azure secret). One-time setup: infra/README.md.
+# Actions are pinned by commit: this job can push images and deploy.
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - Dockerfile
+      - .dockerignore
+      - pyproject.toml
+      - uv.lock
+      - models/int8-assets.sha256
+      - .github/workflows/deploy-api.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false # never stop a half-finished rollout
+
+env:
+  MODELS_RELEASE: models-int8-v1
+  IMAGE: ghcr.io/${{ github.repository }}-api
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' # the environment also allows main only
+    runs-on: ubuntu-latest
+    environment: production # the OIDC subject the Azure identity trusts
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download and verify the int8 models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/models
+          # only the archives the committed manifest names, each hash-checked
+          while read -r sum file; do
+            file="${file#\*}"
+            gh release download "$MODELS_RELEASE" --pattern "$file" --dir /tmp/models
+            echo "$sum  /tmp/models/$file" | sha256sum --check --strict
+            tar -xf "/tmp/models/$file"
+          done < models/int8-assets.sha256
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Roll out the new image
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update \
+            --name ca-luatgt-api \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "$IMAGE:${{ github.sha }}" \
+            --query properties.latestRevisionName --output tsv
