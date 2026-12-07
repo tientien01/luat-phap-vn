@@ -4,7 +4,13 @@ Gold provision ids, dates and gold answers come from the provision text; the
 LLM only words the question. Writes `drafts.jsonl` and `review.md` (source
 text beside each sample) for the human review of step 6.
 
+`--exclude FILE` (plan M7 step 3) skips candidates whose gold ids FILE
+already uses in the same group and numbers new ids after FILE's; group E
+then draws from the trap topics added for v2. `--counts A=46,...` sets the
+drafts per group (groups not named: none).
+
 Usage: uv run python eval/draft.py --current YYYY-MM-DD [--seed N] [--out DIR]
+[--counts A=N,...] [--exclude FILE]
 Environment: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY,
 AZURE_OPENAI_API_VERSION and AZURE_OPENAI_DRAFT_DEPLOYMENT (the small model,
 SPEC §8.1).
@@ -27,8 +33,8 @@ if not __package__:  # run as a script: make the repo root importable
 
 from eval.metrics.answer import REFUSAL
 from eval.metrics.numbers import parse_amounts
-from eval.schema import Sample, dump_samples
-from eval.validate_dataset import _at, load_corpus
+from eval.schema import DatasetError, Sample, dump_samples, load_samples
+from eval.validate_dataset import _at, load_corpus, parse_counts
 from luatgt.ingest.consolidate import Provision, Version, parse_targets
 from luatgt.ingest.fetch import utf8_stdio
 from luatgt.llm import AzureChat, ChatModel, LLMConfigError
@@ -70,6 +76,27 @@ FALSE_PREMISE = (
     "sơn xe ô tô màu quá sặc sỡ",
     "ăn uống trên xe máy khi đang dừng chờ đèn đỏ",
     "đi xe đạp điện mà không mang theo điện thoại",
+)
+# v2 topics (plan M7 step 3): v1 drew all of the above; the review confirms each
+OFF_DOMAIN_V2 = (
+    "trợ cấp thất nghiệp",
+    "thủ tục nhận con nuôi",
+    "thuế sử dụng đất phi nông nghiệp",
+    "thành lập công ty TNHH một thành viên",
+    "đổi trả hàng mua online bị lỗi",
+    "đổi tên trong giấy khai sinh cho con",
+    "tranh chấp ranh giới đất với hàng xóm",
+    "chế độ thai sản của lao động nam",
+)
+FALSE_PREMISE_V2 = (
+    "đeo kính râm khi lái xe ô tô ban ngày",
+    "đi chân trần khi lái xe ô tô",
+    "treo đồ trang trí trên gương chiếu hậu trong xe ô tô",
+    "mặc áo mưa cánh dơi khi đi xe máy",
+    "mặc áo ba lỗ khi lái xe ô tô",
+    "gắn điện thoại lên giá đỡ trên xe máy nhưng không sử dụng",
+    "đi xe máy đã sử dụng trên 20 năm",
+    "nói chuyện với người ngồi ghế phụ khi lái xe ô tô",
 )
 
 SYSTEM = (
@@ -231,9 +258,24 @@ def draft(
     chat: ChatModel,
     seed: int = 0,
     counts: Mapping[str, int] = COUNTS,
+    exclude: Sequence[Sample] = (),
 ) -> tuple[list[Draft], list[str]]:
-    """Drafts per group, and the problems (empty questions, short pools)."""
+    """Drafts per group, and the problems (empty questions, short pools).
+    `exclude`: samples already in the dataset; their gold ids are not drafted
+    again in their group, and new ids continue after theirs."""
     rng = random.Random(seed)
+    used_ids: dict[str, set[str]] = {}
+    top_id: dict[str, int] = {}
+    for s in exclude:
+        used_ids.setdefault(s.category, set()).update(s.gold_provision_ids)
+        top_id[s.category] = max(top_id.get(s.category, 0), int(s.id[1:]))
+
+    def fresh(group: str, *pids: str) -> bool:
+        return not used_ids.get(group, set()) & set(pids)
+
+    def gid(group: str, i: int) -> str:
+        return f"{group}{top_id.get(group, 0) + i:03d}"
+
     drafts: list[Draft] = []
     problems: list[str] = []
 
@@ -277,9 +319,10 @@ def draft(
         for f in fines(provs, corpus, CURRENT_DECREE, current)
         if f.vehicle and not touched(f.pid, skip)
     ]
-    for i, f in enumerate(rng.sample(now, take("A", now)), 1):
+    pool_a = [f for f in now if fresh("A", f.pid)]
+    for i, f in enumerate(rng.sample(pool_a, take("A", pool_a)), 1):
         add(
-            f"A{i:03d}",
+            gid("A", i),
             f"Đối tượng: {f.subject}\nHành vi: {f.behavior}\n"
             "Viết câu hỏi về mức phạt hiện nay cho hành vi này.",
             current,
@@ -308,13 +351,13 @@ def draft(
     pairs = [(f, c) for f in past.values() if (c := counterpart(f, now)) is not None]
     rng.shuffle(pairs)
 
-    changed = [(f, c) for f, c in pairs if f.vnd != c.vnd]
+    changed = [(f, c) for f, c in pairs if f.vnd != c.vnd and fresh("B", f.pid)]
     b = changed[: take("B", changed)]
     for i, (f, c) in enumerate(b, 1):
         last = min(f.end or current, current) - timedelta(days=1)
         as_of = f.start + timedelta(days=rng.randint(0, (last - f.start).days))
         add(
-            f"B{i:03d}",
+            gid("B", i),
             f"Đối tượng: {f.subject}\nHành vi: {f.behavior}\n"
             f"Hành vi xảy ra ngày {as_of:%d/%m/%Y}. Viết câu hỏi về mức phạt cho "
             "hành vi này, câu hỏi phải nêu rõ ngày đó.",
@@ -330,11 +373,15 @@ def draft(
 
     used = {f.pid for f, _ in b}
     # adjacent periods only, so the gold answer has no gap; changed fines first
-    rest = [(f, c) for f, c in pairs if f.pid not in used and f.end == c.start]
+    rest = [
+        (f, c)
+        for f, c in pairs
+        if f.pid not in used and f.end == c.start and fresh("C", f.pid, c.pid)
+    ]
     rest.sort(key=lambda fc: fc[0].vnd == fc[1].vnd)
     for i, (f, c) in enumerate(rest[: take("C", rest)], 1):
         add(
-            f"C{i:03d}",
+            gid("C", i),
             f"Đối tượng: {c.subject}\nHành vi: {c.behavior}\n"
             "Viết câu hỏi hỏi mức phạt cho hành vi này đã thay đổi thế nào qua các "
             "thời kỳ.",
@@ -357,11 +404,11 @@ def draft(
         v = _at(corpus.get(p.id, ()), current)
         if v is None or not 80 <= len(v.content) <= 600 or v.content.endswith(":"):
             continue
-        if "hiệu lực" not in v.content:
+        if "hiệu lực" not in v.content and fresh("D", p.id):
             rules.append((p.id, v.content))
     for i, (pid, text) in enumerate(rng.sample(rules, take("D", rules)), 1):
         add(
-            f"D{i:03d}",
+            gid("D", i),
             f"Quy định: {text}\nViết một câu hỏi mà quy định này trả lời trực tiếp.",
             current,
             (pid,),
@@ -370,16 +417,17 @@ def draft(
             [f"{pid}: {text}"],
         )
 
+    v2 = "E" in top_id  # E has no gold ids: v1 used every v1 topic
     traps = [
         f"Viết một câu hỏi pháp lý về chủ đề: {t} (không liên quan giao thông)."
-        for t in OFF_DOMAIN
+        for t in (OFF_DOMAIN_V2 if v2 else OFF_DOMAIN)
     ] + [
         f"Viết câu hỏi hỏi mức phạt cho hành vi: {t}. Coi như hành vi này bị phạt."
-        for t in FALSE_PREMISE
+        for t in (FALSE_PREMISE_V2 if v2 else FALSE_PREMISE)
     ]
     rng.shuffle(traps)
     for i, prompt in enumerate(traps[: take("E", traps)], 1):
-        add(f"E{i:03d}", prompt, current, (), REFUSAL, None, [f"bẫy: {prompt}"])
+        add(gid("E", i), prompt, current, (), REFUSAL, None, [f"bẫy: {prompt}"])
     return drafts, problems
 
 
@@ -413,6 +461,8 @@ def main(argv: Sequence[str] | None = None, chat: ChatModel | None = None) -> in
     parser.add_argument(
         "--force", action="store_true", help="overwrite an existing review.md"
     )
+    parser.add_argument("--counts", type=parse_counts, default=None)
+    parser.add_argument("--exclude", type=Path, default=None)
     args = parser.parse_args(argv)
     if (args.out / "review.md").exists() and not args.force:
         print(
@@ -436,7 +486,15 @@ def main(argv: Sequence[str] | None = None, chat: ChatModel | None = None) -> in
         print(f"{args.corpus}: no consolidated corpus (*.json)", file=sys.stderr)
         return 1
     corpus = load_corpus(args.corpus)
-    drafts, problems = draft(provs, corpus, args.current, chat, args.seed)
+    try:
+        exclude = load_samples(args.exclude) if args.exclude else []
+    except (DatasetError, OSError) as e:
+        print(e, file=sys.stderr)
+        return 1
+    counts = COUNTS if args.counts is None else {g: 0 for g in COUNTS} | args.counts
+    drafts, problems = draft(
+        provs, corpus, args.current, chat, args.seed, counts, exclude
+    )
     args.out.mkdir(parents=True, exist_ok=True)
     dump_samples([d.sample for d in drafts], args.out / "drafts.jsonl")
     header = [
@@ -446,6 +504,8 @@ def main(argv: Sequence[str] | None = None, chat: ChatModel | None = None) -> in
         ),
         "Left out of gold: provisions touched by 238/2026, 118/2025 (plan #2).",
     ]
+    if args.exclude:
+        header.append(f"Excluded: gold ids and ids already in {args.exclude}.")
     (args.out / "review.md").write_text(
         review_sheet(drafts, header), encoding="utf-8", newline="\n"
     )
