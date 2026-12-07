@@ -4,6 +4,28 @@ Temporal-aware retrieval-augmented question answering over Vietnamese road
 traffic law: answers depend on the date a violation happened, not only on the
 rules in force today. Product spec: [SPEC.md](SPEC.md).
 
+## Live demo
+
+**https://lively-mushroom-0601bd800.8.azurestaticapps.net** — React SPA
+([web/](web/README.md)) on Azure Static Web Apps, API on Azure Container Apps
+(scales to zero) with PostgreSQL + pgvector, eastasia. Deploy runbook:
+[infra/README.md](infra/README.md); CI deploys on merge to `main` through
+GitHub OIDC (no stored Azure secret).
+
+Measured on Azure, 2026-12-07 (`eval/bench_api.py`; SPEC §1.5 targets):
+
+| Measure | Result | Target |
+|---|---|---|
+| Cold start: replica wake (health 200), 5 runs | p50 31.6 s, max 32.1 s | — |
+| Cold start: first answer (wake + first ask) | ≈ 42–44 s | ≤ 60 s ✅ |
+| Warm answer, 20 dev questions, non-streamed | p50 14.2 s, p95 15.8 s | ≤ 8 s ❌ |
+
+Known limits (M7): warm latency misses the target (two chat calls plus a CPU
+reranker per question; local baseline 13.8 s); some answers cite the wrong
+point of a decree (e.g. motorbike red light), which the vehicle-filter work
+in M7 addresses. The first visit after idle shows "waking up the server"
+(US-08) for about 30 s.
+
 ## Results
 
 Benchmark `LuatGT-TemporalQA` v1 (`eval/data/luatgt-temporalqa-v1.jsonl`):

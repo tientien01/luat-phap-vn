@@ -151,7 +151,7 @@ review (secrets, CORS, OIDC scope, firewall).
 ## Progress
 
 - [x] 0. Plan approved by the user (gate 1), 2026-12-05.
-- [ ] 1. Backend on Azure: Bicep, budget alerts, identity, deploy-api,
+- [x] 1. Backend on Azure: Bicep, budget alerts, identity, deploy-api,
   corpus loaded, cold start and latency measured.
   - [x] Code (eae024f): `infra/main.bicep`, `infra/app.bicep`,
     `infra/README.md` (runbook), `.github/workflows/deploy-api.yml`,
@@ -211,7 +211,7 @@ review (secrets, CORS, OIDC scope, firewall).
     So local `/api/ask` and the model release upload fail from this
     network (two `gh release create` runs died on the second asset);
     the resource itself is fine (user checked Portal).
-  - [ ] Health, warm p50/p95, cold start (≥ 5 runs) on Azure.
+  - [x] Health, warm p50/p95, cold start (≥ 5 runs) on Azure (see Result).
 - [x] 2. Design inputs answered; `DESIGN.md` (da36849: tokens with
   computed WCAG contrast, Vietnamese-first fonts, references, negative
   list). Font rendering checked in the step 3 screenshot.
@@ -236,7 +236,7 @@ review (secrets, CORS, OIDC scope, firewall).
   4 medium, 6 low, all fixed (chip markers bounded, no images, safe
   localStorage write, focus into the panel, sticky disclaimer, 429-only
   rate message, abort on new chat, reader cancel, aria-live answer).
-- [ ] 5. SPA on Azure: SWA, CORS, web CI job, Playwright E2E, a11y check.
+- [x] 5. SPA on Azure: SWA, CORS, web CI job, Playwright E2E, a11y check.
   - [x] `infra/web.bicep` (+ module in `main.bicep`, `az bicep build`
     clean), `deploy-web.yml` (OIDC, token read at run time),
     `staticwebapp.config.json` (SPA fallback, CSP), `ci.yml` web job,
@@ -248,9 +248,12 @@ review (secrets, CORS, OIDC scope, firewall).
     US-06, axe (wcag2a/aa, 21aa, 22aa: no serious/critical) and the
     keyboard flow pass (3/3); CSP header served; `/playground` falls back
     to `index.html` (not in the build).
-  - [ ] **Resume here — cold start ≥ 5 runs** (the first try was void: the
+  - [x] Cold start ≥ 5 runs, after a void first try (the
     UI and E2E work kept a replica up), then step 6.
 - [ ] 6. README, branch review, PR; `m6` tag after merge.
+  - [x] README live demo + measured numbers; branch review (Skeptic) fixed
+    in 9bf20f3.
+  - [ ] **Resume here — push and PR (user's OK)**, then merge, `m6` tag.
 
 ## Decisions
 
@@ -362,6 +365,12 @@ review (secrets, CORS, OIDC scope, firewall).
   fix in M7 (vehicle filter). The empty-page examples are three questions
   whose answers match the cited provision text on Azure (car red light
   today 18–20M / March 2021 3–5M, helmet 400–600k).
+- 2026-12-07 (user): tag `m6` after the merge even though warm latency
+  misses §1.5; the PR and README state it as a known limitation (follows
+  B2). Branch review (Sonnet Skeptic, not cross-vendor checked): CORS kept
+  on Bicep re-runs, deployer comment, SWA CLI and checkout pinned
+  (9bf20f3); global cost cap, health wake-ups, CSP/API URL coupling, data
+  date, E2E outside CI go to Follow-up.
 
 ## Needs your input
 
@@ -424,4 +433,30 @@ review (secrets, CORS, OIDC scope, firewall).
 
 ## Result
 
-Complete after implementation.
+Verified 2026-12-07 (PR pending):
+
+- Public SPA https://lively-mushroom-0601bd800.8.azurestaticapps.net (SWA
+  Free) calls the API on Container Apps (`minReplicas` 0) backed by
+  Postgres B1ms + pgvector (corpus: 12 documents, 8974 provisions, 2295
+  violations, 5266 chunks). Budget alerts $10/$25/$50 active.
+- Playwright on the public URL: E2E US-06, axe (no serious/critical),
+  keyboard flow — 3/3 pass. Vitest 51/51; `bash scripts/check.sh` green.
+- Cold start, 5 runs after 15 min idle: wake p50 31.6 s / max 32.1 s,
+  first ask after wake p50 10.5 s / max 11.7 s → first answer ≈ 42–44 s,
+  meets §1.5 (≤ 60 s).
+- Warm, 20 dev questions, non-streamed: p50 14.2 s, p95 15.8 s → misses
+  §1.5 (≤ 8 s); baseline local M6a 13.8 s. Accepted as a known limit
+  (user B2, tag decision).
+- Reproducible from Bicep + Actions, with one-time hand steps listed in
+  `infra/README.md` (GitHub environment and variables, models image, first
+  API image, corpus load, first SPA deploy).
+
+Limitations: warm latency; answer quality gaps (wrong point cited, unrelated
+`structured` records) — M7; reviews were same-vendor (Sonnet), not
+cross-vendor checked.
+
+Follow-up: latency (one chat call, smaller or GPU reranker, streaming time
+to first token as the UX measure); global daily ask cap for cost; health
+pings wake the replica; CSP `connect-src` and `API_URL` kept in step by
+hand; `VITE_DATA_DATE` from the corpus load; Playwright in CI; Postgres
+behind a VNet with an app role if private data is stored.
