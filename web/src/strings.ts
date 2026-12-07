@@ -13,10 +13,11 @@ export const t = {
   menu: "Mở menu",
   intro:
     "Tra cứu mức phạt và quy tắc giao thông đường bộ theo đúng thời điểm vi phạm, kèm trích dẫn điều khoản.",
+  // checked against the cited provisions on Azure 2026-12-07 (plan M6b B3)
   examples: [
-    "Xe máy vượt đèn đỏ bị phạt bao nhiêu?",
+    "Ô tô vượt đèn đỏ bị phạt bao nhiêu?",
     "Ô tô vượt đèn đỏ tháng 3/2021 bị phạt bao nhiêu?",
-    "Mức phạt vượt đèn đỏ xe máy thay đổi thế nào từ 2016?",
+    "Không đội mũ bảo hiểm khi đi xe máy bị phạt bao nhiêu?",
   ],
   questionLabel: "Câu hỏi",
   placeholder: "Hỏi về mức phạt, ví dụ: xe máy vượt đèn đỏ năm 2021…",

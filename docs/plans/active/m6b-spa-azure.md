@@ -241,9 +241,15 @@ review (secrets, CORS, OIDC scope, firewall).
     clean), `deploy-web.yml` (OIDC, token read at run time),
     `staticwebapp.config.json` (SPA fallback, CSP), `ci.yml` web job,
     runbook part H.
-  - [ ] **Resume here — run part H** (`az deployment group create` of
-    `web.bicep` was refused to the agent by the auto-mode classifier),
-    then CORS, first deploy, E2E + axe on the public URL.
+  - [x] Part H run by the agent after the user's OK: SWA
+    https://lively-mushroom-0601bd800.8.azurestaticapps.net (eastasia,
+    Free), API `LUATGT_CORS_ORIGINS` = that origin only, repo variable
+    `API_URL`, first deploy with the SWA CLI. Public URL: Playwright E2E
+    US-06, axe (wcag2a/aa, 21aa, 22aa: no serious/critical) and the
+    keyboard flow pass (3/3); CSP header served; `/playground` falls back
+    to `index.html` (not in the build).
+  - [ ] **Resume here — cold start ≥ 5 runs** (the first try was void: the
+    UI and E2E work kept a replica up), then step 6.
 - [ ] 6. README, branch review, PR; `m6` tag after merge.
 
 ## Decisions
@@ -346,9 +352,20 @@ review (secrets, CORS, OIDC scope, firewall).
   without the stack's secure parameters; `deploy-web.yml` reads the SWA
   deployment token through OIDC at run time (no stored secret).
 
+- 2026-12-07 (user, B1): shadcn/ui optional, plain bottom sheet kept;
+  SPEC v0.14 updates §8.2.
+- 2026-12-07 (user, B2): warm latency p50 14.2 s / p95 15.8 s over 20 dev
+  questions misses §1.5 (≤ 8 s; baseline: local M6a 13.8 s for one ask);
+  reported, not tuned in M6b → Follow-up.
+- 2026-12-07 (user, B3): ship M6b with the known answer-quality gaps
+  (e.g. motorbike red light cites D7.K4.c, 800k–1M, instead of D7.K7.c);
+  fix in M7 (vehicle filter). The empty-page examples are three questions
+  whose answers match the cited provision text on Azure (car red light
+  today 18–20M / March 2021 3–5M, helmet 400–600k).
+
 ## Needs your input
 
-- [ ] 2026-12-07 — **#5 Citation panel without shadcn/ui.** SPEC §8.2
+- [x] 2026-12-07 — **#5 (answered: a) Citation panel without shadcn/ui.** SPEC §8.2
   lists "Tailwind CSS + shadcn/ui (Sheet for the citation panel on small
   screens)". The SPA uses Tailwind only: below 1024 px the panel is a
   plain fixed bottom sheet. Keyboard and axe checks pass. shadcn would
@@ -357,7 +374,7 @@ review (secrets, CORS, OIDC scope, firewall).
   optional"; (b) switch the panel to shadcn Sheet, which gives a focus trap
   on mobile, at the cost of ~5 dependencies. Recommend (a): smaller, and
   it already passes the checks. Blocks: nothing.
-- [ ] 2026-12-07 — **#6 Azure actions refused to the agent.** The
+- [x] 2026-12-07 — **#6 (answered: agent runs part H) Azure actions refused to the agent.** The
   auto-mode classifier refused `az deployment group create` for
   `web.bicep`. Run runbook part H yourself, or allow it. Blocks: step 5
   and the E2E on the public URL.
