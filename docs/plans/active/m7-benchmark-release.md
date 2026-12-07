@@ -142,8 +142,19 @@ cross-vendor checked").
   E10 = E9 + the variant dev picks; the API serves E10. Risk: rewrite
   scores sit near 1.0, so group E refusal (top score < 0.5) is checked on
   dev before picking. Test-author: `test/m7-step1`.
-- [ ] 2. `split.py --keep`, validator `--counts` (Test-author first).
-- [ ] 3. `draft.py --quota/--exclude` (Test-author first); drafting run.
+- [x] 2–3 tooling. Test-author (Sonnet) suites first: `test/m7-step1`
+  7e1b169 (25 tests; 23 fail at d70acbd), `test/m7-steps2-3` ee33cdc
+  (18; 14 fail). Built 4a5b350 (E10, `rerank_with`) and 0edcdaa (`split
+  --keep`, `validate --counts`, `draft --counts/--exclude` + 16 new trap
+  topics for E, `build --base`); all pass. Independent review (Sonnet, not
+  cross-vendor checked): 0 high; 2 medium (refusal threshold under E10 —
+  checked on dev in step 1; E1–E9 pin — already tested, dismissed); 5 low,
+  3 fixed in 590a30b (v1 overwrite guard, `--rerank-with` E10 only, v2
+  trap shortcut comment), 2 left (lazy import cost; B pool can repeat a
+  pid within a batch — pre-existing, checked in the review sheet).
+- [x] 3. Drafting run 2026-12-07: `eval/data/drafts-v2/` 140 drafts
+  (A46 B38 C19 D23 E14, ids A061…E032), 0 problems, no id clash with v1,
+  no gold set repeated within the batch.
 - [ ] 4. Human review (user).
 - [ ] 5. Build, lint, split, validate v2.
 - [ ] 6. Dev sanity runs; test runs.
