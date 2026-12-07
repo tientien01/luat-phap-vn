@@ -166,11 +166,11 @@ cross-vendor checked").
 - [ ] 4. Human review (user).
 - [ ] 5. Build, lint, split, validate v2.
 - [ ] 6. Dev sanity runs; test runs.
-- [ ] 7. README result tables.
+- [ ] 7. README result tables. Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
 - [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. Left: run on v2, user upload (#7).
 - [ ] 9. Demo GIF.
-- [ ] 10. Blog draft.
-- [ ] 11. SPEC/README updates.
+- [ ] 10. Blog draft. Skeleton 2026-12-07: `docs/blog/temporal-rag-vietnamese-traffic-law.md` with v1 numbers; `[v2]` marks wait for step 6.
+- [ ] 11. SPEC/README updates. Done 2026-12-07: §11.3 E10 row, §15 Q4 answered, changelog v0.15. Left: §13 M7 done, §16 numbers, README (E10 served, links).
 - [ ] 12. Branch review, PR, tag.
 
 ## Decisions
