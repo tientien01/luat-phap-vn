@@ -1,0 +1,213 @@
+# Execution Plan: M7 Full Benchmark, HuggingFace Release, README and Blog
+
+Date: 2026-12-07
+
+## Status
+
+Active (awaiting plan approval, Gate 1: size large, risk high)
+
+## Outcome
+
+Roadmap §13 M7 "done when": the benchmark `LuatGT-TemporalQA` is public on
+HuggingFace and the README has the results table. Concretely:
+
+- `eval/data/luatgt-temporalqa-v2.jsonl`: 300 human-reviewed questions in
+  the §11.1 group counts (A 100, B 80, C 40, D 50, E 30), dev ~200 /
+  test ~100, ≥ 20% `style: colloquial`, validator 0 problems.
+- The served system (E9) answers the M6b known gap correctly ("xe máy vượt
+  đèn đỏ" cites 168/2024 D7.K7.c, not D7.K4.c), with a regression probe.
+- One test run per chosen configuration on test v2; README results tables
+  (overall, per group A–E, colloquial) regenerated from those runs.
+- Dataset public on HuggingFace with a dataset card (schema, groups,
+  splits, license, sources, limitations).
+- README: demo GIF of the public SPA; links to the dataset and blog post.
+- Technical blog post drafted in `docs/blog/`.
+
+## Context
+
+- Authority: [roadmap §13–16](../../roadmap.md),
+  [evaluation §11](../../product/evaluation.md) (groups, schema, split,
+  CIs, colloquial share, run records),
+  [stack-deployment](../../architecture/stack-deployment.md).
+- Current data: `eval/data/luatgt-temporalqa-v1.jsonl`, 179 questions
+  (A 60, B 47, C 24, D 30, E 18; dev 117 / test 62; 36 colloquial =
+  20.1%), pinned "today" 2026-12-02. Gap to §11.1: A +40, B +33, C +16,
+  D +20, E +12 = 121.
+- Dataset pipeline (M3): `eval/draft.py` → user review in
+  `eval/data/drafts/review.md` → `eval/build_dataset.py` →
+  `eval/lint_dataset.py` → `eval/split.py` → `eval/validate_dataset.py`.
+  `build_dataset` resets `split` to dev; `split.py` splits by provision
+  family, so no clause lands in both splits.
+- M6b result: answer-quality gaps moved to M7 by the user (2026-12-07,
+  B3): wrong Point cited for motorbike red light, unrelated `structured`
+  records. M5 limitation: "vượt đèn đỏ" once matched the railway-crossing
+  D47.K5.
+- Faithfulness / G-Eval (§11.2, §11.5) were deferred in M3 and never
+  built; see Needs your input #4.
+- Tools on this machine: Playwright (`web/`), `gh`; no ffmpeg, no Pillow.
+
+## Scope
+
+In scope:
+
+- Vehicle-filter / citation fix for the M6b gap, with regression probes.
+- Dataset v2 tooling: top-up drafting by group quota, split that freezes
+  every v1 assignment, validator check for the §11.1 counts.
+- Drafting run, human review (user), build, lint, split, validate.
+- Dev runs, then one test run per configuration; README tables.
+- HF export (dataset card + files), demo GIF, blog draft, SPEC §13/§15/§16
+  updates.
+
+Out of scope:
+
+- Latency work (warm p95 14–16 s vs §1.5 ≤ 8 s; M6b Follow-up), global
+  daily ask cap, Playwright in CI, other M6b follow-ups.
+- M8 rule–sanction links (E4b).
+- New corpus documents.
+
+## Approach
+
+Order: system fix first (so the final test table measures what is
+served), dataset tooling while the user reviews, test runs last, then the
+release artifacts. Risk tier high (gold data, splits, reported numbers):
+Test-author writes the tests before code for steps 2–3; independent
+review per step; Skeptic on the branch (same vendor, labelled "not
+cross-vendor checked").
+
+1. **Answer-quality fix** (route fix-defect). Add probes (new
+   `eval/data/probes-m7.jsonl`) for motorbike red light → D7.K7.c and the
+   railway-crossing confusion; run `eval/probe.py` to show them fail;
+   trace the root cause (vehicle filter in `src/luatgt/retrieval/`,
+   records attached in `src/luatgt/generation/`); fix once; E9 dev rerun
+   shows no metric drop outside CI vs the M6a E9 dev run.
+2. **Split that freezes v1** (`eval/split.py`): new `--keep <v1 file>`
+   keeps each v1 id's split; a new item joins its provision family's split
+   if that family exists, else it is assigned stratified by group toward
+   dev ~200 / test ~100 (test needs +38: A 13, B 10, C 4, D 7, E 4).
+   `validate_dataset.py` gains a `--counts` check for the §11.1 totals.
+3. **Top-up drafting** (`eval/draft.py`): `--quota A=46,B=38,C=19,D=23,E=14`
+   (~15% spares to drop bad drafts) and `--exclude <v1 file>` so no v1
+   question or gold provision set is redrafted. Same pin `--current
+   2026-12-02`, prompt `draft-v1` and drafting model as v1. Output
+   `eval/data/drafts-v2/` with `review.md`.
+4. **Human review (user)**: review every v2 draft; write the extra
+   colloquial questions (#2). The agent lints and lists flags.
+5. **Build v2**: `build_dataset` (v1 + reviewed v2) → `lint_dataset` →
+   `split --keep` → `validate_dataset --counts`. Writes
+   `luatgt-temporalqa-v2.jsonl`; v1 stays frozen.
+6. **Runs**: E9 and B1 on dev v2 as a sanity check; then exactly one test
+   run per configuration chosen in #3; run records per §11.4. Token cost
+   estimated from a 5-question dev run before the test runs.
+7. **README**: regenerate the result tables with `eval/report.py` from the
+   v2 test runs; v1 rows kept and labelled "v1" if #3 is (b).
+8. **HF release**: `eval/export_hf.py` writes `dist/hf/` (dev/test JSONL,
+   dataset card `README.md` with YAML header, license, sources, citation).
+   Upload by the user (HALT): the exact `hf upload` command is printed.
+9. **Demo GIF**: Playwright script on the public URL (API warmed first)
+   records ask → answer → citation panel; converted to
+   `docs/media/demo.gif` (< 5 MB) with the tool chosen in #5.
+10. **Blog post**: `docs/blog/` draft: problem, temporal model, ablation
+    headline (B1 vs E3 on groups B/C), what failed, cost, latency.
+11. **SPEC + docs**: §13 M7 done; §15 Q4 (license) answered; §16 CV
+    bullets with measured numbers; changelog v0.15; README links.
+12. **Ship**: branch review (Skeptic), `playbooks/milestone-ship.md`, PR
+    (HALT for push/PR/merge), tag `m7` after merge with the user's OK.
+
+## Risks And Recovery
+
+- Human review (~140 drafts + colloquial) is the bottleneck: steps 1–3
+  and the tooling of 8–10 run before it ends.
+- New items leak across splits: `split --keep` assigns by provision
+  family, the validator checks no clause in both splits; tests first.
+- Test split reuse: one run per configuration on v2 test; any rerun is
+  logged in Decisions with its reason.
+- Eval cost: estimated before the test runs (#3).
+- License or redistribution of quoted legal text: the card states the
+  status chosen in #1; nothing is uploaded before #1 is answered.
+- Recovery: one commit per step on `feat/m7-benchmark-release`; v1 data
+  and reports are never modified; the user can make the HF dataset
+  private or delete it.
+
+## Progress
+
+- [x] 0. Branch `feat/m7-benchmark-release` from `origin/main` (898a5eb);
+  this plan.
+- [ ] 1. Answer-quality fix + probes.
+- [ ] 2. `split.py --keep`, validator `--counts` (Test-author first).
+- [ ] 3. `draft.py --quota/--exclude` (Test-author first); drafting run.
+- [ ] 4. Human review (user).
+- [ ] 5. Build, lint, split, validate v2.
+- [ ] 6. Dev sanity runs; test runs.
+- [ ] 7. README result tables.
+- [ ] 8. HF export + card; user uploads.
+- [ ] 9. Demo GIF.
+- [ ] 10. Blog draft.
+- [ ] 11. SPEC/README updates.
+- [ ] 12. Branch review, PR, tag.
+
+## Decisions
+
+- 2026-12-07 (auto): new file `luatgt-temporalqa-v2.jsonl`, v1 frozen —
+  M3–M6 reports must stay reproducible.
+- 2026-12-07 (auto): v2 drafts use the v1 pin (2026-12-02), prompt and
+  drafting model — one benchmark, one reference date; corpus unchanged.
+- 2026-12-07 (auto): fix the M6b answer gap before any test run — the
+  table must describe the served system.
+- 2026-12-07 (auto): latency and other M6b follow-ups stay out of M7 —
+  not in roadmap §13 M7.
+
+## Needs your input
+
+- [ ] 2026-12-07 — **#1 Dataset license (SPEC §15 Q4).** Publishing on
+  HuggingFace needs a license, and gold answers quote fines from the
+  decrees. Options: (a) CC BY 4.0 for questions/answers; the card says the
+  quoted legal text is official state text, not protected (IP Law
+  Art. 15); (b) CC BY-NC 4.0 — blocks commercial reuse; (c) do not
+  publish — M7 "done when" is not met. Recommend (a): SPEC already
+  proposes it and it is the norm for benchmarks. Blocks: step 8.
+- [ ] 2026-12-07 — **#2 Colloquial questions.** At 300 questions, 20% is
+  60; v1 has 36. In M3 you wrote them yourself. Options: (a) you write
+  ≥ 24 more (39 reaches 25%, the middle of §11.4's 20–30%); (b) the LLM
+  drafts colloquial rewrites and you review — faster, but §11.4 wants
+  them hand-written to avoid lexical leakage. Recommend (a), ~30, spread
+  over groups A, B, E. Blocks: step 5 (not steps 1–3).
+- [ ] 2026-12-07 — **#3 Which configurations get a test run (cost).** Each
+  run is 100 test questions; E7–E9 make 2–3 LLM calls per question. Rough
+  Azure OpenAI cost (gpt-4.1, to be measured in step 6): ~$0.8 per
+  single-call run, ~$2 per E7–E9 run. Options: (a) all 11 (B0–E9), ≈ $12,
+  one consistent v2 table; (b) the headline five B0, B1, E3, E5, E9,
+  ≈ $6, other rows stay as v1 and are labelled so. Recommend (b): covers
+  the core hypothesis (B1 vs E3) and the served system at half the cost.
+  Blocks: step 6.
+- [ ] 2026-12-07 — **#4 Faithfulness and G-Eval (SPEC §11.2, §11.5).**
+  Never built (deferred in M3, not done in M5). Options: (a) build in M7:
+  DeepEval faithfulness + judge calibration on ~30 human-graded answers
+  (another review task for you); (b) leave out, README and §11 say "not
+  measured", move to M8. Recommend (b): M7 "done when" does not need it
+  and your review time goes to the dataset. Blocks: nothing unless (a).
+- [ ] 2026-12-07 — **#5 Tool for the demo GIF.** Neither ffmpeg nor
+  Pillow is installed. Options: (a) you run `winget install ffmpeg` once;
+  the agent converts Playwright's video; (b) add Pillow to the `dev`
+  group and build the GIF from screenshots (choppier). Recommend (a): no
+  repo dependency, smoother GIF. Blocks: step 9.
+- [ ] 2026-12-07 — **#6 Blog post: language and venue.** Options: (a)
+  Vietnamese on Viblo; (b) English on dev.to or Medium (better for a CV);
+  (c) both, English first. The agent writes the draft in the repo; you
+  publish (HALT). Recommend (b). Blocks: step 10.
+- [ ] 2026-12-07 — **#7 HuggingFace account.** Which account or org owns
+  the dataset (`<owner>/LuatGT-TemporalQA`)? You log in with
+  `hf auth login` yourself; the agent never sees the token. Blocks: the
+  upload in step 8.
+
+## Validation
+
+- Focused proof: Test-author suites for `split --keep`, `--counts`,
+  `--quota/--exclude`; probes fail before and pass after step 1.
+- Integration or end-to-end proof: `validate_dataset --counts` 0 problems
+  on v2; test run records in `eval/reports/`; HF dataset page shows both
+  splits; GIF renders in the GitHub README.
+- Repository-required checks: `bash scripts/check.sh`; CI green on the PR.
+
+## Result
+
+Complete after implementation.
