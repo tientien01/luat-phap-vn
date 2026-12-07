@@ -166,6 +166,12 @@ cross-vendor checked").
 - [x] 4. Human review (user), 2026-12-07: 140 drafts reviewed (none dropped), 30 colloquial written.
 - [x] 5. Build, lint, split, validate v2, 2026-12-07: `luatgt-temporalqa-v2.jsonl` 316 samples (A106 B85 C40 D53 E32; 66 colloquial), dev 211 / test 105 (A35 B28 C13 D18 E11, colloquial 23), seed 0; lint 54 flags, 0 open; validator 0 problems with `--counts A=106,B=85,C=40,D=53,E=32`; the 179 v1 samples are identical in v2.
 - [ ] 6. Dev sanity runs; test runs.
+  Dev v2 2026-12-08 (gitignored records `E10-dev-20261207T154440Z`, `B1-dev-20261207T191612Z`):
+  E10 fine 0.88 (v1 dev 0.94), B 0.95, C 0.48 (v1 dev 0.87), refusal P/R 0.71/0.95; B1 fine 0.37.
+  Anomaly, test runs **held** (#8): all 12 new dev C questions score 0. The 15 v1 C questions
+  name the period ("từ năm 2020 tới giờ") and still pass 13/15; the new ones say only "hiện nay
+  (và trước đây)", the system answers the current fine and "trước đây KHÔNG TÌM THẤY" or invents
+  the old amount (C033). 6 of the 8 false refusals are these C answers. ~56 s per question.
 - [ ] 7. README result tables. Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
 - [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. Left: run on v2, user upload (#7).
 - [ ] 9. Demo GIF.
@@ -255,6 +261,15 @@ cross-vendor checked").
   the dataset (`<owner>/LuatGT-TemporalQA`)? You log in with
   `hf auth login` yourself; the agent never sees the token. Blocks: the
   upload in step 8.
+- [ ] 2026-12-08 — **#8 New group C questions with no past period.** 17 of the 25 new C
+  questions (12 dev, 5 test) ask "hiện nay và trước đây" with no date; E10 answers only the current
+  version, so they all score 0 and group C drops 0.87 → 0.48 on dev. The test split runs once, so
+  this is settled first. Options: (a, recommended) reword those questions to name the period
+  ("từ năm 2020 tới nay ..."), as the v1 C questions do; gold answers unchanged; rebuild, rerun
+  dev, then test. Cheap, keeps E10 as tuned. (b) treat it as a system gap: make query understanding
+  map "trước đây" to the previous version, then rerun dev for E10 (and E9/E5 rows go stale). Better
+  product, larger change, new code review. (c) keep as is and report it as a known limit; group C
+  test numbers will look poor. Blocks: step 6 test runs, and 7, 10, 11, 12 after it.
 
 ## Validation
 
