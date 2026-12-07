@@ -242,13 +242,16 @@ def main(
         # §11.4: test runs once, for the variant dev picked (plan M6a step 1)
         print(f"--retrieve-with {args.retrieve_with}: dev only", file=sys.stderr)
         return 1
-    from eval.baselines.e import E10_RERANK_WITH
-
-    if args.rerank_with is None:
-        args.rerank_with = E10_RERANK_WITH
-    if args.split == "test" and args.rerank_with != E10_RERANK_WITH:
-        print(f"--rerank-with {args.rerank_with}: dev only", file=sys.stderr)
+    if args.rerank_with is not None and args.config != "E10":
+        print(f"--rerank-with: E10 only, not {args.config}", file=sys.stderr)
         return 1
+    if args.config == "E10":
+        from eval.baselines.e import E10_RERANK_WITH
+
+        args.rerank_with = args.rerank_with or E10_RERANK_WITH
+        if args.split == "test" and args.rerank_with != E10_RERANK_WITH:
+            print(f"--rerank-with {args.rerank_with}: dev only", file=sys.stderr)
+            return 1
 
     try:
         everything = load_samples(args.dataset)
@@ -382,7 +385,7 @@ def main(
             corpus_ids=set(corpus),
             refuse_below=args.refuse_below,
             retrieve_with=args.retrieve_with,
-            rerank_with=args.rerank_with,
+            rerank_with=args.rerank_with or "question",  # E1–E9 ignore it
         )
         if records is not None:
             from luatgt.generation.prompts import RECORDS_VERSION

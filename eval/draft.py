@@ -417,7 +417,9 @@ def draft(
             [f"{pid}: {text}"],
         )
 
-    v2 = "E" in top_id  # E has no gold ids: v1 used every v1 topic
+    # shortcut: E has no gold ids, so any excluded E means "v1 used every v1
+    # topic"; a v3 built with --exclude v2 needs a topic list of its own
+    v2 = "E" in top_id
     traps = [
         f"Viết một câu hỏi pháp lý về chủ đề: {t} (không liên quan giao thông)."
         for t in (OFF_DOMAIN_V2 if v2 else OFF_DOMAIN)

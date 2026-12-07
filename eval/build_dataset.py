@@ -118,6 +118,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (DatasetError, OSError) as e:
         print(e, file=sys.stderr)
         return 1
+    if args.base and args.out.resolve() == args.base.resolve():
+        # v1 stays frozen: its sha keys the test-once guard (§11.4)
+        print(f"--out {args.out}: same file as --base", file=sys.stderr)
+        return 1
     reviews, problems = parse_review(text)
     samples, more = build(drafts, reviews)
     problems += more
