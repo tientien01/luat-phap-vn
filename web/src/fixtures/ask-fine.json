@@ -1,0 +1,118 @@
+{
+ "answer": "Xe máy vượt đèn đỏ bị phạt tiền từ 800.000 đồng đến 1.000.000 đồng theo điểm c khoản 4 Điều 7 Nghị định 168/2024/NĐ-CP.",
+ "as_of_used": "2026-12-07",
+ "intent": "fine_lookup",
+ "citations": [
+  {
+   "provision_id": "168/2024/NĐ-CP#D7.K4.c",
+   "document_title": "Nghị định 168/2024/NĐ-CP",
+   "path": "điểm c khoản 4 Điều 7 Nghị định 168/2024/NĐ-CP",
+   "content": "[Nghị định 168/2024/NĐ-CP > Điều 7. Xử phạt, trừ điểm giấy phép lái của người điều khiển xe mô tô, xe gắn máy, các loại xe tương tự xe mô tô và các loại xe tương tự xe gắn máy vi phạm quy tắc giao thông đường bộ > Khoản 4 > Điểm c]\nPhạt tiền từ 800.000 đồng đến 1.000.000 đồng đối với người điều khiển xe thực hiện một trong các hành vi vi phạm sau đây:\nVượt xe trong những trường hợp không được vượt, vượt xe tại đoạn đường có biển báo hiệu có nội dung cấm vượt đối với loại phương tiện đang điều khiển, trừ các hành vi vi phạm quy định tại điểm đ khoản 3 Điều này;\nHiệu lực: từ 01/01/2025 đến nay",
+   "valid_from": "2025-01-01",
+   "valid_to": null
+  }
+ ],
+ "structured": [
+  {
+   "provision_id": "168/2024/NĐ-CP#D7.K1.a",
+   "document_id": "168/2024/NĐ-CP",
+   "vehicle_type": "motorbike",
+   "behavior_text": "Không chấp hành hiệu lệnh, chỉ dẫn của biển báo hiệu, vạch kẻ đường, trừ các hành vi vi phạm quy định tại điểm b, điểm d, điểm e khoản 2; điểm a, điểm c, điểm d, điểm h khoản 3; điểm a, điểm b, điểm c, điểm d khoản 4; điểm b, điểm d khoản 6; điểm a, điểm b, điểm c khoản 7; điểm a khoản 8; điểm b khoản 9; điểm a khoản 10 Điều này;",
+   "fine_min": 200000,
+   "fine_max": 400000,
+   "suspension_min_months": null,
+   "suspension_max_months": null,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "168/2024/NĐ-CP#D7.K1",
+    "168/2024/NĐ-CP#D7.K1.a"
+   ],
+   "valid_from": "2025-01-01",
+   "valid_to": null,
+   "org_fine_min": null,
+   "org_fine_max": null
+  },
+  {
+   "provision_id": "168/2024/NĐ-CP#D7.K1.b",
+   "document_id": "168/2024/NĐ-CP",
+   "vehicle_type": "motorbike",
+   "behavior_text": "Không có tín hiệu trước khi vượt hoặc có tín hiệu vượt xe nhưng không sử dụng trong suốt quá trình vượt xe;",
+   "fine_min": 200000,
+   "fine_max": 400000,
+   "suspension_min_months": null,
+   "suspension_max_months": null,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "168/2024/NĐ-CP#D7.K1",
+    "168/2024/NĐ-CP#D7.K1.b"
+   ],
+   "valid_from": "2025-01-01",
+   "valid_to": null,
+   "org_fine_min": null,
+   "org_fine_max": null
+  },
+  {
+   "provision_id": "168/2024/NĐ-CP#D7.K4.c",
+   "document_id": "168/2024/NĐ-CP",
+   "vehicle_type": "motorbike",
+   "behavior_text": "Vượt xe trong những trường hợp không được vượt, vượt xe tại đoạn đường có biển báo hiệu có nội dung cấm vượt đối với loại phương tiện đang điều khiển, trừ các hành vi vi phạm quy định tại điểm đ khoản 3 Điều này;",
+   "fine_min": 800000,
+   "fine_max": 1000000,
+   "suspension_min_months": null,
+   "suspension_max_months": null,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "168/2024/NĐ-CP#D7.K4",
+    "168/2024/NĐ-CP#D7.K4.c"
+   ],
+   "valid_from": "2025-01-01",
+   "valid_to": null,
+   "org_fine_min": null,
+   "org_fine_max": null
+  },
+  {
+   "provision_id": "168/2024/NĐ-CP#D19.K2",
+   "document_id": "168/2024/NĐ-CP",
+   "vehicle_type": null,
+   "behavior_text": "Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng đối với người điều khiển xe máy chuyên dùng không có bằng (hoặc chứng chỉ) điều khiển xe máy chuyên dùng, không có giấy phép lái xe (hoặc sử dụng giấy phép lái xe đã bị trừ hết điểm, giấy phép lái xe không do cơ quan có thẩm quyền cấp, giấy phép lái xe bị tẩy xóa, giấy phép lái xe không còn hiệu lực) hoặc không có chứng chỉ bồi dưỡng kiến thức pháp luật về giao thông đường bộ.",
+   "fine_min": 4000000,
+   "fine_max": 6000000,
+   "suspension_min_months": null,
+   "suspension_max_months": null,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "168/2024/NĐ-CP#D19.K2"
+   ],
+   "valid_from": "2025-01-01",
+   "valid_to": null,
+   "org_fine_min": null,
+   "org_fine_max": null
+  },
+  {
+   "provision_id": "168/2024/NĐ-CP#D36.K2.d",
+   "document_id": "168/2024/NĐ-CP",
+   "vehicle_type": "motorbike",
+   "behavior_text": "Vận chuyển hàng hóa vượt phía trước, phía sau xe mà không có báo hiệu màu đỏ tại điểm đầu và điểm cuối cùng của hàng hóa khi xe hoạt động ban ngày; vận chuyển hàng hóa vượt phía trước, phía sau xe mà không có đèn hoặc báo hiệu khi xe hoạt động vào ban đêm hoặc khi trời tối.",
+   "fine_min": 400000,
+   "fine_max": 600000,
+   "suspension_min_months": null,
+   "suspension_max_months": null,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "168/2024/NĐ-CP#D36.K2",
+    "168/2024/NĐ-CP#D36.K2.d"
+   ],
+   "valid_from": "2025-01-01",
+   "valid_to": null,
+   "org_fine_min": null,
+   "org_fine_max": null
+  }
+ ],
+ "confidence": "high",
+ "trace_id": "f335deae657d4c29a8e7ff64a4e10f0c"
+}

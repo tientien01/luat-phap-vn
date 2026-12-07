@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* DESIGN.md tokens */
+@theme {
+  --color-primary: #1f3a5f;
+  --color-primary-hover: #172e4d;
+  --color-focus: #2e5a8f;
+  --color-surface: #f6f7f9;
+  --color-ink: #1a1f2b;
+  --color-muted: #5a6475;
+  --color-line: #d5dae1;
+  --color-input: #7d8696;
+  --color-chip: #e9eef5;
+  --color-warn: #7a4b00;
+  --color-warn-bg: #fff6e5;
+  --color-danger: #a8200d;
+  --color-danger-bg: #fdf1ef;
+  --color-ok: #05603a;
+  --color-ok-bg: #ecfdf3;
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-serif: "Noto Serif", Georgia, serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-white font-sans text-base leading-[1.65] text-ink;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ease {
+    transition: all 150ms ease-out;
+  }
+}
+
+.caret::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--color-muted);
+}

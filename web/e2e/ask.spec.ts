@@ -1,0 +1,21 @@
+// Source: US-06 AC1 + AC3 (real API, cold start up to 90 s).
+import { expect, test } from "@playwright/test";
+import { t } from "../src/strings";
+
+test("ask an example, open a citation, see verbatim source", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: t.examples[0] }).click();
+
+  const chip = page.getByRole("button", { name: /^Nguồn \d+$/ }).first();
+  await expect(chip).toBeVisible({ timeout: 90_000 });
+  await chip.click();
+
+  const panel = page.getByRole("complementary", { name: t.sources });
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText("Nghị định");
+  await expect(panel).toContainText(/Điều \d+/); // path
+  await expect(panel).toContainText(/(Đang có hiệu lực|Hết hiệu lực)/); // validity line
+  expect(((await panel.innerText()).trim()).length).toBeGreaterThan(50);
+
+  await expect(page.getByText(t.disclaimer)).toBeVisible();
+});
