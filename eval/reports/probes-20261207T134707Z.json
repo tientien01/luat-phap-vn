@@ -1,0 +1,276 @@
+[
+ {
+  "config": "E9",
+  "id": "P01",
+  "hit": false,
+  "cites": false,
+  "in_context": false,
+  "problems": [],
+  "cited": [
+   "100/2019/NĐ-CP#D47.K5",
+   "100/2019/NĐ-CP#D47.K10"
+  ],
+  "vehicle": "motorbike",
+  "answer": "Người điều khiển xe máy vượt đèn đỏ bị phạt tiền từ 800.000 đồng đến 1.000.000 đồng theo khoản 5 Điều 47 Nghị định 100/2019/NĐ-CP. Ngoài ra, còn bị tước quyền sử dụng Giấy phép lái xe từ 01 tháng đến 03 tháng theo khoản 10 Điều 47 Nghị định 100/2019/NĐ-CP."
+ },
+ {
+  "config": "E9",
+  "id": "P02",
+  "hit": false,
+  "cites": false,
+  "in_context": false,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D7.K4.c"
+  ],
+  "vehicle": "motorbike",
+  "answer": "Người điều khiển xe máy vượt đèn đỏ bị phạt tiền từ 800.000 đồng đến 1.000.000 đồng theo điểm c khoản 4 Điều 7 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E9",
+  "id": "P03",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D6.K9.b",
+   "168/2024/NĐ-CP#D6.K16.b"
+  ],
+  "vehicle": "car",
+  "answer": "Người điều khiển ô tô vượt đèn đỏ bị phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng và bị trừ 4 điểm giấy phép lái xe theo điểm b khoản 9 và điểm b khoản 16 Điều 6 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E9",
+  "id": "P04",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "100/2019/NĐ-CP#D5.K5.a",
+   "100/2019/NĐ-CP#D5.K11.b"
+  ],
+  "vehicle": "car",
+  "answer": "Người điều khiển ô tô vượt đèn đỏ bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng và bị tước quyền sử dụng Giấy phép lái xe từ 1 tháng đến 3 tháng theo điểm a khoản 5 và điểm b khoản 11 Điều 5 Nghị định 100/2019/NĐ-CP."
+ },
+ {
+  "config": "E9",
+  "id": "P05",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D9.K2.đ"
+  ],
+  "vehicle": "bicycle",
+  "answer": "Có. Người đi xe đạp vượt đèn đỏ sẽ bị phạt tiền từ 150.000 đồng đến 250.000 đồng theo điểm đ khoản 2 Điều 9 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E9",
+  "id": "P06",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D7.K2.h"
+  ],
+  "vehicle": "motorbike",
+  "answer": "Đi xe máy không đội mũ bảo hiểm bị phạt tiền từ 400.000 đồng đến 600.000 đồng theo điểm h khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E9",
+  "id": "P07",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D7.K6.a",
+   "168/2024/NĐ-CP#D7.K13.b"
+  ],
+  "vehicle": "motorbike",
+  "answer": "Người điều khiển xe máy có nồng độ cồn trong máu hoặc hơi thở nhưng chưa vượt quá 50 miligam/100 mililít máu hoặc chưa vượt quá 0,25 miligam/1 lít khí thở sẽ bị phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng và bị trừ 4 điểm giấy phép lái xe theo điểm a khoản 6 và điểm b khoản 13 Điều 7 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E9",
+  "id": "P08",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D6.K5.h",
+   "168/2024/NĐ-CP#D6.K16.b"
+  ],
+  "vehicle": "car",
+  "answer": "Lái ô tô cầm và sử dụng điện thoại khi xe đang di chuyển bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng và bị trừ 4 điểm giấy phép lái xe theo điểm h khoản 5, điểm b khoản 16 Điều 6 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E9",
+  "id": "P09",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "100/2019/NĐ-CP#D6.K4.h",
+   "100/2019/NĐ-CP#D6.K10.c"
+  ],
+  "vehicle": "motorbike",
+  "answer": "Đi xe máy nghe điện thoại bị phạt tiền từ 800.000 đồng đến 1.000.000 đồng (áp dụng từ 01/01/2022 đến hết 31/12/2024) theo điểm h khoản 4 Điều 6 Nghị định 100/2019/NĐ-CP. Nếu gây tai nạn giao thông còn bị tước quyền sử dụng Giấy phép lái xe từ 02 tháng đến 04 tháng theo điểm c khoản 10 Điều 6 Nghị định 100/2019/NĐ-CP."
+ },
+ {
+  "config": "E9",
+  "id": "P10",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "100/2019/NĐ-CP#D5.K6.c",
+   "100/2019/NĐ-CP#D5.K11.e"
+  ],
+  "vehicle": "car",
+  "answer": "Người lái ô tô có nồng độ cồn trong máu hoặc hơi thở nhưng chưa vượt quá 50 miligam/100 mililít máu hoặc chưa vượt quá 0,25 miligam/1 lít khí thở sẽ bị phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng và bị tước quyền sử dụng Giấy phép lái xe từ 10 tháng đến 12 tháng (điểm c khoản 6 và điểm e khoản 11 Điều 5 Nghị định 100/2019/NĐ-CP)."
+ },
+ {
+  "config": "E10",
+  "id": "P01",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "100/2019/NĐ-CP#D6.K4.e",
+   "100/2019/NĐ-CP#D6.K10.b"
+  ],
+  "vehicle": "motorbike",
+  "answer": "Người điều khiển xe máy vượt đèn đỏ bị phạt tiền từ 800.000 đồng đến 1.000.000 đồng và bị tước quyền sử dụng Giấy phép lái xe từ 01 tháng đến 03 tháng theo điểm e khoản 4 và điểm b khoản 10 Điều 6 Nghị định 100/2019/NĐ-CP."
+ },
+ {
+  "config": "E10",
+  "id": "P02",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D7.K7.c",
+   "168/2024/NĐ-CP#D7.K13.b"
+  ],
+  "vehicle": "motorbike",
+  "answer": "Người điều khiển xe máy vượt đèn đỏ bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng và bị trừ 4 điểm giấy phép lái xe theo điểm c khoản 7 và điểm b khoản 13 Điều 7 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E10",
+  "id": "P03",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D6.K9.b",
+   "168/2024/NĐ-CP#D6.K16.b"
+  ],
+  "vehicle": "car",
+  "answer": "Ô tô vượt đèn đỏ bị phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng và bị trừ 4 điểm giấy phép lái xe theo điểm b khoản 9 và điểm b khoản 16 Điều 6 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E10",
+  "id": "P04",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "100/2019/NĐ-CP#D5.K5.a",
+   "100/2019/NĐ-CP#D5.K11.b"
+  ],
+  "vehicle": "car",
+  "answer": "Ô tô vượt đèn đỏ bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng và bị tước quyền sử dụng Giấy phép lái xe từ 1 tháng đến 3 tháng theo điểm a khoản 5 và điểm b khoản 11 Điều 5 Nghị định 100/2019/NĐ-CP."
+ },
+ {
+  "config": "E10",
+  "id": "P05",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D9.K2.đ"
+  ],
+  "vehicle": "bicycle",
+  "answer": "Có. Người đi xe đạp vượt đèn đỏ sẽ bị phạt tiền từ 150.000 đồng đến 250.000 đồng theo điểm đ khoản 2 Điều 9 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E10",
+  "id": "P06",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D7.K2.h"
+  ],
+  "vehicle": "motorbike",
+  "answer": "Đi xe máy không đội mũ bảo hiểm bị phạt tiền từ 400.000 đồng đến 600.000 đồng theo điểm h khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E10",
+  "id": "P07",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D7.K6.a",
+   "168/2024/NĐ-CP#D7.K13.b"
+  ],
+  "vehicle": "motorbike",
+  "answer": "Người điều khiển xe máy có nồng độ cồn trong máu hoặc hơi thở nhưng chưa vượt quá 50 miligam/100 mililít máu hoặc chưa vượt quá 0,25 miligam/1 lít khí thở sẽ bị phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng và bị trừ 4 điểm giấy phép lái xe (điểm a khoản 6, điểm b khoản 13 Điều 7 Nghị định 168/2024/NĐ-CP)."
+ },
+ {
+  "config": "E10",
+  "id": "P08",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "168/2024/NĐ-CP#D6.K5.h",
+   "168/2024/NĐ-CP#D6.K16.b"
+  ],
+  "vehicle": "car",
+  "answer": "Lái ô tô cầm điện thoại bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng và bị trừ 4 điểm giấy phép lái xe theo điểm h khoản 5 và điểm b khoản 16 Điều 6 Nghị định 168/2024/NĐ-CP."
+ },
+ {
+  "config": "E10",
+  "id": "P09",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "100/2019/NĐ-CP#D6.K4.h"
+  ],
+  "vehicle": "motorbike",
+  "answer": "Đi xe máy nghe điện thoại bị phạt tiền từ 800.000 đồng đến 1.000.000 đồng theo điểm h khoản 4 Điều 6 Nghị định 100/2019/NĐ-CP."
+ },
+ {
+  "config": "E10",
+  "id": "P10",
+  "hit": true,
+  "cites": true,
+  "in_context": true,
+  "problems": [],
+  "cited": [
+   "100/2019/NĐ-CP#D5.K6.c",
+   "100/2019/NĐ-CP#D5.K11.e"
+  ],
+  "vehicle": "car",
+  "answer": "Người lái ô tô có nồng độ cồn trong máu hoặc hơi thở dưới 50 mg/100 ml máu hoặc dưới 0,25 mg/1 lít khí thở sẽ bị phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng và bị tước quyền sử dụng Giấy phép lái xe từ 10 tháng đến 12 tháng (điểm c khoản 6, điểm e khoản 11 Điều 5 Nghị định 100/2019/NĐ-CP)."
+ }
+]

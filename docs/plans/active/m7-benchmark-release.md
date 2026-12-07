@@ -132,7 +132,7 @@ cross-vendor checked").
 
 - [x] 0. Branch `feat/m7-benchmark-release` from `origin/main` (898a5eb);
   this plan.
-- [ ] 1. Answer-quality fix + probes. Diagnosis 2026-12-07 (scratchpad
+- [x] 1. Answer-quality fix + probes. Diagnosis 2026-12-07 (scratchpad
   script, int8 models, probes-m6a-vehicle, 10 questions): the gold is in
   the 30 candidates for all 10 (rank ≤ 3); reranked by the question it
   falls to rank 14/11/5/4 for P01–P04 (P01, P02 leave the top 5); reranked
@@ -142,6 +142,14 @@ cross-vendor checked").
   E10 = E9 + the variant dev picks; the API serves E10. Risk: rewrite
   scores sit near 1.0, so group E refusal (top score < 0.5) is checked on
   dev before picking. Test-author: `test/m7-step1`.
+  Dev vs `E9-dev-20261204T144254Z` (paired bootstrap): `rewritten`
+  (`E10-dev-20261207T125835Z`, clean 4a5b350) no slice below 0; citation
+  P +0.02 [0.00, 0.03]; refusal P 0.92 → 1.00, group E refusal 12/12
+  unchanged (threshold 0.5 holds); colloquial MRR −0.07 [−0.13, 0.00].
+  `max` (`E10-dev-20261207T132514Z`): C fine acc. −0.07 [−0.20, 0.00],
+  all −0.02 [−0.06, 0.00]. Picked `rewritten` (E10_RERANK_WITH). Live
+  probes (`probes-20261207T134707Z.json`, int8 API pipeline): E9 8/10,
+  E10 10/10 — P01 now 100/2019 D6.K4.e, P02 168/2024 D7.K7.c.
 - [x] 2–3 tooling. Test-author (Sonnet) suites first: `test/m7-step1`
   7e1b169 (25 tests; 23 fail at d70acbd), `test/m7-steps2-3` ee33cdc
   (18; 14 fail). Built 4a5b350 (E10, `rerank_with`) and 0edcdaa (`split
@@ -177,6 +185,9 @@ cross-vendor checked").
   change to E9 — E9's v1 numbers stay reproducible; SPEC §11.3 gains an
   E10 row in step 11 (as E8/E9 were added in M6a). Test runs (#3) use
   E10 in place of E9 as "the served system".
+- 2026-12-07 (auto): E10 reranks with the rewrite (`rewritten`), not
+  `max` — dev shows no loss vs E9 and better refusal precision; `max` lost
+  on group C. Group E refusal unchanged, so REFUSE_BELOW stays 0.5.
 - 2026-12-07 (auto): cost measured from `E9-dev-20261204T144254Z`
   run.json: 226 calls, 263k prompt + 17k completion tokens for 117
   questions ≈ $0.67 at gpt-4.1 list price, so a 100-question test run
