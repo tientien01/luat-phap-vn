@@ -4,7 +4,7 @@ Date: 2026-12-07
 
 ## Status
 
-Active (awaiting plan approval, Gate 1: size large, risk high)
+Active (plan approved 2026-12-07)
 
 ## Outcome
 
@@ -155,23 +155,29 @@ cross-vendor checked").
   table must describe the served system.
 - 2026-12-07 (auto): latency and other M6b follow-ups stay out of M7 —
   not in roadmap §13 M7.
+- 2026-12-07 (user): plan approved; Needs-your-input #1–#6 answered as
+  recommended: CC BY 4.0 (card states quoted legal text is official state
+  text, IP Law Art. 15); user writes ~30 colloquial questions (A, B, E);
+  test runs for B0, B1, E3, E5, E9 only, other rows stay v1 and are
+  labelled; Faithfulness/G-Eval not measured, moved to M8; user installs
+  ffmpeg; blog in English for dev.to or Medium. #7 still open.
 
 ## Needs your input
 
-- [ ] 2026-12-07 — **#1 Dataset license (SPEC §15 Q4).** Publishing on
+- [x] 2026-12-07 — **#1 (answered: recommended) Dataset license (SPEC §15 Q4).** Publishing on
   HuggingFace needs a license, and gold answers quote fines from the
   decrees. Options: (a) CC BY 4.0 for questions/answers; the card says the
   quoted legal text is official state text, not protected (IP Law
   Art. 15); (b) CC BY-NC 4.0 — blocks commercial reuse; (c) do not
   publish — M7 "done when" is not met. Recommend (a): SPEC already
   proposes it and it is the norm for benchmarks. Blocks: step 8.
-- [ ] 2026-12-07 — **#2 Colloquial questions.** At 300 questions, 20% is
+- [x] 2026-12-07 — **#2 (answered: recommended) Colloquial questions.** At 300 questions, 20% is
   60; v1 has 36. In M3 you wrote them yourself. Options: (a) you write
   ≥ 24 more (39 reaches 25%, the middle of §11.4's 20–30%); (b) the LLM
   drafts colloquial rewrites and you review — faster, but §11.4 wants
   them hand-written to avoid lexical leakage. Recommend (a), ~30, spread
   over groups A, B, E. Blocks: step 5 (not steps 1–3).
-- [ ] 2026-12-07 — **#3 Which configurations get a test run (cost).** Each
+- [x] 2026-12-07 — **#3 (answered: recommended) Which configurations get a test run (cost).** Each
   run is 100 test questions; E7–E9 make 2–3 LLM calls per question. Rough
   Azure OpenAI cost (gpt-4.1, to be measured in step 6): ~$0.8 per
   single-call run, ~$2 per E7–E9 run. Options: (a) all 11 (B0–E9), ≈ $12,
@@ -179,18 +185,18 @@ cross-vendor checked").
   ≈ $6, other rows stay as v1 and are labelled so. Recommend (b): covers
   the core hypothesis (B1 vs E3) and the served system at half the cost.
   Blocks: step 6.
-- [ ] 2026-12-07 — **#4 Faithfulness and G-Eval (SPEC §11.2, §11.5).**
+- [x] 2026-12-07 — **#4 (answered: recommended) Faithfulness and G-Eval (SPEC §11.2, §11.5).**
   Never built (deferred in M3, not done in M5). Options: (a) build in M7:
   DeepEval faithfulness + judge calibration on ~30 human-graded answers
   (another review task for you); (b) leave out, README and §11 say "not
   measured", move to M8. Recommend (b): M7 "done when" does not need it
   and your review time goes to the dataset. Blocks: nothing unless (a).
-- [ ] 2026-12-07 — **#5 Tool for the demo GIF.** Neither ffmpeg nor
+- [x] 2026-12-07 — **#5 (answered: recommended) Tool for the demo GIF.** Neither ffmpeg nor
   Pillow is installed. Options: (a) you run `winget install ffmpeg` once;
   the agent converts Playwright's video; (b) add Pillow to the `dev`
   group and build the GIF from screenshots (choppier). Recommend (a): no
   repo dependency, smoother GIF. Blocks: step 9.
-- [ ] 2026-12-07 — **#6 Blog post: language and venue.** Options: (a)
+- [x] 2026-12-07 — **#6 (answered: recommended) Blog post: language and venue.** Options: (a)
   Vietnamese on Viblo; (b) English on dev.to or Medium (better for a CV);
   (c) both, English first. The agent writes the draft in the repo; you
   publish (HALT). Recommend (b). Blocks: step 10.
