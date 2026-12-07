@@ -239,7 +239,7 @@ cross-vendor checked").
   Vietnamese on Viblo; (b) English on dev.to or Medium (better for a CV);
   (c) both, English first. The agent writes the draft in the repo; you
   publish (HALT). Recommend (b). Blocks: step 10.
-- [ ] 2026-12-07 — **#7 HuggingFace account.** Which account or org owns
+- [x] 2026-12-07 — **#7 (answered: `tientien123`) HuggingFace account.** Which account or org owns
   the dataset (`<owner>/LuatGT-TemporalQA`)? You log in with
   `hf auth login` yourself; the agent never sees the token. Blocks: the
   upload in step 8.

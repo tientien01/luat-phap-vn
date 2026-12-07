@@ -35,7 +35,7 @@
 1. Include guidance Circulars (e.g. penalty procedures, driver training/testing) in v1 or defer to v2?
 2. Support multi-turn follow-ups ("what about cars?") in v1?
 3. Which Azure OpenAI models (small vs strong) are available in the chosen region? Compare against one open-weight model from Foundry?
-4. License for the published benchmark (proposed CC BY 4.0) and redistribution of verbatim legal text.
+4. ~~License for the published benchmark and redistribution of verbatim legal text.~~ Answered 2026-12-07 (M7 #1): CC BY 4.0 for questions, answers and annotations; the dataset card states that quoted legal text is official state text, not protected by copyright (Law on Intellectual Property, Art. 15).
 
 ## 16. Target CV Bullets (fill in numbers when done)
 - Built a temporal-aware RAG system for Vietnamese traffic law that answers **as of the violation date**, consolidating *N* legal documents and amendments into versioned provisions.

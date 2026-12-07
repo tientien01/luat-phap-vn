@@ -165,7 +165,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=Path("eval/data/luatgt-temporalqa-v2.jsonl"),
     )
     parser.add_argument("--out", type=Path, default=Path("dist/hf"))
-    parser.add_argument("--repo", default="<owner>/LuatGT-TemporalQA")
+    parser.add_argument("--repo", default="tientien123/LuatGT-TemporalQA")  # plan #7
     args = parser.parse_args(argv)
     try:
         raw = args.dataset.read_bytes()

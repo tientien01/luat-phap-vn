@@ -45,7 +45,8 @@ Labeling: LLM drafts from provisions → **100% human review** → stored in `ev
 | E6 | + structured lookup |
 | E7 | + citation verification |
 | E8 | + retrieval with the question and its rewrite, fused by RRF (rerank still scores the question; M6a) |
-| E9 | + vehicle-type filter on candidates (full system, served by the API; M6a) |
+| E9 | + vehicle-type filter on candidates (M6a) |
+| E10 | + rerank scores the understood rewrite, not the question (full system, served by the API; M7) |
 
 **Core hypothesis:** B1 fails substantially on groups B and C by mixing documents from different periods; E3 strongly improves those groups. This is the project's headline result. If results do not confirm it, report honestly and analyze why.
 
