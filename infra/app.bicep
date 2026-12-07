@@ -179,7 +179,9 @@ resource githubOidc 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedI
 var contributor = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'b24988ac-6180-42a0-ab88-20f7382dd24c')
 var reader = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'acdd72a7-3385-48ef-bd42-f606fba81ae7')
 
-// Narrowest scope: the identity may change this container app only.
+// Narrowest scope: the identity may change this container app only. Contributor
+// also lists the app's secrets (OpenAI key, DB URL): the OIDC subject plus the
+// `production` environment's main-only rule (README step 5) guard it.
 resource deployerOnApi 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(api.id, deployer.id, contributor)
   scope: api

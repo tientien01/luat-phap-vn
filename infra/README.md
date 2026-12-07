@@ -120,7 +120,7 @@ H. **SPA on Static Web Apps (Free).** `web.bicep` alone needs no secret:
    cd web; $env:VITE_API_BASE = "<apiUrl>"; npm ci; npm run build
    $env:SWA_CLI_DEPLOYMENT_TOKEN = az staticwebapp secrets list -n swa-luatgt `
      -g rg-luatgt-prod --query properties.apiKey -o tsv
-   npx --yes @azure/static-web-apps-cli@2 deploy dist --env production
+   npx --yes @azure/static-web-apps-cli@2.1.0 deploy dist --env production
    Remove-Item Env:SWA_CLI_DEPLOYMENT_TOKEN
    ```
 
@@ -145,7 +145,9 @@ uv run python eval/bench_api.py $api cold --runs 5   # ~80 min: 15 min idle per 
 - Demo: `az containerapp update -n ca-luatgt-api -g rg-luatgt-prod --min-replicas 1`,
   then `--min-replicas 0` right after (SPEC §8.4: never leave it on).
 - Re-running `main.bicep` needs the running image, or it rolls back:
-  `apiImage=$(az containerapp show -n ca-luatgt-api -g rg-luatgt-prod --query "properties.template.containers[0].image" -o tsv)`.
+  `apiImage=$(az containerapp show -n ca-luatgt-api -g rg-luatgt-prod --query "properties.template.containers[0].image" -o tsv)`,
+  and `corsOrigins=<webUrl>` (output `webUrl`), or the API drops CORS and
+  every SPA call fails.
 - Tear down: `az group delete -n rg-luatgt-prod` and
   `az consumption budget delete --budget-name luatgt-monthly`; `main.bicep`
   recreates both.
