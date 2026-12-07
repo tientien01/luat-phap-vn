@@ -4,7 +4,20 @@ Date: 2026-12-05
 
 ## Status
 
-Active (plan approved 2026-12-05; implementation waits for the user's go)
+Active (plan approved 2026-12-05; revised 2026-12-07: corpus load from the
+local machine, Claude-only team, mockup v2 approved). Next: step 1G.
+
+## Remaining work (2026-12-07)
+
+| # | Work | Who | Gate |
+|---|---|---|---|
+| 1G | Load corpus from the local machine (rule `tmp-load` already open), then delete the rule | agent | user OK (writes the production DB) |
+| 1H | `/api/health`, `/api/ask` on Azure; warm p50/p95, cold start ≥ 5 runs | agent | - |
+| 4a | Acceptance tests from §10 and US-01..08 (Vitest + one Playwright US-06) before code | Test-author (Sonnet) | - |
+| 4b | SPA build from v2 + `DESIGN.md`, `/playground`, visual loop | Builder (Opus) | commit per section |
+| 4c | Review of the SPA diff | Reviewer (Sonnet) | - |
+| 5 | SWA Bicep + `deploy-web.yml`, CORS, web CI job, E2E and a11y on the public URL | agent; security review | user OK (new Azure resource) |
+| 6 | README, branch review (Sonnet Skeptic, "not cross-vendor checked"), PR, `m6` tag | agent | HALT: push, PR, merge, tag |
 
 ## Outcome
 
@@ -88,11 +101,15 @@ files in the image, Azure latency) are the largest risk.
    (red light, helmet, divorce refusal); the user picks or merges.
 4. **SPA build.** Vite + React + TS, Tailwind + shadcn/ui, TanStack
    Query, `openapi-typescript` types from the FastAPI schema, fetch +
-   ReadableStream SSE parser, `react-markdown` citations `[n]` → Sheet
-   panel, date picker, penalty card, timeline, feedback, disclaimer
-   banner, waking-up state (3 s / 60 s, US-08). `/playground` shows every
-   state: loading, streaming, empty, error, waking-up, refusal, low
-   confidence, out-of-range date, success, hover, focus. Visual loop per
+   ReadableStream SSE parser, `react-markdown` citations `[n]` → sources
+   panel, shell from mockup v2 (sidebar "Hỏi đáp mới" + browser-only
+   "Gần đây", thread of independent answers, no date picker: "Áp dụng
+   tại ngày" per answer, §10), penalty card, timeline, feedback,
+   disclaimer banner, waking-up state (3 s / 60 s, US-08). Dev and
+   fixtures use live local `/api/ask` answers (reachable since
+   2026-12-07). `/playground` shows every state: loading, streaming,
+   empty, error, waking-up, refusal, low confidence, out-of-range date,
+   success, hover, focus. Visual loop per
    section: screenshot → fresh-context review → one fix round, at most
    two rounds.
 5. **SPA on Azure.** Static Web Apps via Bicep + `deploy-web.yml`; API
@@ -103,9 +120,10 @@ files in the image, Azure latency) are the largest risk.
    latency), branch review, PR (`playbooks/milestone-ship.md`); `m6` tag
    after merge with the user's OK.
 
-Team mode roles (profile): Lead and Builder Claude; Test-author Codex
-writes Vitest/Playwright acceptance tests from §10 and US-01..08 before
-step 4; Reviewer and Skeptic Codex. Step 1 and 5 diffs get a security
+Team mode roles (profile, revised 2026-12-07): Lead and Builder Claude
+Opus; Test-author Claude Sonnet writes Vitest/Playwright acceptance tests
+from §10 and US-01..08 before step 4; Reviewer and Skeptic Claude Sonnet
+(findings labelled "not cross-vendor checked"). Step 1 and 5 diffs get a security
 review (secrets, CORS, OIDC scope, firewall).
 
 ## Risks And Recovery
@@ -151,9 +169,16 @@ review (secrets, CORS, OIDC scope, firewall).
     client id `7cee654f-…`); API URL
     https://ca-luatgt-api.calmbush-cacc709a.eastasia.azurecontainerapps.io;
     GitHub environment `production` (main only) and 4 repo variables set.
-  - [ ] **Resume here — G, corpus load (DB is empty, so the API cannot
-    start: `build_pipeline` needs violation records).** The user's
-    network cannot reach the Postgres IP (65.52.161.4, TCP 5432 timeout
+  - [ ] **Resume here — G, corpus load from the local machine
+    (2026-12-07).** The user's new network reaches Postgres once its IP
+    has a rule: firewall rule `tmp-load` (1.52.173.87) created, TCP 5432
+    `True` (measured). Next, after the user's OK: `database-url` from
+    `ca-luatgt-api` straight into `DATABASE_URL` of one command (never
+    printed), `uv run python -m luatgt.db.load`, then
+    `az postgres flexible-server firewall-rule delete -g rg-luatgt-prod
+    -s psql-luatgt-2awms6s4oo4ns -n tmp-load --yes`. The in-Azure loader
+    below is the fallback if the network changes again.
+  - Superseded 2026-12-07 (fallback only): the old network could not reach the Postgres IP (65.52.161.4, TCP 5432 timeout
     even with a firewall rule), so the load must run inside Azure. Jobs
     are refused ("express" environment). Next: a temporary container app
     `ca-luatgt-load` from the loader image
@@ -184,7 +209,7 @@ review (secrets, CORS, OIDC scope, firewall).
 - [x] 2. Design inputs answered; `DESIGN.md` (da36849: tokens with
   computed WCAG contrast, Vietnamese-first fonts, references, negative
   list). Font rendering checked in the step 3 screenshot.
-- [ ] 3. Mockups; user picks.
+- [x] 3. Mockups; user picks (v2 approved 2026-12-05).
   - [x] Claude mockup `docs/design/mockups/claude.html` (real records and
     provision text: red light 168/2024 D7.K7.c, timeline 46 → 100 →
     100+123 → 168; states strip). Screenshot at 1280 px: all Vietnamese
@@ -279,6 +304,13 @@ review (secrets, CORS, OIDC scope, firewall).
   reachable from the user's network. Nothing was created by the refused
   deployment.
 
+- 2026-12-07 (user): Codex subscription lapsed; team roles are Claude
+  only (profile: Builder Opus, Test-author, Reviewer, Skeptic Sonnet).
+- 2026-12-07 (auto): corpus load runs from the local machine through a
+  temporary firewall rule (the original step 1 approach) — the new
+  network reaches Postgres 5432 and the Azure OpenAI gateway (measured);
+  the in-Azure loader app is kept as the fallback.
+
 ## Needs your input
 
 - [x] 2026-12-04 — **#1 UI direction (answered, see Decisions) (carried from M6a).** SPEC §10 fixes
@@ -288,8 +320,8 @@ review (secrets, CORS, OIDC scope, firewall).
   per result page; citation panel right or below; (4) 2–3 reference
   sites, each with the trait to learn; (5) audience first —
   portfolio/CV or real users. Blocks: steps 2–4 (step 1 goes ahead).
-- [ ] 2026-12-04 — **#2 Tooling (carried; you install, it grants agents
-  tools).** Claude: `pnpm dlx shadcn@latest mcp init --client claude`,
+- [x] 2026-12-04 — **#2 Tooling (closed 2026-12-07: shadcn MCP tools are
+  available to Claude; the Codex half no longer applies).** Claude: `pnpm dlx shadcn@latest mcp init --client claude`,
   then `/mcp`. Codex: `[mcp_servers.shadcn]` (`command = "npx"`,
   `args = ["shadcn@latest", "mcp"]`) in `~/.codex/config.toml`; OpenAI
   `frontend-skill` (check its name in `openai/skills` first). Recommend
