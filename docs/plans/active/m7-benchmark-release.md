@@ -261,8 +261,8 @@ cross-vendor checked").
   the dataset (`<owner>/LuatGT-TemporalQA`)? You log in with
   `hf auth login` yourself; the agent never sees the token. Blocks: the
   upload in step 8.
-- [ ] 2026-12-08 — **#8 New group C questions with no past period.** 17 of the 25 new C
-  questions (12 dev, 5 test) ask "hiện nay và trước đây" with no date; E10 answers only the current
+- [ ] 2026-12-08 — **#8 New group C questions with no past period.** All 16 new C
+  questions (12 dev, 4 test) ask "hiện nay và trước đây" with no date; E10 answers only the current
   version, so they all score 0 and group C drops 0.87 → 0.48 on dev. The test split runs once, so
   this is settled first. Options: (a, recommended) reword those questions to name the period
   ("từ năm 2020 tới nay ..."), as the v1 C questions do; gold answers unchanged; rebuild, rerun
