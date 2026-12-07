@@ -167,7 +167,7 @@ cross-vendor checked").
 - [ ] 5. Build, lint, split, validate v2.
 - [ ] 6. Dev sanity runs; test runs.
 - [ ] 7. README result tables.
-- [ ] 8. HF export + card; user uploads.
+- [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. Left: run on v2, user upload (#7).
 - [ ] 9. Demo GIF.
 - [ ] 10. Blog draft.
 - [ ] 11. SPEC/README updates.
