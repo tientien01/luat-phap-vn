@@ -4,8 +4,11 @@ Date: 2026-12-05
 
 ## Status
 
-Active (plan approved 2026-12-05; revised 2026-12-07: corpus load from the
-local machine, Claude-only team, mockup v2 approved). Next: step 1G.
+Completed 2026-12-07 (PR #26, squash commit ec8a977, tag `m6`). The first
+deploy-api/deploy-web runs on `main` failed at the Azure login
+(AADSTS700213: GitHub's OIDC subject now carries immutable owner/repo
+ids); fixed in Bicep on `fix/oidc-subject`, and on Azure by the user's
+`az identity federated-credential update` (see infra/README.md).
 
 ## Remaining work (2026-12-07)
 
@@ -250,10 +253,10 @@ review (secrets, CORS, OIDC scope, firewall).
     to `index.html` (not in the build).
   - [x] Cold start ≥ 5 runs, after a void first try (the
     UI and E2E work kept a replica up), then step 6.
-- [ ] 6. README, branch review, PR; `m6` tag after merge.
+- [x] 6. README, branch review, PR; `m6` tag after merge.
   - [x] README live demo + measured numbers; branch review (Skeptic) fixed
     in 9bf20f3.
-  - [ ] **Resume here — push and PR (user's OK)**, then merge, `m6` tag.
+  - [x] PR #26 merged (ec8a977); tag `m6` pushed.
 
 ## Decisions
 

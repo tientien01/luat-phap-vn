@@ -32,3 +32,5 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-05: tt-guard flagged a read-only Codex Reviewer for docs the Lead edited in the main tree during the review (false positive; reviewer should run on a snapshot worktree or the Lead should not edit meanwhile).
 - 2026-12-05 m6b: auto mode refused downloading bicep.exe/actionlint to scratchpad; Bicep compile deferred to the user's az CLI.
 - 2026-12-05 m6b: tt-guard flagged DESIGN.md on a read-only Codex review run; the Lead wrote it while the reviewer ran (guard snapshot spans Lead edits).
+- 2026-12-07 m6b: first deploy-api/deploy-web runs on main failed AADSTS700213; GitHub OIDC sub now carries immutable ids (owner@id/repo@id) and the federated credential used owner/name; az bicep build cannot catch it (only a real token exchange does).
+- 2026-12-07 m6b: auto mode refused az identity federated-credential update (security trust change) and az deployment once; Fact-Forcing Gate hook asked for facts on ~20 first edits/creations, mostly in parallel batches.
