@@ -172,6 +172,10 @@ cross-vendor checked").
   name the period ("từ năm 2020 tới giờ") and still pass 13/15; the new ones say only "hiện nay
   (và trước đây)", the system answers the current fine and "trước đây KHÔNG TÌM THẤY" or invents
   the old amount (C033). 6 of the 8 false refusals are these C answers. ~56 s per question.
+  Caveat: that E10 run lacked `--onnx int8 --refuse-below 0.5` (torch reranker, no threshold), so
+  it is superseded. 2026-12-08: #8 answered (b), E11 added (0f9371a; Test-author suite
+  `tests/test_m7_e11.py`); live probe: 12/12 new dev C questions get intent compare_over_time,
+  20/20 A get fine_lookup. E10 and E11 dev rerun with the served flags; stop after dev (user).
 - [ ] 7. README result tables. Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
 - [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. Left: run on v2, user upload (#7).
 - [ ] 9. Demo GIF.
@@ -261,7 +265,7 @@ cross-vendor checked").
   the dataset (`<owner>/LuatGT-TemporalQA`)? You log in with
   `hf auth login` yourself; the agent never sees the token. Blocks: the
   upload in step 8.
-- [ ] 2026-12-08 — **#8 New group C questions with no past period.** All 16 new C
+- [x] 2026-12-08 — **#8 (answered: b, as E11; stop after dev) New group C questions with no past period.** All 16 new C
   questions (12 dev, 4 test) ask "hiện nay và trước đây" with no date; E10 answers only the current
   version, so they all score 0 and group C drops 0.87 → 0.48 on dev. The test split runs once, so
   this is settled first. Options: (a, recommended) reword those questions to name the period
