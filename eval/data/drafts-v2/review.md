@@ -1,4 +1,4 @@
-# Eval v1 drafts: human review (plan M3, step 6)
+# Eval v2 drafts: human review (plan M7, step 4)
 
 Model: draft-mini; prompt: draft-v1; seed: 0; current: 2026-12-02.
 Left out of gold: provisions touched by 238/2026, 118/2025 (plan #2).
