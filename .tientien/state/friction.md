@@ -30,3 +30,5 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-04 | failed gate | Test-author fakes returned a fixed-size output whatever the batch, so a measured fix (int8 needs BATCH=1) broke 6 tests; M6a step 2 | cards for batched model code ask fakes to size outputs to the batch and tests to pass for any BATCH >= 1
 - 2026-12-05 | tool failure | a parity check loaded six models in one process (11.8 GB) and Windows grew C:\pagefile.sys until C: had ~0.5 GB free; M6a step 2 | heavy model checks run one model per process, never two heavy jobs at once
 - 2026-12-05: tt-guard flagged a read-only Codex Reviewer for docs the Lead edited in the main tree during the review (false positive; reviewer should run on a snapshot worktree or the Lead should not edit meanwhile).
+- 2026-12-05 m6b: auto mode refused downloading bicep.exe/actionlint to scratchpad; Bicep compile deferred to the user's az CLI.
+- 2026-12-05 m6b: tt-guard flagged DESIGN.md on a read-only Codex review run; the Lead wrote it while the reviewer ran (guard snapshot spans Lead edits).

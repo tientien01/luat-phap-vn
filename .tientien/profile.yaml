@@ -17,17 +17,17 @@ templates:
   decision: docs/templates/decision.md
 tooling:
   - Use uv (`uv run`, `uv add`); never `pip install`.
-bricks: [ecc, codex, ponytail, repository-harness] # installed bricks (catalog/bricks.yaml in tientien-mode)
+bricks: [ecc, ponytail, repository-harness] # installed bricks (catalog/bricks.yaml); codex removed 2026-12-07, subscription lapsed
 mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode (gitignored)
 tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.py)
 # who plays each role in team mode (references/agents.md); entry syntax:
 # claude | claude-<model> | codex | codex:<model>, optional @<effort>
 roles:
   lead: claude # orchestrator
-  builder: claude # codex for large, separable work (cap:arena-build)
-  test-author: codex # context-independent; never the Builder's model
-  reviewer: codex # findings only, by risk tier (references/agents.md)
-  skeptic: codex
+  builder: claude # Opus, same as lead
+  test-author: claude-sonnet # context-independent; never the Builder's model
+  reviewer: claude-sonnet # findings only, by risk tier (references/agents.md)
+  skeptic: claude-sonnet # same vendor: label findings "not cross-vendor checked"
   scout: claude-haiku
 routes: # project-only rows added to the router table
   - task: Retrieval, chunking, embedding, temporal filtering
