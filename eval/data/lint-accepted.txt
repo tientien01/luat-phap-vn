@@ -13,3 +13,21 @@ C011 pair     # question asks only "không sử dụng thiết bị khóa hãm",
 C012 pair     # question excludes every listed exception, shared by both versions
 C019 pair     # question asks only "sử dụng ô (dù)", in both versions
 C023 pair     # "điều khiển xe chạy quá tốc độ quy định gây tai nạn giao thông" in both versions
+# M7 step 5 (2026-12-07): v2 drafts
+A077 number  # "15 km/h" is a case inside the "từ 10 km/h đến 20 km/h" band
+A081 number  # "0,3 miligam/lít" is inside "vượt quá 0,25 đến 0,4"; the blood-test alternative is a second measure of the same act
+A094 vehicle  # Art. 34 Decree 168 fines any overloaded vehicle; "xe" is right, adding "ô tô" would narrow it
+B057 vehicle  # same as B022 (46/2016 Art. 33)
+B060 vehicle  # "đạp xe" = riding a bicycle (regex only matches "xe đạp")
+B075 number  # "15km/h" is a case inside "từ 10 km/h đến 20 km/h"
+B077 vehicle  # same as B022 (46/2016 Art. 33)
+B078 number  # "7km/h" is a case inside "từ 05 km/h đến dưới 10 km/h"
+B082 number  # "15km/h" is a case inside "từ 10 km/h đến 20 km/h"
+B083 vehicle  # "đạp xe" = riding a bicycle (regex only matches "xe đạp")
+C026 pair  # question asks only the first act (dừng/đỗ xe trên phần đường xe chạy, lề rộng), identical in both versions
+C030 pair  # the listed acts are the same in both versions; only the wording of two terms changed
+C031 pair  # question asks only the wrong-way act, identical in both versions; current point adds the pavement act
+C036 pair  # same act (tai nạn, không dừng, không giữ hiện trường, không cứu giúp); only the wording changed
+C042 pair  # question asks only the wrong-way/reversing acts, identical in both versions
+C041 pair    # past gold is the 2022-2025 version of D16.K6.a (Decree 123/2021 moved the act there, 4-6M); lint compared the 2019 text of K6.a
+B050 number  # exception (children under 14) excluded by "2 người lớn" (same as B018)

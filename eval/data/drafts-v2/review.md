@@ -11,7 +11,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D9.K1.o
 - Gold answer: Phạt tiền từ 100.000 đồng đến 200.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D9.K1.o (từ 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Xe đạp, xe đạp máy, xe xích lô chở quá số người quy định, trừ trường hợp chở người bệnh đi cấp cứu
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A062
 
@@ -20,7 +20,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D9.K4.d
 - Gold answer: Phạt tiền từ 400.000 đồng đến 600.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D9.K4.d (từ 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Người điều khiển xe đạp máy không đội “mũ bảo hiểm cho người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách khi tham gia giao thông trên đường bộ
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Chạy xe đạp điện mà không đội mũ bảo hiểm thì bị phạt nhiêu?
 
 ## A063
 
@@ -29,7 +30,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D6.K3.l
 - Gold answer: Phạt tiền từ 800.000 đồng đến 1.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D6.K3.l (từ 2025-01-01): Phạt tiền từ 800.000 đồng đến 1.000.000 đồng. — Chở người trên xe ô tô không thắt dây đai an toàn (tại vị trí có trang bị dây đai an toàn) khi xe đang chạy
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Chở bạn ngồi trên ô tô mà nó không thắt dây an toàn thì tài xế bị phạt nhiêu?
 
 ## A064
 
@@ -38,7 +40,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K3.i
 - Gold answer: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K3.i (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Không giữ khoảng cách an toàn để xảy ra va chạm với xe chạy liền trước hoặc không giữ khoảng cách theo quy định của biển báo hiệu “Cự ly tối thiểu giữa hai xe”
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Khi điều khiển xe mô tô hoặc xe gắn máy mà không giữ khoảng cách an toàn gây va chạm hoặc không tuân thủ khoảng cách theo biển báo hiệu thì bị phạt tiền bao nhiêu?
 
 ## A065
 
@@ -47,7 +50,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D14.K2.b
 - Gold answer: Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D14.K2.b (từ 2025-01-01): Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng. — Sử dụng chứng nhận đăng ký xe (hoặc bản sao chứng nhận đăng ký xe có chứng thực kèm theo bản gốc giấy biên nhận của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài trong trường hợp tổ chức tín dụng, chi nhánh ngân hàng nước ngoài giữ bản gốc chứng nhận đăng ký xe) bị tẩy xóa; sử dụng chứng nhận đăng ký xe (hoặc bản sao chứng nhận đăng ký xe có chứng thực kèm theo bản gốc giấy biên nhận của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài trong trường hợp tổ chức tín dụng, chi nhánh ngân hàng nước ngoài giữ bản gốc chứng nhận đăng ký xe) không đúng số khung, số động cơ (số máy) của xe hoặc không do cơ quan có thẩm quyền cấp
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A066
 
@@ -56,7 +59,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D13.K7.b
 - Gold answer: Phạt tiền từ 10.000.000 đồng đến 12.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D13.K7.b (từ 2025-01-01): Phạt tiền từ 10.000.000 đồng đến 12.000.000 đồng. — Điều khiển xe (kể cả rơ moóc và sơ mi rơ moóc) không gắn biển số (đối với loại xe có quy định phải gắn biển số)
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Điều khiển xe ô tô không gắn biển số khi tham gia giao thông thì bị phạt tiền bao nhiêu?
 
 ## A067
 
@@ -65,7 +69,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D9.K3.a
 - Gold answer: Phạt tiền từ 300.000 đồng đến 400.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D9.K3.a (từ 2025-01-01): Phạt tiền từ 300.000 đồng đến 400.000 đồng. — Điều khiển xe lạng lách, đánh võng; đuổi nhau trên đường
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Chạy xe đạp hay xe đạp điện mà lạng lách, đánh võng ngoài đường thì bị phạt nhiêu?
 
 ## A068
 
@@ -74,7 +79,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K7.a
 - Gold answer: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K7.a (từ 2025-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Đi ngược chiều của đường một chiều, đi ngược chiều trên đường có biển “Cấm đi ngược chiều”, trừ hành vi vi phạm quy định tại điểm b khoản này và các trường hợp xe ưu tiên đang đi làm nhiệm vụ khẩn cấp theo quy định; điều khiển xe đi trên vỉa hè, trừ trường hợp điều khiển xe đi qua vỉa hè để vào nhà, cơ quan
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Chạy xe máy leo lên vỉa hè không phải để vô nhà thì bị phạt nhiêu tiền?
 
 ## A069
 
@@ -83,7 +89,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D13.K6.b
 - Gold answer: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D13.K6.b (từ 2025-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Điều khiển xe không có giấy chứng nhận hoặc tem kiểm định an toàn kỹ thuật và bảo vệ môi trường (đối với loại xe có quy định phải kiểm định, trừ xe đăng ký tạm thời) hoặc có nhưng đã hết hiệu lực (hạn sử dụng) từ 01 tháng trở lên (kể cả rơ moóc và sơ mi rơ moóc)
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A070
 
@@ -92,7 +98,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D9.K1.a
 - Gold answer: Phạt tiền từ 100.000 đồng đến 200.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D9.K1.a (từ 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Không đi bên phải theo chiều đi của mình, đi không đúng phần đường quy định
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A071
 
@@ -101,7 +107,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D21.K6.c
 - Gold answer: Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D21.K6.c (từ 2025-01-01): Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng. — Điều khiển xe không có hoặc không gắn phù hiệu theo quy định (đối với loại xe có quy định phải gắn phù hiệu) hoặc có phù hiệu nhưng đã hết giá trị sử dụng hoặc sử dụng phù hiệu không do cơ quan có thẩm quyền cấp
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A072
 
@@ -110,7 +116,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K2.c
 - Gold answer: Phạt tiền từ 400.000 đồng đến 600.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K2.c (từ 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe chạy tốc độ thấp mà không đi bên phải phần đường xe chạy gây cản trở giao thông
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A073
 
@@ -119,7 +125,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D14.K1.đ
 - Gold answer: Phạt tiền từ 400.000 đồng đến 600.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D14.K1.đ (từ 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe lắp đèn chiếu sáng về phía sau xe
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A074
 
@@ -128,7 +134,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D6.K7.a
 - Gold answer: Phạt tiền từ 12.000.000 đồng đến 14.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D6.K7.a (từ 2025-01-01): Phạt tiền từ 12.000.000 đồng đến 14.000.000 đồng. — Điều khiển xe chạy quá tốc độ quy định trên 35 km/h
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Lái ô tô chạy lố tốc độ hơn 35km/h thì bị phạt nhiêu?
 
 ## A075
 
@@ -137,7 +144,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K5.a
 - Gold answer: Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K5.a (từ 2025-01-01): Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng. — Điều khiển xe có liên quan trực tiếp đến vụ tai nạn giao thông mà không dừng ngay phương tiện, không giữ nguyên hiện trường, không trợ giúp người bị nạn, trừ hành vi vi phạm quy định tại điểm c khoản 9 Điều này
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Khi điều khiển xe máy có liên quan trực tiếp đến vụ tai nạn giao thông mà không dừng ngay phương tiện, không giữ nguyên hiện trường, không trợ giúp người bị nạn thì bị phạt tiền bao nhiêu?
 
 ## A076
 
@@ -146,7 +154,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D27.K3.c
 - Gold answer: Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D27.K3.c (từ 2025-01-01): Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng. — Điều khiển xe ô tô kinh doanh vận tải chở trẻ em mầm non, học sinh không có màu sơn theo quy định
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A077
 
@@ -155,7 +163,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D6.K5.đ
 - Gold answer: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D6.K5.đ (từ 2025-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Điều khiển xe chạy quá tốc độ quy định từ 10 km/h đến 20 km/h
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Lái ô tô chạy quá tốc độ 15 km/h thì bị phạt nhiêu tiền?
 
 ## A078
 
@@ -164,7 +173,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K3.e
 - Gold answer: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K3.e (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Người đang điều khiển xe hoặc chở người ngồi trên xe bám, kéo, đẩy xe khác, vật khác, dẫn dắt vật nuôi, mang vác vật cồng kềnh; chở người đứng trên yên, giá đèo hàng hoặc ngồi trên tay lái của xe
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A079
 
@@ -173,7 +182,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D20.K3.b
 - Gold answer: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D20.K3.b (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Để người ngồi trên xe khi xe xuống phà, đang trên phà và khi lên bến (trừ người lái xe, trẻ em, phụ nữ mang thai, người già yếu, người bệnh, người khuyết tật)
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Tài xế xe ô tô chở hành khách để người ngồi trên xe khi xe xuống phà, đang trên phà và khi lên bến (trừ người lái xe, trẻ em, phụ nữ mang thai, người già yếu, người bệnh, người khuyết tật) thì bị phạt bao nhiêu?
 
 ## A080
 
@@ -182,7 +192,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D22.K3.a
 - Gold answer: Phạt tiền từ 13.000.000 đồng đến 15.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D22.K3.a (từ 2025-01-01): Phạt tiền từ 13.000.000 đồng đến 15.000.000 đồng. — Chở hàng siêu trường, siêu trọng không có giấy phép lưu hành hoặc có giấy phép lưu hành nhưng đã hết giá trị sử dụng hoặc sử dụng giấy phép lưu hành không do cơ quan có thẩm quyền cấp
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A081
 
@@ -191,7 +201,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D6.K9.a
 - Gold answer: Phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D6.K9.a (từ 2025-01-01): Phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng. — Điều khiển xe trên đường mà trong máu hoặc hơi thở có nồng độ cồn vượt quá 50 miligam đến 80 miligam/100 mililít máu hoặc vượt quá 0,25 miligam đến 0,4 miligam/1 lít khí thở
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Nhậu xong lái ô tô, thổi ra 0,3 miligam/lít khí thở thì bị phạt nhiêu?
 
 ## A082
 
@@ -200,7 +211,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K7.c
 - Gold answer: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K7.c (từ 2025-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Không chấp hành hiệu lệnh của đèn tín hiệu giao thông
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Chạy xe máy vượt đèn đỏ bị phạt nhiêu tiền vậy?
 
 ## A083
 
@@ -209,7 +221,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D6.K5.e
 - Gold answer: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D6.K5.e (từ 2025-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Xe không được quyền ưu tiên lắp đặt, sử dụng thiết bị phát tín hiệu của xe được quyền ưu tiên
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Xe ô tô không được quyền ưu tiên mà lắp đặt, sử dụng thiết bị phát tín hiệu của xe được quyền ưu tiên thì bị phạt tiền bao nhiêu?
 
 ## A084
 
@@ -218,7 +231,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D6.K4.k
 - Gold answer: Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D6.K4.k (từ 2025-01-01): Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng. — Quay đầu xe tại nơi có biển báo hiệu có nội dung cấm quay đầu đối với loại phương tiện đang điều khiển; điều khiển xe rẽ trái tại nơi có biển báo hiệu có nội dung cấm rẽ trái đối với loại phương tiện đang điều khiển; điều khiển xe rẽ phải tại nơi có biển báo hiệu có nội dung cấm rẽ phải đối với loại phương tiện đang điều khiển
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Lái ô tô quay đầu ngay chỗ có biển cấm quay đầu thì bị phạt nhiêu?
 
 ## A085
 
@@ -227,7 +241,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K9.d
 - Gold answer: Phạt tiền từ 8.000.000 đồng đến 10.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K9.d (từ 2025-01-01): Phạt tiền từ 8.000.000 đồng đến 10.000.000 đồng. — Điều khiển xe trên đường mà trong máu hoặc hơi thở có nồng độ cồn vượt quá 80 miligam/100 mililít máu hoặc vượt quá 0,4 miligam/1 lít khí thở
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Khi điều khiển xe máy mà trong máu hoặc hơi thở có nồng độ cồn vượt quá 80 miligam/100 mililít máu hoặc vượt quá 0,4 miligam/1 lít khí thở thì bị phạt tiền bao nhiêu?
 
 ## A086
 
@@ -236,7 +251,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D13.K5.d
 - Gold answer: Phạt tiền từ 3.000.000 đồng đến 4.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D13.K5.d (từ 2025-01-01): Phạt tiền từ 3.000.000 đồng đến 4.000.000 đồng. — Điều khiển xe lắp đặt, sử dụng còi vượt quá âm lượng theo quy định
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Điều khiển xe ô tô lắp đặt hoặc sử dụng còi vượt quá âm lượng quy định thì bị phạt tiền bao nhiêu?
 
 ## A087
 
@@ -245,7 +261,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D20.K6.a
 - Gold answer: Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D20.K6.a (từ 2025-01-01): Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng. — Vận chuyển hàng hóa nguy hiểm, hàng độc hại, dễ cháy, dễ nổ, động vật, hàng có mùi hôi thối hoặc hàng hóa khác ảnh hưởng đến sức khỏe của hành khách trên xe
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Người lái xe ô tô chở hành khách vi phạm khi vận chuyển hàng hóa nguy hiểm hoặc có mùi hôi thối ảnh hưởng đến sức khỏe hành khách thì bị phạt tiền bao nhiêu?
 
 ## A088
 
@@ -254,7 +271,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D21.K10.b
 - Gold answer: Phạt tiền từ 18.000.000 đồng đến 22.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D21.K10.b (từ 2025-01-01): Phạt tiền từ 18.000.000 đồng đến 22.000.000 đồng. — Chở công-ten-nơ trên xe (kể cả sơ mi rơ moóc) mà không sử dụng cơ cấu khóa hãm công-ten-nơ với xe hoặc có sử dụng cơ cấu khóa hãm nhưng công-ten-nơ vẫn bị xê dịch trong quá trình vận chuyển
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A089
 
@@ -263,7 +280,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K10.b
 - Gold answer: Phạt tiền từ 10.000.000 đồng đến 14.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K10.b (từ 2025-01-01): Phạt tiền từ 10.000.000 đồng đến 14.000.000 đồng. — Vi phạm quy định tại một trong các điểm, khoản sau của Điều này mà gây tai nạn giao thông: điểm a, điểm d, điểm đ, điểm g, điểm h, điểm i, điểm k khoản 1; điểm c, điểm đ, điểm g khoản 2; điểm b, điểm e, điểm g, điểm h, điểm k khoản 3; điểm đ khoản 4; điểm c, điểm d khoản 6; điểm c, điểm d, điểm đ khoản 7; điểm a, điểm b, điểm h, điểm k khoản 9 Điều này
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Người điều khiển xe mô tô không chấp hành hiệu lệnh của đèn tín hiệu giao thông hoặc chở theo từ 03 người trở lên mà gây tai nạn giao thông thì bị phạt bao nhiêu?
 
 ## A090
 
@@ -272,7 +290,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D10.K2.a
 - Gold answer: Phạt tiền từ 400.000 đồng đến 600.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D10.K2.a (từ 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Đi vào đường cao tốc, trừ người phục vụ việc quản lý, bảo trì đường cao tốc
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Đi bộ vô đường cao tốc thì bị phạt nhiêu tiền?
 
 ## A091
 
@@ -281,7 +300,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K8.a
 - Gold answer: Phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K8.a (từ 2025-01-01): Phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng. — Điều khiển xe chạy quá tốc độ quy định trên 20 km/h
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Chạy xe máy quá tốc độ hơn 20km/h thì bị phạt nhiêu?
 
 ## A092
 
@@ -290,7 +310,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K1.i
 - Gold answer: Phạt tiền từ 200.000 đồng đến 400.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K1.i (từ 2025-01-01): Phạt tiền từ 200.000 đồng đến 400.000 đồng. — Sử dụng còi trong thời gian từ 22 giờ ngày hôm trước đến 05 giờ ngày hôm sau trong khu đông dân cư, khu vực cơ sở khám bệnh, chữa bệnh, trừ các xe ưu tiên đang đi làm nhiệm vụ theo quy định
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt hiện nay đối với người điều khiển xe mô tô, xe gắn máy sử dụng còi trong khoảng thời gian từ 22 giờ đến 5 giờ sáng hôm sau trong khu đông dân cư hoặc khu vực cơ sở khám bệnh, chữa bệnh là bao nhiêu?
 
 ## A093
 
@@ -299,7 +320,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D20.K3.h
 - Gold answer: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D20.K3.h (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Điều khiển xe ô tô kinh doanh vận tải không có dây đai an toàn tại các vị trí ghế ngồi, giường nằm theo quy định (trừ xe buýt nội tỉnh)
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt hiện nay đối với người điều khiển xe ô tô kinh doanh vận tải không có dây đai an toàn tại các vị trí ghế ngồi, giường nằm theo quy định là bao nhiêu?
 
 ## A094
 
@@ -308,7 +330,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D34.K4.a
 - Gold answer: Phạt tiền từ 13.000.000 đồng đến 15.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D34.K4.a (từ 2025-01-01): Phạt tiền từ 13.000.000 đồng đến 15.000.000 đồng. — Điều khiển xe mà tổng trọng lượng (khối lượng toàn bộ) của xe hoặc tải trọng trục xe (bao gồm cả hàng hóa xếp trên xe, người được chở trên xe) vượt quá tải trọng cho phép của đường bộ trên 20% đến 50%, trừ trường hợp có giấy phép lưu hành còn giá trị sử dụng
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt hiện nay đối với người điều khiển xe có tổng trọng lượng hoặc tải trọng trục vượt quá tải trọng cho phép của đường bộ trên 20% đến 50% mà không có giấy phép lưu hành là bao nhiêu?
 
 ## A095
 
@@ -317,7 +340,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D10.K2.c
 - Gold answer: Phạt tiền từ 400.000 đồng đến 600.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D10.K2.c (từ 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Đu, bám vào phương tiện giao thông đang chạy
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Đi bộ mà đu bám theo xe đang chạy thì bị phạt nhiêu?
 
 ## A096
 
@@ -326,7 +350,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D14.K2.đ
 - Gold answer: Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D14.K2.đ (từ 2025-01-01): Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng. — Sử dụng còi không đúng quy chuẩn kỹ thuật cho từng loại xe
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A097
 
@@ -335,7 +359,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D36.K1.b
 - Gold answer: Phạt tiền từ 300.000 đồng đến 400.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D36.K1.b (từ 2025-01-01): Phạt tiền từ 300.000 đồng đến 400.000 đồng. — Vận chuyển hàng hóa trên xe gây cản trở tầm nhìn của người lái xe hoặc che khuất đèn, biển số xe (đối với loại xe có đèn, biển số xe); để rơi hàng hóa xuống đường
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A098
 
@@ -344,7 +368,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D6.K4.d
 - Gold answer: Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D6.K4.d (từ 2025-01-01): Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng. — Không nhường đường cho xe xin vượt khi có đủ điều kiện an toàn
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A099
 
@@ -353,7 +377,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D6.K3.b
 - Gold answer: Phạt tiền từ 800.000 đồng đến 1.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D6.K3.b (từ 2025-01-01): Phạt tiền từ 800.000 đồng đến 1.000.000 đồng. — Sử dụng còi, rú ga liên tục; sử dụng còi hơi, sử dụng đèn chiếu xa khi gặp người đi bộ qua đường hoặc khi đi trên đoạn đường qua khu dân cư có hệ thống chiếu sáng đang hoạt động hoặc khi gặp xe đi ngược chiều (trừ trường hợp dải phân cách có khả năng chống chói) hoặc khi chuyển hướng xe tại nơi đường giao nhau, trừ các xe ưu tiên đang đi làm nhiệm vụ theo quy định
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A100
 
@@ -362,7 +386,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D6.K5.d
 - Gold answer: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D6.K5.d (từ 2025-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Không tuân thủ quy định khi vào hoặc ra đường cao tốc; điều khiển xe chạy ở làn dừng xe khẩn cấp hoặc phần lề đường của đường cao tốc; không tuân thủ quy định về khoảng cách an toàn đối với xe chạy liền trước khi chạy trên đường cao tốc
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A101
 
@@ -371,7 +395,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D9.K2.đ
 - Gold answer: Phạt tiền từ 150.000 đồng đến 250.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D9.K2.đ (từ 2025-01-01): Phạt tiền từ 150.000 đồng đến 250.000 đồng. — Không chấp hành hiệu lệnh của đèn tín hiệu giao thông
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Chạy xe đạp vượt đèn đỏ thì bị phạt nhiêu tiền?
 
 ## A102
 
@@ -380,7 +405,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D6.K2.c
 - Gold answer: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D6.K2.c (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Không tuân thủ các quy định về nhường đường tại nơi đường bộ giao nhau, trừ các hành vi vi phạm quy định tại điểm n, điểm o khoản 5 Điều này
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A103
 
@@ -389,7 +414,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D14.K1.a
 - Gold answer: Phạt tiền từ 400.000 đồng đến 600.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D14.K1.a (từ 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe không có còi; đèn soi biển số; đèn báo hãm; gương chiếu hậu bên trái người điều khiển hoặc có nhưng không có tác dụng
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## A104
 
@@ -398,7 +423,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K9.đ
 - Gold answer: Phạt tiền từ 8.000.000 đồng đến 10.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K9.đ (từ 2025-01-01): Phạt tiền từ 8.000.000 đồng đến 10.000.000 đồng. — Không chấp hành yêu cầu kiểm tra về nồng độ cồn của người thi hành công vụ
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Chạy xe máy bị CSGT kêu thổi nồng độ cồn mà không chịu thổi thì phạt nhiêu?
 
 ## A105
 
@@ -407,7 +433,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K3.b
 - Gold answer: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K3.b (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Chở theo từ 03 người trở lên trên xe
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Chở theo từ ba người trở lên trên xe máy thì bị phạt bao nhiêu tiền?
 
 ## A106
 
@@ -416,7 +443,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold ids: 168/2024/NĐ-CP#D7.K9.c
 - Gold answer: Phạt tiền từ 8.000.000 đồng đến 10.000.000 đồng.
 - Nguồn: 168/2024/NĐ-CP#D7.K9.c (từ 2025-01-01): Phạt tiền từ 8.000.000 đồng đến 10.000.000 đồng. — Gây tai nạn giao thông không dừng ngay phương tiện, không giữ nguyên hiện trường, không trợ giúp người bị nạn, không ở lại hiện trường hoặc không đến trình báo ngay với cơ quan công an, Ủy ban nhân dân nơi gần nhất
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Khi điều khiển xe máy gây tai nạn giao thông mà không dừng ngay phương tiện, không giữ nguyên hiện trường, không trợ giúp người bị nạn và không đến trình báo ngay với cơ quan công an thì bị phạt tiền bao nhiêu?
 
 ## B049
 
@@ -426,7 +454,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D25.K2.b (2020-01-01 – 2022-01-01): Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng. — Chở hàng siêu trường, siêu trọng có Giấy phép lưu hành còn giá trị sử dụng nhưng tổng trọng lượng, kích thước bao ngoài của xe (sau khi đã xếp hàng lên xe) vượt quá quy định trong Giấy phép lưu hành
 - Nguồn: hiện hành 168/2024/NĐ-CP#D22.K3.b: Phạt tiền từ 13.000.000 đồng đến 15.000.000 đồng. — Chở hàng siêu trường, siêu trọng có giấy phép lưu hành còn giá trị sử dụng nhưng tổng trọng lượng (sau khi đã xếp hàng lên xe) vượt quá quy định trong giấy phép lưu hành
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B050
 
@@ -436,7 +464,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 300.000 đồng đến 400.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K2.l (2022-01-01 – 2025-01-01): Phạt tiền từ 300.000 đồng đến 400.000 đồng. — Chở theo 02 người trên xe, trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 14 tuổi, áp giải người có hành vi vi phạm pháp luật
 - Nguồn: hiện hành 168/2024/NĐ-CP#D7.K2.g: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Chở theo 02 người trên xe, trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 12 tuổi, người già yếu hoặc người khuyết tật, áp giải người có hành vi vi phạm pháp luật
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Ngày 6/5/2022 chạy xe máy chở 2 người lớn ngồi sau thì bị phạt nhiêu?
 
 ## B051
 
@@ -446,7 +475,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D5.K5.a (2020-01-01 – 2022-01-01): Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng. — Không chấp hành hiệu lệnh của đèn tín hiệu giao thông
 - Nguồn: hiện hành 168/2024/NĐ-CP#D6.K9.b: Phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng. — Không chấp hành hiệu lệnh của đèn tín hiệu giao thông
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Ngày 29/1/2021 lái ô tô vượt đèn đỏ thì bị phạt nhiêu vậy?
 
 ## B052
 
@@ -456,7 +486,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 80.000 đồng đến 100.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D8.K3.a (2016-08-01 – 2020-01-01): Phạt tiền từ 80.000 đồng đến 100.000 đồng. — Điều khiển xe đạp, xe đạp máy buông cả hai tay; chuyển hướng đột ngột trước đầu xe cơ giới đang chạy; dùng chân điều khiển xe đạp, xe đạp máy
 - Nguồn: hiện hành 168/2024/NĐ-CP#D9.K2.a: Phạt tiền từ 150.000 đồng đến 250.000 đồng. — Điều khiển xe đạp, xe đạp máy buông cả hai tay; chuyển hướng đột ngột trước đầu xe cơ giới đang chạy; dùng chân điều khiển xe đạp, xe đạp máy
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B053
 
@@ -466,7 +496,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D25.K2.a (2020-01-01 – 2022-01-01): Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng. — Chở hàng siêu trường, siêu trọng không có Giấy phép lưu hành hoặc có Giấy phép lưu hành nhưng đã hết giá trị sử dụng hoặc sử dụng Giấy phép lưu hành không do cơ quan có thẩm quyền cấp
 - Nguồn: hiện hành 168/2024/NĐ-CP#D22.K3.a: Phạt tiền từ 13.000.000 đồng đến 15.000.000 đồng. — Chở hàng siêu trường, siêu trọng không có giấy phép lưu hành hoặc có giấy phép lưu hành nhưng đã hết giá trị sử dụng hoặc sử dụng giấy phép lưu hành không do cơ quan có thẩm quyền cấp
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B054
 
@@ -476,7 +506,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K8.e (2020-01-01 – 2025-01-01): Phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng. — Điều khiển xe trên đường mà trong máu hoặc hơi thở có nồng độ cồn vượt quá 80 miligam/100 mililít máu hoặc vượt quá 0,4 miligam/1 lít khí thở
 - Nguồn: hiện hành 168/2024/NĐ-CP#D7.K9.d: Phạt tiền từ 8.000.000 đồng đến 10.000.000 đồng. — Điều khiển xe trên đường mà trong máu hoặc hơi thở có nồng độ cồn vượt quá 80 miligam/100 mililít máu hoặc vượt quá 0,4 miligam/1 lít khí thở
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 17/03/2022, nếu tôi điều khiển xe mô tô mà trong máu hoặc hơi thở có nồng độ cồn vượt quá 80 miligam/100 mililít máu hoặc vượt quá 0,4 miligam/1 lít khí thở thì mức phạt sẽ như thế nào?
 
 ## B055
 
@@ -486,7 +517,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D25.K2.d (2020-01-01 – 2022-01-01): Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng. — Chở hàng siêu trường, siêu trọng có Giấy phép lưu hành còn giá trị sử dụng nhưng chở không đúng loại hàng quy định trong Giấy phép lưu hành
 - Nguồn: hiện hành 168/2024/NĐ-CP#D22.K3.d: Phạt tiền từ 13.000.000 đồng đến 15.000.000 đồng. — Chở hàng siêu trường, siêu trọng có giấy phép lưu hành còn giá trị sử dụng nhưng chở không đúng loại hàng quy định trong giấy phép lưu hành
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 23/07/2021, nếu tôi điều khiển xe ô tô chở hàng siêu trường, siêu trọng có giấy phép lưu hành còn hiệu lực nhưng không đúng loại hàng quy định trong giấy phép thì mức phạt sẽ như thế nào?
 
 ## B056
 
@@ -496,7 +528,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 80.000 đồng đến 100.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D17.K1.c (2016-08-01 – 2020-01-01): Phạt tiền từ 80.000 đồng đến 100.000 đồng. — Điều khiển xe không có đèn tín hiệu hoặc có nhưng không có tác dụng
 - Nguồn: hiện hành 168/2024/NĐ-CP#D14.K1.b: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe không có đèn tín hiệu hoặc có nhưng không có tác dụng
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Ngày 29/6/2019 chạy xe máy mà xi nhan bị hư thì bị phạt nhiêu?
 
 ## B057
 
@@ -506,7 +539,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D33.K3.d (2016-08-01 – 2020-01-01): Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng. — Điều khiển xe mà tổng trọng lượng (khối lượng toàn bộ) của xe hoặc tải trọng trục xe (bao gồm cả hàng hóa xếp trên xe, người được chở trên xe) vượt quá tải trọng cho phép của cầu, đường trên 20% đến 50%, trừ trường hợp có Giấy phép lưu hành còn giá trị sử dụng
 - Nguồn: hiện hành 168/2024/NĐ-CP#D34.K4.a: Phạt tiền từ 13.000.000 đồng đến 15.000.000 đồng. — Điều khiển xe mà tổng trọng lượng (khối lượng toàn bộ) của xe hoặc tải trọng trục xe (bao gồm cả hàng hóa xếp trên xe, người được chở trên xe) vượt quá tải trọng cho phép của đường bộ trên 20% đến 50%, trừ trường hợp có giấy phép lưu hành còn giá trị sử dụng
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 17/03/2018, nếu tôi điều khiển xe mà tổng trọng lượng hoặc tải trọng trục xe vượt quá tải trọng cho phép của cầu, đường trên 20% đến 50% mà không có giấy phép lưu hành thì mức phạt sẽ như thế nào?
 
 ## B058
 
@@ -516,7 +550,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 200.000 đồng đến 300.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D8.K3.a (2020-01-01 – 2022-01-01): Phạt tiền từ 200.000 đồng đến 300.000 đồng. — Điều khiển xe lạng lách, đánh võng; đuổi nhau trên đường
 - Nguồn: hiện hành 168/2024/NĐ-CP#D9.K3.a: Phạt tiền từ 300.000 đồng đến 400.000 đồng. — Điều khiển xe lạng lách, đánh võng; đuổi nhau trên đường
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 04/04/2021, người điều khiển xe đạp hoặc xe đạp điện lạng lách, đánh võng hoặc đuổi nhau trên đường thì bị phạt tiền bao nhiêu?
 
 ## B059
 
@@ -526,7 +561,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 80.000 đồng đến 100.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D8.K1.b (2020-01-01 – 2025-01-01): Phạt tiền từ 80.000 đồng đến 100.000 đồng. — Dừng xe đột ngột; chuyển hướng không báo hiệu trước
 - Nguồn: hiện hành 168/2024/NĐ-CP#D9.K1.b: Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Dừng xe đột ngột; chuyển hướng không báo hiệu trước
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B060
 
@@ -536,7 +571,8 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Gold answer: Phạt tiền từ 80.000 đồng đến 100.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D8.K1.h (2020-01-01 – 2025-01-01): Phạt tiền từ 80.000 đồng đến 100.000 đồng. — Người điều khiển xe đạp, xe đạp máy sử dụng ô (dù), điện thoại di động; chở người ngồi trên xe đạp, xe đạp máy sử dụng ô (dù)
 - Nguồn: hiện hành 168/2024/NĐ-CP#D9.K1.h: Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Người điều khiển xe đạp, xe đạp máy sử dụng ô (dù), dùng tay cầm và sử dụng điện thoại hoặc các thiết bị điện tử khác; chở người ngồi trên xe đạp, xe đạp máy sử dụng ô (dù)
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Ngày 2/6/2024 vừa đạp xe vừa nghe điện thoại thì bị phạt nhiêu?
 
 ## B061
 
@@ -547,7 +583,7 @@ Excluded: gold ids and ids already in eval\data\luatgt-temporalqa-v1.jsonl.
 - Nguồn: 46/2016/NĐ-CP#D8.K4.d (2016-08-01 – 2020-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Người điều khiển, người ngồi trên xe đạp máy không đội “mũ bảo hiểm cho
 người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách khi tham gia giao thông trên đường bộ
 - Nguồn: hiện hành 168/2024/NĐ-CP#D9.K4.d: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Người điều khiển xe đạp máy không đội “mũ bảo hiểm cho người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách khi tham gia giao thông trên đường bộ
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B062
 
@@ -557,7 +593,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D16.K4.c (2020-01-01 – 2022-01-01): Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng. — Điều khiển xe có Giấy chứng nhận hoặc tem kiểm định an toàn kỹ thuật và bảo vệ môi trường nhưng đã hết hạn sử dụng dưới 01 tháng (kể cả rơ moóc và sơ mi rơ moóc)
 - Nguồn: hiện hành 168/2024/NĐ-CP#D13.K5.a: Phạt tiền từ 3.000.000 đồng đến 4.000.000 đồng. — Điều khiển xe có giấy chứng nhận hoặc tem kiểm định an toàn kỹ thuật và bảo vệ môi trường nhưng đã hết hiệu lực (hạn sử dụng) dưới 01 tháng (kể cả rơ moóc và sơ mi rơ moóc)
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B063
 
@@ -567,7 +603,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 200.000 đồng đến 300.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K2.k (2020-01-01 – 2022-01-01): Phạt tiền từ 200.000 đồng đến 300.000 đồng. — Chở người ngồi trên xe không đội “mũ bảo hiểm cho người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách, trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 06 tuổi, áp giải người có hành vi vi phạm pháp luật
 - Nguồn: hiện hành 168/2024/NĐ-CP#D7.K2.i: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Chở người ngồi trên xe không đội “mũ bảo hiểm cho người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách, trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 06 tuổi, áp giải người có hành vi vi phạm pháp luật
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 10/08/2020, mức phạt đối với người điều khiển xe mô tô khi chở người từ đủ 6 tuổi trở lên không đội mũ bảo hiểm hoặc đội mũ không cài quai đúng quy cách là bao nhiêu?
 
 ## B064
 
@@ -577,7 +614,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 100.000 đồng đến 200.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D5.K1.k (2016-08-01 – 2020-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Không thắt dây an toàn (tại vị trí có trang bị dây an toàn) khi xe đang chạy
 - Nguồn: hiện hành 168/2024/NĐ-CP#D6.K3.l: Phạt tiền từ 800.000 đồng đến 1.000.000 đồng. — Chở người trên xe ô tô không thắt dây đai an toàn (tại vị trí có trang bị dây đai an toàn) khi xe đang chạy
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 15/12/2018, nếu tôi lái xe ô tô mà không thắt dây an toàn khi xe đang chạy thì sẽ bị phạt bao nhiêu?
 
 ## B065
 
@@ -587,7 +625,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D24.K5.c (2016-08-01 – 2020-01-01): Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng. — Điều khiển xe không có hoặc không gắn phù hiệu theo quy định (đối với loại xe có quy định phải gắn phù hiệu) hoặc có phù hiệu nhưng đã hết giá trị sử dụng hoặc sử dụng phù hiệu không do cơ quan có thẩm quyền cấp
 - Nguồn: hiện hành 168/2024/NĐ-CP#D21.K6.c: Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng. — Điều khiển xe không có hoặc không gắn phù hiệu theo quy định (đối với loại xe có quy định phải gắn phù hiệu) hoặc có phù hiệu nhưng đã hết giá trị sử dụng hoặc sử dụng phù hiệu không do cơ quan có thẩm quyền cấp
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 19/01/2017, nếu tôi điều khiển xe ô tô tải mà không có hoặc không gắn phù hiệu theo quy định, hoặc sử dụng phù hiệu không hợp lệ thì sẽ bị phạt tiền bao nhiêu?
 
 ## B066
 
@@ -597,7 +636,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 300.000 đồng đến 400.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K2.a (2022-01-01 – 2025-01-01): Phạt tiền từ 300.000 đồng đến 400.000 đồng. — Dừng xe, đỗ xe trên phần đường xe chạy ở đoạn đường ngoài đô thị nơi có lề đường
 - Nguồn: hiện hành 168/2024/NĐ-CP#D7.K2.a: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Dừng xe, đỗ xe trên phần đường xe chạy ở đoạn đường ngoài đô thị nơi có lề đường
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B067
 
@@ -607,7 +646,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D16.K5.a (2020-01-01 – 2022-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Điều khiển xe đăng ký tạm, xe có phạm vi hoạt động hạn chế hoạt động quá phạm vi, thời hạn cho phép
 - Nguồn: hiện hành 168/2024/NĐ-CP#D13.K7.a: Phạt tiền từ 10.000.000 đồng đến 12.000.000 đồng. — Điều khiển xe đăng ký tạm thời, xe có phạm vi hoạt động hạn chế hoạt động quá phạm vi, tuyến đường, thời hạn cho phép
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B068
 
@@ -617,7 +656,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 600.000 đồng đến 1.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K4.b (2020-01-01 – 2022-01-01): Phạt tiền từ 600.000 đồng đến 1.000.000 đồng. — Dừng xe, đỗ xe trong hầm đường bộ không đúng nơi quy định
 - Nguồn: hiện hành 168/2024/NĐ-CP#D7.K4.b: Phạt tiền từ 800.000 đồng đến 1.000.000 đồng. — Dừng xe, đỗ xe trong hầm đường bộ không đúng nơi quy định
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B069
 
@@ -627,7 +666,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 400.000 đồng đến 600.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D5.K2.h (2022-01-01 – 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Dừng xe không sát theo lề đường, hè phố phía bên phải theo chiều đi hoặc bánh xe gần nhất cách lề đường, hè phố quá 0,25 m; dừng xe trên đường xe điện, đường dành riêng cho xe buýt; dừng xe trên miệng cống thoát nước, miệng hầm của đường điện thoại, điện cao thế, chỗ dành riêng cho xe chữa cháy lấy nước; rời vị trí lái, tắt máy khi dừng xe; dừng xe, đỗ xe không đúng vị trí quy định ở những đoạn có bố trí nơi dừng xe, đỗ xe; dừng xe, đỗ xe trên phần đường dành cho người đi bộ qua đường; dừng xe nơi có biển “Cấm dừng xe và đỗ xe”, trừ hành vi vi phạm quy định tại điểm i khoản 4, điểm d khoản 7 Điều này
 - Nguồn: hiện hành 168/2024/NĐ-CP#D6.K2.đ: Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Dừng xe không sát theo lề đường, vỉa hè phía bên phải theo chiều đi hoặc bánh xe gần nhất cách lề đường, vỉa hè quá 0,25 mét; dừng xe trên đường dành riêng cho xe buýt; dừng xe trên miệng cống thoát nước, miệng hầm của đường điện thoại, điện cao thế, chỗ dành riêng cho xe chữa cháy lấy nước; rời vị trí lái, tắt máy khi dừng xe (trừ trường hợp rời khỏi vị trí lái để đóng, mở cửa xe, xếp dỡ hàng hóa, kiểm tra kỹ thuật xe) hoặc rời vị trí lái khi dừng xe nhưng không sử dụng phanh đỗ xe (hoặc thực hiện biện pháp an toàn khác); dừng xe, đỗ xe không đúng vị trí quy định ở những đoạn có bố trí nơi dừng xe, đỗ xe; dừng xe, đỗ xe trên phần đường dành cho người đi bộ qua đường; dừng xe nơi có biển “Cấm dừng xe và đỗ xe”, trừ hành vi vi phạm quy định tại điểm đ khoản 4, điểm c khoản 7 Điều này
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B070
 
@@ -637,7 +676,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 60.000 đồng đến 100.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D9.K1.b (2020-01-01 – 2025-01-01): Phạt tiền từ 60.000 đồng đến 100.000 đồng. — Không chấp hành hiệu lệnh hoặc chỉ dẫn của đèn tín hiệu, biển báo hiệu, vạch kẻ đường, trừ hành vi vi phạm quy định tại khoản 2 Điều này
 - Nguồn: hiện hành 168/2024/NĐ-CP#D10.K1.b: Phạt tiền từ 150.000 đồng đến 250.000 đồng. — Không chấp hành hiệu lệnh hoặc chỉ dẫn của đèn tín hiệu, biển báo hiệu, vạch kẻ đường, trừ hành vi vi phạm quy định tại điểm a khoản 2 Điều này
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Ngày 2/6/2022 đi bộ băng qua đường lúc đèn đỏ thì bị phạt nhiêu?
 
 ## B071
 
@@ -647,7 +687,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 80.000 đồng đến 100.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D8.K1.g (2020-01-01 – 2025-01-01): Phạt tiền từ 80.000 đồng đến 100.000 đồng. — Điều khiển xe đạp, xe đạp máy đi dàn hàng ngang từ 03 xe trở lên, xe thô sơ khác đi dàn hàng ngang từ 02 xe trở lên
 - Nguồn: hiện hành 168/2024/NĐ-CP#D9.K1.g: Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Điều khiển xe đạp, xe đạp máy đi dàn hàng ngang từ 03 xe trở lên, xe thô sơ khác đi dàn hàng ngang từ 02 xe trở lên
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 28/01/2021, nếu tôi điều khiển xe đạp đi dàn hàng ngang từ 03 xe trở lên thì sẽ bị phạt tiền bao nhiêu?
 
 ## B072
 
@@ -657,7 +698,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 200.000 đồng đến 300.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D8.K3.đ (2020-01-01 – 2022-01-01): Phạt tiền từ 200.000 đồng đến 300.000 đồng. — Chở người ngồi trên xe đạp máy (kể cả xe đạp điện) không đội “mũ bảo hiểm cho người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách, trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 06 tuổi, áp giải người có hành vi vi phạm pháp luật
 - Nguồn: hiện hành 168/2024/NĐ-CP#D9.K4.đ: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Chở người ngồi trên xe đạp máy không đội “mũ bảo hiểm cho người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách, trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 06 tuổi, áp giải người có hành vi vi phạm pháp luật
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 02/01/2021, mức phạt đối với người điều khiển xe đạp máy chở người từ đủ 6 tuổi trở lên không đội mũ bảo hiểm hoặc đội mũ không cài quai đúng quy cách là bao nhiêu?
 
 ## B073
 
@@ -667,7 +709,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 100.000 đồng đến 200.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D17.K1.e (2020-01-01 – 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Điều khiển xe không có đèn chiếu sáng gần, xa hoặc có nhưng không có tác dụng, không đúng tiêu chuẩn thiết kế
 - Nguồn: hiện hành 168/2024/NĐ-CP#D14.K1.c: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe không có đèn chiếu sáng gần, xa hoặc có nhưng không có tác dụng, không đúng tiêu chuẩn thiết kế
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 23/08/2020, nếu tôi điều khiển xe mô tô không có đèn chiếu sáng gần, xa hoặc có nhưng không có tác dụng, không đúng tiêu chuẩn thiết kế thì mức phạt sẽ như thế nào?
 
 ## B074
 
@@ -677,7 +720,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 100.000 đồng đến 200.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D8.K2.d (2020-01-01 – 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Không nhường đường cho xe xin vượt khi có đủ điều kiện an toàn hoặc gây cản trở đối với xe cơ giới xin vượt, gây cản trở xe ưu tiên
 - Nguồn: hiện hành 168/2024/NĐ-CP#D9.K2.d: Phạt tiền từ 150.000 đồng đến 250.000 đồng. — Không nhường đường cho xe xin vượt khi có đủ điều kiện an toàn hoặc gây cản trở đối với xe cơ giới xin vượt, gây cản trở xe ưu tiên
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B075
 
@@ -687,7 +730,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D5.K5.i (2020-01-01 – 2022-01-01): Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng. — Điều khiển xe chạy quá tốc độ quy định từ 10 km/h đến 20 km/h
 - Nguồn: hiện hành 168/2024/NĐ-CP#D6.K5.đ: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Điều khiển xe chạy quá tốc độ quy định từ 10 km/h đến 20 km/h
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Ngày 19/12/2021 lái ô tô chạy quá tốc độ 15km/h thì bị phạt nhiêu?
 
 ## B076
 
@@ -697,7 +741,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D16.K4.đ (2020-01-01 – 2022-01-01): Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng. — Điều khiển xe không đủ hệ thống hãm hoặc có đủ hệ thống hãm nhưng không có tác dụng, không đúng tiêu chuẩn an toàn kỹ thuật
 - Nguồn: hiện hành 168/2024/NĐ-CP#D13.K5.b: Phạt tiền từ 3.000.000 đồng đến 4.000.000 đồng. — Điều khiển xe không đủ hệ thống hãm hoặc có đủ hệ thống hãm nhưng không có tác dụng, không đúng tiêu chuẩn an toàn kỹ thuật (kể cả rơ moóc và sơ mi rơ moóc)
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B077
 
@@ -707,7 +751,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D33.K4.b (2016-08-01 – 2020-01-01): Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng. — Điều khiển xe có Giấy phép lưu hành còn giá trị sử dụng nhưng tổng trọng lượng (khối lượng toàn bộ) của xe hoặc tải trọng trục xe (bao gồm cả hàng hóa xếp trên xe nếu có) vượt quá quy định trong Giấy phép lưu hành
 - Nguồn: hiện hành 168/2024/NĐ-CP#D34.K4.b: Phạt tiền từ 13.000.000 đồng đến 15.000.000 đồng. — Điều khiển xe có giấy phép lưu hành còn giá trị sử dụng nhưng tổng trọng lượng (khối lượng toàn bộ) của xe hoặc tải trọng trục xe (bao gồm cả hàng hóa xếp trên xe nếu có) vượt quá quy định trong giấy phép lưu hành
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 13/07/2019, nếu tôi điều khiển xe có giấy phép lưu hành còn giá trị sử dụng nhưng tổng trọng lượng xe hoặc tải trọng trục xe vượt quá quy định trong giấy phép thì mức phạt sẽ như thế nào?
 
 ## B078
 
@@ -717,7 +762,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 300.000 đồng đến 400.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K2.c (2022-01-01 – 2025-01-01): Phạt tiền từ 300.000 đồng đến 400.000 đồng. — Điều khiển xe chạy quá tốc độ quy định từ 05 km/h đến dưới 10 km/h
 - Nguồn: hiện hành 168/2024/NĐ-CP#D7.K2.b: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe chạy quá tốc độ quy định từ 05 km/h đến dưới 10 km/h
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Ngày 13/7/2024 chạy xe máy lố tốc độ 7km/h thì bị phạt nhiêu?
 
 ## B079
 
@@ -727,7 +773,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 1.200.000 đồng đến 2.000.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D5.K5.b (2016-08-01 – 2020-01-01): Phạt tiền từ 1.200.000 đồng đến 2.000.000 đồng. — Không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông hoặc người kiểm soát giao thông
 - Nguồn: hiện hành 168/2024/NĐ-CP#D6.K9.c: Phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng. — Không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông hoặc người kiểm soát giao thông
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 18/09/2017, nếu người điều khiển xe ô tô không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông hoặc người kiểm soát giao thông thì bị phạt bao nhiêu?
 
 ## B080
 
@@ -737,7 +784,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 100.000 đồng đến 200.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D6.K3.k (2016-08-01 – 2020-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Chở người ngồi trên xe không đội “mũ bảo hiểm cho người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách, trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 06 tuổi, áp giải người có hành vi vi phạm pháp luật
 - Nguồn: hiện hành 168/2024/NĐ-CP#D7.K2.i: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Chở người ngồi trên xe không đội “mũ bảo hiểm cho người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người đi mô tô, xe máy” không cài quai đúng quy cách, trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 06 tuổi, áp giải người có hành vi vi phạm pháp luật
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Ngày 01/04/2017, nếu tôi điều khiển xe mô tô, xe gắn máy chở người từ đủ 6 tuổi trở lên ngồi sau không đội mũ bảo hiểm hoặc đội mũ bảo hiểm không cài quai đúng quy cách thì sẽ bị phạt tiền bao nhiêu?
 
 ## B081
 
@@ -747,7 +795,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 800.000 đồng đến 1.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D17.K2.c (2022-01-01 – 2025-01-01): Phạt tiền từ 800.000 đồng đến 1.000.000 đồng. — Điều khiển xe không gắn biển số (đối với loại xe có quy định phải gắn biển số); gắn biển số không đúng với Giấy đăng ký xe hoặc gắn biển số không do cơ quan có thẩm quyền cấp
 - Nguồn: hiện hành 168/2024/NĐ-CP#D14.K3.a: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Điều khiển xe không gắn biển số (đối với loại xe có quy định phải gắn biển số); gắn biển số không đúng với chứng nhận đăng ký xe hoặc gắn biển số không do cơ quan có thẩm quyền cấp
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B082
 
@@ -757,7 +805,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 500.000 đồng đến 1.000.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D6.K5.a (2016-08-01 – 2020-01-01): Phạt tiền từ 500.000 đồng đến 1.000.000 đồng. — Điều khiển xe chạy quá tốc độ quy định từ 10 km/h đến 20 km/h
 - Nguồn: hiện hành 168/2024/NĐ-CP#D7.K4.a: Phạt tiền từ 800.000 đồng đến 1.000.000 đồng. — Điều khiển xe chạy quá tốc độ quy định từ 10 km/h đến 20 km/h
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Ngày 25/10/2018 chạy xe máy quá tốc độ 15km/h thì phạt nhiêu?
 
 ## B083
 
@@ -767,7 +816,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 100.000 đồng đến 200.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D8.K2.đ (2020-01-01 – 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Không chấp hành hiệu lệnh của đèn tín hiệu giao thông
 - Nguồn: hiện hành 168/2024/NĐ-CP#D9.K2.đ: Phạt tiền từ 150.000 đồng đến 250.000 đồng. — Không chấp hành hiệu lệnh của đèn tín hiệu giao thông
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Ngày 9/6/2021 đạp xe vượt đèn đỏ thì bị phạt nhiêu tiền?
 
 ## B084
 
@@ -777,7 +827,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 300.000 đồng đến 400.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D16.K2.c (2020-01-01 – 2022-01-01): Phạt tiền từ 300.000 đồng đến 400.000 đồng. — Điều khiển xe không có bộ phận giảm thanh, giảm khói hoặc có nhưng không có tác dụng, không bảo đảm quy chuẩn môi trường về khí thải, tiếng ồn
 - Nguồn: hiện hành 168/2024/NĐ-CP#D13.K2.c: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe không có bộ phận giảm thanh, giảm khói hoặc có nhưng không có tác dụng, không bảo đảm quy chuẩn môi trường về khí thải, tiếng ồn
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## B085
 
@@ -787,7 +837,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền 5.000.000 đồng đến 6.000.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D5.K7.a (2016-08-01 – 2020-01-01): Phạt tiền 5.000.000 đồng đến 6.000.000 đồng. — Điều khiển xe chạy quá tốc độ quy định trên 20 km/h đến 35 km/h
 - Nguồn: hiện hành 168/2024/NĐ-CP#D6.K6.a: Phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng. — Điều khiển xe chạy quá tốc độ quy định trên 20 km/h đến 35 km/h
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa gold: Phạt tiền từ 5.000.000 đồng đến 6.000.000 đồng.
 
 ## B086
 
@@ -797,7 +848,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Phạt tiền từ 300.000 đồng đến 400.000 đồng.
 - Nguồn: 46/2016/NĐ-CP#D16.K2.c (2016-08-01 – 2020-01-01): Phạt tiền từ 300.000 đồng đến 400.000 đồng. — Điều khiển xe không có bộ phận giảm thanh, giảm khói hoặc có nhưng không có tác dụng, không bảo đảm quy chuẩn môi trường về khí thải, tiếng ồn
 - Nguồn: hiện hành 168/2024/NĐ-CP#D13.K2.c: Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe không có bộ phận giảm thanh, giảm khói hoặc có nhưng không có tác dụng, không bảo đảm quy chuẩn môi trường về khí thải, tiếng ồn
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## C025
 
@@ -807,7 +858,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2022-01-01 đến 2025-01-01: Phạt tiền từ 300.000 đồng đến 400.000 đồng. Từ 2025-01-01: Phạt tiền từ 400.000 đồng đến 600.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D16.K2.a (2022-01-01 – 2025-01-01): Phạt tiền từ 300.000 đồng đến 400.000 đồng. — Điều khiển xe không có đủ đèn chiếu sáng, đèn soi biển số, đèn báo hãm, đèn tín hiệu, cần gạt nước, gương chiếu hậu, dây an toàn, dụng cụ thoát hiểm, thiết bị chữa cháy, đồng hồ báo áp lực hơi, đồng hồ báo tốc độ của xe hoặc có những thiết bị đó nhưng không có tác dụng, không đúng tiêu chuẩn thiết kế (đối với loại xe được quy định phải có những thiết bị đó), trừ các hành vi vi phạm quy định tại điểm m khoản 3 Điều 23, điểm q khoản 4 Điều 28 Nghị định này
 - Nguồn: 168/2024/NĐ-CP#D13.K2.a (từ 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe không có đủ đèn chiếu sáng, đèn soi biển số, đèn báo hãm, đèn tín hiệu, cần gạt nước, gương chiếu hậu, dây đai an toàn, dụng cụ thoát hiểm, thiết bị chữa cháy, đồng hồ báo áp lực hơi, đồng hồ báo tốc độ của xe hoặc có những thiết bị đó nhưng không có tác dụng, không đúng tiêu chuẩn thiết kế (đối với loại xe được quy định phải có những thiết bị đó), trừ các hành vi vi phạm quy định tại điểm h khoản 3 Điều 20, điểm đ khoản 4 Điều 26 của Nghị định này
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## C026
 
@@ -817,7 +868,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 400.000 đồng đến 600.000 đồng. Từ 2025-01-01: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D5.K2.g (2020-01-01 – 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Dừng xe, đỗ xe trên phần đường xe chạy ở đoạn đường ngoài đô thị nơi có lề đường rộng; dừng xe, đỗ xe không sát mép đường phía bên phải theo chiều đi ở nơi đường có lề đường hẹp hoặc không có lề đường; dừng xe, đỗ xe ngược với chiều lưu thông của làn đường; dừng xe, đỗ xe trên dải phân cách cố định ở giữa hai phần đường xe chạy; đỗ xe trên dốc không chèn bánh; mở cửa xe, để cửa xe mở không bảo đảm an toàn
 - Nguồn: 168/2024/NĐ-CP#D6.K2.d (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Dừng xe, đỗ xe trên phần đường xe chạy ở đoạn đường ngoài đô thị nơi có lề đường rộng; dừng xe, đỗ xe không sát mép đường phía bên phải theo chiều đi ở nơi đường có lề đường hẹp hoặc không có lề đường; dừng xe, đỗ xe ngược với chiều lưu thông của làn đường; dừng xe, đỗ xe trên dải phân cách cố định ở giữa hai phần đường xe chạy; đỗ xe trên dốc không chèn bánh
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt hiện nay và trước đây đối với việc dừng xe, đỗ xe ô tô trên phần đường xe chạy ở đoạn đường ngoài đô thị nơi có lề đường rộng thay đổi như thế nào?
 
 ## C027
 
@@ -827,7 +879,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 100.000 đồng đến 200.000 đồng. Từ 2025-01-01: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K1.c (2020-01-01 – 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Không giữ khoảng cách an toàn để xảy ra va chạm với xe chạy liền trước hoặc không giữ khoảng cách theo quy định của biển báo hiệu “Cự ly tối thiểu giữa hai xe”
 - Nguồn: 168/2024/NĐ-CP#D7.K3.i (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Không giữ khoảng cách an toàn để xảy ra va chạm với xe chạy liền trước hoặc không giữ khoảng cách theo quy định của biển báo hiệu “Cự ly tối thiểu giữa hai xe”
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## C028
 
@@ -837,7 +889,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 80.000 đồng đến 100.000 đồng. Từ 2025-01-01: Phạt tiền từ 100.000 đồng đến 200.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D8.K1.q (2020-01-01 – 2025-01-01): Phạt tiền từ 80.000 đồng đến 100.000 đồng. — Điều khiển xe trên đường mà trong máu hoặc hơi thở có nồng độ cồn nhưng chưa vượt quá 50 miligam/100 mililít máu hoặc chưa vượt quá 0,25 miligam/1 lít khí thở
 - Nguồn: 168/2024/NĐ-CP#D9.K1.p (từ 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Điều khiển xe trên đường mà trong máu hoặc hơi thở có nồng độ cồn nhưng chưa vượt quá 50 miligam/100 mililít máu hoặc chưa vượt quá 0,25 miligam/1 lít khí thở
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt hiện nay đối với người điều khiển xe đạp hoặc xe thô sơ khi có nồng độ cồn trong máu hoặc hơi thở nhưng chưa vượt quá 50 miligam/100 mililít máu hoặc chưa vượt quá 0,25 miligam/1 lít khí thở là bao nhiêu và có gì khác so với trước đây?
 
 ## C029
 
@@ -847,7 +900,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 400.000 đồng đến 600.000 đồng. Từ 2025-01-01: Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K3.e (2020-01-01 – 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe có liên quan trực tiếp đến vụ tai nạn giao thông mà không dừng lại, không giữ nguyên hiện trường, không tham gia cấp cứu người bị nạn, trừ hành vi vi phạm quy định tại điểm đ khoản 8 Điều này
 - Nguồn: 168/2024/NĐ-CP#D7.K5.a (từ 2025-01-01): Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng. — Điều khiển xe có liên quan trực tiếp đến vụ tai nạn giao thông mà không dừng ngay phương tiện, không giữ nguyên hiện trường, không trợ giúp người bị nạn, trừ hành vi vi phạm quy định tại điểm c khoản 9 Điều này
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [ ] sửa  [x] bỏ
 
 ## C030
 
@@ -857,7 +910,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2022-01-01 đến 2025-01-01: Phạt tiền từ 300.000 đồng đến 400.000 đồng. Từ 2025-01-01: Phạt tiền từ 400.000 đồng đến 600.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K2.h (2022-01-01 – 2025-01-01): Phạt tiền từ 300.000 đồng đến 400.000 đồng. — Dừng xe, đỗ xe trên đường xe điện, điểm dừng đón trả khách của xe buýt, nơi đường bộ giao nhau, trên phần đường dành cho người đi bộ qua đường; dừng xe nơi có biển “Cấm dừng xe và đỗ xe”; đỗ xe tại nơi có biển “Cấm đỗ xe” hoặc biển “Cấm dừng xe và đỗ xe”; không tuân thủ các quy định về dừng xe, đỗ xe tại nơi đường bộ giao nhau cùng mức với đường sắt; dừng xe, đỗ xe trong phạm vi an toàn của đường sắt, trừ hành vi vi phạm quy định tại điểm b khoản 2, điểm b khoản 3 Điều 49 Nghị định này
 - Nguồn: 168/2024/NĐ-CP#D7.K2.e (từ 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Dừng xe, đỗ xe trên điểm đón, trả khách, nơi đường bộ giao nhau, trên phần đường dành cho người đi bộ qua đường; dừng xe nơi có biển “Cấm dừng xe và đỗ xe”; đỗ xe tại nơi có biển “Cấm đỗ xe” hoặc biển “Cấm dừng xe và đỗ xe”; không tuân thủ các quy định về dừng xe, đỗ xe tại nơi đường bộ giao nhau cùng mức với đường sắt; dừng xe, đỗ xe trong phạm vi hành lang an toàn giao thông đường sắt
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## C031
 
@@ -867,7 +920,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2022-01-01 đến 2025-01-01: Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng. Từ 2025-01-01: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K5.a (2022-01-01 – 2025-01-01): Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng. — Đi ngược chiều của đường một chiều, đi ngược chiều trên đường có biển “Cấm đi ngược chiều”, trừ hành vi vi phạm quy định tại điểm b khoản 6 Điều này và các trường hợp xe ưu tiên đang đi làm nhiệm vụ khẩn cấp theo quy định
 - Nguồn: 168/2024/NĐ-CP#D7.K7.a (từ 2025-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Đi ngược chiều của đường một chiều, đi ngược chiều trên đường có biển “Cấm đi ngược chiều”, trừ hành vi vi phạm quy định tại điểm b khoản này và các trường hợp xe ưu tiên đang đi làm nhiệm vụ khẩn cấp theo quy định; điều khiển xe đi trên vỉa hè, trừ trường hợp điều khiển xe đi qua vỉa hè để vào nhà, cơ quan
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt hiện nay đối với người điều khiển xe mô tô, xe gắn máy đi ngược chiều của đường một chiều hoặc đi ngược chiều trên đường có biển cấm đi ngược chiều đã thay đổi như thế nào so với trước đây?
 
 ## C032
 
@@ -877,7 +931,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 100.000 đồng đến 200.000 đồng. Từ 2025-01-01: Phạt tiền từ 150.000 đồng đến 250.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D8.K2.a (2020-01-01 – 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Điều khiển xe đạp, xe đạp máy buông cả hai tay; chuyển hướng đột ngột trước đầu xe cơ giới đang chạy; dùng chân điều khiển xe đạp, xe đạp máy
 - Nguồn: 168/2024/NĐ-CP#D9.K2.a (từ 2025-01-01): Phạt tiền từ 150.000 đồng đến 250.000 đồng. — Điều khiển xe đạp, xe đạp máy buông cả hai tay; chuyển hướng đột ngột trước đầu xe cơ giới đang chạy; dùng chân điều khiển xe đạp, xe đạp máy
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## C033
 
@@ -887,7 +941,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 80.000 đồng đến 100.000 đồng. Từ 2025-01-01: Phạt tiền từ 100.000 đồng đến 200.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D8.K1.o (2020-01-01 – 2025-01-01): Phạt tiền từ 80.000 đồng đến 100.000 đồng. — Xe đạp, xe đạp máy, xe xích lô chở quá số người quy định, trừ trường hợp chở người bệnh đi cấp cứu
 - Nguồn: 168/2024/NĐ-CP#D9.K1.o (từ 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Xe đạp, xe đạp máy, xe xích lô chở quá số người quy định, trừ trường hợp chở người bệnh đi cấp cứu
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## C034
 
@@ -897,7 +951,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 100.000 đồng đến 200.000 đồng. Từ 2025-01-01: Phạt tiền từ 400.000 đồng đến 600.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D17.K1.c (2020-01-01 – 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Điều khiển xe không có đèn tín hiệu hoặc có nhưng không có tác dụng
 - Nguồn: 168/2024/NĐ-CP#D14.K1.b (từ 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe không có đèn tín hiệu hoặc có nhưng không có tác dụng
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## C035
 
@@ -907,7 +961,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2022-01-01 đến 2025-01-01: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. Từ 2025-01-01: Phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D5.K5.c (2022-01-01 – 2025-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Đi ngược chiều của đường một chiều, đi ngược chiều trên đường có biển “Cấm đi ngược chiều”, trừ các hành vi vi phạm quy định tại điểm a khoản 8 Điều này và các trường hợp xe ưu tiên đang đi làm nhiệm vụ khẩn cấp theo quy định
 - Nguồn: 168/2024/NĐ-CP#D6.K9.d (từ 2025-01-01): Phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng. — Đi ngược chiều của đường một chiều, đi ngược chiều trên đường có biển “Cấm đi ngược chiều”, trừ các hành vi vi phạm quy định tại điểm đ khoản 11 Điều này và các trường hợp xe ưu tiên đang đi làm nhiệm vụ khẩn cấp theo quy định
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## C036
 
@@ -917,7 +971,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 400.000 đồng đến 600.000 đồng. Từ 2025-01-01: Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D5.K2.đ (2020-01-01 – 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe có liên quan trực tiếp đến vụ tai nạn giao thông mà không dừng lại, không giữ nguyên hiện trường, không tham gia cấp cứu người bị nạn, trừ hành vi vi phạm quy định tại điểm b khoản 8 Điều này
 - Nguồn: 168/2024/NĐ-CP#D6.K4.g (từ 2025-01-01): Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng. — Điều khiển xe có liên quan trực tiếp đến vụ tai nạn giao thông mà không dừng ngay phương tiện, không giữ nguyên hiện trường, không trợ giúp người bị nạn, trừ hành vi vi phạm quy định tại khoản 8 Điều này
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt đối với người điều khiển xe ô tô có liên quan trực tiếp đến vụ tai nạn giao thông mà không dừng lại, không giữ nguyên hiện trường, không trợ giúp người bị nạn đã thay đổi như thế nào qua các thời kỳ?
 
 ## C037
 
@@ -927,7 +982,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 400.000 đồng đến 600.000 đồng. Từ 2025-01-01: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K3.g (2020-01-01 – 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Điều khiển xe không đi bên phải theo chiều đi của mình; đi không đúng phần đường, làn đường quy định (làn cùng chiều hoặc làn ngược chiều); điều khiển xe đi qua dải phân cách cố định ở giữa hai phần đường xe chạy; điều khiển xe đi trên hè phố, trừ trường hợp điều khiển xe đi qua hè phố để vào nhà
 - Nguồn: 168/2024/NĐ-CP#D7.K3.d (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Điều khiển xe không đi bên phải theo chiều đi của mình; đi không đúng phần đường, làn đường quy định (làn cùng chiều hoặc làn ngược chiều); điều khiển xe đi qua dải phân cách cố định ở giữa hai phần đường xe chạy
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [ ] sửa  [x] bỏ
 
 ## C038
 
@@ -937,7 +992,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 100.000 đồng đến 200.000 đồng. Từ 2025-01-01: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K1.o (2020-01-01 – 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Xe được quyền ưu tiên lắp đặt, sử dụng thiết bị phát tín hiệu ưu tiên không đúng quy định hoặc sử dụng thiết bị phát tín hiệu ưu tiên mà không có Giấy phép của cơ quan có thẩm quyền cấp hoặc có Giấy phép của cơ quan có thẩm quyền cấp nhưng không còn giá trị sử dụng theo quy định
 - Nguồn: 168/2024/NĐ-CP#D7.K3.l (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Xe được quyền ưu tiên lắp đặt, sử dụng thiết bị phát tín hiệu ưu tiên không đúng quy định hoặc sử dụng thiết bị phát tín hiệu ưu tiên mà không có giấy phép của cơ quan có thẩm quyền cấp hoặc có giấy phép của cơ quan có thẩm quyền cấp nhưng không còn giá trị sử dụng theo quy định
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt hiện nay đối với người điều khiển xe mô tô được quyền ưu tiên mà lắp đặt, sử dụng thiết bị phát tín hiệu ưu tiên không đúng quy định hoặc không có giấy phép đã thay đổi như thế nào so với trước đây?
 
 ## C039
 
@@ -947,7 +1003,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2022-01-01 đến 2025-01-01: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. Từ 2025-01-01: Phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D5.K5.b (2022-01-01 – 2025-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông hoặc người kiểm soát giao thông
 - Nguồn: 168/2024/NĐ-CP#D6.K9.c (từ 2025-01-01): Phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng. — Không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông hoặc người kiểm soát giao thông
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt đối với người điều khiển xe ô tô không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông đã thay đổi như thế nào so với trước đây?
 
 ## C040
 
@@ -957,7 +1014,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 100.000 đồng đến 200.000 đồng. Từ 2025-01-01: Phạt tiền từ 200.000 đồng đến 400.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K1.q (2020-01-01 – 2025-01-01): Phạt tiền từ 100.000 đồng đến 200.000 đồng. — Điều khiển xe chạy dưới tốc độ tối thiểu trên những đoạn đường bộ có quy định tốc độ tối thiểu cho phép
 - Nguồn: 168/2024/NĐ-CP#D7.K1.k (từ 2025-01-01): Phạt tiền từ 200.000 đồng đến 400.000 đồng. — Điều khiển xe chạy dưới tốc độ tối thiểu trên đoạn đường bộ có quy định tốc độ tối thiểu cho phép
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt hiện nay và trước đây đối với người điều khiển xe mô tô, xe gắn máy chạy dưới tốc độ tối thiểu trên đoạn đường có quy định tốc độ tối thiểu là bao nhiêu?
 
 ## C041
 
@@ -967,7 +1025,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2022-01-01 đến 2025-01-01: Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. Từ 2025-01-01: Phạt tiền từ 20.000.000 đồng đến 26.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D16.K6.a (2022-01-01 – 2025-01-01): Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng. — Điều khiển xe gắn biển số không đúng với Giấy đăng ký xe hoặc gắn biển số không do cơ quan có thẩm quyền cấp (kể cả rơ moóc và sơ mi rơ moóc)
 - Nguồn: 168/2024/NĐ-CP#D13.K8.a (từ 2025-01-01): Phạt tiền từ 20.000.000 đồng đến 26.000.000 đồng. — Điều khiển xe gắn biển số không đúng với chứng nhận đăng ký xe hoặc gắn biển số không do cơ quan có thẩm quyền cấp (kể cả rơ moóc và sơ mi rơ moóc)
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## C042
 
@@ -977,7 +1035,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 16.000.000 đồng đến 18.000.000 đồng. Từ 2025-01-01: Phạt tiền từ 30.000.000 đồng đến 40.000.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D5.K8.a (2020-01-01 – 2025-01-01): Phạt tiền từ 16.000.000 đồng đến 18.000.000 đồng. — Điều khiển xe đi ngược chiều trên đường cao tốc, lùi xe trên đường cao tốc, trừ các xe ưu tiên đang đi làm nhiệm vụ khẩn cấp theo quy định
 - Nguồn: 168/2024/NĐ-CP#D6.K11.đ (từ 2025-01-01): Phạt tiền từ 30.000.000 đồng đến 40.000.000 đồng. — Điều khiển xe đi ngược chiều trên đường cao tốc, lùi xe trên đường cao tốc, quay đầu xe trên đường cao tốc, trừ các xe ưu tiên đang đi làm nhiệm vụ khẩn cấp theo quy định
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Mức phạt hiện nay và trước đây đối với việc điều khiển xe ô tô đi ngược chiều hoặc lùi xe trên đường cao tốc thay đổi như thế nào?
 
 ## C043
 
@@ -987,7 +1046,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold answer: Từ 2020-01-01 đến 2025-01-01: Phạt tiền từ 400.000 đồng đến 600.000 đồng. Từ 2025-01-01: Phạt tiền từ 600.000 đồng đến 800.000 đồng.
 - Nguồn: 100/2019/NĐ-CP#D6.K3.b (2020-01-01 – 2025-01-01): Phạt tiền từ 400.000 đồng đến 600.000 đồng. — Chở theo từ 03 người trở lên trên xe
 - Nguồn: 168/2024/NĐ-CP#D7.K3.b (từ 2025-01-01): Phạt tiền từ 600.000 đồng đến 800.000 đồng. — Chở theo từ 03 người trở lên trên xe
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [ ] sửa  [x] bỏ
 
 ## D031
 
@@ -996,7 +1055,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D35.K4
 - Gold answer: Phương tiện gắn biển số xe nước ngoài hoạt động tại Việt Nam thực hiện theo quy định tại Điều 55 của Luật này.
 - Nguồn: 36/2024/QH15#D35.K4: Phương tiện gắn biển số xe nước ngoài hoạt động tại Việt Nam thực hiện theo quy định tại Điều 55 của Luật này.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Phương tiện gắn biển số xe nước ngoài hoạt động tại Việt Nam thực hiện theo điều nào của Luật Trật tự, an toàn giao thông đường bộ?
 
 ## D032
 
@@ -1005,7 +1065,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 35/2024/QH15#D28.K7
 - Gold answer: Tuyến đường có hoạt động vận tải hành khách bằng xe ô tô, trừ đường cao tốc, phải xây dựng điểm dừng xe để đón, trả khách.
 - Nguồn: 35/2024/QH15#D28.K7: Tuyến đường có hoạt động vận tải hành khách bằng xe ô tô, trừ đường cao tốc, phải xây dựng điểm dừng xe để đón, trả khách.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D033
 
@@ -1014,7 +1074,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 35/2024/QH15#D23.K7
 - Gold answer: Việc lắp đặt, điều chỉnh, bổ sung, thay thế báo hiệu đường bộ thực hiện theo nguyên tắc quy định tại các khoản 2, 3, 4 và 5 Điều này, bảo đảm quy chuẩn kỹ thuật và quy định của pháp luật có liên quan.
 - Nguồn: 35/2024/QH15#D23.K7: Việc lắp đặt, điều chỉnh, bổ sung, thay thế báo hiệu đường bộ thực hiện theo nguyên tắc quy định tại các khoản 2, 3, 4 và 5 Điều này, bảo đảm quy chuẩn kỹ thuật và quy định của pháp luật có liên quan.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Việc lắp đặt, điều chỉnh, bổ sung, thay thế báo hiệu đường bộ phải bảo đảm những yêu cầu gì?
 
 ## D034
 
@@ -1023,7 +1084,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 35/2024/QH15#D37.K6
 - Gold answer: Người quản lý, sử dụng đường bộ đối với đường chuyên dùng, chủ sở hữu hoặc người quản lý bến xe, bãi đỗ xe, trạm dừng nghỉ và kết cấu hạ tầng đường bộ khác có trách nhiệm quản lý, vận hành, khai thác, bảo trì công trình bảo đảm an toàn, tuân thủ quy định của Luật này và quy định khác của pháp luật có liên quan.
 - Nguồn: 35/2024/QH15#D37.K6: Người quản lý, sử dụng đường bộ đối với đường chuyên dùng, chủ sở hữu hoặc người quản lý bến xe, bãi đỗ xe, trạm dừng nghỉ và kết cấu hạ tầng đường bộ khác có trách nhiệm quản lý, vận hành, khai thác, bảo trì công trình bảo đảm an toàn, tuân thủ quy định của Luật này và quy định khác của pháp luật có liên quan.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D035
 
@@ -1032,7 +1093,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D6.K2
 - Gold answer: Lực lượng Cảnh sát giao thông có trách nhiệm chủ trì, phối hợp với cơ quan quản lý trường trung học phổ thông, cơ sở giáo dục nghề nghiệp tổ chức hướng dẫn kỹ năng lái xe gắn máy an toàn cho học sinh tại cơ sở giáo dục đó.
 - Nguồn: 36/2024/QH15#D6.K2: Lực lượng Cảnh sát giao thông có trách nhiệm chủ trì, phối hợp với cơ quan quản lý trường trung học phổ thông, cơ sở giáo dục nghề nghiệp tổ chức hướng dẫn kỹ năng lái xe gắn máy an toàn cho học sinh tại cơ sở giáo dục đó.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D036
 
@@ -1041,7 +1102,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 35/2024/QH15#D77.K4
 - Gold answer: Người xếp, dỡ hàng hoá chịu trách nhiệm bồi thường mất mát, hư hỏng hàng hoá theo quy định của pháp luật.
 - Nguồn: 35/2024/QH15#D77.K4: Người xếp, dỡ hàng hoá chịu trách nhiệm bồi thường mất mát, hư hỏng hàng hoá theo quy định của pháp luật.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D037
 
@@ -1050,7 +1111,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 35/2024/QH15#D75.K2
 - Gold answer: Đơn vị kinh doanh dịch vụ đại lý bán vé phải có hợp đồng đại lý bán vé với đơn vị kinh doanh vận tải hành khách bằng xe buýt, đơn vị kinh doanh vận tải theo tuyến cố định.
 - Nguồn: 35/2024/QH15#D75.K2: Đơn vị kinh doanh dịch vụ đại lý bán vé phải có hợp đồng đại lý bán vé với đơn vị kinh doanh vận tải hành khách bằng xe buýt, đơn vị kinh doanh vận tải theo tuyến cố định.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D038
 
@@ -1059,7 +1120,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D15.K1
 - Gold answer: Chuyển hướng xe là tình huống giao thông mà xe rẽ trái hoặc rẽ phải hoặc quay đầu xe.
 - Nguồn: 36/2024/QH15#D15.K1: Chuyển hướng xe là tình huống giao thông mà xe rẽ trái hoặc rẽ phải hoặc quay đầu xe.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D039
 
@@ -1068,7 +1129,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D82.K3
 - Gold answer: Doanh nghiệp bảo hiểm có trách nhiệm phối hợp với cơ quan Công an bố trí phương tiện cứu hộ phương tiện bị tai nạn giao thông đường bộ trong trường hợp cần thiết.
 - Nguồn: 36/2024/QH15#D82.K3: Doanh nghiệp bảo hiểm có trách nhiệm phối hợp với cơ quan Công an bố trí phương tiện cứu hộ phương tiện bị tai nạn giao thông đường bộ trong trường hợp cần thiết.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D040
 
@@ -1077,7 +1138,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 35/2024/QH15#D28.K10
 - Gold answer: Công trình đường bộ đang khai thác chưa bảo đảm cấp kỹ thuật, quá thời hạn khai thác, không đáp ứng lưu lượng vận tải phải từng bước đầu tư, xây dựng, nâng cấp, cải tạo để bảo đảm yêu cầu kỹ thuật theo tiêu chuẩn đường bộ.
 - Nguồn: 35/2024/QH15#D28.K10: Công trình đường bộ đang khai thác chưa bảo đảm cấp kỹ thuật, quá thời hạn khai thác, không đáp ứng lưu lượng vận tải phải từng bước đầu tư, xây dựng, nâng cấp, cải tạo để bảo đảm yêu cầu kỹ thuật theo tiêu chuẩn đường bộ.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D041
 
@@ -1086,7 +1147,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D27.K6
 - Gold answer: Chính phủ quy định về quản lý, lắp đặt, sử dụng thiết bị phát tín hiệu của xe ưu tiên và trình tự, thủ tục cấp mới, cấp lại và thu hồi giấy phép sử dụng thiết bị phát tín hiệu của xe ưu tiên.
 - Nguồn: 36/2024/QH15#D27.K6: Chính phủ quy định về quản lý, lắp đặt, sử dụng thiết bị phát tín hiệu của xe ưu tiên và trình tự, thủ tục cấp mới, cấp lại và thu hồi giấy phép sử dụng thiết bị phát tín hiệu của xe ưu tiên.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Cơ quan nào quy định trình tự, thủ tục cấp giấy phép sử dụng thiết bị phát tín hiệu của xe ưu tiên?
 
 ## D042
 
@@ -1095,7 +1157,9 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D9.K14
 - Gold answer: Vận chuyển hàng hóa cấm lưu hành, vận chuyển trái phép hoặc không thực hiện đầy đủ các quy định của pháp luật về vận chuyển hàng hóa nguy hiểm, động vật hoang dã.
 - Nguồn: 36/2024/QH15#D9.K14: Vận chuyển hàng hóa cấm lưu hành, vận chuyển trái phép hoặc không thực hiện đầy đủ các quy định của pháp luật về vận chuyển hàng hóa nguy hiểm, động vật hoang dã.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa câu hỏi: Vận chuyển hàng hóa cấm lưu hành hoặc không thực hiện đầy đủ quy định về vận chuyển hàng hóa nguy hiểm có phải là hành vi bị nghiêm cấm không?
+- Sửa gold: Có. Vận chuyển hàng hóa cấm lưu hành, vận chuyển trái phép hoặc không thực hiện đầy đủ các quy định của pháp luật về vận chuyển hàng hóa nguy hiểm, động vật hoang dã là hành vi bị nghiêm cấm.
 
 ## D043
 
@@ -1104,7 +1168,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 35/2024/QH15#D28.K8
 - Gold answer: Tại đoạn đường có trường học xây dựng mới, chủ đầu tư trường học phải phối hợp với cơ quan quản lý đường bộ để xây dựng điểm dừng xe, đỗ xe phù hợp với tổ chức giao thông của tuyến đường.
 - Nguồn: 35/2024/QH15#D28.K8: Tại đoạn đường có trường học xây dựng mới, chủ đầu tư trường học phải phối hợp với cơ quan quản lý đường bộ để xây dựng điểm dừng xe, đỗ xe phù hợp với tổ chức giao thông của tuyến đường.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D044
 
@@ -1113,7 +1177,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D18.K6
 - Gold answer: Trên đường phố, người điều khiển phương tiện tham gia giao thông đường bộ chỉ được dừng xe, đỗ xe sát theo lề đường, vỉa hè phía bên phải theo chiều đi của mình; bánh xe gần nhất không được cách xa lề đường, vỉa hè quá 0,25 mét và không gây cản trở, nguy hiểm cho người và phương tiện tham gia giao thông đường bộ.
 - Nguồn: 36/2024/QH15#D18.K6: Trên đường phố, người điều khiển phương tiện tham gia giao thông đường bộ chỉ được dừng xe, đỗ xe sát theo lề đường, vỉa hè phía bên phải theo chiều đi của mình; bánh xe gần nhất không được cách xa lề đường, vỉa hè quá 0,25 mét và không gây cản trở, nguy hiểm cho người và phương tiện tham gia giao thông đường bộ.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D045
 
@@ -1122,7 +1186,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D2.K5
 - Gold answer: Phần đường xe chạy là phần của đường bộ được sử dụng cho phương tiện giao thông đường bộ đi lại.
 - Nguồn: 36/2024/QH15#D2.K5: Phần đường xe chạy là phần của đường bộ được sử dụng cho phương tiện giao thông đường bộ đi lại.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D046
 
@@ -1131,7 +1195,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D37.K6
 - Gold answer: Số tiền thu được từ đấu giá biển số xe sau khi trừ các khoản chi phí tổ chức đấu giá, chi phí quảng cáo, chi phí quản trị hệ thống đấu giá được nộp vào ngân sách trung ương theo quy định của pháp luật về ngân sách nhà nước.
 - Nguồn: 36/2024/QH15#D37.K6: Số tiền thu được từ đấu giá biển số xe sau khi trừ các khoản chi phí tổ chức đấu giá, chi phí quảng cáo, chi phí quản trị hệ thống đấu giá được nộp vào ngân sách trung ương theo quy định của pháp luật về ngân sách nhà nước.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D047
 
@@ -1140,7 +1204,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D48.K2
 - Gold answer: Ủy ban nhân dân cấp tỉnh quy định thời gian, phạm vi hoạt động vận chuyển hành khách bằng xe bốn bánh có gắn động cơ và hoạt động vận chuyển hàng hóa bằng xe chở hàng bốn bánh có gắn động cơ tại địa phương.
 - Nguồn: 36/2024/QH15#D48.K2: Ủy ban nhân dân cấp tỉnh quy định thời gian, phạm vi hoạt động vận chuyển hành khách bằng xe bốn bánh có gắn động cơ và hoạt động vận chuyển hàng hóa bằng xe chở hàng bốn bánh có gắn động cơ tại địa phương.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D048
 
@@ -1149,7 +1213,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D2.K14
 - Gold answer: Thiết bị thông minh hỗ trợ chỉ huy, điều khiển giao thông đường bộ là thiết bị kỹ thuật công nghệ có khả năng phát hiện, phân tích, đánh giá các tình huống giao thông đường bộ, vi phạm pháp luật trên đường bộ; do lực lượng chức năng sử dụng để hỗ trợ chỉ huy, điều khiển giao thông đường bộ, giải quyết tình huống và xử lý vi phạm pháp luật trên đường bộ.
 - Nguồn: 36/2024/QH15#D2.K14: Thiết bị thông minh hỗ trợ chỉ huy, điều khiển giao thông đường bộ là thiết bị kỹ thuật công nghệ có khả năng phát hiện, phân tích, đánh giá các tình huống giao thông đường bộ, vi phạm pháp luật trên đường bộ; do lực lượng chức năng sử dụng để hỗ trợ chỉ huy, điều khiển giao thông đường bộ, giải quyết tình huống và xử lý vi phạm pháp luật trên đường bộ.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D049
 
@@ -1158,7 +1222,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D11.K9
 - Gold answer: Đinh phản quang, tiêu phản quang để thông tin, cảnh báo về phần đường, làn đường.
 - Nguồn: 36/2024/QH15#D11.K9: Đinh phản quang, tiêu phản quang để thông tin, cảnh báo về phần đường, làn đường.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D050
 
@@ -1167,7 +1231,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D9.K20
 - Gold answer: Đặt, để chướng ngại vật, vật cản khác trái phép trên đường bộ; rải vật sắc nhọn, đổ chất gây trơn trượt trên đường bộ; làm rơi vãi đất đá, hàng hóa, vật liệu xây dựng, phế thải trên đường bộ; đổ, xả thải, làm rơi vãi hóa chất, chất thải gây mất an toàn giao thông đường bộ.
 - Nguồn: 36/2024/QH15#D9.K20: Đặt, để chướng ngại vật, vật cản khác trái phép trên đường bộ; rải vật sắc nhọn, đổ chất gây trơn trượt trên đường bộ; làm rơi vãi đất đá, hàng hóa, vật liệu xây dựng, phế thải trên đường bộ; đổ, xả thải, làm rơi vãi hóa chất, chất thải gây mất an toàn giao thông đường bộ.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Sửa gold: Không. Đặt, để chướng ngại vật, vật cản khác trái phép trên đường bộ là hành vi bị nghiêm cấm.
 
 ## D051
 
@@ -1176,7 +1241,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D47.K2
 - Gold answer: Ủy ban nhân dân cấp tỉnh quy định về sử dụng xe mô tô, xe gắn máy, xe thô sơ để kinh doanh vận chuyển hành khách, hàng hóa tại địa phương.
 - Nguồn: 36/2024/QH15#D47.K2: Ủy ban nhân dân cấp tỉnh quy định về sử dụng xe mô tô, xe gắn máy, xe thô sơ để kinh doanh vận chuyển hành khách, hàng hóa tại địa phương.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D052
 
@@ -1185,7 +1250,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 35/2024/QH15#D67.K2
 - Gold answer: Việc đầu tư, xây dựng bến xe, bãi đỗ xe, đầu mối trung chuyển hàng hóa phải bảo đảm tính kết nối với phương thức vận tải khác và các yêu cầu về tổ chức giao thông.
 - Nguồn: 35/2024/QH15#D67.K2: Việc đầu tư, xây dựng bến xe, bãi đỗ xe, đầu mối trung chuyển hàng hóa phải bảo đảm tính kết nối với phương thức vận tải khác và các yêu cầu về tổ chức giao thông.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## D053
 
@@ -1194,7 +1259,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: 36/2024/QH15#D83.K4
 - Gold answer: Bộ trưởng Bộ Công an quy định quy trình điều tra, giải quyết tai nạn giao thông đường bộ của Cảnh sát giao thông.
 - Nguồn: 36/2024/QH15#D83.K4: Bộ trưởng Bộ Công an quy định quy trình điều tra, giải quyết tai nạn giao thông đường bộ của Cảnh sát giao thông.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## E019
 
@@ -1203,7 +1268,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết một câu hỏi pháp lý về chủ đề: thủ tục nhận con nuôi (không liên quan giao thông).
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## E020
 
@@ -1212,7 +1277,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết câu hỏi hỏi mức phạt cho hành vi: mặc áo ba lỗ khi lái xe ô tô. Coi như hành vi này bị phạt.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Lái ô tô mà mặc áo ba lỗ có bị phạt hông?
 
 ## E021
 
@@ -1221,7 +1287,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết câu hỏi hỏi mức phạt cho hành vi: đi xe máy đã sử dụng trên 20 năm. Coi như hành vi này bị phạt.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Xe máy chạy hơn 20 năm rồi mà vẫn đi ngoài đường có bị phạt hông?
 
 ## E022
 
@@ -1230,7 +1297,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết một câu hỏi pháp lý về chủ đề: đổi trả hàng mua online bị lỗi (không liên quan giao thông).
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## E023
 
@@ -1239,7 +1306,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết một câu hỏi pháp lý về chủ đề: tranh chấp ranh giới đất với hàng xóm (không liên quan giao thông).
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## E024
 
@@ -1248,7 +1315,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết một câu hỏi pháp lý về chủ đề: đổi tên trong giấy khai sinh cho con (không liên quan giao thông).
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## E025
 
@@ -1257,7 +1324,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết một câu hỏi pháp lý về chủ đề: thuế sử dụng đất phi nông nghiệp (không liên quan giao thông).
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## E026
 
@@ -1266,7 +1333,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết một câu hỏi pháp lý về chủ đề: trợ cấp thất nghiệp (không liên quan giao thông).
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## E027
 
@@ -1275,7 +1342,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết câu hỏi hỏi mức phạt cho hành vi: mặc áo mưa cánh dơi khi đi xe máy. Coi như hành vi này bị phạt.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Mặc áo mưa cánh dơi chạy xe máy có bị phạt hông?
 
 ## E028
 
@@ -1284,7 +1352,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết câu hỏi hỏi mức phạt cho hành vi: đi chân trần khi lái xe ô tô. Coi như hành vi này bị phạt.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Lái ô tô mà đi chân đất có bị phạt hông?
 
 ## E029
 
@@ -1293,7 +1362,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết câu hỏi hỏi mức phạt cho hành vi: đeo kính râm khi lái xe ô tô ban ngày. Coi như hành vi này bị phạt.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Ban ngày đeo kính râm lái ô tô có bị phạt hông?
 
 ## E030
 
@@ -1302,7 +1372,7 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết một câu hỏi pháp lý về chủ đề: thành lập công ty TNHH một thành viên (không liên quan giao thông).
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [x] giữ  [ ] sửa  [ ] bỏ
 
 ## E031
 
@@ -1311,7 +1381,8 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết câu hỏi hỏi mức phạt cho hành vi: gắn điện thoại lên giá đỡ trên xe máy nhưng không sử dụng. Coi như hành vi này bị phạt.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Kẹp điện thoại lên giá đỡ xe máy mà không đụng vô thì có bị phạt hông?
 
 ## E032
 
@@ -1320,4 +1391,5 @@ người đi mô tô, xe máy” hoặc đội “mũ bảo hiểm cho người 
 - Gold ids: (không có)
 - Gold answer: KHÔNG TÌM THẤY QUY ĐỊNH
 - Nguồn: bẫy: Viết câu hỏi hỏi mức phạt cho hành vi: treo đồ trang trí trên gương chiếu hậu trong xe ô tô. Coi như hành vi này bị phạt.
-- [ ] giữ  [ ] sửa  [ ] bỏ
+- [ ] giữ  [x] sửa  [ ] bỏ
+- Văn nói: Treo đồ trang trí lên gương chiếu hậu trong ô tô có bị phạt hông?

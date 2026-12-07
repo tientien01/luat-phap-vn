@@ -163,8 +163,8 @@ cross-vendor checked").
 - [x] 3. Drafting run 2026-12-07: `eval/data/drafts-v2/` 140 drafts
   (A46 B38 C19 D23 E14, ids A061…E032), 0 problems, no id clash with v1,
   no gold set repeated within the batch.
-- [ ] 4. Human review (user).
-- [ ] 5. Build, lint, split, validate v2.
+- [x] 4. Human review (user), 2026-12-07: 140 drafts reviewed (none dropped), 30 colloquial written.
+- [x] 5. Build, lint, split, validate v2, 2026-12-07: `luatgt-temporalqa-v2.jsonl` 316 samples (A106 B85 C40 D53 E32; 66 colloquial), dev 211 / test 105 (A35 B28 C13 D18 E11, colloquial 23), seed 0; lint 54 flags, 0 open; validator 0 problems with `--counts A=106,B=85,C=40,D=53,E=32`; the 179 v1 samples are identical in v2.
 - [ ] 6. Dev sanity runs; test runs.
 - [ ] 7. README result tables. Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
 - [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. Left: run on v2, user upload (#7).
@@ -174,6 +174,18 @@ cross-vendor checked").
 - [ ] 12. Branch review, PR, tag.
 
 ## Decisions
+
+- 2026-12-07 (user): keep 316 samples, not trim to the plan's exact
+  A100 B80 C40 D50 E30 — SPEC §11.1 says "target ~300"; no reviewed
+  question is discarded.
+- 2026-12-07 (auto): drop C029, C037, C043 — each cites one clause v1
+  has in test and one v1 has in dev, so either split leaks (§11.4);
+  found by `split --keep`.
+- 2026-12-07 (user): lint triage applied — 16 questions reworded (fine
+  only, children exceptions, C028 alcohol limits), 17 flags accepted in
+  `eval/data/lint-accepted.txt` (C041's gold checked: Decree 123/2021
+  moved the act to D16.K6.a from 2022-01-01); gold ids and answers
+  unchanged.
 
 - 2026-12-07 (auto): new file `luatgt-temporalqa-v2.jsonl`, v1 frozen —
   M3–M6 reports must stay reproducible.
