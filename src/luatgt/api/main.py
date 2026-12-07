@@ -1,4 +1,4 @@
-"""FastAPI app (SPEC §9): `POST /api/ask` runs the E9 pipeline (SSE with
+"""FastAPI app (SPEC §9): `POST /api/ask` runs the E10 pipeline (SSE with
 `stream: true`), provision history, violations lookup, feedback, health.
 Per-IP rate limit, CORS and Langfuse tracing from the environment (M6a).
 
@@ -171,7 +171,7 @@ def _configure(conn: Any) -> None:
 
 
 def build_pipeline() -> Pipeline:
-    """The E9 configuration over the local corpus, with the ONNX int8 models
+    """The E10 configuration over the local corpus, with the ONNX int8 models
     (`models/export_onnx.py`; user choice, plan M6a step 2): no torch."""
     deployment = os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", "")
     if not deployment:  # checked before minutes of model loading
@@ -245,6 +245,7 @@ def build_pipeline() -> Pipeline:
         earliest=min(c.valid_from for c in chunks),
         retrieve_with="both",  # E8 variant picked on dev (plan M6a step 1)
         vehicle_filter=True,  # E9 (plan M6a step 1b)
+        rerank_with="rewritten",  # E10 (plan M7 step 1)
     )
 
 

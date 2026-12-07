@@ -23,6 +23,7 @@ from luatgt.retrieval.temporal import Period, overlaps, question_period
 K_CANDIDATES = 30  # fused hits per query (§7.2 step 2b)
 K_RECORDS = 5  # records the query lookup (E6 variant b) adds
 RETRIEVE_WITH = ("question", "rewritten", "both")
+RERANK_WITH = ("question", "rewritten", "max")
 
 
 def passage(c: Chunk) -> Passage:
@@ -57,7 +58,8 @@ class Pipeline:
     `reranker` None → no rerank; `records` None → no structured lookup;
     `understand_chat` None → no query understanding; `corpus_ids` None → no
     verification. `retrieve_with` picks the candidate query: the question,
-    the understood rewrite, or both fused; rerank always scores the question.
+    the understood rewrite, or both fused; `rerank_with` the rerank query:
+    the question, the rewrite, or the higher of both scores per candidate.
     `vehicle_filter` drops candidates from Articles of another vehicle than
     the understood one (SPEC §7.2 2a; vehicles from the records)."""
 
@@ -78,6 +80,7 @@ class Pipeline:
     tokenize: Tokenize = tokenize
     retrieve_with: str = "question"
     vehicle_filter: bool = False
+    rerank_with: str = "question"
     _record_index: Bm25 | None = field(default=None, init=False, repr=False)
     _article_vehicle: dict[str, str] | None = field(
         default=None, init=False, repr=False
@@ -86,6 +89,8 @@ class Pipeline:
     def __post_init__(self) -> None:
         if self.retrieve_with not in RETRIEVE_WITH:
             raise ValueError(f"retrieve_with must be one of {RETRIEVE_WITH}")
+        if self.rerank_with not in RERANK_WITH:
+            raise ValueError(f"rerank_with must be one of {RERANK_WITH}")
 
     def _vehicle_ok(self, vehicle: str | None) -> Callable[[Chunk], bool]:
         """Chunk test: an Article of the chunk is `vehicle`'s or names none."""
@@ -200,7 +205,21 @@ class Pipeline:
         ranked = [self.chunks[i] for i in idx]
         top: float | None = None
         if self.reranker is not None:
-            scored = rerank_scored(question, ranked, self.reranker, len(ranked))
+            # colloquial wording ranks the right clause low (plan M7 step 1)
+            if self.rerank_with == "question" or rewrite == question:
+                scored = rerank_scored(question, ranked, self.reranker, len(ranked))
+            elif self.rerank_with == "rewritten":
+                scored = rerank_scored(rewrite, ranked, self.reranker, len(ranked))
+            else:
+                texts = [c.text for c in ranked]
+                pairs = zip(
+                    self.reranker.score(question, texts),
+                    self.reranker.score(rewrite, texts),
+                    strict=True,
+                )
+                best = [max(q, r) for q, r in pairs]
+                order = sorted(range(len(ranked)), key=lambda i: -best[i])
+                scored = [(ranked[i], best[i]) for i in order]
             ranked = [c for c, _ in scored]
             top = scored[0][1] if scored else None
         # no candidate left (filters) → refuse rather than answer from nothing

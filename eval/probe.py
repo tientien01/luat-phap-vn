@@ -1,8 +1,8 @@
-"""Live probes (plan M6a step 1b): the API pipeline with the vehicle filter
-off (E8) and on (E9) on a small user-reviewed list. Evidence, not a metric:
-no split, no CI.
+"""Live probes (plan M6a step 1b, M7 step 1): the API pipeline with rerank
+scored against the question (E9) and as served (E10) on a small
+user-reviewed list. Evidence, not a metric: no split, no CI.
 
-Usage: uv run --env-file .env python eval/probe.py
+Usage: uv run --env-file .env python eval/probe.py [probes.jsonl]
 """
 
 import json
@@ -21,12 +21,13 @@ PROBES = Path("eval/data/probes-m6a-vehicle.jsonl")
 
 def main() -> int:
     utf8_stdio()
-    lines = PROBES.read_text(encoding="utf-8").splitlines()
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else PROBES
+    lines = path.read_text(encoding="utf-8").splitlines()
     probes = [json.loads(line) for line in lines]
     base = build_pipeline()
     out: list[dict[str, object]] = []
-    for name, on in (("E8", False), ("E9", True)):
-        pipeline = replace(base, vehicle_filter=on)
+    for name, mode in (("E9", "question"), ("E10", base.rerank_with)):
+        pipeline = replace(base, rerank_with=mode)
         for p in probes:
             day = date.fromisoformat(p["as_of"])
             g = pipeline.answer(p["question"], day, day)
@@ -49,7 +50,7 @@ def main() -> int:
                   "" if in_context else "(gold not in context)",
                   "" if not g.problems else f"problems={list(g.problems)}",
                   flush=True)  # fmt: skip
-    for name in ("E8", "E9"):
+    for name in ("E9", "E10"):
         hits = sum(bool(r["hit"]) for r in out if r["config"] == name)
         print(
             f"{name}: {hits}/{len(probes)} cite the gold provision, "

@@ -132,7 +132,16 @@ cross-vendor checked").
 
 - [x] 0. Branch `feat/m7-benchmark-release` from `origin/main` (898a5eb);
   this plan.
-- [ ] 1. Answer-quality fix + probes.
+- [ ] 1. Answer-quality fix + probes. Diagnosis 2026-12-07 (scratchpad
+  script, int8 models, probes-m6a-vehicle, 10 questions): the gold is in
+  the 30 candidates for all 10 (rank ≤ 3); reranked by the question it
+  falls to rank 14/11/5/4 for P01–P04 (P01, P02 leave the top 5); reranked
+  by the understood rewrite or by max(question, rewrite) it is rank 1 for
+  10/10. Root cause: `rerank_scored(question, …)` in `Pipeline.answer`.
+  Fix: `Pipeline.rerank_with` (question | rewritten | max), new config
+  E10 = E9 + the variant dev picks; the API serves E10. Risk: rewrite
+  scores sit near 1.0, so group E refusal (top score < 0.5) is checked on
+  dev before picking. Test-author: `test/m7-step1`.
 - [ ] 2. `split.py --keep`, validator `--counts` (Test-author first).
 - [ ] 3. `draft.py --quota/--exclude` (Test-author first); drafting run.
 - [ ] 4. Human review (user).
@@ -153,6 +162,14 @@ cross-vendor checked").
   drafting model — one benchmark, one reference date; corpus unchanged.
 - 2026-12-07 (auto): fix the M6b answer gap before any test run — the
   table must describe the served system.
+- 2026-12-07 (auto): the fix becomes a new config E10 (served), not a
+  change to E9 — E9's v1 numbers stay reproducible; SPEC §11.3 gains an
+  E10 row in step 11 (as E8/E9 were added in M6a). Test runs (#3) use
+  E10 in place of E9 as "the served system".
+- 2026-12-07 (auto): cost measured from `E9-dev-20261204T144254Z`
+  run.json: 226 calls, 263k prompt + 17k completion tokens for 117
+  questions ≈ $0.67 at gpt-4.1 list price, so a 100-question test run
+  of E7–E10 is ≈ $0.6, not $2 as estimated in #3.
 - 2026-12-07 (auto): latency and other M6b follow-ups stay out of M7 —
   not in roadmap §13 M7.
 - 2026-12-07 (user): plan approved; Needs-your-input #1–#6 answered as

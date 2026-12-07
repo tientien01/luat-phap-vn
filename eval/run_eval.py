@@ -1,6 +1,6 @@
 """Run a baseline over one split and write its report (plan M3, step 8).
 
-Usage: uv run python eval/run_eval.py --config B0|B1|E1..E9 --split dev|test
+Usage: uv run python eval/run_eval.py --config B0|B1|E1..E10 --split dev|test
 [--dataset PATH] [--corpus DIR] [--reports DIR] [--current YYYY-MM-DD]
 [--allow-test-rerun] [--lookup context|query] [--refuse-below SCORE]
 [--violations PATH]
@@ -194,7 +194,20 @@ def main(
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--config",
-        choices=("B0", "B1", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9"),
+        choices=(
+            "B0",
+            "B1",
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+        ),
         required=True,
     )
     parser.add_argument("--lookup", choices=("context", "query"), default="context")
@@ -203,6 +216,10 @@ def main(
     parser.add_argument("--onnx", choices=("fp32", "int8"), default=None)
     parser.add_argument(
         "--retrieve-with", choices=("rewritten", "both"), default=E8_RETRIEVE_WITH
+    )
+    # E10 only; default: the variant dev picked (plan M7 step 1)
+    parser.add_argument(
+        "--rerank-with", choices=("question", "rewritten", "max"), default=None
     )
     parser.add_argument(
         "--violations", type=Path, default=Path("data/processed/violations.jsonl")
@@ -224,6 +241,13 @@ def main(
     if args.split == "test" and args.retrieve_with != E8_RETRIEVE_WITH:
         # §11.4: test runs once, for the variant dev picked (plan M6a step 1)
         print(f"--retrieve-with {args.retrieve_with}: dev only", file=sys.stderr)
+        return 1
+    from eval.baselines.e import E10_RERANK_WITH
+
+    if args.rerank_with is None:
+        args.rerank_with = E10_RERANK_WITH
+    if args.split == "test" and args.rerank_with != E10_RERANK_WITH:
+        print(f"--rerank-with {args.rerank_with}: dev only", file=sys.stderr)
         return 1
 
     try:
@@ -317,7 +341,7 @@ def main(
                 embedder = enc
             if chunks is None:
                 chunks = load_chunks(enc.count_tokens, args.corpus)
-        if graph is None and args.config in ("E4", "E5", "E6", "E7", "E8", "E9"):
+        if graph is None and args.config in ("E4", "E5", "E6", "E7", "E8", "E9", "E10"):
             graph = load_graph(args.corpus)
         if args.config in ("E1", "E2", "E3", "E4"):
             reranker = None  # recorded only when used
@@ -336,7 +360,7 @@ def main(
             )
             reranker = CachedReranker(inner, cache)  # keyed by name: no mixing
         records = None
-        if args.config in ("E6", "E7", "E8", "E9"):
+        if args.config in ("E6", "E7", "E8", "E9", "E10"):
             from luatgt.ingest.extract import load_violations
 
             records = load_violations(args.violations)
@@ -358,6 +382,7 @@ def main(
             corpus_ids=set(corpus),
             refuse_below=args.refuse_below,
             retrieve_with=args.retrieve_with,
+            rerank_with=args.rerank_with,
         )
         if records is not None:
             from luatgt.generation.prompts import RECORDS_VERSION
@@ -369,8 +394,9 @@ def main(
                 "lookup": args.lookup,
                 "refuse_below": args.refuse_below,
                 "retrieve_with": args.retrieve_with
-                if args.config in ("E8", "E9")
+                if args.config in ("E8", "E9", "E10")
                 else None,
+                "rerank_with": args.rerank_with if args.config == "E10" else None,
                 "records_version": RECORDS_VERSION,
                 "qu_prompt_version": QU_VERSION,
                 "violations": args.violations.as_posix(),
