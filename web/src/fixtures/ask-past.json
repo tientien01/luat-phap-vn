@@ -1,0 +1,90 @@
+{
+ "answer": "Ô tô vượt đèn đỏ tháng 3/2021 bị phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng và bị tước quyền sử dụng Giấy phép lái xe từ 1 tháng đến 3 tháng theo điểm a khoản 5 và điểm b khoản 11 Điều 5 Nghị định 100/2019/NĐ-CP.",
+ "as_of_used": "2021-03-01",
+ "intent": "compare_over_time",
+ "citations": [
+  {
+   "provision_id": "100/2019/NĐ-CP#D5.K5.a",
+   "document_title": "Nghị định 100/2019/NĐ-CP",
+   "path": "điểm a khoản 5 Điều 5 Nghị định 100/2019/NĐ-CP",
+   "content": "[Nghị định 100/2019/NĐ-CP > Điều 5. Xử phạt người điều khiển xe ô tô và các loại xe tương tự xe ô tô vi phạm quy tắc giao thông đường bộ > Khoản 5 > Điểm a]\nPhạt tiền từ 3.000.000 đồng đến 5.000.000 đồng đối với người điều khiển xe thực hiện một trong các hành vi vi phạm sau đây:\nKhông chấp hành hiệu lệnh của đèn tín hiệu giao thông;\nHiệu lực: từ 01/01/2020 đến hết 31/12/2021",
+   "valid_from": "2020-01-01",
+   "valid_to": "2022-01-01"
+  },
+  {
+   "provision_id": "100/2019/NĐ-CP#D5.K11.b",
+   "document_title": "Nghị định 100/2019/NĐ-CP",
+   "path": "điểm b khoản 11 Điều 5 Nghị định 100/2019/NĐ-CP",
+   "content": "[Nghị định 100/2019/NĐ-CP > Điều 5. Xử phạt người điều khiển xe ô tô và các loại xe tương tự xe ô tô vi phạm quy tắc giao thông đường bộ > Khoản 11 > Điểm b]\nNgoài việc bị phạt tiền, người điều khiển xe thực hiện hành vi vi phạm còn bị áp dụng các hình thức xử phạt bổ sung sau đây:\nThực hiện hành vi quy định tại điểm đ khoản 2; điểm h, điểm i khoản 3; khoản 4; điểm a, điểm b, điểm d, điểm đ, điểm g, điểm h, điểm i khoản 5 Điều này bị tước quyền sử dụng Giấy phép lái xe từ 01 tháng đến 03 tháng;\nHiệu lực: từ 01/01/2020 đến hết 31/12/2021",
+   "valid_from": "2020-01-01",
+   "valid_to": "2022-01-01"
+  }
+ ],
+ "structured": [
+  {
+   "provision_id": "100/2019/NĐ-CP#D5.K5.a",
+   "document_id": "100/2019/NĐ-CP",
+   "vehicle_type": "car",
+   "behavior_text": "Không chấp hành hiệu lệnh của đèn tín hiệu giao thông;",
+   "fine_min": 3000000,
+   "fine_max": 5000000,
+   "suspension_min_months": 1,
+   "suspension_max_months": 3,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "100/2019/NĐ-CP#D5.K11.b",
+    "100/2019/NĐ-CP#D5.K5",
+    "100/2019/NĐ-CP#D5.K5.a"
+   ],
+   "valid_from": "2020-01-01",
+   "valid_to": "2022-01-01",
+   "org_fine_min": null,
+   "org_fine_max": null
+  },
+  {
+   "provision_id": "100/2019/NĐ-CP#D5.K5.d",
+   "document_id": "100/2019/NĐ-CP",
+   "vehicle_type": "car",
+   "behavior_text": "Vượt xe trong những trường hợp không được vượt, vượt xe tại đoạn đường có biển báo hiệu có nội dung cấm vượt (đối với loại phương tiện đang điều khiển); không có báo hiệu trước khi vượt; vượt bên phải xe khác trong trường hợp không được phép, trừ trường hợp tại đoạn đường có nhiều làn đường cho xe đi cùng chiều được phân biệt bằng vạch kẻ phân làn đường mà xe chạy trên làn đường bên phải chạy nhanh hơn xe đang chạy trên làn đường bên trái;",
+   "fine_min": 3000000,
+   "fine_max": 5000000,
+   "suspension_min_months": 1,
+   "suspension_max_months": 3,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "100/2019/NĐ-CP#D5.K11.b",
+    "100/2019/NĐ-CP#D5.K5",
+    "100/2019/NĐ-CP#D5.K5.d"
+   ],
+   "valid_from": "2020-01-01",
+   "valid_to": "2022-01-01",
+   "org_fine_min": null,
+   "org_fine_max": null
+  },
+  {
+   "provision_id": "100/2019/NĐ-CP#D5.K5.h",
+   "document_id": "100/2019/NĐ-CP",
+   "vehicle_type": "car",
+   "behavior_text": "Không nhường đường hoặc gây cản trở xe được quyền ưu tiên đang phát tín hiệu ưu tiên đi làm nhiệm vụ;",
+   "fine_min": 3000000,
+   "fine_max": 5000000,
+   "suspension_min_months": 1,
+   "suspension_max_months": 3,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "100/2019/NĐ-CP#D5.K11.b",
+    "100/2019/NĐ-CP#D5.K5",
+    "100/2019/NĐ-CP#D5.K5.h"
+   ],
+   "valid_from": "2020-01-01",
+   "valid_to": "2022-01-01",
+   "org_fine_min": null,
+   "org_fine_max": null
+  }
+ ],
+ "confidence": "high",
+ "trace_id": "bbfa1f50c2264ab38c05916553bf44f1"
+}

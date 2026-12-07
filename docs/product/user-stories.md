@@ -18,7 +18,7 @@ As a **driver**, I want to know the current penalty for a behavior, so that I un
 ### US-02 (Must) — Point-in-time fine lookup
 As a **person cited in the past**, I want the penalty that applied on my violation date, so that I know what actually applies to me.
 - **AC1** Given "ô tô vượt đèn đỏ tháng 3/2021", then `as_of_used` falls in 2021-03 and all citations come only from provisions valid at `as_of_used`.
-- **AC2** Given a relative or vague date ("năm ngoái", "hồi Tết"), then the resolved date is shown in the date picker and the user can change it; changing it re-runs the query.
+- **AC2** Given a relative or vague date ("năm ngoái", "hồi Tết"), then the resolved date is shown with the answer ("Applied as of …"); asking again with another date re-runs the query for that date.
 - **AC3** Given current rules are lighter than at `as_of_used`, then the more-favorable-law note (§4.4) is shown.
 - **AC4** Given `as_of` earlier than the earliest corpus date, or in the future, then the system says the date is outside the supported range and cites nothing.
 - Verified by: group B; Fine Accuracy, Temporal Precision.

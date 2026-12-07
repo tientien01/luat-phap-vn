@@ -1,0 +1,127 @@
+{
+ "answer": "Từ năm 2016 đến hết năm 2019, mức phạt vượt đèn đỏ đối với xe máy là từ 300.000 đồng đến 400.000 đồng và bị tước quyền sử dụng Giấy phép lái xe từ 01 tháng đến 03 tháng theo khoản 4 và khoản 9 Điều 46 Nghị định 46/2016/NĐ-CP. Sau ngày 01/01/2020, KHÔNG TÌM THẤY QUY ĐỊNH trong các điều khoản đã cho.",
+ "as_of_used": "2016-01-01",
+ "intent": "compare_over_time",
+ "citations": [
+  {
+   "provision_id": "46/2016/NĐ-CP#D46.K4",
+   "document_title": "Nghị định 46/2016/NĐ-CP",
+   "path": "khoản 4 Điều 46 Nghị định 46/2016/NĐ-CP",
+   "content": "[Nghị định 46/2016/NĐ-CP > Điều 46. Xử phạt các hành vi vi phạm quy định về quy tắc giao thông tại đường ngang, cầu chung, hầm > Khoản 4]\nPhạt tiền từ 300.000 đồng đến 400.000 đồng đối với người điều khiển xe mô tô, xe gắn máy (kể cả xe máy điện), các loại xe tương tự xe mô tô và các loại xe tương tự xe gắn máy vượt rào chắn đường ngang, cầu chung khi chắn đang dịch chuyển; vượt đường ngang, cầu chung khi đèn đỏ đã bật sáng; không chấp hành hiệu lệnh, chỉ dẫn của nhân viên gác đường ngang, cầu chung khi đi qua đường ngang, cầu chung.\nHiệu lực: từ 01/08/2016 đến hết 31/12/2019",
+   "valid_from": "2016-08-01",
+   "valid_to": "2020-01-01"
+  },
+  {
+   "provision_id": "46/2016/NĐ-CP#D46.K9",
+   "document_title": "Nghị định 46/2016/NĐ-CP",
+   "path": "khoản 9 Điều 46 Nghị định 46/2016/NĐ-CP",
+   "content": "[Nghị định 46/2016/NĐ-CP > Điều 46. Xử phạt các hành vi vi phạm quy định về quy tắc giao thông tại đường ngang, cầu chung, hầm > Khoản 9]\nNgoài việc bị phạt tiền, người điều khiển phương tiện thực hiện hành vi vi phạm quy định tại Khoản 4, Điểm b Khoản 5, Khoản 7 Điều này còn bị áp dụng hình thức xử phạt bổ sung tước quyền sử dụng Giấy phép lái xe từ 01 tháng đến 03 tháng.\nHiệu lực: từ 01/08/2016 đến hết 31/12/2019",
+   "valid_from": "2016-08-01",
+   "valid_to": "2020-01-01"
+  }
+ ],
+ "structured": [
+  {
+   "provision_id": "46/2016/NĐ-CP#D6.K1.b",
+   "document_id": "46/2016/NĐ-CP",
+   "vehicle_type": "motorbike",
+   "behavior_text": "Không có báo hiệu xin vượt trước khi vượt;",
+   "fine_min": 60000,
+   "fine_max": 80000,
+   "suspension_min_months": null,
+   "suspension_max_months": null,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "46/2016/NĐ-CP#D6.K1",
+    "46/2016/NĐ-CP#D6.K1.b"
+   ],
+   "valid_from": "2016-08-01",
+   "valid_to": "2020-01-01",
+   "org_fine_min": null,
+   "org_fine_max": null
+  },
+  {
+   "provision_id": "46/2016/NĐ-CP#D6.K5.c",
+   "document_id": "46/2016/NĐ-CP",
+   "vehicle_type": "motorbike",
+   "behavior_text": "Vượt xe trong những trường hợp cấm vượt, trừ các hành vi vi phạm quy định tại Điểm h Khoản 4 Điều này;",
+   "fine_min": 500000,
+   "fine_max": 1000000,
+   "suspension_min_months": null,
+   "suspension_max_months": null,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "46/2016/NĐ-CP#D6.K5",
+    "46/2016/NĐ-CP#D6.K5.c"
+   ],
+   "valid_from": "2016-08-01",
+   "valid_to": "2020-01-01",
+   "org_fine_min": null,
+   "org_fine_max": null
+  },
+  {
+   "provision_id": "46/2016/NĐ-CP#D46.K2",
+   "document_id": "46/2016/NĐ-CP",
+   "vehicle_type": null,
+   "behavior_text": "Phạt tiền từ 80.000 đồng đến 100.000 đồng đối với người điều khiển xe đạp, xe đạp máy, người điều khiển xe thô sơ vượt rào chắn đường ngang, cầu chung khi chắn đang dịch chuyển; vượt đường ngang, cầu chung khi đèn đỏ đã bật sáng; không chấp hành hiệu lệnh, chỉ dẫn của nhân viên gác đường ngang, cầu chung khi đi qua đường ngang, cầu chung.",
+   "fine_min": 80000,
+   "fine_max": 100000,
+   "suspension_min_months": null,
+   "suspension_max_months": null,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "46/2016/NĐ-CP#D46.K2"
+   ],
+   "valid_from": "2016-08-01",
+   "valid_to": "2020-01-01",
+   "org_fine_min": null,
+   "org_fine_max": null
+  },
+  {
+   "provision_id": "46/2016/NĐ-CP#D46.K4",
+   "document_id": "46/2016/NĐ-CP",
+   "vehicle_type": null,
+   "behavior_text": "Phạt tiền từ 300.000 đồng đến 400.000 đồng đối với người điều khiển xe mô tô, xe gắn máy (kể cả xe máy điện), các loại xe tương tự xe mô tô và các loại xe tương tự xe gắn máy vượt rào chắn đường ngang, cầu chung khi chắn đang dịch chuyển; vượt đường ngang, cầu chung khi đèn đỏ đã bật sáng; không chấp hành hiệu lệnh, chỉ dẫn của nhân viên gác đường ngang, cầu chung khi đi qua đường ngang, cầu chung.",
+   "fine_min": 300000,
+   "fine_max": 400000,
+   "suspension_min_months": 1,
+   "suspension_max_months": 3,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "46/2016/NĐ-CP#D46.K4",
+    "46/2016/NĐ-CP#D46.K9"
+   ],
+   "valid_from": "2016-08-01",
+   "valid_to": "2020-01-01",
+   "org_fine_min": null,
+   "org_fine_max": null
+  },
+  {
+   "provision_id": "46/2016/NĐ-CP#D46.K5.b",
+   "document_id": "46/2016/NĐ-CP",
+   "vehicle_type": null,
+   "behavior_text": "Vượt rào chắn đường ngang, cầu chung khi chắn đang dịch chuyển; vượt đường ngang, cầu chung khi đèn đỏ đã bật sáng; không chấp hành hiệu lệnh, chỉ dẫn của nhân viên gác đường ngang, cầu chung khi đi qua đường ngang, cầu chung.",
+   "fine_min": 400000,
+   "fine_max": 600000,
+   "suspension_min_months": 1,
+   "suspension_max_months": 3,
+   "points_deducted": null,
+   "other_penalties": [],
+   "source_ids": [
+    "46/2016/NĐ-CP#D46.K5",
+    "46/2016/NĐ-CP#D46.K5.b",
+    "46/2016/NĐ-CP#D46.K9"
+   ],
+   "valid_from": "2016-08-01",
+   "valid_to": "2020-01-01",
+   "org_fine_min": null,
+   "org_fine_max": null
+  }
+ ],
+ "confidence": "high",
+ "trace_id": "708b599a31b64930b5a2cd83f9b48fa6"
+}

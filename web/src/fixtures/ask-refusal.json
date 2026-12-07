@@ -1,0 +1,9 @@
+{
+ "answer": "Câu hỏi nằm ngoài phạm vi hỗ trợ. Hệ thống chỉ trả lời về xử phạt vi phạm hành chính và quy tắc giao thông đường bộ Việt Nam.",
+ "as_of_used": "2026-12-07",
+ "intent": "out_of_scope",
+ "citations": [],
+ "structured": null,
+ "confidence": "low",
+ "trace_id": "7efac2284bc844e49581a33de82aaa9b"
+}

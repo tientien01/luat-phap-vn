@@ -29,7 +29,7 @@
 | Build | **Vite + React + TypeScript** (SPA; no SSR/SEO needed) |
 | Data fetching | TanStack Query |
 | Streaming | `fetch` + `ReadableStream` SSE parser (`EventSource` cannot send POST bodies) |
-| UI | Tailwind CSS + shadcn/ui (Sheet for citation panel, Calendar for date picker) |
+| UI | Tailwind CSS; shadcn/ui optional (user decision 2026-12-07: the citation panel is a plain bottom sheet on small screens) |
 | Answer rendering | `react-markdown` with a custom renderer turning `[n]` into clickable citations |
 | Timeline | Recharts or plain CSS timeline |
 | API types | Generated from FastAPI OpenAPI via `openapi-typescript` |

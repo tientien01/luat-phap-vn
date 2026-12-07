@@ -1,0 +1,158 @@
+<!doctype html>
+<!-- M6b step 3 mockup (Claude). Static; real corpus records and provision
+     text (data/processed, 2026-12-05). The answer sentence is composed from
+     those records because the live API was unreachable; the SPA renders the
+     API's own text. Fonts from Google Fonts here only (DESIGN.md: self-host). -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuatGT — mockup (Claude)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Serif:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary:#1F3A5F; --primary-hover:#172E4D; --focus:#2E5A8F;
+    --bg:#FFFFFF; --surface:#F6F7F9; --text:#1A1F2B; --muted:#5A6475;
+    --border:#D5DAE1; --input:#7D8696; --chip:#E9EEF5;
+    --warn-fg:#7A4B00; --warn-bg:#FFF6E5; --danger-fg:#A8200D; --danger-bg:#FDF1EF;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+    font:400 1rem/1.65 "Be Vietnam Pro", system-ui, sans-serif; }
+  :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  .banner { background:var(--warn-bg); color:var(--warn-fg); font-size:.875rem;
+    line-height:1.5; padding:8px 24px; border-bottom:1px solid #F1DDB5; }
+  header { padding:24px 24px 16px; max-width:1200px; margin:0 auto; }
+  header h1 { margin:0; font-size:1.75rem; line-height:1.3; font-weight:600; color:var(--primary); }
+  header p { margin:4px 0 0; color:var(--muted); }
+  main { max-width:1200px; margin:0 auto; padding:0 24px 48px;
+    display:grid; grid-template-columns:minmax(0,720px) 400px; gap:32px; }
+  .ask { grid-column:1 / -1; display:grid; grid-template-columns:1fr 200px auto;
+    gap:12px; align-items:end; padding:16px 0 24px; border-bottom:1px solid var(--border); }
+  label { display:block; font-size:.875rem; font-weight:500; margin-bottom:4px; }
+  textarea, input { width:100%; font:inherit; color:var(--text); border:1px solid var(--input);
+    border-radius:6px; padding:10px 12px; background:#fff; }
+  textarea { resize:vertical; min-height:48px; height:48px; }
+  button.primary { font:inherit; font-weight:500; color:#fff; background:var(--primary);
+    border:0; border-radius:6px; padding:11px 20px; cursor:pointer; }
+  button.primary:hover { background:var(--primary-hover); }
+  .meta { font-size:.875rem; color:var(--muted); margin:24px 0 8px; }
+  .answer p { margin:0 0 16px; }
+  .cite { font:500 .8125rem/1 "Be Vietnam Pro"; color:var(--primary); background:var(--chip);
+    border:0; border-radius:4px; padding:3px 6px; cursor:pointer; vertical-align:1px; }
+  .cite[aria-pressed=true] { background:var(--primary); color:#fff; }
+  h2 { font-size:1.25rem; line-height:1.4; font-weight:600; margin:32px 0 12px; }
+  .card { border:1px solid var(--border); border-radius:8px; padding:16px 20px; }
+  .card h3 { margin:0 0 8px; font-size:1rem; font-weight:600; }
+  .card dl { display:grid; grid-template-columns:180px 1fr; margin:0; row-gap:6px; }
+  .card dt { color:var(--muted); }
+  .card dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  .timeline { list-style:none; margin:0; padding:0; border-left:2px solid var(--border); }
+  .timeline li { position:relative; padding:0 0 16px 20px; }
+  .timeline li::before { content:""; position:absolute; left:-6px; top:8px; width:10px; height:10px;
+    border-radius:50%; background:#fff; border:2px solid var(--primary); }
+  .timeline li.now::before { background:var(--primary); }
+  .timeline .when { font-size:.875rem; color:var(--muted); }
+  .timeline .amt { font-variant-numeric:tabular-nums; font-weight:500; }
+  .feedback { margin-top:32px; padding-top:16px; border-top:1px solid var(--border);
+    display:flex; gap:8px; align-items:center; color:var(--muted); font-size:.875rem; }
+  .ghost { font:inherit; background:#fff; border:1px solid var(--input); border-radius:6px;
+    padding:6px 12px; cursor:pointer; color:var(--text); }
+  aside { background:var(--surface); border-radius:8px; padding:20px; align-self:start;
+    position:sticky; top:16px; margin-top:24px; }
+  aside .doc { font-size:.875rem; color:var(--muted); margin:0 0 4px; }
+  aside h3 { margin:0 0 12px; font-size:1rem; font-weight:600; }
+  aside blockquote { margin:0; font:400 1rem/1.75 "Noto Serif", Georgia, serif; }
+  aside .valid { margin:12px 0 0; font-size:.875rem; color:var(--muted); }
+  aside hr { border:0; border-top:1px solid var(--border); margin:20px 0; }
+  .states { max-width:1200px; margin:0 auto; padding:24px 24px 64px; border-top:8px solid var(--surface); }
+  .states h2 { margin-top:16px; }
+  .state { margin:12px 0; padding:12px 16px; border-radius:6px; max-width:720px; }
+  .s-warn { background:var(--warn-bg); color:var(--warn-fg); }
+  .s-err { background:var(--danger-bg); color:var(--danger-fg); }
+  .s-plain { background:var(--surface); }
+  .eg { font-size:.875rem; color:var(--muted); }
+  .eg a { color:var(--primary); }
+  @media (max-width:1023px) {
+    main { grid-template-columns:1fr; }
+    .ask { grid-template-columns:1fr; }
+    aside { position:static; }
+  }
+</style>
+</head>
+<body>
+<div class="banner" role="note">Thông tin chỉ mang tính tham khảo, không phải tư vấn pháp lý. Dữ liệu cập nhật đến 05/12/2026.</div>
+<header>
+  <h1>LuatGT</h1>
+  <p>Tra cứu luật giao thông theo thời điểm vi phạm, có trích dẫn điều khoản.</p>
+</header>
+<main>
+  <form class="ask" onsubmit="return false">
+    <div>
+      <label for="q">Câu hỏi</label>
+      <textarea id="q">Xe máy vượt đèn đỏ bị phạt bao nhiêu?</textarea>
+      <div class="eg">Ví dụ: <a href="#">Không đội mũ bảo hiểm bị phạt bao nhiêu?</a> · <a href="#">Ô tô vượt đèn đỏ tháng 3/2021</a></div>
+    </div>
+    <div>
+      <label for="d">Ngày vi phạm</label>
+      <input id="d" type="date" value="2026-12-05">
+      <div class="eg">&nbsp;</div>
+    </div>
+    <div><button class="primary">Tra cứu</button><div class="eg">&nbsp;</div></div>
+  </form>
+
+  <section>
+    <p class="meta">Áp dụng tại ngày 05/12/2026 · Tra cứu mức phạt</p>
+    <div class="answer">
+      <p>Người điều khiển xe mô tô, xe gắn máy không chấp hành hiệu lệnh của đèn tín hiệu giao thông bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng <button class="cite" aria-pressed="true">[1]</button> và bị trừ 04 điểm giấy phép lái xe <button class="cite" aria-pressed="false">[2]</button>.</p>
+    </div>
+
+    <h2>Mức xử phạt</h2>
+    <div class="card">
+      <h3>Xe mô tô, xe gắn máy</h3>
+      <dl>
+        <dt>Phạt tiền</dt><dd>4.000.000 – 6.000.000 đồng</dd>
+        <dt>Tước giấy phép lái xe</dt><dd>—</dd>
+        <dt>Trừ điểm</dt><dd>4 điểm</dd>
+      </dl>
+    </div>
+
+    <h2>Mức phạt qua các thời kỳ</h2>
+    <ol class="timeline">
+      <li><div class="when">01/08/2016 – 31/12/2019 · Nghị định 46/2016/NĐ-CP</div><div class="amt">300.000 – 400.000 đồng · tước GPLX 1–3 tháng</div></li>
+      <li><div class="when">01/01/2020 – 31/12/2021 · Nghị định 100/2019/NĐ-CP</div><div class="amt">600.000 – 1.000.000 đồng · tước GPLX 1–3 tháng</div></li>
+      <li><div class="when">01/01/2022 – 31/12/2024 · Nghị định 100/2019/NĐ-CP (sửa đổi bởi 123/2021/NĐ-CP)</div><div class="amt">800.000 – 1.000.000 đồng · tước GPLX 1–3 tháng</div></li>
+      <li class="now"><div class="when">Từ 01/01/2025 · Nghị định 168/2024/NĐ-CP</div><div class="amt">4.000.000 – 6.000.000 đồng · trừ 4 điểm</div></li>
+    </ol>
+
+    <div class="feedback">Câu trả lời có hữu ích không?
+      <button class="ghost" aria-label="Hữu ích">👍</button>
+      <button class="ghost" aria-label="Không hữu ích">👎</button>
+    </div>
+  </section>
+
+  <aside aria-label="Trích dẫn">
+    <p class="doc">[1] Nghị định 168/2024/NĐ-CP</p>
+    <h3>Điều 7 · Khoản 7 · Điểm c</h3>
+    <blockquote>Phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng đối với người điều khiển xe thực hiện một trong các hành vi vi phạm sau đây: … c) Không chấp hành hiệu lệnh của đèn tín hiệu giao thông;</blockquote>
+    <p class="valid">Hiệu lực: từ 01/01/2025 – nay</p>
+    <hr>
+    <p class="doc">[2] Nghị định 168/2024/NĐ-CP</p>
+    <h3>Điều 7 · Khoản 13 · Điểm b</h3>
+    <blockquote>Thực hiện hành vi quy định tại điểm đ khoản 4; điểm a khoản 6; điểm c, điểm d, điểm đ khoản 7; điểm a khoản 8 Điều này bị trừ điểm giấy phép lái xe 04 điểm;</blockquote>
+    <p class="valid">Hiệu lực: từ 01/01/2025 – nay</p>
+  </aside>
+</main>
+
+<section class="states" aria-label="Các trạng thái khác">
+  <h2>Các trạng thái khác</h2>
+  <div class="state s-plain">Đang khởi động máy chủ, có thể mất đến một phút…</div>
+  <div class="state s-plain"><strong>Câu hỏi nằm ngoài phạm vi.</strong> LuatGT chỉ trả lời về luật giao thông đường bộ: mức phạt, trừ điểm, quy tắc tham gia giao thông. (Thủ tục ly hôn đơn phương cần giấy tờ gì?)</div>
+  <div class="state s-warn"><strong>Độ tin cậy thấp:</strong> một số trích dẫn không khớp với văn bản gốc. Hãy kiểm tra điều khoản trước khi dùng.</div>
+  <div class="state s-err">Ngày 01/01/2010 nằm ngoài phạm vi dữ liệu (từ 01/08/2016 đến nay). Không có điều khoản nào được trích dẫn.</div>
+  <div class="state s-err">Không kết nối được máy chủ. <button class="ghost">Thử lại</button></div>
+  <p class="eg">Tiếng Việt đầy đủ dấu: Tước quyền sử dụng giấy phép lái xe từ 01 tháng đến 03 tháng — ẩ ẫ ậ ằ ẳ ẵ ặ ề ể ễ ệ ỉ ĩ ị ổ ỗ ộ ờ ở ỡ ợ ừ ử ữ ự ỳ ỷ ỹ ỵ Đ đ</p>
+</section>
+</body>
+</html>

@@ -1,6 +1,8 @@
 # API image (SPEC §8.6): runtime dependencies only (no torch, no dev/eval
 # groups) plus the ONNX int8 models the API serves (plan M6a step 2).
 FROM ghcr.io/astral-sh/uv:0.12 AS uv
+# models/Dockerfile, pinned by digest: changed bytes mean a different digest
+FROM ghcr.io/tientien01/luat-phap-vn-models@sha256:ba572db47541e0da089a26d9c08af3276fb8fe1aa37d0e19b88e85aa232edabf AS models
 
 FROM python:3.12-slim AS build
 COPY --from=uv /uv /bin/uv
@@ -15,8 +17,8 @@ FROM python:3.12-slim
 WORKDIR /app
 RUN useradd --create-home --uid 10001 app
 COPY --from=build /app/.venv /app/.venv
-COPY models/onnx/bge-m3/int8 models/onnx/bge-m3/int8
-COPY models/onnx/bge-reranker-v2-m3/int8 models/onnx/bge-reranker-v2-m3/int8
+COPY --from=models /bge-m3/int8 models/onnx/bge-m3/int8
+COPY --from=models /bge-reranker-v2-m3/int8 models/onnx/bge-reranker-v2-m3/int8
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1
 USER app
 EXPOSE 8000

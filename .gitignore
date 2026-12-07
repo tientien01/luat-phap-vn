@@ -30,3 +30,6 @@ scripts/bin/harness.exe
 
 # ONNX exports (models/export_onnx.py), ~6 GB
 models/onnx/
+
+# JS dependencies (web/ in M6b; npx installs at the root)
+node_modules/
