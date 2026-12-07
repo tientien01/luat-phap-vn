@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import Markdown from "react-markdown";
 import { sendFeedback } from "../lib/api";
 import { linkCitations, type AskResponse } from "../lib/citations";
@@ -26,14 +26,17 @@ const boldAmounts = (s: string) => s.replace(/\d{1,3}(?:\.\d{3})+ đồng/g, "**
 
 // a stable `a` component: an inline one remounts every chip on each render,
 // which loses focus and the element tests hold
-const ChipCtx = createContext<{ turnId: number; active?: number; onOpen: Open }>({
+const ChipCtx = createContext<{ turnId: number; count: number; active?: number; onOpen: Open }>({
   turnId: 0,
+  count: 0,
   onOpen: () => {},
 });
 
-function Chip({ href }: { href?: string }) {
-  const { turnId, active, onOpen } = useContext(ChipCtx);
-  const n = Number(href?.replace("#cite-", ""));
+function Chip({ href, children }: { href?: string; children?: ReactNode }) {
+  const { turnId, count, active, onOpen } = useContext(ChipCtx);
+  // only our own markers (1..count) become chips; a link the model wrote stays text
+  const n = /^#cite-(\d+)$/.exec(href ?? "") ? Number(href!.slice(6)) : 0;
+  if (n < 1 || n > count) return <>{children}</>;
   return (
     <button
       type="button"
@@ -59,8 +62,11 @@ function AnswerText({ turn, active, onOpen }: { turn: TurnState; active?: number
     .join("");
   return (
     <div className="[&_p]:my-0 [&_p+p]:mt-3 [&_strong]:font-semibold">
-      <ChipCtx.Provider value={{ turnId: turn.id, active, onOpen }}>
-        <Markdown components={MD_COMPONENTS}>{md}</Markdown>
+      <ChipCtx.Provider value={{ turnId: turn.id, count: r.citations.length, active, onOpen }}>
+        {/* no images: a model-written ![](url) would call a third party */}
+        <Markdown components={MD_COMPONENTS} disallowedElements={["img"]}>
+          {md}
+        </Markdown>
       </ChipCtx.Provider>
     </div>
   );
@@ -190,6 +196,7 @@ export function Turn({
           </button>
         </div>
       )}
+      <div aria-live="polite" aria-busy={turn.status !== "done"}>
       {turn.status === "done" && r && (
         <>
           <p className="mb-2 text-[0.8125rem] text-muted">{t.appliedAsOf(formatDate(r.as_of_used))}</p>
@@ -206,6 +213,7 @@ export function Turn({
           <Feedback traceId={r.trace_id} />
         </>
       )}
+      </div>
     </article>
   );
 }

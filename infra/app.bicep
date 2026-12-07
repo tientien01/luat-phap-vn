@@ -205,3 +205,4 @@ output containerAppName string = api.name
 output postgresServer string = pg.name
 output postgresFqdn string = pg.properties.fullyQualifiedDomainName
 output deployClientId string = deployer.properties.clientId
+output deployerName string = deployer.name

@@ -169,8 +169,14 @@ review (secrets, CORS, OIDC scope, firewall).
     client id `7cee654f-…`); API URL
     https://ca-luatgt-api.calmbush-cacc709a.eastasia.azurecontainerapps.io;
     GitHub environment `production` (main only) and 4 repo variables set.
-  - [ ] **Resume here — G, corpus load from the local machine
-    (2026-12-07).** The user's new network reaches Postgres once its IP
+  - [x] G done 2026-12-07: `luatgt.db.load` from the local machine →
+    documents 12, provisions 8974, versions 9975, references 1976,
+    violations 2295, chunks 5266; rule `tmp-load` deleted (only
+    `AllowAzureServices` left). Azure `/api/health` 200 (37 s cold);
+    `/api/ask` 200 for fine, past-date, off-domain (refused, no
+    citations) and compare questions (8.4–11.7 s warm). Answer quality
+    gaps seen (wrong point cited, unrelated `structured` records): M7.
+  - Old G notes (2026-12-07, kept for the fallback): The user's new network reaches Postgres once its IP
     has a rule: firewall rule `tmp-load` (1.52.173.87) created, TCP 5432
     `True` (measured). Next, after the user's OK: `database-url` from
     `ca-luatgt-api` straight into `DATABASE_URL` of one command (never
@@ -221,8 +227,23 @@ review (secrets, CORS, OIDC scope, firewall).
     passed). Step 4 builds from v2 + `DESIGN.md`.
   - Live answers not used: the local API got `ConnectTimeout` to the Azure
     OpenAI endpoint (DNS ok, TCP 443 timeout, 2026-12-05).
-- [ ] 4. SPA build with playground, Vitest, visual loop.
+- [x] 4. SPA build with playground, Vitest, visual loop (8b525cd).
+  Test-author (Sonnet) wrote 45 Vitest + 3 Playwright tests from §10 and
+  US-01..08 first; all pass. Playwright against the dev server proxied to
+  the Azure API: E2E US-06, axe (no serious/critical) and keyboard flow
+  pass. Screenshots 1280 px and 390 px checked; fixes: duplicate timeline
+  rows, mobile menu. Reviewer (Sonnet, not cross-vendor checked): 0 high,
+  4 medium, 6 low, all fixed (chip markers bounded, no images, safe
+  localStorage write, focus into the panel, sticky disclaimer, 429-only
+  rate message, abort on new chat, reader cancel, aria-live answer).
 - [ ] 5. SPA on Azure: SWA, CORS, web CI job, Playwright E2E, a11y check.
+  - [x] `infra/web.bicep` (+ module in `main.bicep`, `az bicep build`
+    clean), `deploy-web.yml` (OIDC, token read at run time),
+    `staticwebapp.config.json` (SPA fallback, CSP), `ci.yml` web job,
+    runbook part H.
+  - [ ] **Resume here — run part H** (`az deployment group create` of
+    `web.bicep` was refused to the agent by the auto-mode classifier),
+    then CORS, first deploy, E2E + axe on the public URL.
 - [ ] 6. README, branch review, PR; `m6` tag after merge.
 
 ## Decisions
@@ -311,7 +332,35 @@ review (secrets, CORS, OIDC scope, firewall).
   network reaches Postgres 5432 and the Azure OpenAI gateway (measured);
   the in-Azure loader app is kept as the fallback.
 
+- 2026-12-07 (auto): oxlint (Vite template) instead of eslint for the web
+  lint job — same role, no extra config; `openapi-typescript` runs via
+  `npx` (`npm run gen:api`) because it pins TypeScript 5 and the app uses
+  TypeScript 7.
+- 2026-12-07 (auto): the API cites in words, not `[n]`; the SPA puts chip
+  `[n]` after the first mention of each cited document number and appends
+  unplaced ones (`web/src/lib/citations.ts`).
+- 2026-12-07 (auto): penalty cards and the timeline show only records a
+  citation backs (US-01 AC4); the API's `structured` holds unrelated
+  records today.
+- 2026-12-07 (auto): SWA in its own `infra/web.bicep` so it deploys
+  without the stack's secure parameters; `deploy-web.yml` reads the SWA
+  deployment token through OIDC at run time (no stored secret).
+
 ## Needs your input
+
+- [ ] 2026-12-07 — **#5 Citation panel without shadcn/ui.** SPEC §8.2
+  lists "Tailwind CSS + shadcn/ui (Sheet for the citation panel on small
+  screens)". The SPA uses Tailwind only: below 1024 px the panel is a
+  plain fixed bottom sheet. Keyboard and axe checks pass. shadcn would
+  add Radix, cva, clsx, tailwind-merge and a components.json for one
+  panel. Options: (a) keep it, and update §8.2 to say "Tailwind; shadcn/ui
+  optional"; (b) switch the panel to shadcn Sheet, which gives a focus trap
+  on mobile, at the cost of ~5 dependencies. Recommend (a): smaller, and
+  it already passes the checks. Blocks: nothing.
+- [ ] 2026-12-07 — **#6 Azure actions refused to the agent.** The
+  auto-mode classifier refused `az deployment group create` for
+  `web.bicep`. Run runbook part H yourself, or allow it. Blocks: step 5
+  and the E2E on the public URL.
 
 - [x] 2026-12-04 — **#1 UI direction (answered, see Decisions) (carried from M6a).** SPEC §10 fixes
   what the UI holds; how it looks is yours. Answer: (1) style — minimal

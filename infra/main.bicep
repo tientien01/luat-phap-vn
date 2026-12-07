@@ -48,7 +48,7 @@ param langfuseSecretKey string = ''
 @description('Langfuse region URL, e.g. https://cloud.langfuse.com.')
 param langfuseHost string = ''
 
-@description('Comma-separated SPA origins allowed by CORS (SPEC §8.2); set in M6b step 5.')
+@description('Comma-separated SPA origins allowed by CORS (SPEC §8.2): the `webUrl` output, e.g. https://<name>.azurestaticapps.net.')
 param corsOrigins string = ''
 
 var tags = { project: 'luatgt', env: 'prod' }
@@ -100,7 +100,18 @@ module app 'app.bicep' = {
   }
 }
 
+module web 'web.bicep' = {
+  name: 'luatgt-web'
+  scope: rg
+  params: {
+    location: location
+    tags: tags
+    deployerName: app.outputs.deployerName // after the identity exists
+  }
+}
+
 output resourceGroup string = rg.name
+output webUrl string = web.outputs.webUrl
 output apiUrl string = app.outputs.apiUrl
 output containerAppName string = app.outputs.containerAppName
 output postgresServer string = app.outputs.postgresServer

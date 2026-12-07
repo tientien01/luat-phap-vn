@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { Citation } from "../lib/citations";
 import { formatDate } from "../lib/format";
 import { t } from "../strings";
@@ -14,15 +14,20 @@ export function SourcesPanel({
   onSelect: (n: number) => void;
   onClose: () => void;
 }) {
+  const panel = useRef<HTMLElement>(null);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [onClose]);
+  // keyboard users land in the panel (WCAG 2.4.3); Escape returns to the chip
+  useEffect(() => panel.current?.focus(), [n]);
   const c = citations[n - 1];
   if (!c) return null;
   return (
     <aside
+      ref={panel}
+      tabIndex={-1}
       aria-label={t.sources}
       className="fixed inset-x-0 bottom-0 z-20 max-h-[70vh] overflow-auto rounded-t-xl border-t border-line bg-white px-6 py-5 shadow-[0_-4px_16px_rgb(0_0_0/0.08)] lg:static lg:max-h-none lg:w-[400px] lg:rounded-none lg:border-t-0 lg:border-l lg:shadow-none"
     >

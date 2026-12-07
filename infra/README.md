@@ -102,6 +102,31 @@ prompts, so they never land in a file or in PowerShell history.
      --server-name $server --name load-once --yes
    ```
 
+H. **SPA on Static Web Apps (Free).** `web.bicep` alone needs no secret:
+
+   ```powershell
+   az deployment group create -g rg-luatgt-prod -n luatgt-web -f infra/web.bicep `
+     -p location=eastasia tags='{\"project\":\"luatgt\",\"env\":\"prod\"}' `
+     --query properties.outputs.webUrl.value -o tsv          # → $web
+   # CORS: the API admits the SPA origin only (SPEC §8.2)
+   az containerapp update -n ca-luatgt-api -g rg-luatgt-prod `
+     --set-env-vars LUATGT_CORS_ORIGINS=$web
+   gh variable set API_URL --body "<apiUrl>"                   # deploy-web.yml builds with it
+   ```
+
+   First deploy from this machine (`deploy-web.yml` runs only on `main`):
+
+   ```powershell
+   cd web; $env:VITE_API_BASE = "<apiUrl>"; npm ci; npm run build
+   $env:SWA_CLI_DEPLOYMENT_TOKEN = az staticwebapp secrets list -n swa-luatgt `
+     -g rg-luatgt-prod --query properties.apiKey -o tsv
+   npx --yes @azure/static-web-apps-cli@2 deploy dist --env production
+   Remove-Item Env:SWA_CLI_DEPLOYMENT_TOKEN
+   ```
+
+   `web/public/staticwebapp.config.json` sets the CSP; its `connect-src`
+   names the API URL, so update it if the API moves.
+
 ## Check and measure
 
 ```powershell
@@ -115,7 +140,8 @@ uv run python eval/bench_api.py $api cold --runs 5   # ~80 min: 15 min idle per 
 
 ## Day to day
 
-- Deploys: merge to `main`; `deploy-api.yml` builds, pushes and rolls out.
+- Deploys: merge to `main`; `deploy-api.yml` builds, pushes and rolls out;
+  `deploy-web.yml` builds `web/` and deploys it when `web/**` changes.
 - Demo: `az containerapp update -n ca-luatgt-api -g rg-luatgt-prod --min-replicas 1`,
   then `--min-replicas 0` right after (SPEC §8.4: never leave it on).
 - Re-running `main.bicep` needs the running image, or it rolls back:

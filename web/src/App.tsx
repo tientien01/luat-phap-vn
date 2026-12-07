@@ -75,27 +75,44 @@ function Shell() {
   const update = (id: number, patch: (t: TurnState) => Partial<TurnState>) =>
     setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, ...patch(x) } : x)));
 
+  const inflight = useRef(new Set<AbortController>());
+
   const run = async (id: number, question: string) => {
     update(id, () => ({ status: "loading", draft: "", retryAfter: undefined }));
+    const ctl = new AbortController();
+    inflight.current.add(ctl);
     try {
-      const response = await askStream(question, {
-        token: (text) => update(id, (x) => ({ status: "streaming", draft: x.draft + text })),
-        retry: () => update(id, () => ({ draft: "" })),
-      });
+      const response = await askStream(
+        question,
+        {
+          token: (text) => update(id, (x) => ({ status: "streaming", draft: x.draft + text })),
+          retry: () => update(id, () => ({ draft: "" })),
+        },
+        ctl.signal,
+      );
       update(id, () => ({ status: "done", response }));
     } catch (e) {
-      update(id, () => ({ status: "error", retryAfter: e instanceof ApiError ? e.retryAfter : undefined }));
+      if (ctl.signal.aborted) return; // "new chat" dropped this turn
+      // 503 "busy" also sends Retry-After: only a 429 is "asking too fast"
+      const limited = e instanceof ApiError && e.status === 429;
+      update(id, () => ({ status: "error", retryAfter: limited ? (e.retryAfter ?? 60) : undefined }));
+    } finally {
+      inflight.current.delete(ctl);
     }
   };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+    } catch {
+      // private mode or full quota: "Gần đây" just lasts for this tab
+    }
+  }, [recent]);
 
   const ask = (question: string) => {
     const id = nextId.current++;
     setTurns((ts) => [...ts, { id, question, status: "loading", draft: "" }]);
-    setRecent((r) => {
-      const next = [question, ...r.filter((x) => x !== question)].slice(0, 10);
-      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
-      return next;
-    });
+    setRecent((r) => [question, ...r.filter((x) => x !== question)].slice(0, 10));
     void run(id, question);
   };
 
@@ -117,6 +134,7 @@ function Shell() {
         <Sidebar
           recent={recent}
           onNew={() => {
+            inflight.current.forEach((c) => c.abort()); // frees the server slot
             setTurns([]);
             setOpen(null);
             setMenu(false);
@@ -128,7 +146,8 @@ function Shell() {
         />
       </div>
       <main className="flex min-h-full flex-col">
-        <header className="flex items-start gap-3 border-b border-line px-6 pt-5 pb-3 lg:px-8">
+        {/* sticky: the disclaimer stays visible on a long thread (US-06 AC3) */}
+        <header className="sticky top-0 z-10 flex items-start gap-3 border-b border-line bg-white px-6 pt-5 pb-3 lg:px-8">
           <button
             type="button"
             aria-label={t.menu}
