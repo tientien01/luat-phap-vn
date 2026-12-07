@@ -232,9 +232,9 @@ def _build(name: str, **kwargs: str) -> E:
     )
 
 
-def test_e10_is_the_last_config() -> None:
-    # Contract 7.
-    assert CONFIGS[-2:] == ("E9", "E10")
+def test_e10_follows_e9_and_precedes_e11() -> None:
+    # Contract 7 (E11 added after E10 in tests/test_m7_e11.py).
+    assert CONFIGS[-3:] == ("E9", "E10", "E11")
     assert e_module.E10_RERANK_WITH in generate.RERANK_WITH
 
 
@@ -254,7 +254,7 @@ def test_e10_accepts_rerank_with_keyword() -> None:
     assert _build("E10", rerank_with=other).pipeline.rerank_with == other
 
 
-@pytest.mark.parametrize("name", [c for c in CONFIGS if c != "E10"])
+@pytest.mark.parametrize("name", [c for c in CONFIGS if c not in ("E10", "E11")])
 def test_earlier_configs_always_rerank_with_the_question(name: str) -> None:
     # Contract 7: E1-E9 ignore rerank_with.
     assert _build(name, rerank_with="max").pipeline.rerank_with == "question"

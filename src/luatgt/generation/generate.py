@@ -18,7 +18,7 @@ from luatgt.retrieval.expand import expand
 from luatgt.retrieval.hybrid import Bm25, Dense, Tokenize, hybrid, rrf, tokenize
 from luatgt.retrieval.query_understanding import Query, understand
 from luatgt.retrieval.rerank import Reranker, rerank_scored
-from luatgt.retrieval.temporal import Period, overlaps, question_period
+from luatgt.retrieval.temporal import Period, has_date, overlaps, question_period
 
 K_CANDIDATES = 30  # fused hits per query (§7.2 step 2b)
 K_RECORDS = 5  # records the query lookup (E6 variant b) adds
@@ -81,6 +81,7 @@ class Pipeline:
     retrieve_with: str = "question"
     vehicle_filter: bool = False
     rerank_with: str = "question"
+    compare_period: bool = False  # E11: undated comparison spans the corpus
     _record_index: Bm25 | None = field(default=None, init=False, repr=False)
     _article_vehicle: dict[str, str] | None = field(
         default=None, init=False, repr=False
@@ -171,6 +172,16 @@ class Pipeline:
         query = (
             understand(self.understand_chat, question) if self.understand_chat else None
         )
+        if (
+            self.compare_period
+            and as_of is None
+            and period is not None
+            and self.earliest is not None
+            and query is not None
+            and query.intent == "compare_over_time"
+            and not has_date(question)
+        ):  # "hiện nay và trước đây": every version since the corpus starts (US-03)
+            period = (self.earliest, current)
         if query is not None and query.intent == "out_of_scope":
             return Generated(
                 REFUSAL, (), (), period=period, query=query, refusal="out_of_scope"

@@ -1,10 +1,11 @@
-"""E1–E9: the cumulative ablation of SPEC §11.3 (plan M4 steps 3–7, M5
+"""E1–E11: the cumulative ablation of SPEC §11.3 (plan M4 steps 3–7, M5
 steps 4–5). E1 point chunks, dense only; E2 + BM25/RRF; E3 + period filter;
 E4 + reference expansion; E5 + reranker; E6 + structured lookup; E7 + query
 understanding, refusal and citation/number verification; E8 + candidates
 retrieved with the understood rewrite (plan M6a step 1); E9 + candidates
 limited to the understood vehicle's Articles (step 1b); E10 + rerank scored
-against the rewrite (plan M7 step 1). Prompt and chat
+against the rewrite (plan M7 step 1); E11 + an undated comparison spans
+the corpus (plan M7 #8). Prompt and chat
 model as in B1. The pipeline lives in `luatgt.generation.generate`."""
 
 from collections.abc import Collection, Mapping, Sequence
@@ -30,7 +31,7 @@ __all__ = [
     "passage",
 ]
 
-CONFIGS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10")
+CONFIGS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11")
 E10_RERANK_WITH = "rewritten"  # the E10 variant dev picked (plan M7 step 1)
 MAX_SEQ_LENGTH = 2048  # bge-m3 input; E chunks reach ~1,900 tokens (measured)
 
@@ -92,6 +93,7 @@ class E:
             retrieve_with=retrieve_with if level >= 8 else "question",
             vehicle_filter=level >= 9,
             rerank_with=rerank_with if level >= 10 else "question",
+            compare_period=level >= 11,
         )
 
     def answer(self, sample: Sample, current: date) -> Answer:
