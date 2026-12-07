@@ -15,8 +15,11 @@ param alertEmail string
 @description('First day of the budget period (yyyy-MM-01).')
 param budgetStartDate string = '${utcNow('yyyy-MM')}-01'
 
-@description('GitHub repository allowed to deploy through OIDC (owner/name).')
-param githubRepo string = 'tientien01/luat-phap-vn'
+// GitHub's OIDC `sub` names owner and repo with their immutable ids
+// (seen 2026-12-07, AADSTS700213 with the plain owner/name): a renamed or
+// re-created repo of the same name cannot reuse this trust.
+@description('GitHub repository allowed to deploy through OIDC, as the token\'s sub names it (owner@id/name@id).')
+param githubRepo string = 'tientien01@166643267/luat-phap-vn@1476392730'
 
 @description('API image (ghcr.io/...-api:<sha>). Pushed before the first deploy; on a re-run pass the running image, or the deploy rolls it back.')
 param apiImage string
