@@ -236,9 +236,11 @@ Track A
   them. README and §16 updated. Reviewer (Sonnet): 1 medium fixed (first
   wording credited the date filter), 3 low fixed (split the two kinds,
   report unparsed mentions, group C note, zero upper bound).
-- [ ] A7b. *M* (monthly cost): `az consumption usage list` returns nothing
-  for this Azure for Students subscription; needs the user (Needs your
-  input).
+- [x] A7b. *M* (monthly cost): `az consumption usage list` returns nothing
+  for this Azure for Students subscription. The user read Cost Management
+  (2026-12-08): $18.18 from 2026-12-01 to 2026-12-08, mostly Azure AI
+  Foundry (OpenAI tokens), i.e. mostly the eval runs of these days, not
+  serving alone.
 - [x] A1. Chat temperature checked (0, `src/luatgt/llm/__init__.py`).
   Rerank timed locally (2 ONNX threads ≈ the 2-vCPU container; same 3 sets
   of 30 real chunks; noisy machine): 30 pairs at max 1024 tokens ≈ 15.6 s,
@@ -295,8 +297,32 @@ Track A
   citation recall +0.05 [0.00, 0.12]; citation precision +0.02 [-0.03,
   0.08]. One run; base has no rerank pool, so precision flips may be pool
   or noise. `run_eval --ids` added for dev subsets. Test run: Needs your
-  input #3.
+  input #3. Reviewer (Sonnet): no high; 2 medium fixed in 4ab8bff
+  (unknown `--ids` now fail; the record stores `ids`); low noted: B0/B1
+  records say answer-v2 though their messages equal v1 (they never pass a
+  date); "today" is `date.today()` in the API and the dataset's max
+  `as_of` in eval (existing); edge tests added (long date form, today,
+  span from a past day).
 - [ ] A3. Judge calibrated; Faithfulness and G-Eval scored.
+  Built (2026-12-08, b540120, 102a854, 0cf9038): Test-author (Sonnet)
+  wrote `tests/test_judge.py` first (`states_as_of`, `calibration_sample`,
+  `agreement` with kappa). `eval/judge.py` rebuilds each stored answer's
+  prompt with the pipeline's own code (`Pipeline.period` / `Pipeline.prompt`,
+  split out of `answer`; B1 via `messages`), so expansions and records
+  match; a record count unequal to the run's is skipped, a corpus or
+  violations hash mismatch is an error. Rows whose stored provision ids
+  map to more than one chunk cannot be rebuilt and are skipped with the
+  reason (B1 24/95, E3 2, E11 4, E12 4 of the answered rows): a run
+  stores ids, not chunk text. DeepEval FaithfulnessMetric, judge
+  gpt-4.1-mini (`AZURE_OPENAI_DRAFT_DEPLOYMENT`), faithful = score ≥ 0.5;
+  criterion 1 (`as_of` stated) by regex. Reviewer (Sonnet): high 1 (the
+  rebuild added the A2 line to answer-v1 runs; came from the Lead's merge)
+  and medium 2–3 (skipped rows not recorded; one judge error lost the run)
+  fixed in 41b228b; the rebuild follows each run's `prompt_version`.
+  Calibration draw (2026-12-08): 30 answers (A 17, B 6, C 2, D 4, E 1;
+  B1 11, E3 9, E11 10), judge $0.10; 30 of 278 answers could not be
+  rebuilt (ambiguous chunk), listed in the sheet header. Waiting for the
+  user's grades in `eval/data/judge-calibration.md`.
 - [x] A4. Daily ask cap (2026-12-08). Test-author (Sonnet) wrote
   `tests/test_daily_cap.py` and `web/src/dailyCap.test.tsx` first. Global
   cap 100/UTC day (`LUATGT_ASK_PER_DAY_TOTAL`) counted in Postgres
@@ -380,6 +406,13 @@ the 2026-12-07 bill). Totals from each run's `usage`.
   months; every token spend and the daily cap are sized against it.
 - 2026-12-08 (auto): the served configuration after M8 is picked on dev, as
   in M7 (E10, E11).
+- 2026-12-08: A9 is built as a deterministic rule with unit tests, though
+  it fires 0 times on the benchmark (user, option a).
+- 2026-12-08: E12 + answer-v2 gets one test run now; PR #31 counts as its
+  own milestone (user, option a).
+- 2026-12-08: the user grades the 30-answer calibration sheet (A3).
+- 2026-12-08: open the Track A PR as soon as Track A is done, without
+  asking again (user).
 
 ## Needs your input
 
@@ -388,7 +421,7 @@ the 2026-12-07 bill). Totals from each run's `usage`.
   Article, maybe 1–2 hours. Options: (a) you review all; (b) cut to ~25
   behaviors. Recommend (a): the SPEC asks for ~50 and 100% verified. Blocks:
   B4–B8.
-- [ ] 2026-12-08 — **A9 more-favorable-law note.** SPEC §4.4 asks for it,
+- [x] 2026-12-08 — **A9 more-favorable-law note.** SPEC §4.4 asks for it,
   but on the benchmark it would fire 0 times (168/2024 raised or kept every
   fine). Options: (a) build it anyway as a small deterministic rule with
   unit tests (lighter → note; same/heavier → none), ~1 step, a few ms per
@@ -397,7 +430,7 @@ the 2026-12-07 bill). Totals from each run's `usage`.
   the corpus. Recommend (a): it is the SPEC rule and cheap; the risk is
   bounded by only matching a record with the same vehicle and a high
   overlap score. Blocks: A9.
-- [ ] 2026-12-08 — **Test run for the A2 fix.** answer-v2 changes served
+- [x] 2026-12-08 — **Test run for the A2 fix.** answer-v2 changes served
   answers, and the plan gives such a change one test run (~$0.62).
   §11.4 says test runs at most once per milestone; E12 already had its test
   run on 2026-12-08 (PR #31). Options: (a) run test now for E12 +
