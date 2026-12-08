@@ -1,6 +1,6 @@
 """Applied-as-of period label, API side.
 
-Source: user decision 2026-12-08 (docs/plans/active/m7-benchmark-release.md,
+Source: user decision 2026-12-08 (docs/plans/completed/m7-benchmark-release.md,
 "Applied as of" label) and docs/product/api-ui.md (as_of_used / as_of_until).
 """
 
