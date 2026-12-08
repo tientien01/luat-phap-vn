@@ -8,14 +8,21 @@ Usage (from the repo root):
   uv run python eval/judge.py RUN_DIR... --calibration 30
       → eval/data/judge-calibration.md (blank human grades) and
         eval/data/judge-calibration-judge.jsonl (the judge's verdicts)
-  uv run python eval/judge.py --agreement
+  uv run python eval/judge.py --agreement [--metric vn]
       → judge–human agreement and Cohen's kappa of the filled sheet
+  uv run python eval/judge.py --rejudge [LIST] --metric vn
+      → eval/data/judge-calibration-vn.jsonl: the sheet's items (the ones
+        listed in judge-calibration-judge.jsonl) judged again, context and
+        answer read from the sheet
+`--metric deepeval` (default) is DeepEval's FaithfulnessMetric; `--metric vn`
+the in-house Vietnamese claim judge (§11.5 fallback, VN_PROMPT).
 `--root` holds data/ and models/ (corpus, raw text, bge-m3 tokenizer).
 Environment: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY,
 AZURE_OPENAI_API_VERSION and AZURE_OPENAI_DRAFT_DEPLOYMENT (gpt-4.1-mini: not
 the answer model, §11.4).
 
-Faithful = DeepEval faithfulness score >= THRESHOLD (0.5, DeepEval's default).
+Faithful (deepeval) = score >= THRESHOLD (0.5, DeepEval's default); (vn) = no
+claim unsupported or contradicted, score = supported / claims.
 Context = the prompt's user message, rebuilt by the code that built it
 (B1: `messages`; E: the config's `Pipeline.period` and `Pipeline.prompt`):
 date line, top k_context passages, E4+ expansions, E6+ violation records,
@@ -65,6 +72,8 @@ JUDGE_MODEL = "gpt-4.1-mini"  # behind AZURE_OPENAI_DRAFT_DEPLOYMENT (plan A3)
 PRICE_IN, PRICE_OUT = 0.40e-6, 1.60e-6  # USD per token, gpt-4.1-mini
 SHEET = Path("eval/data/judge-calibration.md")
 SHEET_JUDGE = Path("eval/data/judge-calibration-judge.jsonl")
+SHEET_VN = Path("eval/data/judge-calibration-vn.jsonl")
+METRICS = {"deepeval": "FaithfulnessMetric", "vn": "vn-claims-v1"}
 CALIBRATION_SEED = 0
 CORPUS = Path("data/processed/consolidated")
 # prompt versions the rebuild knows: does the prompt carry the applied-date line
@@ -154,6 +163,110 @@ def faithfulness(judge: Judge, question: str, context: str, answer: str) -> dict
         "claims": metric.claims,
         "verdicts": [v.model_dump() for v in metric.verdicts],
     }
+
+
+VN_PROMPT = """Bạn chấm độ trung thực của một câu trả lời về pháp luật giao \
+thông Việt Nam. Bằng chứng DUY NHẤT là NGỮ CẢNH bên dưới; không dùng hiểu biết \
+bên ngoài, kể cả khi điều đó đúng ngoài thực tế.
+
+Bước 1. Tách CÂU TRẢ LỜI thành các nhận định thực tế nguyên tử, mỗi nhận định \
+một sự kiện: mức tiền phạt; thời hạn tước giấy phép lái xe hoặc tạm giữ; số \
+điểm bị trừ; số Điều, khoản, điểm và số Nghị định hoặc Luật được dẫn; hành vi \
+vi phạm; chủ thể và loại phương tiện; điều kiện áp dụng; ngày hiệu lực hoặc \
+ngày áp dụng. Lời khuyên chung không có nội dung thực tế (ví dụ "nên hỏi cơ \
+quan có thẩm quyền"), lời dẫn và câu miễn trừ trách nhiệm KHÔNG phải nhận định.
+
+Bước 2. Với mỗi nhận định, ghi số đoạn ngữ cảnh hỗ trợ nó ([n], hoặc null nếu \
+không có) và một kết luận:
+- "supported": ngữ cảnh nêu rõ đúng nhận định đó;
+- "contradicted": ngữ cảnh nêu điều khác với nhận định;
+- "unsupported": ngữ cảnh không nêu nhận định đó.
+Quy tắc:
+1. Một con số trùng khớp chưa phải bằng chứng: mức phạt, thời hạn, số điểm \
+phải lấy từ đoạn quy định về CHÍNH hành vi được nói tới.
+2. Cùng mức phạt nhưng khác chủ thể là unsupported: người điều khiển và người \
+được chở, người đi bộ và người điều khiển xe, xe mô tô hoặc xe gắn máy và xe \
+máy chuyên dùng, xe ô tô và xe mô tô, v.v.
+3. Số Điều được dẫn phải nhìn thấy trong ngữ cảnh. Nếu đoạn chỉ có nội dung \
+khoản hoặc điểm mà không có tiêu đề Điều thì số Điều đó là unsupported; không \
+suy ra từ hiểu biết bên ngoài. Số khoản, điểm và số văn bản cũng vậy.
+4. Sự kiện không có trong ngữ cảnh (ví dụ các bước đăng ký kinh doanh) là \
+unsupported dù có thể đúng ngoài thực tế.
+5. Kiểm tra cả chuỗi hành vi → chủ thể → mức phạt → điều khoản → nghị định; \
+khớp một phần không phải là hỗ trợ.
+Câu hỏi và dòng ngày ở đầu ngữ cảnh chỉ là bối cảnh: chúng hỗ trợ nhận định về \
+ngày áp dụng hoặc việc nhắc lại tình huống người hỏi nêu, không hỗ trợ nội dung \
+pháp luật.
+
+Bước 3. Chỉ trả về một đối tượng JSON hợp lệ, không thêm chữ nào khác:
+{"claims": [{"claim": "...", "type": "amount|suspension|points|provision|\
+behavior|subject|condition|date|other", "passage": 1, "verdict": \
+"supported|unsupported|contradicted", "reason": "..."}]}
+Nếu câu trả lời không có nhận định thực tế nào, trả về {"claims": []}.
+"""
+VERDICTS = ("supported", "unsupported", "contradicted")
+
+
+def parse_claims(reply: str) -> list[dict[str, Any]]:
+    """The judge's claims from its reply (code fences or stray text around
+    the object tolerated); ValueError when it is not the asked JSON."""
+    try:
+        data = json.loads(reply[reply.index("{") : reply.rindex("}") + 1])
+        claims = data["claims"]
+        if not isinstance(claims, list):
+            raise TypeError("claims is not a list")
+        for c in claims:
+            c["verdict"] = str(c["verdict"]).strip().lower()
+            if c["verdict"] not in VERDICTS:
+                raise ValueError(f"verdict {c['verdict']!r}")
+    except (ValueError, KeyError, TypeError) as e:
+        raise ValueError(f"judge reply is not the claims JSON: {e}") from e
+    return claims
+
+
+def vn_faithfulness(judge: Judge, question: str, context: str, answer: str) -> dict:
+    """One call to the judge (a second only when the first reply is not the
+    JSON): supported / claims, faithful when no claim fails (no claim: 1.0)."""
+    msgs = [{"role": "user", "content": (
+        f"{VN_PROMPT}\nCÂU HỎI:\n{question}\n\nNGỮ CẢNH:\n{context}\n\n"
+        f"CÂU TRẢ LỜI:\n{answer}\n"
+    )}]  # fmt: skip
+    reply = judge.chat.chat(msgs)
+    try:
+        claims = parse_claims(reply)
+    except ValueError:
+        msgs += [
+            {"role": "assistant", "content": reply},
+            {"role": "user", "content": "Trả lời trên không phải JSON hợp lệ "
+             "theo dạng đã yêu cầu. Chỉ trả về đối tượng JSON."},
+        ]  # fmt: skip
+        claims = parse_claims(judge.chat.chat(msgs))
+    ok = sum(c["verdict"] == "supported" for c in claims)
+    return {
+        "faithfulness": ok / len(claims) if claims else 1.0,
+        "faithful": ok == len(claims),
+        "claims": claims,
+    }
+
+
+FAITHFULNESS = {"deepeval": faithfulness, "vn": vn_faithfulness}
+
+
+def judge_one(
+    judge: Judge, metric: str, question: str, context: str, answer: str
+) -> dict[str, Any]:
+    """The metric's fields, or `error` when the judge call fails; `usage` is
+    this answer's share of the chat's running totals."""
+    usage = getattr(judge.chat, "usage", None)
+    before = dict(usage) if usage else None
+    out: dict[str, Any] = {}
+    try:
+        out |= FAITHFULNESS[metric](judge, question, context, answer)
+    except Exception as e:  # noqa: BLE001 - keep going: earlier rows are paid for
+        out["error"] = f"{type(e).__name__}: {e}"
+    if usage and before:
+        out["usage"] = {k: usage[k] - before[k] for k in usage}
+    return out
 
 
 Context = Callable[[Sample, Mapping[str, Any]], str]
@@ -280,6 +393,7 @@ def score(
     context: Context,
     judge: Judge | None,
     allow: Callable[[str], bool] | None = None,
+    metric: str = "deepeval",
 ) -> dict[str, Any]:
     """One judge.jsonl row; faithfulness and criterion 1 are None (n/a) for a
     refusal or a blank answer, faithfulness None with `skipped` when the
@@ -304,15 +418,7 @@ def score(
         return out | {"skipped": f"context: {e}"}
     if allow is not None and not allow(text + answer):
         raise OverBudget
-    usage = getattr(judge.chat, "usage", None)
-    before = dict(usage) if usage else None
-    try:
-        out |= faithfulness(judge, sample.question, text, answer)
-    except Exception as e:  # noqa: BLE001 - keep going: earlier rows are paid for
-        out["error"] = f"{type(e).__name__}: {e}"
-    if usage and before:
-        out["usage"] = {k: usage[k] - before[k] for k in usage}
-    return out
+    return out | judge_one(judge, metric, sample.question, text, answer)
 
 
 def cost(usage: Mapping[str, int]) -> float:
@@ -442,6 +548,21 @@ def write_sheet(
     path.write_text("\n".join(parts), encoding="utf-8")
 
 
+SHEET_ITEM = re.compile(
+    r"^## \d+\. (\S+) / (\S+) \(group (\w+)\)\n\n- as_of: (\S+)\n\n"
+    r"### Question\n\n(.*?)\n\n### Context \(prompt the model saw\)\n\n"
+    r"````text\n(.*?)\n````\n\n### Answer\n\n````text\n(.*?)\n````\n\n"
+    r"human: faithful [^\n]*$",
+    re.MULTILINE | re.DOTALL,
+)
+
+
+def read_sheet(sheet: Path) -> list[dict[str, str]]:
+    """The sheet's items as write_sheet wrote them."""
+    keys = ("run", "id", "group", "as_of", "question", "context", "answer")
+    return [dict(zip(keys, m, strict=True)) for m in SHEET_ITEM.findall(sheet.read_text("utf-8"))]  # fmt: skip
+
+
 def read_agreement(sheet: Path, judged: Path) -> tuple[int, int, float, float, bool]:
     """(graded, total, agreement, kappa, kappa informative) over the graded
     items; kappa says nothing when a rater used one label throughout."""
@@ -452,7 +573,7 @@ def read_agreement(sheet: Path, judged: Path) -> tuple[int, int, float, float, b
     if len(grades) != len(rows):
         raise ValueError(f"{len(grades)} sheet items vs {len(rows)} judge rows")
     pairs = [
-        (r["faithfulness"] >= THRESHOLD, g.strip() == "yes")
+        (r.get("faithful", r["faithfulness"] >= THRESHOLD), g.strip() == "yes")
         for g, r in zip(grades, rows, strict=True)
         if g.strip() in ("yes", "no") and r.get("faithfulness") is not None
     ]
@@ -475,10 +596,16 @@ def main(
     parser.add_argument("--calibration", type=int, default=None, metavar="N")
     parser.add_argument("--agreement", action="store_true")
     parser.add_argument("--sheet", type=Path, default=SHEET)
-    parser.add_argument("--sheet-judge", type=Path, default=SHEET_JUDGE)
+    parser.add_argument("--sheet-judge", type=Path, default=None,
+                        help=f"default {SHEET_JUDGE}, {SHEET_VN} for --metric vn")  # fmt: skip
+    parser.add_argument("--metric", choices=sorted(METRICS), default="deepeval")
+    parser.add_argument("--rejudge", type=Path, nargs="?", const=SHEET_JUDGE,
+                        metavar="LIST", help=f"items to judge again (default {SHEET_JUDGE})")  # fmt: skip
     parser.add_argument("--max-cost", type=float, default=0.30)  # USD, plan A3
     parser.add_argument("--allow-corpus-drift", action="store_true")
     args = parser.parse_args(argv)
+    if args.sheet_judge is None:
+        args.sheet_judge = SHEET_VN if args.metric == "vn" else SHEET_JUDGE
 
     if args.agreement:
         try:
@@ -488,11 +615,12 @@ def main(
             return 1
         print(
             f"{graded}/{total} graded; agreement {obs:.3f}, Cohen's kappa "
-            f"{kappa:.3f} (faithful = judge score >= {THRESHOLD})"
+            f"{kappa:.3f} (metric {args.metric}; faithful = "
+            + ("no failed claim)" if args.metric == "vn" else f"score >= {THRESHOLD})")
             + ("" if ok else "; kappa uninformative: a rater used one label")
         )
         return 0
-    if not args.runs:
+    if not args.runs and not args.rejudge:
         print("give at least one run folder", file=sys.stderr)
         return 1
     if chat is None:
@@ -507,6 +635,15 @@ def main(
             print(e, file=sys.stderr)
             return 1
     judge = Judge(chat)
+    if args.rejudge:
+        return rejudge(
+            judge,
+            args.metric,
+            args.sheet,
+            args.rejudge,
+            args.sheet_judge,
+            args.max_cost,
+        )
 
     runs = [load_run(f) for f in args.runs]
     if any(run["config"] == "B0" for run, _ in runs):
@@ -536,7 +673,7 @@ def main(
         "judge_model": JUDGE_MODEL,
         "judge_deployment": chat.name,
         "deepeval": version("deepeval"),
-        "metric": "FaithfulnessMetric",
+        "metric": METRICS[args.metric],
         "threshold": THRESHOLD,
         "corpus_drift": sorted({p for ps in drifted.values() for p in ps}),
     }
@@ -584,7 +721,9 @@ def main(
                 run, row = by_key[(p["run"], p["id"])]
                 s = samples[run["dataset"]][row["id"]]
                 try:
-                    out = score(s, row, run, built[run["run_id"]], judge, allow)
+                    out = score(
+                        s, row, run, built[run["run_id"]], judge, allow, args.metric
+                    )
                 except OverBudget:
                     return 1
                 judged_row({**out, **meta}, sink)
@@ -603,7 +742,9 @@ def main(
             for row in results:
                 s = samples[run["dataset"]][row["id"]]
                 try:
-                    out = score(s, row, run, built[run["run_id"]], judge, allow)
+                    out = score(
+                        s, row, run, built[run["run_id"]], judge, allow, args.metric
+                    )
                 except OverBudget:
                     return 1
                 judged_row(out, sink)
@@ -623,6 +764,38 @@ def main(
             json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
         )
         print(f"{folder}: {len(out_rows)} answers judged")
+    return 0
+
+
+def rejudge(
+    judge: Judge, metric: str, sheet: Path, listing: Path, out: Path, cap: float
+) -> int:
+    """The sheet's items (the ones `listing` lists) judged again with
+    `metric` into `out`; stops before a call that could cross `cap` USD."""
+    items = read_sheet(sheet)
+    listed = [json.loads(x) for x in listing.read_text("utf-8").splitlines() if x]
+    if [(i["run"], i["id"]) for i in items] != [(r["run"], r["id"]) for r in listed]:
+        print(f"{sheet} items differ from {listing}", file=sys.stderr)
+        return 1
+    usage = getattr(judge.chat, "usage", None)
+    meta = {"judge_model": JUDGE_MODEL, "judge_deployment": judge.chat.name,
+            "metric": METRICS[metric]}  # fmt: skip
+    worst = 0.0
+    with out.open("w", encoding="utf-8") as sink:
+        for it in items:
+            spent = cost(usage) if usage else 0.0
+            guess = len(it["context"] + it["answer"]) / EST_CHARS_PER_TOKEN * (2 * PRICE_IN + PRICE_OUT)  # fmt: skip
+            if spent + max(worst, guess) > cap:
+                print(f"stopped: ${spent:.4f} spent, cap ${cap}", file=sys.stderr)
+                return 1
+            row: dict[str, Any] = {k: it[k] for k in ("run", "id", "group", "as_of")}
+            row |= judge_one(judge, metric, it["question"], it["context"], it["answer"])
+            row.setdefault("faithfulness", None)
+            worst = max(worst, cost(row["usage"]) if "usage" in row else 0.0)
+            sink.write(json.dumps(row | meta, ensure_ascii=False) + "\n")
+            sink.flush()  # a later failure never loses a paid row
+    spent = cost(usage) if usage else 0.0
+    print(f"{out}: {len(items)} items; usage {usage}, ${spent:.4f}")
     return 0
 
 

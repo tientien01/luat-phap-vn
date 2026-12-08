@@ -15,9 +15,13 @@ from eval.judge import (
     _index,
     b1_context,
     e_context,
+    judge_one,
     main,
+    parse_claims,
     pick,
+    read_sheet,
     score,
+    vn_faithfulness,
 )
 from eval.run_eval import _corpus_sha256
 from eval.schema import load_samples
@@ -229,3 +233,60 @@ def test_cap_stops_before_the_first_call(tmp_path: Path) -> None:
     chat = FakeChat(lambda m: REPLY)
     argv = [str(folder), "--root", str(tmp_path), "--max-cost", "0"]
     assert main(argv, chat, _contexts) == 1 and not chat.calls
+
+
+def _vn(*verdicts: str) -> str:
+    return json.dumps({"claims": [{"claim": f"c{i}", "verdict": v} for i, v in enumerate(verdicts)]})  # fmt: skip
+
+
+def test_vn_parses_and_scores_claims() -> None:
+    chat = FakeChat(lambda m: "```json\n" + _vn("supported", "Unsupported ") + "\n```")
+    out = vn_faithfulness(Judge(chat), "q", "ctx", "a")
+    assert out["faithfulness"] == 0.5 and out["faithful"] is False
+    assert [c["verdict"] for c in out["claims"]] == ["supported", "unsupported"]
+    assert len(chat.calls) == 1 and "NGỮ CẢNH:\nctx" in chat.calls[0][0]["content"]
+    contra = vn_faithfulness(Judge(FakeChat(lambda m: _vn("supported", "contradicted"))), "q", "c", "a")  # fmt: skip
+    assert contra["faithful"] is False
+    full = vn_faithfulness(Judge(FakeChat(lambda m: _vn("supported"))), "q", "c", "a")
+    assert full == {"faithfulness": 1.0, "faithful": True, "claims": [{"claim": "c0", "verdict": "supported"}]}  # fmt: skip
+
+
+def test_vn_zero_claims_is_faithful() -> None:
+    out = vn_faithfulness(Judge(FakeChat(lambda m: '{"claims": []}')), "q", "c", "a")
+    assert out["faithfulness"] == 1.0 and out["faithful"] is True
+
+
+def test_vn_bad_json_retries_once_then_errors() -> None:
+    replies = iter(["not json", _vn("supported")])
+    chat = FakeChat(lambda m: next(replies))
+    assert vn_faithfulness(Judge(chat), "q", "c", "a")["faithful"] is True
+    assert len(chat.calls) == 2 and chat.calls[1][1]["content"] == "not json"
+    for bad in ("not json", '{"claims": [{"verdict": "maybe"}]}', '{"x": 1}'):
+        chat = FakeChat(lambda m, bad=bad: bad)
+        out = judge_one(Judge(chat), "vn", "q", "c", "a")
+        assert "ValueError" in out["error"] and len(chat.calls) == 2
+    with pytest.raises(ValueError):
+        parse_claims('{"claims": "none"}')
+
+
+def test_rejudge_vn_then_agreement(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    folder = _run(tmp_path, refuse_e=False)
+    sheet, judged, vn = tmp_path / "sheet.md", tmp_path / "judge.jsonl", tmp_path / "vn.jsonl"  # fmt: skip
+    argv = [str(folder), "--root", str(tmp_path), "--calibration", "5",
+            "--sheet", str(sheet), "--sheet-judge", str(judged)]  # fmt: skip
+    assert main(argv, FakeChat(lambda m: REPLY), _contexts) == 0
+    text = sheet.read_text("utf-8")
+    sheet.write_text(text.replace("faithful yes/no", "faithful yes", 4).replace("faithful yes/no", "faithful no"), "utf-8")  # fmt: skip
+    items = read_sheet(sheet)
+    assert len(items) == 5 and items[0]["answer"] == "Tính đến 02/12/2026 phạt 4 triệu."
+    last = items[-1]["id"]
+    chat = FakeChat(lambda m: _vn("unsupported") if f"Câu hỏi {last[0]}?" in m[0]["content"] else _vn("supported"))  # fmt: skip
+    rj = ["--rejudge", str(judged), "--metric", "vn", "--sheet", str(sheet), "--sheet-judge", str(vn)]  # fmt: skip
+    assert main(rj, chat) == 0 and len(chat.calls) == 5
+    rows = [json.loads(x) for x in vn.read_text("utf-8").splitlines()]
+    assert [r["faithful"] for r in rows] == [True] * 4 + [False]
+    assert rows[0]["metric"] == "vn-claims-v1"
+    capsys.readouterr()
+    assert main(["--agreement", "--metric", "vn", "--sheet", str(sheet), "--sheet-judge", str(vn)]) == 0  # fmt: skip
+    printed = capsys.readouterr().out
+    assert "5/5 graded; agreement 1.000, Cohen's kappa 1.000 (metric vn" in printed
