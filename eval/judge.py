@@ -68,6 +68,7 @@ from eval.metrics.answer import is_refusal
 from eval.metrics.ci import bootstrap_ci
 from eval.run_eval import _corpus_sha256
 from eval.schema import Sample, load_samples
+from luatgt.generation.favorable import NOTE
 from luatgt.generation.prompts import PROMPT_VERSION, messages
 from luatgt.ingest.extract import Violation
 from luatgt.ingest.fetch import utf8_stdio
@@ -413,7 +414,8 @@ def score(
     refusal or a blank answer, faithfulness None with `skipped` when the
     prompt cannot be rebuilt, with `error` when the judge call fails. `judge`
     None: criterion 1 only. `allow(context)` False raises OverBudget."""
-    answer = row["answer"]
+    # the A9 note is appended after generation, outside the prompt's context
+    answer = row["answer"].removesuffix("\n\n" + NOTE)
     na = is_refusal(answer) or not answer.strip()
     out: dict[str, Any] = {
         "run": run["run_id"],

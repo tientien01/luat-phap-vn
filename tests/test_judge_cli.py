@@ -103,6 +103,19 @@ def test_e6_context_holds_the_record_lines() -> None:
     assert len(chat.calls) == n
 
 
+def test_the_favorable_note_is_not_judged() -> None:
+    # A9 appends NOTE after generation; it is not in the prompt's context
+    from luatgt.generation.favorable import NOTE
+
+    run = {"config": "E6", "lookup": "context", "k_context": 5, "current": "2026-12-02", "prompt_version": "answer-v1"}  # fmt: skip
+    s = load_samples_from([SAMPLES[0]])["A1"]
+    build = e_context(run, CHUNKS, {}, [RECORD])
+    row = {"retrieved": [[PID]], "info": {"records": 1}, "answer": "Phạt 4 triệu.\n\n" + NOTE}  # fmt: skip
+    chat = FakeChat(lambda m: REPLY)
+    score(s, row, {"run_id": "r"}, build, Judge(chat))
+    assert NOTE not in " ".join(m["content"] for call in chat.calls for m in call)
+
+
 def test_e3_context_has_no_records_and_query_lookup_refuses() -> None:
     s = load_samples_from([SAMPLES[0]])["A1"]
     run = {"config": "E3", "k_context": 5, "current": "2026-12-02", "prompt_version": "answer-v1"}  # fmt: skip

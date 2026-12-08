@@ -411,6 +411,16 @@ Track B
 - [ ] B7. Rule + Penalty answer format.
 - [ ] B8. E4b and E11+links on dev, then test; docs updated.
 
+Track A branch review (Sonnet, 2026-12-08, `main...HEAD` code): no high,
+nothing merge-blocking. Medium: (1) `ask_days` is created at the first ask
+by the API's DB role; if that role cannot create tables every ask returns
+500: check the role or run the DDL once before deploy; (2) the judge
+would count the A9 note as unsupported: fixed, it strips the note; (3) a
+clause-level citation marks every point under it as cited, so a heavier
+old point the answer did not discuss could trigger the note (fires 0
+times today; known limit). Low: cold start +3.6 s (pyvi), streamed tokens
+lack the note (the SPA shows `done`), the build runs twice in CI.
+
 ## Spend log (Azure OpenAI, Track A cap $6)
 
 Prices used: gpt-4.1 $2/M input, $8/M output tokens (from memory; matched
