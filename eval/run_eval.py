@@ -285,6 +285,10 @@ def main(
         return 1
     samples = [s for s in everything if s.split == args.split]
     if args.ids is not None:
+        unknown = sorted(set(args.ids) - {s.id for s in samples})
+        if unknown:
+            print(f"--ids: not in {args.split}: {' '.join(unknown)}", file=sys.stderr)
+            return 1
         samples = [s for s in samples if s.id in args.ids]
     if not samples:
         print(f"{args.dataset}: no {args.split} samples", file=sys.stderr)
@@ -480,6 +484,7 @@ def main(
         "corpus": args.corpus.as_posix(),  # gitignored, so the commit does not pin it
         "corpus_sha256": _corpus_sha256(args.corpus),
         "samples": len(samples),
+        "ids": sorted(args.ids) if args.ids is not None else None,  # a dev subset
         "current": current.isoformat(),
         "k_context": k_context,
         "k_retrieve": K_RETRIEVE,

@@ -58,6 +58,7 @@ RECORD_KEYS = {
     "corpus",
     "corpus_sha256",
     "samples",
+    "ids",
     "current",
     "k_context",
     "k_retrieve",
@@ -669,3 +670,6 @@ def test_main_ids_answers_only_the_listed_dev_samples(
     assert len(chat.calls) == 2
     assert main([*_args("B0", "test", cli_reports), *ids], chat=chat) == 1
     assert "--ids: dev only" in capsys.readouterr().err
+    assert main([*_args("B0", "dev", cli_reports), "--ids", "NOPE"], chat=chat) == 1
+    assert "NOPE" in capsys.readouterr().err
+    assert len(chat.calls) == 2

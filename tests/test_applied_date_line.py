@@ -28,6 +28,9 @@ class Search:
         ("Xe máy vượt đèn đỏ bị phạt bao nhiêu?", None, None),  # today
         ("Năm 2018 xe máy vượt đèn đỏ bị phạt bao nhiêu?", None, None),  # a span
         ("Xe máy vượt đèn đỏ bị phạt bao nhiêu?", date(2018, 10, 25), None),  # picker
+        ("Ngày 25 tháng 10 năm 2018 vượt đèn đỏ phạt bao nhiêu?", None, "25/10/2018"),
+        ("Ngày 02/12/2026 xe máy vượt đèn đỏ bị phạt bao nhiêu?", None, None),  # today
+        ("Từ 25/10/2018 đến nay vượt đèn đỏ phạt thế nào?", None, None),  # a span
     ],
 )
 def test_past_single_day_adds_the_applied_date(
