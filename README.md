@@ -156,10 +156,13 @@ By group (E: every answer a refusal, except one judged B1 answer, unfaithful):
 - B1 skips 24 of 105 rows: its long provisions are split into chunks with the
   same ids, so the judged context cannot be rebuilt. Its 0.24 covers an
   easier subset.
-- In calibration the judge marked dates that appear only in the question as
-  unsupported (2 of 6 disagreements). This likely lowers group B for runs
-  without the applied-date line: E11 B 0.46 vs E12 B 0.64 is likely mostly
-  this, not answer quality.
+- The judge marks a date that appears only in the question as unsupported
+  (2 of 6 calibration disagreements). Most group B failures are only that:
+  unfaithful answers whose failed claims are all dates, E3 5 of 6, E11 11
+  of 14, E12 8 of 10 (measured on the judge rows). Without them group B is
+  E3 0.96, E11 0.88, E12 0.93. So group B mostly measures how often an
+  answer restates the asked date (`as_of` stated: E3 0.17, E11 0.24), not
+  invented law; E11 B 0.46 vs E12 B 0.64 is not an answer-quality gap.
 - E3, E11 and E12 differ inside overlapping CIs: inconclusive.
 - Cost: calibration $0.10 (DeepEval) + $0.06 (vn judge); full scoring ≈ $0.60.
 

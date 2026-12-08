@@ -94,6 +94,6 @@ Faithfulness result (M8 A3; numbers in README):
 | In-house Vietnamese claim judge (`vn-claims-v1`) | 0.800 | 0.552 | Meets the 0.80 bar with no margin |
 | DeepEval `FaithfulnessMetric` | 0.733 | 0.216 | Fails: extracts ~2 claims per Vietnamese answer and counts "borderline" as faithful |
 
-The calibration is in-sample (the prompt's rules came from the grading notes on these items) with one grader. 2 of the 6 disagreements are dates that appear only in the question, which the judge marks unsupported; this likely lowers group B for runs without the applied-date line.
+The calibration is in-sample (the prompt's rules came from the grading notes on these items) with one grader. 2 of the 6 disagreements are dates that appear only in the question, which the judge marks unsupported; on test this accounts for most group B failures in every run (E3 5 of 6, E11 11 of 14, E12 8 of 10 unfaithful B answers fail only on date claims), so group B faithfulness is a lower bound. Next judge version: treat a date restated from the question as supported.
 - **G-Eval criteria:** (1) `as_of` stated is scored deterministically by regex in the judge rows, not by an LLM; (2) the more-favorable-law note is a deterministic rule (M8 A9) that fires 0 times on test, so it is not scored; (3) rule vs penalty moves to M8 Track B; (4) the disclaimer is always shown by the UI, so it is not judged per answer.
 - **Cost:** calibration $0.10 (DeepEval) + $0.06 (vn judge); full scoring of B1, E3, E11, E12 on test ≈ $0.60.
