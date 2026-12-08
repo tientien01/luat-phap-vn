@@ -304,9 +304,15 @@ def test_rerank_pool_scores_only_the_top_fused_hits() -> None:
     score = reranker.score
     reranker.score = lambda q, texts: seen.append(len(texts)) or score(q, texts)  # type: ignore[method-assign]
 
-    result = replace(pipeline, rerank_pool=2).answer(QUESTION, CURRENT)
+    result = replace(pipeline, rerank_pool=2, k_context=2).answer(QUESTION, CURRENT)
 
     assert seen == [2]
     # fused 0,1 reranked by question scores (0.6, 0.2); 2 kept after, unscored
     assert _order(result) == ["0", "1", "2"]
     assert result.top_score == pytest.approx(0.6)
+
+
+def test_rerank_pool_below_k_context_is_rejected() -> None:
+    pipeline, _ = _pipeline(TABLE)
+    with pytest.raises(ValueError, match="rerank_pool"):
+        replace(pipeline, rerank_pool=pipeline.k_context - 1)

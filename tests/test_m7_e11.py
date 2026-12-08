@@ -210,6 +210,8 @@ def test_run_eval_e11_test_split_requires_default_rerank_with(
 
 
 @pytest.mark.usefixtures("serving_models")
-def test_api_serves_e11_compare_period() -> None:
-    # Contract 5: the API pipeline is E11.
-    assert api.build_pipeline().compare_period is True
+def test_api_serves_e12() -> None:
+    # Contract 5 (E11) + plan m8-rule-sanction-and-backlog A1 (E12).
+    pipeline = api.build_pipeline()
+    assert pipeline.compare_period is True
+    assert pipeline.rerank_pool == 10

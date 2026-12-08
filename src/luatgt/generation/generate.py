@@ -93,6 +93,9 @@ class Pipeline:
             raise ValueError(f"retrieve_with must be one of {RETRIEVE_WITH}")
         if self.rerank_with not in RERANK_WITH:
             raise ValueError(f"rerank_with must be one of {RERANK_WITH}")
+        if self.rerank_pool is not None and self.rerank_pool < self.k_context:
+            # a smaller pool would fill the context with unscored chunks
+            raise ValueError(f"rerank_pool must be >= k_context ({self.k_context})")
 
     def _vehicle_ok(self, vehicle: str | None) -> Callable[[Chunk], bool]:
         """Chunk test: an Article of the chunk is `vehicle`'s or names none."""

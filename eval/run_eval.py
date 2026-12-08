@@ -250,6 +250,16 @@ def main(
         # §11.4: test runs once, for the variant dev picked (plan M6a step 1)
         print(f"--retrieve-with {args.retrieve_with}: dev only", file=sys.stderr)
         return 1
+    if args.rerank_pool is not None and args.config in (
+        "B0",
+        "B1",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+    ):
+        print(f"--rerank-pool: no reranker in {args.config}", file=sys.stderr)
+        return 1
     if args.rerank_pool is not None and args.split == "test":
         print("--rerank-pool: dev only until a config fixes it", file=sys.stderr)
         return 1
@@ -430,7 +440,7 @@ def main(
                 "rerank_with": args.rerank_with
                 if args.config in ("E10", "E11", "E12")
                 else None,
-                "rerank_pool": args.rerank_pool,
+                "rerank_pool": answerer.pipeline.rerank_pool,  # E12 sets its own
                 "records_version": RECORDS_VERSION,
                 "qu_prompt_version": QU_VERSION,
                 "violations": args.violations.as_posix(),
