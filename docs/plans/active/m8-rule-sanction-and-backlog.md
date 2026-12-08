@@ -257,7 +257,9 @@ Track A
   differences come only from questions whose context changed. Pool 15
   (~8.6 s rerank) cannot meet 8 s; pool 10 (~3.1 s) can.
 - [x] A1. E12 = E11 + rerank pool 10 (config, API `rerank_pool=10`).
-- [ ] A1. Output-preserving options timed; (b)/(c) only if still > 8 s.
+- [x] A1. Output-preserving options timed; (b)/(c) only if still > 8 s.
+  skip: E12 met the target (p95 7.7 s ≤ 8 s on Azure), so no further
+  latency work in Track A (2026-12-08).
 - [x] A1. E12 test run E12-test-20261208T064825Z (2026-12-08): fine accuracy 0.96
   [0.92, 1.00]; vs E11 +0.03 [+0.00, +0.07] (a tie given the run-to-run
   noise); group D citation recall -0.06 [-0.17, 0.00], same sign as dev:
@@ -271,6 +273,29 @@ Track A
   8.7 s; before: p50 14.2 s, p95 15.8 s. §1.5 target ≤ 8 s met (p95 by
   0.3 s; max 8.7 s). README and §16 updated.
 - [ ] A2. "Not found" pattern reproduced on dev and fixed.
+  Diagnosis (2026-12-08, stored dev runs, no LLM; cause inferred): group B
+  questions with a past date refuse although the gold is at context rank
+  1–3: B082 4/4 independent v2 runs, B051 3/4, B035 1/4 (14/14 in v1).
+  Every passage shows a validity line ending before "today", and eval
+  passes no `as_of`, so the prompt's date line is absent; the refusal rule
+  ("không có quy định nào làm căn cứ") reads an expired rule as no basis.
+  2 of the 3 named test questions have the same shape. All 12 group E
+  model refusals in E11 dev are correct.
+  Probes (20 dev ids, twice each): a system-prompt sentence "expired today
+  is still a basis" fixed B082/B051/B035 but made E027/E031 answer
+  instead of refuse; its first half alone still broke E027/E032. Variant
+  B kept the v1 system prompt and adds "Thời điểm áp dụng: dd/mm/yyyy" to
+  the user message when the question names one past day and no date was
+  picked (prompt answer-v2, 70d3cff); its one miss, E032, has a prompt
+  byte-identical to v1, so that flip is Azure noise.
+- [x] A2. Fixed (2026-12-08, 70d3cff; dev only). The line changes 57 dev
+  prompts, all group B. E12 + answer-v2 on those 57
+  (E12-dev-20261208T074159Z) vs E11-dev-20261208T062025Z: fine accuracy
+  0.947 → 1.000, +0.05 [0.00, 0.12], fixed B045/B051/B082, broke none;
+  citation recall +0.05 [0.00, 0.12]; citation precision +0.02 [-0.03,
+  0.08]. One run; base has no rerank pool, so precision flips may be pool
+  or noise. `run_eval --ids` added for dev subsets. Test run: Needs your
+  input #3.
 - [ ] A3. Judge calibrated; Faithfulness and G-Eval scored.
 - [x] A4. Daily ask cap (2026-12-08). Test-author (Sonnet) wrote
   `tests/test_daily_cap.py` and `web/src/dailyCap.test.tsx` first. Global
@@ -286,7 +311,12 @@ Track A
   low 3 accepted (an ask that fails mid-answer still counts). DB test run on
   a throwaway pgvector:pg16 container (3 passed); CI has no Postgres, so it
   skips there. `bash scripts/check.sh`: 910 passed, 13 skipped.
-- [ ] A5. Playwright in CI.
+- [x] A5. Playwright in CI (2026-12-08, 1228fff): `web/e2e/mockApi.ts`
+  answers `/api/*` with `page.route` (the `ask-fine.json` fixture as SSE)
+  when `E2E_BASE_URL` is unset or `E2E_MOCK=1`; the config builds and
+  serves the SPA on :4173; CI web job installs chromium and runs `npm run
+  e2e`. Local: lint clean, 56 unit tests, build, e2e 3 passed 1 skipped
+  (demo). Not yet run on GitHub; retry/error SSE events not exercised.
 - [ ] A9. More-favorable-law note. Design finding (2026-12-08, before
   tests): the past and current rules for one behavior are usually different
   provisions in different decrees (100/2019 → 168/2024), with no stored link,
@@ -297,6 +327,14 @@ Track A
   dated question (latency, now p95 7.7 s vs 8 s). Also likely rare: 168/2024
   raised most fines, so "lighter today" may hit few questions; count it on
   dev records offline before building.
+  Offline count (2026-12-08, measured, no LLM): of 57 dated dev questions
+  with a decree change between `as_of` and today (all group B), today's
+  fine_max is lower in 0, the same in 1 (B082), higher in 56; test group B:
+  0 / 1 / 27. Dated questions never reach today's record (E11 widens the
+  period only for undated compare questions, `generation/generate.py`
+  179-188), so the rule would need an in-process BM25 lookup over records
+  valid today (`_lookup` query mode, no DB or LLM call). Parked: Needs
+  your input #2.
 
 Track B
 - [ ] B1. Behavior list.
@@ -317,7 +355,10 @@ the 2026-12-07 bill). Totals from each run's `usage`.
 - 2026-12-08 E11 dev pool 15: 166,705 + 5,929 = $0.38.
 - 2026-12-08 E11 dev pool 10: 159,669 + 5,844 = $0.37.
 - 2026-12-08 E12 test: 244,591 + 16,407 = $0.62.
-- Total so far: $2.66 of $6.
+- 2026-12-08 A2 probes (20 dev ids; answer-v2 sentence ×2, variant A ×2,
+  variant B ×2): $0.22 + $0.33 = $0.55.
+- 2026-12-08 E12 + answer-v2 on 57 dev ids: 123,800 + 4,957 = $0.29.
+- Total so far: $3.50 of $6.
 
 ## Decisions
 
@@ -347,6 +388,24 @@ the 2026-12-07 bill). Totals from each run's `usage`.
   Article, maybe 1–2 hours. Options: (a) you review all; (b) cut to ~25
   behaviors. Recommend (a): the SPEC asks for ~50 and 100% verified. Blocks:
   B4–B8.
+- [ ] 2026-12-08 — **A9 more-favorable-law note.** SPEC §4.4 asks for it,
+  but on the benchmark it would fire 0 times (168/2024 raised or kept every
+  fine). Options: (a) build it anyway as a small deterministic rule with
+  unit tests (lighter → note; same/heavier → none), ~1 step, a few ms per
+  dated question, risk of a wrong behavior match; (b) drop it and record a
+  decision that the SPEC rule is unmet because no lighter case exists in
+  the corpus. Recommend (a): it is the SPEC rule and cheap; the risk is
+  bounded by only matching a record with the same vehicle and a high
+  overlap score. Blocks: A9.
+- [ ] 2026-12-08 — **Test run for the A2 fix.** answer-v2 changes served
+  answers, and the plan gives such a change one test run (~$0.62).
+  §11.4 says test runs at most once per milestone; E12 already had its test
+  run on 2026-12-08 (PR #31). Options: (a) run test now for E12 +
+  answer-v2 and report it as the Track A result (PR #31 counted as its own
+  milestone); (b) no test run now; report dev only, and run test once at
+  the end of M8 together with E11 + links. Recommend (a): the deployed app
+  changes now, so its reported numbers should match what is served. Blocks:
+  README/§11.3 update for A2 and the deploy.
 ## Validation
 
 - Focused proof: unit tests per step (dirty-tree guard, link loader, expansion
