@@ -201,7 +201,7 @@ cross-vendor checked").
   identify it); scorer and E11 both came from dev reads, test ran after both (01:15Z < 01:20Z).
 - [x] 7. README result tables (c80e579: v2 tables, v1 kept below, E11 served). Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
 - [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. 2026-12-08: exported v2 to `dist/hf/` (316). Left: user upload (#7).
-- [ ] 9. Demo GIF. After merge + deploy (the site serves E9 until then): a Playwright spec with
+- [x] 9. Demo GIF, 2026-12-08: `docs/media/demo.gif` (994 KB, 18 s at 1.6x; the repo caps files at 1 MB) recorded by `web/e2e/demo.spec.ts` on the deployed E11 site (comparison question → period label → source panel). Planned: after merge + deploy (the site serves E9 until then): a Playwright spec with
   `video: "on"` on the public URL (warm `/api/health` first) asks an example, waits for the
   answer, opens a citation; `ffmpeg -i video.webm -vf "fps=10,scale=900:-1" docs/media/demo.gif`
   (ffmpeg is installed); keep < 5 MB; link it in README.
