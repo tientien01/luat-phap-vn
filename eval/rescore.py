@@ -20,7 +20,7 @@ if not __package__:  # run as a script: make the repo root importable
 
 from eval.baselines import Answer
 from eval.report import summarize, write_report
-from eval.run_eval import SEED, Result, _git, score
+from eval.run_eval import SEED, Result, _dirty, _git, score
 from eval.schema import DatasetError, Sample, load_samples
 from luatgt.ingest.fetch import utf8_stdio
 
@@ -53,7 +53,7 @@ def rescore(run_dir: Path, samples: dict[str, Sample], commit: str) -> None:
         )
     record["rescored"] = {
         "commit": commit,
-        "dirty": bool(_git("status", "--porcelain")),
+        "dirty": _dirty(),
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
     write_report(run_dir, record, results, summarize(results, SEED))

@@ -23,7 +23,10 @@ Measured on Azure, 2026-12-07 (`eval/bench_api.py`; SPEC §1.5 targets):
 | Warm answer, 20 dev questions, non-streamed | p50 14.2 s, p95 15.8 s | ≤ 8 s ❌ |
 
 Known limits (M7): warm latency misses the target (two chat calls plus a CPU
-reranker per question; local baseline 13.8 s). The demo serves E9 until the
+reranker per question; local baseline 13.8 s). E12 reranks 10 candidates
+instead of 30 (local CPU rerank ~15 s → ~3 s); its Azure latency is not yet
+measured. E12 trades a little group D law-citation recall (−0.06
+[−0.17, 0.00] on test, same sign on dev) for that. The demo serves E9 until the
 M7 deploy; E11 fixes its wrong point for "xe máy vượt đèn đỏ" (motorbike red
 light) and answers comparisons with no date. The first visit after idle shows
 "waking up the server" (US-08) for about 30 s.
@@ -40,11 +43,14 @@ questions are unchanged inside it. Pinned "today": 2026-12-02.
 ### v2 test (M7)
 
 Test split, one run per configuration (SPEC §11.4); to bound cost, only B0,
-B1, E3, E5 and E11 ran on v2 (the other rows are in the v1 tables below).
-E11 is the served system: E9 + rerank scored against the understood rewrite
-(E10) + a comparison question with no date covers the whole corpus (E11).
-Answer model `gpt-4.1`, temperature 0; E11 with ONNX int8 models and refusal
-below a rerank score of 0.5, as served.
+B1, E3, E5, E11 and E12 ran on v2 (the other rows are in the v1 tables
+below). E12 is the served system: E9 + rerank scored against the understood
+rewrite (E10) + a comparison question with no date covers the whole corpus
+(E11) + only the top 10 fused candidates are reranked (E12, for CPU latency).
+Answer model `gpt-4.1`, temperature 0; E11 and E12 with ONNX int8 models and
+refusal below a rerank score of 0.5, as served. Temperature 0 is not
+deterministic on Azure: rerunning E11 on dev changed 77 of 211 answers, with
+group scores moving up to ±0.04, so E12 vs E11 is a tie, not a gain.
 
 | Config | Fine accuracy | Citation P | Citation R | Recall@10 | Temporal precision | Refusal P / R |
 |---|---|---|---|---|---|---|
@@ -53,6 +59,7 @@ below a rerank score of 0.5, as served.
 | E3 | 0.87 [0.79, 0.93] | 0.86 [0.79, 0.92] | 0.85 [0.77, 0.91] | 0.93 [0.88, 0.97] | 0.95 [0.91, 0.98] | 0.85 [0.62, 1.00] / 1.00 [1.00, 1.00] |
 | E5 | 0.89 [0.82, 0.96] | 0.84 [0.78, 0.90] | 0.88 [0.82, 0.93] | 0.96 [0.92, 0.99] | 0.94 [0.90, 0.98] | 0.73 [0.50, 0.93] / 1.00 [1.00, 1.00] |
 | E11 | 0.93 [0.87, 0.99] | 0.82 [0.76, 0.88] | 0.92 [0.86, 0.97] | 0.97 [0.93, 1.00] | 0.92 [0.87, 0.96] | 0.79 [0.55, 1.00] / 1.00 [1.00, 1.00] |
+| E12 | 0.96 [0.92, 1.00] | 0.81 [0.75, 0.87] | 0.93 [0.87, 0.98] | 0.96 [0.91, 0.99] | 0.91 [0.87, 0.96] | 0.92 [0.71, 1.00] / 1.00 [1.00, 1.00] |
 
 Fine accuracy by group (test). A C answer counts when it states each change
 date (or the day before it) and each period's amounts, oldest or newest
@@ -65,6 +72,7 @@ first; earlier periods it dates are allowed (SPEC §11.2, M7):
 | E3 | 0.91 [0.80, 1.00] n=35 | 0.89 [0.79, 1.00] n=28 | 0.69 [0.46, 0.92] n=13 | 0.60 [0.40, 0.80] n=20 |
 | E5 | 1.00 [1.00, 1.00] n=35 | 0.89 [0.79, 1.00] n=28 | 0.62 [0.38, 0.85] n=13 | 0.80 [0.60, 0.95] n=20 |
 | E11 | 0.94 [0.86, 1.00] n=35 | 0.93 [0.82, 1.00] n=28 | 0.92 [0.77, 1.00] n=13 | 0.90 [0.75, 1.00] n=20 |
+| E12 | 0.94 [0.86, 1.00] n=35 | 1.00 [1.00, 1.00] n=28 | 0.92 [0.77, 1.00] n=13 | 0.95 [0.85, 1.00] n=20 |
 
 Paired differences on test (all groups; `eval/compare.py`):
 
@@ -75,6 +83,7 @@ Paired differences on test (all groups; `eval/compare.py`):
 | E5 vs B1 | +0.55 [+0.43, +0.67] | +0.62 [+0.51, +0.71] | +0.53 [+0.45, +0.62] | +0.62 [+0.57, +0.67] |
 | E11 vs B1 | +0.59 [+0.49, +0.70] | +0.58 [+0.47, +0.68] | +0.54 [+0.45, +0.64] | +0.60 [+0.55, +0.65] |
 | E11 vs E5 | +0.04 [−0.03, +0.12] | −0.03 [−0.09, +0.02] | +0.01 [−0.06, +0.07] | −0.02 [−0.05, +0.01] |
+| E12 vs E11 | +0.03 [+0.00, +0.07] | −0.01 [−0.05, +0.02] | +0.01 [−0.01, +0.04] | −0.00 [−0.02, +0.01] |
 
 - The headline holds on new questions: on point-in-time questions (B,
   n = 28) the period filter takes fine accuracy from 0.29 (B1) to 0.89 (E3),
@@ -225,6 +234,13 @@ What the numbers say, and what they do not:
   with the suspension and points in front of it, the model also cites the
   additional-penalty Points, which gold does not list (the E4 effect again).
   They are what the API returns as `structured` (US-01 AC4).
+- Invalid citations (no such provision, or not in force on the question's
+  date; group C: existence only; `eval/citation_validity.py`): B1 51 of 142
+  = 35.9% (95% CI 26.4–45.8%; 35 no such provision, 16 not in force) on v2
+  test; E3 0 of 107, E11 0 of 143 (rule-of-three upper bound 2.1%). On v1
+  test E1, which has no date filter, is already 0 of 63 (E2 1 of 73), so
+  provision-level chunks remove them, not the date filter or E7. Citations
+  the parser cannot read are left out (B1 v2: 4 such mentions).
 - Verification and refusal (E7) change no answer metric on test (every
   difference vs E6 within ±0.02). All 6 group E traps are refused (refusal
   P/R 1.00/1.00, E5 0.86/1.00): 2 by intent, 1 by the score threshold, 3 by
@@ -282,7 +298,7 @@ uv run --group embed --env-file .env python eval/run_eval.py --config E5 --split
 uv run --group embed --env-file .env python eval/run_eval.py --config E7 --refuse-below 0.5 --split dev  # E6 without --refuse-below
 uv run --group embed --group ingest python models/export_onnx.py  # once: ONNX exports for --onnx
 uv run --env-file .env python eval/run_eval.py --config E9 --onnx int8 --refuse-below 0.5 --split dev
-uv run --env-file .env python eval/run_eval.py --config E11 --onnx int8 --refuse-below 0.5 --split dev --dataset eval/data/luatgt-temporalqa-v2.jsonl
+uv run --env-file .env python eval/run_eval.py --config E12 --onnx int8 --refuse-below 0.5 --split dev --dataset eval/data/luatgt-temporalqa-v2.jsonl
 uv run python eval/compare.py eval/reports/<E run> eval/reports/<B1 run>
 ```
 

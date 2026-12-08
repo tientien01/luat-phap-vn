@@ -1,0 +1,337 @@
+# Execution Plan: M8 rule–sanction links and the post-M7 backlog
+
+Date: 2026-12-08
+
+## Status
+
+Active (Gate 1 approved 2026-12-08; Track A in progress on `fix/post-m7-backlog`)
+
+## Outcome
+
+Two tracks, shipped as separate branches and PRs:
+
+- **Track A (backlog):** the one unmet SPEC target is met: warm p95
+  latency ≤ 8 s (SPEC §1.5) with no drop in fine accuracy against E11 on dev.
+  The remaining M6b/M7 follow-ups are done or formally dropped.
+- **Track B (M8, stretch):** about 50 common violations are linked to the law
+  rule they break (`ref_type = 'sanctions_rule'`), with every link checked by
+  hand. Answers to group D questions have a **Rule** section with a law
+  citation and a **Penalty** section with a decree citation (US-09 AC1), and
+  the ablation table gains an E4b row (SPEC §13 M8).
+
+## Context
+
+- Roadmap: `docs/roadmap.md` §13 (M8 row), §16 (*Z*, *M* not measured).
+- M8 design: `docs/product/chunking.md` §5.5; US-09 in
+  `docs/product/user-stories.md`; E4b row in `docs/product/evaluation.md`
+  §11.3; Faithfulness and G-Eval in §11.2 and §11.5.
+- Schema already has what M8 needs: `references_` has `ref_type`, `source`,
+  `confidence`, `verified` and validity columns
+  (`docs/architecture/data-model.md`); `src/luatgt/ingest/link_rules.py` is
+  planned in `docs/architecture/repo-layout.md` and does not exist yet.
+- Query time: `src/luatgt/retrieval/expand.py` `load_graph` skips laws
+  (`"/QH" in doc`) and builds edges only from regex references in decrees.
+- Corpus pairs (§5.5): Decree 100/2019 ↔ Law 23/2008/QH12; Decree 168/2024
+  (+ 238/2026) ↔ Law 36/2024/QH15 (and 35/2024/QH15 for road rules).
+- Eval set: `eval/data/luatgt-temporalqa-v2.jsonl` has 53 group D questions
+  (35 dev, 18 test), and every one has a law in `gold_provision_ids`.
+- Latency today (README): warm p50 14.2 s, p95 15.8 s on 20 dev questions;
+  cause stated as two chat calls plus a CPU reranker. No per-stage
+  breakdown has been recorded; README M5 notes (p50 3.1 s with cached
+  rerank scores) point at the reranker.
+- Existing per-IP limit: 10 asks/minute, 100/day (`RateLimiter` in
+  `src/luatgt/api/main.py`).
+- Follow-ups carried over: `docs/plans/completed/m6b-spa-azure.md` Result and
+  `docs/plans/completed/m7-benchmark-release.md` Result.
+
+## Scope
+
+In scope, Track A (backlog):
+
+- A1. Latency: per-stage timing, then the cheapest change that meets ≤ 8 s.
+- A2. Wrong "not found" answers when the clause is in the context (seen on 3
+  E11 test questions). Diagnosed and fixed on dev questions only.
+- A3. Faithfulness and G-Eval (§11.2, §11.5), deferred since M3.
+- A4. Global daily ask cap (cost guard).
+- A5. Playwright e2e in CI.
+- A6. Check the new period label in a browser.
+- A7. §16 numbers: *Z* (hallucinated-citation rate) from existing runs; *M*
+  (monthly cost) from Azure Cost Management.
+- A8. `run_eval` refuses a test-split run from a dirty tree (turns the M7
+  lesson "commit run folders first" into a check).
+- A9. More-favorable-law note (§4.4, US-02 AC3): when the answer applies a
+  past `as_of` and the current rules are lighter, the answer carries the
+  note. No code or prompt produces it today (inferred from a grep).
+
+In scope, Track B (M8):
+
+- B1–B8 in Approach.
+
+Out of scope:
+
+- More than ~50 behaviors (§5.5: grow only after link precision is measured).
+- New corpus documents; multi-turn chat.
+- M6b infra follow-ups: health pings waking the replica, CSP `connect-src` and
+  `API_URL` kept in step by hand, `VITE_DATA_DATE` from the corpus load,
+  Postgres behind a VNet.
+- Blog publishing (user).
+
+## Approach
+
+Order: Track A first, because latency is a missed SPEC target and M8 is a
+stretch goal (Needs your input #1). A6, A7 and A8 are small and go first in
+Track A.
+
+### Track A — branch `fix/post-m7-backlog` (or one branch per item if small)
+
+1. **A8** `run_eval`: refuse `--split test` when `git status --porcelain` is
+   not empty. Test: a dirty-tree fixture makes it exit non-zero.
+2. **A6** Period label: run the SPA locally, ask a group C question, take a
+   screenshot. Fix only if it renders wrong.
+3. **A7** *Z*: from the E11 v2 test run, the share of answers whose citations
+   were dropped or rewritten by `generation/verify.py`, with a CI (reuse
+   `eval/metrics` bootstrap). *M*: read the November bill from Azure Cost
+   Management (user, or `az consumption` if allowed). Update §16 and README.
+4. **A1** Latency, reasoned first, measured only where needed (the user
+   wants to avoid long re-runs, 2026-12-08):
+   - Prior evidence (inferred, not measured on E11): README M5 notes give
+     p50 3.1 s / p95 4.5 s per question with cached rerank scores, and say
+     live CPU reranking "adds tens of seconds"; live E11 is p50 14.2 s.
+     So the CPU reranker is the likely main cost, the two chat calls a few
+     seconds. Confirm once with per-stage timings on 20 dev questions run
+     locally (~5 min, no API pacing); skip if the user prefers.
+   - Split options by whether they can change answers:
+     - **Output-preserving** (latency check only, no eval run): parallel
+       retrieval and query understanding, batched or multi-threaded rerank,
+       more vCPU on the Container App (cost).
+     - **Output-changing**: (a) rerank fewer candidates; (b) skip the
+       query-understanding chat call when rules already find the date,
+       vehicle and intent (`has_date` exists); (c) a smaller deployment for
+       query understanding. For each, first compute offline which questions
+       change: (a) from the stored `retrieved` lists and cached rerank
+       scores, whether the gold stays in the cut list and whether the top
+       context sent to the model changes (seconds, no LLM); (b) from the
+       stored `info` of E11 runs, whether rules give the same date, vehicle
+       and intent. Regenerate only the changed questions and compare them
+       with E11 on that subset (paired bootstrap, `eval/compare.py`); the
+       unchanged questions keep their E11 answers.
+   - Order: (a) first, then output-preserving options, then (b)/(c) only if
+     still above 8 s.
+   - A served configuration that changes answers becomes E12 and gets one
+     full test run (§11.4, ~25 min); output-preserving changes need none.
+     Then deploy and measure warm p95 on Azure (`eval/bench_api.py`).
+   - Check first: the chat temperature (reusing answers assumes 0; if not,
+     regenerate the changed subset plus a small unchanged control sample).
+5. **A2** "Not found" with the clause in context: find the same failure on
+   dev questions (the 3 test questions are only used to name the pattern),
+   write probes, fix the prompt or the context order, check dev. No tuning
+   on test.
+6. **A3** Faithfulness and G-Eval with DeepEval (§11.5). Judge:
+   gpt-4.1-mini (deployment `draft-mini`, already used for drafting; differs
+   from the answer model gpt-4.1 as §11.4 asks); pinned and recorded per run.
+   - Inputs: stored answers and retrieved ids of the B1, E3, E11 (and E12)
+     test runs; the context text is rebuilt from the corpus at `as_of`
+     (spot-check a few against traces). No new generation.
+   - Calibration: ~30 answers across groups (B1 included), graded by the
+     user; report judge–human agreement and Cohen's kappa. Proposed bar:
+     ≥ 80% agreement. Below it: the in-house Vietnamese judge (claim split +
+     per-claim check) on gpt-4.1-mini; still below: gpt-4.1, reported as
+     "judge = answer model, possible self-bias".
+   - Criteria (proposed, not yet confirmed by the user): (1) `as_of` stated
+     by regex; (2) more-favorable-law note only after it exists (no prompt
+     or code produces it today, inferred from a grep; US-02 AC3); (3) rule
+     vs penalty moves to Track B; (4) disclaimer is always shown by the UI
+     (US-02 AC3, `web/src/strings.ts`), so it is not judged per answer.
+   - Report bootstrap CIs and paired vs B1; README and `evaluation.md`.
+7. **A4** Global daily ask cap: 100 asks per UTC day (resets 07:00 Vietnam
+   time), set by an environment variable so the user can raise it on days
+   the link is shared without a redeploy; per-IP day limit lowered from 100
+   to 20. One counter in Postgres per UTC day, 429 with a Vietnamese
+   message once the cap is hit; the UI shows it. Security review (user input, cost).
+8. **A5** Playwright in CI: run `web/e2e` against a mocked API in the web
+   workflow (no Azure calls from CI).
+9. **A9** More-favorable-law note: first probe a few dev group B questions
+   whose penalty is lighter today, to confirm the note is missing. Then a
+   deterministic rule after generation: for each cited violation, compare
+   its structured fine at `as_of_used` with the one valid today (same
+   behavior, existing structured records); if today's maximum is lower,
+   append the §4.4 note in Vietnamese. No extra LLM call. Tests: lighter
+   today → note; same or heavier → no note; `as_of` today → no note. Then
+   G-Eval criterion 2 in A3 can be scored (deterministically, from the
+   same rule's expected output).
+
+### Track B — branch `feat/m8-rule-sanction-links`
+
+1. **B1 Behavior list.** Pick ~50 violation provisions (clause or point
+   level) in Decree 168/2024, plus their Decree 100/2019 counterparts: the
+   group D gold first, then red light, alcohol, helmet, speed, lane, phone
+   use and similar. Output: `data/links/behaviors.yaml` (committed).
+2. **B2 Candidates.** `src/luatgt/ingest/link_rules.py`: for each behavior,
+   the top 5 law Articles by embedding similarity, limited to the law valid
+   in the same period (pairs in Context).
+3. **B3 LLM judge.** "Does this behavior break the rule in this Article?" →
+   yes/no + confidence; high → proposed, medium → review, low → dropped.
+   Record judge precision before review (this is the §11.2 "rule–sanction
+   link precision" number).
+4. **B4 Manual review (user).** A review file like
+   `eval/data/drafts-v2/review.md`: each proposed and medium link with both
+   texts side by side; the user marks keep or drop. Only kept links get
+   `verified = true`, `source = 'llm'` (or `'manual'` when the user adds one).
+5. **B5 Load.** Write verified links to `references_` with the validity
+   interval where both ends are valid (temporal consistency check, §5.5).
+   Loader test: an unverified or temporally inconsistent link is not loaded.
+6. **B6 Query time.** `expand.py` follows `sanctions_rule` both ways
+   (violation → rule, rule → violation), only verified, only valid at
+   `as_of`. Tests on a small fixture graph.
+7. **B7 Answer format.** Prompt asks for a **Rule** section [law citation]
+   and a **Penalty** section [decree citation] when both are in context;
+   citation verification already covers law ids. Check the SPA renders both
+   sections.
+8. **B8 Eval.** E4b = E4 + links (the ablation row SPEC names) and
+   E11 + links as the serving candidate; dev runs on all groups (no
+   regression elsewhere) and group D citation recall for the law gold; then
+   one test run each. G-Eval criterion 3 from A3. Update README tables,
+   `evaluation.md` (E4b result), roadmap §13 M8 done, SPEC changelog.
+
+## Risks And Recovery
+
+- Latency options can lower accuracy: every option is gated on the dev
+  paired bootstrap against E11; the served configuration only changes after
+  its single test run.
+- Tuning on test (A2): forbidden by §11.4; the plan uses dev analogues only.
+- Wrong rule–sanction links give plausible wrong answers: only `verified`
+  links are loaded; links carry validity; E4b is reported with its precision.
+- Law 36/2024 vs 35/2024: some behaviors (road use) break rules in the Road
+  Law, not the Traffic Order Law; candidates come from both 2024 laws.
+- Judge and eval runs cost Azure OpenAI tokens (estimate in Needs your input
+  #2); every run is logged with its cost.
+- Recovery: each step is one commit on its branch; the DB load is
+  re-runnable (`references_` rows with `ref_type = 'sanctions_rule'` can be
+  deleted and reloaded); the deployed app changes only through the deploy
+  workflow, so a revert of the merge restores it.
+
+## Progress
+
+Track A
+- [x] A8. Dirty-tree guard on test runs (2026-12-08): `_dirty()` ignores
+  `eval/reports/` (the M7 `dirty` records were only untracked dev run
+  folders); taken once next to `commit`, it refuses `--split test` and is
+  recorded; `rescore.py` uses it too. Tests `tests/test_run_eval_dirty.py`;
+  `tests/conftest.py` stubs it elsewhere. Reviewer (Sonnet): 2 medium fixed
+  (rescore kept the old check; `dirty` was read after the run), 3 low noted
+  (only the literal `eval/reports` is excluded; tracked probe files there
+  are hidden; a failing git reads as clean, `rev-parse` catches it first).
+  `bash scripts/check.sh`: 891 passed, 12 skipped; mypy clean.
+- [x] A6. Period label checked in a browser (2026-12-08, live demo, one ask
+  "Mức phạt xe máy vượt đèn đỏ hiện nay và trước đây thay đổi thế nào?"):
+  "Áp dụng từ ngày 01/07/2009 đến ngày 08/12/2026" renders above the answer;
+  four periods and the timeline card match. No fix. Note: the label starts
+  at the earliest corpus date (US-03 AC3), while the first period with a
+  penalty is 2016.
+- [x] A7a. *Z* measured (2026-12-08): `eval/citation_validity.py` (no LLM)
+  re-parses stored answers; invalid = no such provision or not in force at
+  `as_of` (group C: existence only). v2 test: B1 51/142 = 35.9% (CI
+  26.4–45.8%), E3 0/107, E11 0/143 (upper bound 2.1%); v1 test: E1 0/63,
+  E2 1/73, so provision-level chunks, not the date filter or E7, remove
+  them. README and §16 updated. Reviewer (Sonnet): 1 medium fixed (first
+  wording credited the date filter), 3 low fixed (split the two kinds,
+  report unparsed mentions, group C note, zero upper bound).
+- [ ] A7b. *M* (monthly cost): `az consumption usage list` returns nothing
+  for this Azure for Students subscription; needs the user (Needs your
+  input).
+- [x] A1. Chat temperature checked (0, `src/luatgt/llm/__init__.py`).
+  Rerank timed locally (2 ONNX threads ≈ the 2-vCPU container; same 3 sets
+  of 30 real chunks; noisy machine): 30 pairs at max 1024 tokens ≈ 15.6 s,
+  15 ≈ 8.6 s, 10 ≈ 3.1 s; at max 512: 9.3 / 4.1 / 2.3 s; batching 30 pairs
+  is slower (padding). With E7's cached-rerank p50 2.4–3.1 s for the rest,
+  the reranker is the main cost (measured locally, not on Azure).
+- [x] A1. Tooling (2026-12-08): `CachedChat` for dev runs (766beb5);
+  `--rerank-pool N` dev option (5a1429a).
+- [x] A1. Dev runs (2026-12-08): E11 rerun E11-dev-20261208T062025Z (fine
+  acc 0.968), pool 15 E11-dev-20261208T064024Z (0.974), pool 10
+  E11-dev-20261208T064253Z (0.974). Pool 10 minus E11: fine accuracy +0.01
+  [-0.01, 0.03], group D citation recall -0.06 [-0.14, 0.00] (one question).
+  Temperature 0 is not deterministic on Azure: the same E11 config gave 77
+  of 211 different answers vs the M7 run, with per-group swings up to
+  ±0.04; the pool runs reuse the rerun's cached replies, so their
+  differences come only from questions whose context changed. Pool 15
+  (~8.6 s rerank) cannot meet 8 s; pool 10 (~3.1 s) can.
+- [x] A1. E12 = E11 + rerank pool 10 (config, API `rerank_pool=10`).
+- [ ] A1. Output-preserving options timed; (b)/(c) only if still > 8 s.
+- [x] A1. E12 test run E12-test-20261208T064825Z (2026-12-08): fine accuracy 0.96
+  [0.92, 1.00]; vs E11 +0.03 [+0.00, +0.07] (a tie given the run-to-run
+  noise); group D citation recall -0.06 [-0.17, 0.00], same sign as dev:
+  laws sometimes rank below 10. Reviewer (Sonnet) on E12: 4 medium, fixed
+  in 95284e9 (record the effective pool, pin the API pool, reject pools
+  below k_context and on configs without a reranker) or documented (a
+  relevant chunk at fused rank > 10 is no longer reranked; docs updated).
+  README, §11.3, SPEC v0.17 updated.
+- [ ] A1. Deploy E12; warm p95 on Azure (`eval/bench_api.py warm --n 20`).
+- [ ] A2. "Not found" pattern reproduced on dev and fixed.
+- [ ] A3. Judge calibrated; Faithfulness and G-Eval scored.
+- [ ] A4. Daily ask cap.
+- [ ] A5. Playwright in CI.
+- [ ] A9. More-favorable-law note.
+
+Track B
+- [ ] B1. Behavior list.
+- [ ] B2. Candidate generation.
+- [ ] B3. LLM judge; precision before review recorded.
+- [ ] B4. User review of every link.
+- [ ] B5. Load verified links with validity.
+- [ ] B6. Expansion follows `sanctions_rule`.
+- [ ] B7. Rule + Penalty answer format.
+- [ ] B8. E4b and E11+links on dev, then test; docs updated.
+
+## Spend log (Azure OpenAI, Track A cap $6)
+
+Prices used: gpt-4.1 $2/M input, $8/M output tokens (from memory; matched
+the 2026-12-07 bill). Totals from each run's `usage`.
+
+- 2026-12-08 E11 dev rerun: 510,886 in + 33,369 out = $1.29.
+- 2026-12-08 E11 dev pool 15: 166,705 + 5,929 = $0.38.
+- 2026-12-08 E11 dev pool 10: 159,669 + 5,844 = $0.37.
+- 2026-12-08 E12 test: 244,591 + 16,407 = $0.62.
+- Total so far: $2.66 of $6.
+
+## Decisions
+
+- 2026-12-08 (auto): one plan file for both tracks, two branches — the user
+  asked for one plan; AGENTS.md wants one branch per milestone.
+- 2026-12-08: latency work reasons from existing data first and re-runs
+  only the questions whose output changes (user asked to avoid long
+  re-runs); a full test run only for a served configuration that changes
+  answers.
+- 2026-12-08: Track A before Track B (user).
+- 2026-12-08: Track A spend capped at $6 of Azure OpenAI tokens (user);
+  stop and report before exceeding it.
+- 2026-12-08: A9 (more-favorable-law note) added to Track A (user).
+- 2026-12-08: global cap 100 asks/day (env var), per-IP 20/day (user);
+  worst case ~$18/month at $0.006/ask.
+- 2026-12-08: A3 is built (not dropped); judge is gpt-4.1-mini, the
+  existing `draft-mini` deployment (user).
+- 2026-12-08: the user has about $80 of Azure credit left for all remaining
+  months; every token spend and the daily cap are sized against it.
+- 2026-12-08 (auto): the served configuration after M8 is picked on dev, as
+  in M7 (E10, E11).
+
+## Needs your input
+
+- [ ] 2026-12-08 — **Your time for M8 review (B4).** §5.5 needs every link
+  checked by hand: about 50–100 links, each a decree clause next to a law
+  Article, maybe 1–2 hours. Options: (a) you review all; (b) cut to ~25
+  behaviors. Recommend (a): the SPEC asks for ~50 and 100% verified. Blocks:
+  B4–B8.
+## Validation
+
+- Focused proof: unit tests per step (dirty-tree guard, link loader, expansion
+  over `sanctions_rule`, daily cap); probes for the "not found" pattern.
+- Integration or end-to-end proof: `eval/bench_api.py` warm p50/p95 locally
+  and on Azure; dev runs with paired bootstrap vs E11; one test run per new
+  configuration; Playwright e2e in CI; group D law-citation recall for E4b.
+- Repository-required checks: `bash scripts/check.sh`; web `npm run test`,
+  `npm run lint`, `npm run build`.
+
+## Result
+
+Complete after implementation.

@@ -1,11 +1,12 @@
-"""E1–E11: the cumulative ablation of SPEC §11.3 (plan M4 steps 3–7, M5
+"""E1–E12: the cumulative ablation of SPEC §11.3 (plan M4 steps 3–7, M5
 steps 4–5). E1 point chunks, dense only; E2 + BM25/RRF; E3 + period filter;
 E4 + reference expansion; E5 + reranker; E6 + structured lookup; E7 + query
 understanding, refusal and citation/number verification; E8 + candidates
 retrieved with the understood rewrite (plan M6a step 1); E9 + candidates
 limited to the understood vehicle's Articles (step 1b); E10 + rerank scored
 against the rewrite (plan M7 step 1); E11 + an undated comparison spans
-the corpus (plan M7 #8). Prompt and chat
+the corpus (plan M7 #8); E12 + rerank only the top 10 fused hits (CPU
+latency; plan m8-rule-sanction-and-backlog A1). Prompt and chat
 model as in B1. The pipeline lives in `luatgt.generation.generate`."""
 
 from collections.abc import Collection, Mapping, Sequence
@@ -31,8 +32,11 @@ __all__ = [
     "passage",
 ]
 
-CONFIGS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11")
+CONFIGS = (
+    "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12"
+)  # fmt: skip
 E10_RERANK_WITH = "rewritten"  # the E10 variant dev picked (plan M7 step 1)
+E12_RERANK_POOL = 10  # ~3 s of CPU rerank on 2 vCPU vs ~15 s for 30 (A1)
 MAX_SEQ_LENGTH = 2048  # bge-m3 input; E chunks reach ~1,900 tokens (measured)
 
 
@@ -56,6 +60,7 @@ class E:
         refuse_below: float | None = None,
         retrieve_with: str = "both",  # E8/E9 as picked on dev (plan M6a)
         rerank_with: str = E10_RERANK_WITH,
+        rerank_pool: int | None = None,
     ) -> None:
         if name not in CONFIGS:
             raise ValueError(f"unknown config {name!r}")
@@ -94,6 +99,9 @@ class E:
             vehicle_filter=level >= 9,
             rerank_with=rerank_with if level >= 10 else "question",
             compare_period=level >= 11,
+            rerank_pool=(rerank_pool or (E12_RERANK_POOL if level >= 12 else None))
+            if level >= 5
+            else None,
         )
 
     def answer(self, sample: Sample, current: date) -> Answer:

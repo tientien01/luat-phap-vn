@@ -145,7 +145,7 @@ def test_period_unchanged_in_every_other_case(
 
 def test_e11_follows_e10() -> None:
     # Contract 3.
-    assert CONFIGS[-2:] == ("E10", "E11")
+    assert CONFIGS[CONFIGS.index("E10") :][:2] == ("E10", "E11")
 
 
 def test_e11_builds_e10_settings_with_compare_period() -> None:
@@ -161,10 +161,19 @@ def test_e11_builds_e10_settings_with_compare_period() -> None:
     assert replace(pipeline, compare_period=False).compare_period is False
 
 
-@pytest.mark.parametrize("name", [c for c in CONFIGS if c != "E11"])
+@pytest.mark.parametrize("name", CONFIGS[: CONFIGS.index("E11")])
 def test_other_configs_do_not_compare_period(name: str) -> None:
     # Contract 3.
     assert _build(name).pipeline.compare_period is False
+
+
+def test_e12_adds_the_rerank_pool_to_e11() -> None:
+    # plan m8-rule-sanction-and-backlog A1: E12 = E11 + rerank top 10 only.
+    e11, e12 = _build("E11").pipeline, _build("E12").pipeline
+    assert e11.rerank_pool is None and e12.rerank_pool == 10
+    assert e12.compare_period is True
+    for f in ("rerank_with", "retrieve_with", "vehicle_filter", "k_context"):
+        assert getattr(e12, f) == getattr(e11, f)
 
 
 # --- run_eval ----------------------------------------------------------------
@@ -201,6 +210,8 @@ def test_run_eval_e11_test_split_requires_default_rerank_with(
 
 
 @pytest.mark.usefixtures("serving_models")
-def test_api_serves_e11_compare_period() -> None:
-    # Contract 5: the API pipeline is E11.
-    assert api.build_pipeline().compare_period is True
+def test_api_serves_e12() -> None:
+    # Contract 5 (E11) + plan m8-rule-sanction-and-backlog A1 (E12).
+    pipeline = api.build_pipeline()
+    assert pipeline.compare_period is True
+    assert pipeline.rerank_pool == 10

@@ -1,6 +1,6 @@
 """Run a baseline over one split and write its report (plan M3, step 8).
 
-Usage: uv run python eval/run_eval.py --config B0|B1|E1..E11 --split dev|test
+Usage: uv run python eval/run_eval.py --config B0|B1|E1..E12 --split dev|test
 [--dataset PATH] [--corpus DIR] [--reports DIR] [--current YYYY-MM-DD]
 [--allow-test-rerun] [--lookup context|query] [--refuse-below SCORE]
 [--violations PATH]
@@ -44,7 +44,7 @@ from eval.schema import DatasetError, Sample, load_samples
 from eval.validate_dataset import _at, load_corpus
 from luatgt.ingest.consolidate import Version
 from luatgt.ingest.fetch import utf8_stdio
-from luatgt.llm import AzureChat, ChatModel, LLMConfigError
+from luatgt.llm import AzureChat, CachedChat, ChatModel, LLMConfigError
 
 if TYPE_CHECKING:
     from eval.baselines.b1 import Embedder
@@ -159,6 +159,11 @@ def _git(*args: str) -> str:
     ).stdout.strip()
 
 
+def _dirty() -> bool:
+    # run folders under eval/reports/ are outputs, not code (M7 `dirty` records)
+    return bool(_git("status", "--porcelain", "--", ".", ":(exclude)eval/reports"))
+
+
 def _corpus_sha256(folder: Path) -> str:
     h = hashlib.sha256()
     for path in sorted(folder.glob("*.json")):
@@ -208,6 +213,7 @@ def main(
             "E9",
             "E10",
             "E11",
+            "E12",
         ),
         required=True,
     )
@@ -218,7 +224,7 @@ def main(
     parser.add_argument(
         "--retrieve-with", choices=("rewritten", "both"), default=E8_RETRIEVE_WITH
     )
-    # E10/E11 only; default: the variant dev picked (plan M7 step 1)
+    # E10+ only; default: the variant dev picked (plan M7 step 1)
     parser.add_argument(
         "--rerank-with", choices=("question", "rewritten", "max"), default=None
     )
@@ -235,6 +241,7 @@ def main(
     parser.add_argument("--reports", type=Path, default=Path("eval/reports"))
     parser.add_argument("--current", type=date.fromisoformat, default=None)
     parser.add_argument("--allow-test-rerun", action="store_true")
+    parser.add_argument("--rerank-pool", type=int, default=None)  # A1, dev only
     args = parser.parse_args(argv)
     if args.onnx and args.config in ("B0", "B1"):
         print(f"--onnx is for E configs, not {args.config}", file=sys.stderr)
@@ -243,10 +250,23 @@ def main(
         # §11.4: test runs once, for the variant dev picked (plan M6a step 1)
         print(f"--retrieve-with {args.retrieve_with}: dev only", file=sys.stderr)
         return 1
-    if args.rerank_with is not None and args.config not in ("E10", "E11"):
+    if args.rerank_pool is not None and args.config in (
+        "B0",
+        "B1",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+    ):
+        print(f"--rerank-pool: no reranker in {args.config}", file=sys.stderr)
+        return 1
+    if args.rerank_pool is not None and args.split == "test":
+        print("--rerank-pool: dev only until a config fixes it", file=sys.stderr)
+        return 1
+    if args.rerank_with is not None and args.config not in ("E10", "E11", "E12"):
         print(f"--rerank-with: E10 only, not {args.config}", file=sys.stderr)
         return 1
-    if args.config in ("E10", "E11"):
+    if args.config in ("E10", "E11", "E12"):
         from eval.baselines.e import E10_RERANK_WITH
 
         args.rerank_with = args.rerank_with or E10_RERANK_WITH
@@ -284,6 +304,10 @@ def main(
     if not commit:  # §11.4: a run record without its commit is not reproducible
         print(f"{ROOT}: git rev-parse HEAD failed", file=sys.stderr)
         return 1
+    dirty = _dirty()  # the tree the run starts from, recorded next to `commit`
+    if args.split == "test" and dirty:  # §11.4: a test run must be reproducible
+        print(f"{ROOT}: uncommitted changes; commit before a test run", file=sys.stderr)
+        return 1
     if chat is None:
         deployment = os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", "")
         try:
@@ -295,6 +319,8 @@ def main(
         except LLMConfigError as e:
             print(e, file=sys.stderr)
             return 1
+        if args.split == "dev":  # a test run always calls the model (§11.4)
+            chat = CachedChat(chat, Path("data/processed/chat-cache.json"))
 
     # imported here so score/run/report work without the baselines' deps
     from eval.baselines.b0 import B0
@@ -354,6 +380,7 @@ def main(
             "E9",
             "E10",
             "E11",
+            "E12",
         ):
             graph = load_graph(args.corpus)
         if args.config in ("E1", "E2", "E3", "E4"):
@@ -373,7 +400,7 @@ def main(
             )
             reranker = CachedReranker(inner, cache)  # keyed by name: no mixing
         records = None
-        if args.config in ("E6", "E7", "E8", "E9", "E10", "E11"):
+        if args.config in ("E6", "E7", "E8", "E9", "E10", "E11", "E12"):
             from luatgt.ingest.extract import load_violations
 
             records = load_violations(args.violations)
@@ -396,6 +423,7 @@ def main(
             refuse_below=args.refuse_below,
             retrieve_with=args.retrieve_with,
             rerank_with=args.rerank_with or "question",  # E1–E9 ignore it
+            rerank_pool=args.rerank_pool,
         )
         if records is not None:
             from luatgt.generation.prompts import RECORDS_VERSION
@@ -407,11 +435,12 @@ def main(
                 "lookup": args.lookup,
                 "refuse_below": args.refuse_below,
                 "retrieve_with": args.retrieve_with
-                if args.config in ("E8", "E9", "E10", "E11")
+                if args.config in ("E8", "E9", "E10", "E11", "E12")
                 else None,
                 "rerank_with": args.rerank_with
-                if args.config in ("E10", "E11")
+                if args.config in ("E10", "E11", "E12")
                 else None,
+                "rerank_pool": answerer.pipeline.rerank_pool,  # E12 sets its own
                 "records_version": RECORDS_VERSION,
                 "qu_prompt_version": QU_VERSION,
                 "violations": args.violations.as_posix(),
@@ -434,7 +463,7 @@ def main(
         "config": args.config,
         "split": args.split,
         "commit": commit,
-        "dirty": bool(_git("status", "--porcelain")),
+        "dirty": dirty,
         "chat_model": chat.name,
         "embedder": embedder.name if args.config != "B0" and embedder else None,
         "reranker": reranker.name if reranker else None,

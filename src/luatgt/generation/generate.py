@@ -82,6 +82,7 @@ class Pipeline:
     vehicle_filter: bool = False
     rerank_with: str = "question"
     compare_period: bool = False  # E11: undated comparison spans the corpus
+    rerank_pool: int | None = None  # rerank only the top N fused hits (CPU cost)
     _record_index: Bm25 | None = field(default=None, init=False, repr=False)
     _article_vehicle: dict[str, str] | None = field(
         default=None, init=False, repr=False
@@ -92,6 +93,9 @@ class Pipeline:
             raise ValueError(f"retrieve_with must be one of {RETRIEVE_WITH}")
         if self.rerank_with not in RERANK_WITH:
             raise ValueError(f"rerank_with must be one of {RERANK_WITH}")
+        if self.rerank_pool is not None and self.rerank_pool < self.k_context:
+            # a smaller pool would fill the context with unscored chunks
+            raise ValueError(f"rerank_pool must be >= k_context ({self.k_context})")
 
     def _vehicle_ok(self, vehicle: str | None) -> Callable[[Chunk], bool]:
         """Chunk test: an Article of the chunk is `vehicle`'s or names none."""
@@ -216,6 +220,8 @@ class Pipeline:
         ranked = [self.chunks[i] for i in idx]
         top: float | None = None
         if self.reranker is not None:
+            tail = ranked[self.rerank_pool :] if self.rerank_pool else []
+            ranked = ranked[: self.rerank_pool] if self.rerank_pool else ranked
             # colloquial wording ranks the right clause low (plan M7 step 1)
             if self.rerank_with == "question" or rewrite == question:
                 scored = rerank_scored(question, ranked, self.reranker, len(ranked))
@@ -231,7 +237,7 @@ class Pipeline:
                 best = [max(q, r) for q, r in pairs]
                 order = sorted(range(len(ranked)), key=lambda i: -best[i])
                 scored = [(ranked[i], best[i]) for i in order]
-            ranked = [c for c, _ in scored]
+            ranked = [c for c, _ in scored] + tail  # tail keeps its fused order
             top = scored[0][1] if scored else None
         # no candidate left (filters) → refuse rather than answer from nothing
         if not ranked or (

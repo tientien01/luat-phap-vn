@@ -234,7 +234,7 @@ def _build(name: str, **kwargs: str) -> E:
 
 def test_e10_follows_e9_and_precedes_e11() -> None:
     # Contract 7 (E11 added after E10 in tests/test_m7_e11.py).
-    assert CONFIGS[-3:] == ("E9", "E10", "E11")
+    assert CONFIGS[CONFIGS.index("E9") :][:3] == ("E9", "E10", "E11")
     assert e_module.E10_RERANK_WITH in generate.RERANK_WITH
 
 
@@ -254,7 +254,7 @@ def test_e10_accepts_rerank_with_keyword() -> None:
     assert _build("E10", rerank_with=other).pipeline.rerank_with == other
 
 
-@pytest.mark.parametrize("name", [c for c in CONFIGS if c not in ("E10", "E11")])
+@pytest.mark.parametrize("name", [c for c in CONFIGS if c not in ("E10", "E11", "E12")])
 def test_earlier_configs_always_rerank_with_the_question(name: str) -> None:
     # Contract 7: E1-E9 ignore rerank_with.
     assert _build(name, rerank_with="max").pipeline.rerank_with == "question"
@@ -295,3 +295,24 @@ def test_run_eval_test_split_requires_default_rerank_with(
     assert "--rerank-with" in capsys.readouterr().err
     assert chat.calls == []
     assert not (tmp_path / "reports").exists()
+
+
+def test_rerank_pool_scores_only_the_top_fused_hits() -> None:
+    # plan m8-rule-sanction-and-backlog A1: rerank cost grows with the pool.
+    pipeline, reranker = _pipeline(TABLE)
+    seen: list[int] = []
+    score = reranker.score
+    reranker.score = lambda q, texts: seen.append(len(texts)) or score(q, texts)  # type: ignore[method-assign]
+
+    result = replace(pipeline, rerank_pool=2, k_context=2).answer(QUESTION, CURRENT)
+
+    assert seen == [2]
+    # fused 0,1 reranked by question scores (0.6, 0.2); 2 kept after, unscored
+    assert _order(result) == ["0", "1", "2"]
+    assert result.top_score == pytest.approx(0.6)
+
+
+def test_rerank_pool_below_k_context_is_rejected() -> None:
+    pipeline, _ = _pipeline(TABLE)
+    with pytest.raises(ValueError, match="rerank_pool"):
+        replace(pipeline, rerank_pool=pipeline.k_context - 1)
