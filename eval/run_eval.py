@@ -1,6 +1,6 @@
 """Run a baseline over one split and write its report (plan M3, step 8).
 
-Usage: uv run python eval/run_eval.py --config B0|B1|E1..E11 --split dev|test
+Usage: uv run python eval/run_eval.py --config B0|B1|E1..E12 --split dev|test
 [--dataset PATH] [--corpus DIR] [--reports DIR] [--current YYYY-MM-DD]
 [--allow-test-rerun] [--lookup context|query] [--refuse-below SCORE]
 [--violations PATH]
@@ -213,6 +213,7 @@ def main(
             "E9",
             "E10",
             "E11",
+            "E12",
         ),
         required=True,
     )
@@ -223,7 +224,7 @@ def main(
     parser.add_argument(
         "--retrieve-with", choices=("rewritten", "both"), default=E8_RETRIEVE_WITH
     )
-    # E10/E11 only; default: the variant dev picked (plan M7 step 1)
+    # E10+ only; default: the variant dev picked (plan M7 step 1)
     parser.add_argument(
         "--rerank-with", choices=("question", "rewritten", "max"), default=None
     )
@@ -252,10 +253,10 @@ def main(
     if args.rerank_pool is not None and args.split == "test":
         print("--rerank-pool: dev only until a config fixes it", file=sys.stderr)
         return 1
-    if args.rerank_with is not None and args.config not in ("E10", "E11"):
+    if args.rerank_with is not None and args.config not in ("E10", "E11", "E12"):
         print(f"--rerank-with: E10 only, not {args.config}", file=sys.stderr)
         return 1
-    if args.config in ("E10", "E11"):
+    if args.config in ("E10", "E11", "E12"):
         from eval.baselines.e import E10_RERANK_WITH
 
         args.rerank_with = args.rerank_with or E10_RERANK_WITH
@@ -369,6 +370,7 @@ def main(
             "E9",
             "E10",
             "E11",
+            "E12",
         ):
             graph = load_graph(args.corpus)
         if args.config in ("E1", "E2", "E3", "E4"):
@@ -388,7 +390,7 @@ def main(
             )
             reranker = CachedReranker(inner, cache)  # keyed by name: no mixing
         records = None
-        if args.config in ("E6", "E7", "E8", "E9", "E10", "E11"):
+        if args.config in ("E6", "E7", "E8", "E9", "E10", "E11", "E12"):
             from luatgt.ingest.extract import load_violations
 
             records = load_violations(args.violations)
@@ -423,10 +425,10 @@ def main(
                 "lookup": args.lookup,
                 "refuse_below": args.refuse_below,
                 "retrieve_with": args.retrieve_with
-                if args.config in ("E8", "E9", "E10", "E11")
+                if args.config in ("E8", "E9", "E10", "E11", "E12")
                 else None,
                 "rerank_with": args.rerank_with
-                if args.config in ("E10", "E11")
+                if args.config in ("E10", "E11", "E12")
                 else None,
                 "rerank_pool": args.rerank_pool,
                 "records_version": RECORDS_VERSION,

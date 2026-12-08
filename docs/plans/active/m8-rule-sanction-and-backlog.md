@@ -239,8 +239,24 @@ Track A
 - [ ] A7b. *M* (monthly cost): `az consumption usage list` returns nothing
   for this Azure for Students subscription; needs the user (Needs your
   input).
-- [ ] A1. Chat temperature checked; per-stage timing confirmed (or skipped).
-- [ ] A1. Offline impact of fewer rerank candidates; changed subset compared.
+- [x] A1. Chat temperature checked (0, `src/luatgt/llm/__init__.py`).
+  Rerank timed locally (2 ONNX threads ≈ the 2-vCPU container; same 3 sets
+  of 30 real chunks; noisy machine): 30 pairs at max 1024 tokens ≈ 15.6 s,
+  15 ≈ 8.6 s, 10 ≈ 3.1 s; at max 512: 9.3 / 4.1 / 2.3 s; batching 30 pairs
+  is slower (padding). With E7's cached-rerank p50 2.4–3.1 s for the rest,
+  the reranker is the main cost (measured locally, not on Azure).
+- [x] A1. Tooling (2026-12-08): `CachedChat` for dev runs (766beb5);
+  `--rerank-pool N` dev option (5a1429a).
+- [x] A1. Dev runs (2026-12-08): E11 rerun E11-dev-20261208T062025Z (fine
+  acc 0.968), pool 15 E11-dev-20261208T064024Z (0.974), pool 10
+  E11-dev-20261208T064253Z (0.974). Pool 10 minus E11: fine accuracy +0.01
+  [-0.01, 0.03], group D citation recall -0.06 [-0.14, 0.00] (one question).
+  Temperature 0 is not deterministic on Azure: the same E11 config gave 77
+  of 211 different answers vs the M7 run, with per-group swings up to
+  ±0.04; the pool runs reuse the rerun's cached replies, so their
+  differences come only from questions whose context changed. Pool 15
+  (~8.6 s rerank) cannot meet 8 s; pool 10 (~3.1 s) can.
+- [x] A1. E12 = E11 + rerank pool 10 (config, API `rerank_pool=10`).
 - [ ] A1. Output-preserving options timed; (b)/(c) only if still > 8 s.
 - [ ] A1. E12 test run if answers change; deploy; warm p95 on Azure.
 - [ ] A2. "Not found" pattern reproduced on dev and fixed.
@@ -258,6 +274,16 @@ Track B
 - [ ] B6. Expansion follows `sanctions_rule`.
 - [ ] B7. Rule + Penalty answer format.
 - [ ] B8. E4b and E11+links on dev, then test; docs updated.
+
+## Spend log (Azure OpenAI, Track A cap $6)
+
+Prices used: gpt-4.1 $2/M input, $8/M output tokens (from memory; matched
+the 2026-12-07 bill). Totals from each run's `usage`.
+
+- 2026-12-08 E11 dev rerun: 510,886 in + 33,369 out = $1.29.
+- 2026-12-08 E11 dev pool 15: 166,705 + 5,929 = $0.38.
+- 2026-12-08 E11 dev pool 10: 159,669 + 5,844 = $0.37.
+- Total so far: $2.04 of $6.
 
 ## Decisions
 

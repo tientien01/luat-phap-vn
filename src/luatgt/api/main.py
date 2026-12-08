@@ -250,6 +250,7 @@ def build_pipeline() -> Pipeline:
         vehicle_filter=True,  # E9 (plan M6a step 1b)
         rerank_with="rewritten",  # E10 (plan M7 step 1)
         compare_period=True,  # E11 (plan M7 #8)
+        rerank_pool=10,  # E12 (plan m8-rule-sanction-and-backlog A1)
     )
 
 
