@@ -165,7 +165,7 @@ cross-vendor checked").
   no gold set repeated within the batch.
 - [x] 4. Human review (user), 2026-12-07: 140 drafts reviewed (none dropped), 30 colloquial written.
 - [x] 5. Build, lint, split, validate v2, 2026-12-07: `luatgt-temporalqa-v2.jsonl` 316 samples (A106 B85 C40 D53 E32; 66 colloquial), dev 211 / test 105 (A35 B28 C13 D18 E11, colloquial 23), seed 0; lint 54 flags, 0 open; validator 0 problems with `--counts A=106,B=85,C=40,D=53,E=32`; the 179 v1 samples are identical in v2.
-- [ ] 6. Dev sanity runs; test runs.
+- [x] 6. Dev sanity runs; test runs.
   Dev v2 2026-12-08 (gitignored records `E10-dev-20261207T154440Z`, `B1-dev-20261207T191612Z`):
   E10 fine 0.88 (v1 dev 0.94), B 0.95, C 0.48 (v1 dev 0.87), refusal P/R 0.71/0.95; B1 fine 0.37.
   Anomaly, test runs **held** (#8): all 12 new dev C questions score 0. The 15 v1 C questions
@@ -188,11 +188,19 @@ cross-vendor checked").
   changes. Rescored dev: E10 fine 0.89 (C 0.52), E11 0.95 (C 0.93, A 0.96, refusal P 0.95);
   paired E11−E10: all +0.06 [0.02, 0.11], C +0.41 [0.22, 0.59], A −0.03 [−0.07, 0.00]. Stopped
   before the test runs (user).
-- [ ] 7. README result tables. Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
-- [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. Left: run on v2, user upload (#7).
-- [ ] 9. Demo GIF.
-- [ ] 10. Blog draft. Skeleton 2026-12-07: `docs/blog/temporal-rag-vietnamese-traffic-law.md` with v1 numbers; `[v2]` marks wait for step 6.
-- [ ] 11. SPEC/README updates. Done 2026-12-07: §11.3 E10 row, §15 Q4 answered, changelog v0.15. Left: §13 M7 done, §16 numbers, README (E10 served, links).
+  Period label (user, 2026-12-08): `as_of_until` + "Áp dụng từ ngày … đến ngày …" (c937f2c,
+  Test-author suites `tests/test_m7_period_label.py`, `web/src/periodLabel.test.tsx`).
+  Test v2 once, 2026-12-08, commit 9496940 (`*-test-20261208T*`): fine B0 0.26, B1 0.34, E3 0.87,
+  E5 0.89, E11 0.93; B: B1 0.29 → E3 0.89 (+0.61 [0.43, 0.79]); C: E11 0.92 vs E5 0.62 (+0.31
+  [0.08, 0.54]). Records say `dirty`: only untracked dev run folders under eval/reports/.
+- [x] 7. README result tables (c80e579: v2 tables, v1 kept below, E11 served). Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
+- [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. 2026-12-08: exported v2 to `dist/hf/` (316). Left: user upload (#7).
+- [ ] 9. Demo GIF. After merge + deploy (the site serves E9 until then): a Playwright spec with
+  `video: "on"` on the public URL (warm `/api/health` first) asks an example, waits for the
+  answer, opens a citation; `ffmpeg -i video.webm -vf "fps=10,scale=900:-1" docs/media/demo.gif`
+  (ffmpeg is installed); keep < 5 MB; link it in README.
+- [x] 10. Blog draft (32fc8d1: v2 numbers, E11 section; user publishes). Skeleton 2026-12-07: `docs/blog/temporal-rag-vietnamese-traffic-law.md` with v1 numbers; `[v2]` marks wait for step 6.
+- [x] 11. SPEC/README updates (v0.16 E11, §11.2 scorer, US-03 AC3, api-ui `as_of_until`; roadmap §16 numbers 9748ed2; §13 M7 stays open until the dataset is public). Done 2026-12-07: §11.3 E10 row, §15 Q4 answered, changelog v0.15. Left: §13 M7 done, §16 numbers, README (E10 served, links).
 - [ ] 12. Branch review, PR, tag.
 
 ## Decisions
