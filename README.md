@@ -21,12 +21,80 @@ Measured on Azure, 2026-12-07 (`eval/bench_api.py`; SPEC §1.5 targets):
 | Warm answer, 20 dev questions, non-streamed | p50 14.2 s, p95 15.8 s | ≤ 8 s ❌ |
 
 Known limits (M7): warm latency misses the target (two chat calls plus a CPU
-reranker per question; local baseline 13.8 s); some answers cite the wrong
-point of a decree (e.g. motorbike red light), which the vehicle-filter work
-in M7 addresses. The first visit after idle shows "waking up the server"
-(US-08) for about 30 s.
+reranker per question; local baseline 13.8 s). The demo serves E9 until the
+M7 deploy; E11 fixes its wrong point for "xe máy vượt đèn đỏ" (motorbike red
+light) and answers comparisons with no date. The first visit after idle shows
+"waking up the server" (US-08) for about 30 s.
 
 ## Results
+
+Benchmark `LuatGT-TemporalQA` v2 (`eval/data/luatgt-temporalqa-v2.jsonl`,
+[on HuggingFace](https://huggingface.co/datasets/tientien123/LuatGT-TemporalQA),
+CC BY 4.0): 316 human-reviewed questions (A current fines 106, B point-in-time
+85, C cross-period 40, D rules 53, E traps 32; 66 written by hand in spoken
+Vietnamese), split dev 211 / test 105 by provision family. The 179 v1
+questions are unchanged inside it. Pinned "today": 2026-12-02.
+
+### v2 test (M7)
+
+Test split, one run per configuration (SPEC §11.4); to bound cost, only B0,
+B1, E3, E5 and E11 ran on v2 (the other rows are in the v1 tables below).
+E11 is the served system: E9 + rerank scored against the understood rewrite
+(E10) + a comparison question with no date covers the whole corpus (E11).
+Answer model `gpt-4.1`, temperature 0; E11 with ONNX int8 models and refusal
+below a rerank score of 0.5, as served.
+
+| Config | Fine accuracy | Citation P | Citation R | Recall@10 | Temporal precision | Refusal P / R |
+|---|---|---|---|---|---|---|
+| B0 | 0.26 [0.17, 0.37] | 0.06 [0.02, 0.10] | 0.06 [0.02, 0.12] | – | – | 0.92 [0.73, 1.00] / 1.00 [1.00, 1.00] |
+| B1 | 0.34 [0.24, 0.45] | 0.23 [0.16, 0.32] | 0.25 [0.17, 0.34] | 0.63 [0.53, 0.72] | 0.32 [0.29, 0.35] | 1.00 [1.00, 1.00] / 0.91 [0.71, 1.00] |
+| E3 | 0.87 [0.79, 0.93] | 0.86 [0.79, 0.92] | 0.85 [0.77, 0.91] | 0.93 [0.88, 0.97] | 0.95 [0.91, 0.98] | 0.85 [0.62, 1.00] / 1.00 [1.00, 1.00] |
+| E5 | 0.89 [0.82, 0.96] | 0.84 [0.78, 0.90] | 0.88 [0.82, 0.93] | 0.96 [0.92, 0.99] | 0.94 [0.90, 0.98] | 0.73 [0.50, 0.93] / 1.00 [1.00, 1.00] |
+| E11 | 0.93 [0.87, 0.99] | 0.82 [0.76, 0.88] | 0.92 [0.86, 0.97] | 0.97 [0.93, 1.00] | 0.92 [0.87, 0.96] | 0.79 [0.55, 1.00] / 1.00 [1.00, 1.00] |
+
+Fine accuracy by group (test). A C answer counts when it states each change
+date (or the day before it) and each period's amounts, oldest or newest
+first; earlier periods it dates are allowed (SPEC §11.2, M7):
+
+| Config | A current | B point-in-time | C cross-period | Colloquial |
+|---|---|---|---|---|
+| B0 | 0.26 [0.11, 0.40] n=35 | 0.39 [0.21, 0.57] n=28 | 0.00 [0.00, 0.00] n=13 | 0.35 [0.15, 0.55] n=20 |
+| B1 | 0.51 [0.34, 0.69] n=35 | 0.29 [0.14, 0.46] n=28 | 0.00 [0.00, 0.00] n=13 | 0.25 [0.10, 0.45] n=20 |
+| E3 | 0.91 [0.80, 1.00] n=35 | 0.89 [0.79, 1.00] n=28 | 0.69 [0.46, 0.92] n=13 | 0.60 [0.40, 0.80] n=20 |
+| E5 | 1.00 [1.00, 1.00] n=35 | 0.89 [0.79, 1.00] n=28 | 0.62 [0.38, 0.85] n=13 | 0.80 [0.60, 0.95] n=20 |
+| E11 | 0.94 [0.86, 1.00] n=35 | 0.93 [0.82, 1.00] n=28 | 0.92 [0.77, 1.00] n=13 | 0.90 [0.75, 1.00] n=20 |
+
+Paired differences on test (all groups; `eval/compare.py`):
+
+| Run | Fine acc. | Citation P | MRR | Temporal precision |
+|---|---|---|---|---|
+| B0 vs B1 | −0.08 [−0.20, +0.05] | −0.16 [−0.26, −0.07] | – | – |
+| E3 vs B1 | +0.53 [+0.42, +0.64] | +0.62 [+0.52, +0.72] | +0.48 [+0.40, +0.57] | +0.62 [+0.58, +0.67] |
+| E5 vs B1 | +0.55 [+0.43, +0.67] | +0.62 [+0.51, +0.71] | +0.53 [+0.45, +0.62] | +0.62 [+0.57, +0.67] |
+| E11 vs B1 | +0.59 [+0.49, +0.70] | +0.58 [+0.47, +0.68] | +0.54 [+0.45, +0.64] | +0.60 [+0.55, +0.65] |
+| E11 vs E5 | +0.04 [−0.03, +0.12] | −0.03 [−0.09, +0.02] | +0.01 [−0.06, +0.07] | −0.02 [−0.05, +0.01] |
+
+- The headline holds on new questions: on point-in-time questions (B,
+  n = 28) the period filter takes fine accuracy from 0.29 (B1) to 0.89 (E3),
+  paired +0.61 [+0.43, +0.79]; B1's temporal precision on B is 0.24.
+- E11 also answers comparisons that name no date ("hiện nay và trước
+  đây"): C 0.92 vs E5 0.62, paired +0.31
+  [+0.08, +0.54] (n = 13). On dev, E11 vs E10 alone: C +0.41 [+0.22, +0.59].
+- Colloquial questions: E3 0.60, E5 0.80, E11 0.90 (E11 vs E5 +0.10
+  [0.00, +0.25], n = 20).
+- Overall E11 vs E5 is inconclusive (+0.04 [−0.03, +0.12]), and so is
+  citation precision (−0.03). E11 gets 5 fine questions wrong: A047 (the
+  vehicle filter drops a "xe bánh xích" clause filed under cars, as in v1),
+  C023, and A088, B048, B078 where the model answers "not found" with the
+  gold clause in context (refusal precision 0.79).
+- The rerank change (E10) was picked on dev and 10 live probes (8/10 →
+  10/10, e.g. the motorbike red-light question); E10 has no test run.
+- The run records say `dirty`: the only uncommitted files at launch were
+  dev run folders under `eval/reports/`; the code is commit 9496940.
+
+Runs: `eval/reports/*-test-20261208T*/`; dev runs next to them.
+
+### v1 test (M4–M6)
 
 Benchmark `LuatGT-TemporalQA` v1 (`eval/data/luatgt-temporalqa-v1.jsonl`):
 179 human-reviewed questions (A current fines 60, B point-in-time 47,
@@ -193,7 +261,8 @@ What the numbers say, and what they do not:
   answers may be wrong. An article cited without a full document number
   ("Điều 7 Nghị định 168") counts as a wrong citation; one the parser
   cannot split out of a list is not counted. A C answer that adds an extra period
-  with repeated amounts is not penalized.
+  with repeated amounts is not penalized. The M7 group C scorer changes no
+  stored v1 score.
 
 Reproduce (needs Azure OpenAI variables, see `.env.example`). The corpus is
 not in git: download each file listed in `data/sources.yaml` by hand into
@@ -211,12 +280,13 @@ uv run --group embed --env-file .env python eval/run_eval.py --config E5 --split
 uv run --group embed --env-file .env python eval/run_eval.py --config E7 --refuse-below 0.5 --split dev  # E6 without --refuse-below
 uv run --group embed --group ingest python models/export_onnx.py  # once: ONNX exports for --onnx
 uv run --env-file .env python eval/run_eval.py --config E9 --onnx int8 --refuse-below 0.5 --split dev
+uv run --env-file .env python eval/run_eval.py --config E11 --onnx int8 --refuse-below 0.5 --split dev --dataset eval/data/luatgt-temporalqa-v2.jsonl
 uv run python eval/compare.py eval/reports/<E run> eval/reports/<B1 run>
 ```
 
 ## API (local)
 
-The API serves E9 from Postgres + pgvector (SPEC §9): `POST /api/ask`
+The API serves E11 from Postgres + pgvector (SPEC §9): `POST /api/ask`
 (`"stream": true` for server-sent events `token`, `retry`, `done`, `error`),
 `GET /api/provisions/{id}/history`, `GET /api/violations`,
 `POST /api/feedback`, `GET /api/health`. It needs the ONNX int8 exports in
