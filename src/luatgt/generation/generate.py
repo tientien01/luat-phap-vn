@@ -9,6 +9,7 @@ from datetime import date
 
 from luatgt.generation import Passage
 from luatgt.generation.citations import REFUSAL
+from luatgt.generation.favorable import NOTE, cited_records, lighter_today
 from luatgt.generation.prompts import messages
 from luatgt.generation.verify import retry_messages, verify
 from luatgt.ingest.extract import Violation
@@ -300,6 +301,13 @@ class Pipeline:
                 text = self._write(retry_messages(prompt, text, check), on_token)
                 check = verify(text, evidence, self.corpus_ids, records)
             problems = check.problems
+        if (
+            period is not None
+            and period[1] < current
+            and self.records
+            and lighter_today(cited_records(text, records), self.records, current)
+        ):  # §4.4: a past day's rule heavier than today's (plan m8 A9)
+            text += "\n\n" + NOTE
         return Generated(
             text,
             tuple(ranked),
