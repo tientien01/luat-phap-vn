@@ -53,7 +53,7 @@ from eval.metrics.answer import is_refusal
 from eval.metrics.ci import bootstrap_ci
 from eval.run_eval import _corpus_sha256
 from eval.schema import Sample, load_samples
-from luatgt.generation.prompts import messages
+from luatgt.generation.prompts import PROMPT_VERSION, messages
 from luatgt.ingest.extract import Violation
 from luatgt.ingest.fetch import utf8_stdio
 from luatgt.ingest.index import Chunk
@@ -67,6 +67,13 @@ SHEET = Path("eval/data/judge-calibration.md")
 SHEET_JUDGE = Path("eval/data/judge-calibration-judge.jsonl")
 CALIBRATION_SEED = 0
 CORPUS = Path("data/processed/consolidated")
+# prompt versions the rebuild knows: does the prompt carry the applied-date line
+APPLIED_DATE = {"answer-v1": False, PROMPT_VERSION: True}
+EST_CHARS_PER_TOKEN = 2  # Vietnamese, conservative: a first-call cost guess
+
+
+class OverBudget(RuntimeError):
+    """The next judge call would cross --max-cost."""
 
 
 def states_as_of(answer: str, day: date) -> bool:
@@ -156,6 +163,13 @@ class Unrebuildable(ValueError):
     """The stored run row does not pin the prompt the model saw."""
 
 
+def applied_date(run: Mapping[str, Any]) -> bool:
+    version = run.get("prompt_version")
+    if version not in APPLIED_DATE:
+        raise Unrebuildable(f"{run.get('run_id')}: unknown prompt {version!r}")
+    return APPLIED_DATE[version]
+
+
 def pick[T: Passage | Chunk](
     retrieved: Sequence[Sequence[str]],
     by_ids: Mapping[tuple[str, ...], Sequence[T]],
@@ -190,6 +204,7 @@ def _index[T: Passage | Chunk](pool: Sequence[T]) -> dict[tuple[str, ...], list[
 
 def b1_context(run: Mapping[str, Any], passages: Sequence[Passage]) -> Context:
     """B1's prompt: `messages` over the top k_context passages (B1.answer)."""
+    applied_date(run)  # B1 never adds the line; still a known version
     by_ids, current = _index(passages), date.fromisoformat(run["current"])
 
     def build(sample: Sample, row: Mapping[str, Any]) -> str:
@@ -225,6 +240,7 @@ def e_context(
     record lookup (E6+) for the run's period."""
     from eval.baselines.e import E
 
+    on_line = applied_date(run)
     lookup = run.get("lookup") or "context"
     if lookup != "context":  # E6 variant b
         raise Unrebuildable(
@@ -245,7 +261,9 @@ def e_context(
             raise Unrebuildable("E11+ period needs the stored intent")
         period = pipe.period(sample.question, current, None, info.get("intent"))
         ranked = pick(row["retrieved"], by_ids, pipe.k_context, period)
-        _, recs, prompt = pipe.prompt(sample.question, current, ranked, period, None)
+        _, recs, prompt = pipe.prompt(
+            sample.question, current, ranked, period, None, applied_date=on_line
+        )
         if "records" in info and info["records"] != len(recs):
             raise Unrebuildable(
                 f"{len(recs)} records rebuilt, run had {info['records']}"
@@ -261,10 +279,12 @@ def score(
     run: Mapping[str, Any],
     context: Context,
     judge: Judge | None,
+    allow: Callable[[str], bool] | None = None,
 ) -> dict[str, Any]:
     """One judge.jsonl row; faithfulness and criterion 1 are None (n/a) for a
     refusal or a blank answer, faithfulness None with `skipped` when the
-    prompt cannot be rebuilt. `judge` None: criterion 1 only."""
+    prompt cannot be rebuilt, with `error` when the judge call fails. `judge`
+    None: criterion 1 only. `allow(context)` False raises OverBudget."""
     answer = row["answer"]
     na = is_refusal(answer) or not answer.strip()
     out: dict[str, Any] = {
@@ -272,6 +292,7 @@ def score(
         "id": sample.id,
         "group": sample.category,
         "as_of": sample.as_of.isoformat(),
+        "prompt_version": run.get("prompt_version"),
         "states_as_of": None if na else states_as_of(answer, sample.as_of),
         "faithfulness": None,
     }
@@ -281,9 +302,14 @@ def score(
         text = context(sample, row)
     except Unrebuildable as e:
         return out | {"skipped": f"context: {e}"}
+    if allow is not None and not allow(text + answer):
+        raise OverBudget
     usage = getattr(judge.chat, "usage", None)
     before = dict(usage) if usage else None
-    out |= faithfulness(judge, sample.question, text, answer)
+    try:
+        out |= faithfulness(judge, sample.question, text, answer)
+    except Exception as e:  # noqa: BLE001 - keep going: earlier rows are paid for
+        out["error"] = f"{type(e).__name__}: {e}"
     if usage and before:
         out["usage"] = {k: usage[k] - before[k] for k in usage}
     return out
@@ -306,6 +332,21 @@ def summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
             ]
             point, low, high = bootstrap_ci(vals) if vals else (None, None, None)
             out[g][key] = {"point": point, "low": low, "high": high, "n": len(vals)}
+    return out
+
+
+def skips(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Rows not judged because their prompt was not rebuilt, or the judge
+    call failed: total, per group, per reason (numbers and ids stripped)."""
+    out: dict[str, Any] = {"total": 0, "by_group": {}, "by_reason": {}}
+    for r in rows:
+        why = r.get("skipped") or (r.get("error") and "judge error")
+        if not why:
+            continue
+        reason = re.sub(r"\d+", "N", why.split(" [")[0].split(":")[-1].strip())
+        out["total"] += 1
+        for key, k in (("by_group", r["group"]), ("by_reason", reason)):
+            out[key][k] = out[key].get(k, 0) + 1
     return out
 
 
@@ -372,9 +413,16 @@ def _sha256(path: Path) -> str | None:
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
 
 
-def write_sheet(items: Sequence[Mapping[str, Any]], path: Path) -> None:
+def write_sheet(
+    items: Sequence[Mapping[str, Any]], path: Path, left_out: Mapping[str, Any]
+) -> None:
     parts = [
         "# Faithfulness judge calibration (plan A3, SPEC §11.4)\n",
+        (
+            f"Answers left out of the draw (prompt not rebuilt): "
+            f"{left_out['total']}; by group {left_out['by_group']}; by reason "
+            f"{left_out['by_reason']}.\n"
+        ),
         (
             "Grade each answer: is every claim supported by its context? Replace "
             "`yes/no` after `human: faithful` with `yes` or `no`. The judge's "
@@ -394,11 +442,9 @@ def write_sheet(items: Sequence[Mapping[str, Any]], path: Path) -> None:
     path.write_text("\n".join(parts), encoding="utf-8")
 
 
-HUMAN = re.compile(r"^human: faithful (yes|no)\s*$", re.MULTILINE)
-
-
-def read_agreement(sheet: Path, judged: Path) -> tuple[int, int, float, float]:
-    """(graded, total, agreement, kappa) over the graded items of the sheet."""
+def read_agreement(sheet: Path, judged: Path) -> tuple[int, int, float, float, bool]:
+    """(graded, total, agreement, kappa, kappa informative) over the graded
+    items; kappa says nothing when a rater used one label throughout."""
     grades = re.findall(
         r"^human: faithful (.*)$", sheet.read_text("utf-8"), re.MULTILINE
     )
@@ -408,12 +454,13 @@ def read_agreement(sheet: Path, judged: Path) -> tuple[int, int, float, float]:
     pairs = [
         (r["faithfulness"] >= THRESHOLD, g.strip() == "yes")
         for g, r in zip(grades, rows, strict=True)
-        if g.strip() in ("yes", "no") and r["faithfulness"] is not None
+        if g.strip() in ("yes", "no") and r.get("faithfulness") is not None
     ]
     if not pairs:
         raise ValueError(f"{sheet}: no item graded yes or no")
-    obs, kappa = agreement([j for j, _ in pairs], [h for _, h in pairs])
-    return len(pairs), len(rows), obs, kappa
+    js, hs = [j for j, _ in pairs], [h for _, h in pairs]
+    obs, kappa = agreement(js, hs)
+    return len(pairs), len(rows), obs, kappa, len(set(js)) > 1 and len(set(hs)) > 1
 
 
 def main(
@@ -435,13 +482,14 @@ def main(
 
     if args.agreement:
         try:
-            graded, total, obs, kappa = read_agreement(args.sheet, args.sheet_judge)
+            graded, total, obs, kappa, ok = read_agreement(args.sheet, args.sheet_judge)
         except (OSError, ValueError) as e:
             print(e, file=sys.stderr)
             return 1
         print(
             f"{graded}/{total} graded; agreement {obs:.3f}, Cohen's kappa "
             f"{kappa:.3f} (faithful = judge score >= {THRESHOLD})"
+            + ("" if ok else "; kappa uninformative: a rater used one label")
         )
         return 0
     if not args.runs:
@@ -494,14 +542,25 @@ def main(
     }
     usage = getattr(chat, "usage", None)
 
-    def over_budget(spent: float, worst: float) -> bool:
-        if spent + worst <= args.max_cost:
-            return False
+    worst = 0.0  # dearest judged row so far
+
+    def allow(text: str) -> bool:
+        """Spent plus this row (its guess, or the dearest row so far) fits."""
+        spent = cost(usage) if usage else 0.0
+        guess = len(text) / EST_CHARS_PER_TOKEN * (2 * PRICE_IN + PRICE_OUT)
+        if spent + max(worst, guess) <= args.max_cost:
+            return True
         print(f"stopped: ${spent:.4f} spent, cap ${args.max_cost}", file=sys.stderr)
-        return True
+        return False
+
+    def judged_row(out: dict[str, Any], sink: Any) -> None:
+        nonlocal worst
+        worst = max(worst, cost(out["usage"]) if "usage" in out else 0.0)
+        sink.write(json.dumps(out, ensure_ascii=False) + "\n")
+        sink.flush()  # a later failure never loses a paid row
 
     if args.calibration is not None:
-        rows, prompts, unbuilt = [], {}, 0
+        rows, prompts, left_out = [], {}, []
         for run, results in runs:
             for r in results:
                 if not r["answer"].strip() or is_refusal(r["answer"]):
@@ -510,56 +569,56 @@ def main(
                 try:
                     prompts[run["run_id"], r["id"]] = built[run["run_id"]](s, r)
                 except Unrebuildable as e:
-                    unbuilt += 1
-                    print(f"{run['run_id']}/{r['id']}: {e}", file=sys.stderr)
+                    left_out.append({"group": r["category"], "skipped": str(e)})
                     continue
                 rows.append({"run": run["run_id"], "id": r["id"], "group": r["category"]})  # fmt: skip
-        if unbuilt:
-            print(f"{unbuilt} answers left out: prompt not rebuilt", file=sys.stderr)
+        pool_skips = skips(left_out)
+        if pool_skips["total"]:
+            print(f"left out of the draw: {pool_skips}", file=sys.stderr)
         picked = calibration_sample(rows, args.calibration, CALIBRATION_SEED)
         by_key = {(run["run_id"], r["id"]): (run, r) for run, rs in runs for r in rs}
-        items, judged, worst = [], [], 0.0
-        for p in picked:
-            run, row = by_key[(p["run"], p["id"])]
-            s = samples[run["dataset"]][row["id"]]
-            spent = cost(usage) if usage else 0.0
-            if over_budget(spent, worst):
-                return 1
-            out = score(s, row, run, built[run["run_id"]], judge)
-            worst = max(worst, cost(out["usage"]) if "usage" in out else 0.0)
-            judged.append({**out, **meta})
-            items.append(
-                {**out, "question": s.question, "answer": row["answer"],
-                 "context": prompts[p["run"], p["id"]]}
-            )  # fmt: skip
-        write_sheet(items, args.sheet)
-        args.sheet_judge.write_text(
-            "".join(json.dumps(j, ensure_ascii=False) + "\n" for j in judged),
-            encoding="utf-8",
-        )
+        items = []
+        meta |= {"pool_skipped": pool_skips}
+        with args.sheet_judge.open("w", encoding="utf-8") as sink:
+            for p in picked:
+                run, row = by_key[(p["run"], p["id"])]
+                s = samples[run["dataset"]][row["id"]]
+                try:
+                    out = score(s, row, run, built[run["run_id"]], judge, allow)
+                except OverBudget:
+                    return 1
+                judged_row({**out, **meta}, sink)
+                items.append(
+                    {**out, "question": s.question, "answer": row["answer"],
+                     "context": prompts[p["run"], p["id"]]}
+                )  # fmt: skip
+        write_sheet(items, args.sheet, pool_skips)
         spent = cost(usage) if usage else 0.0
         print(f"{args.sheet}: {len(items)} items; usage {usage}, ${spent:.4f}")
         return 0
 
     for folder, (run, results) in zip(args.runs, runs, strict=True):
-        out_rows, worst = [], 0.0
-        for row in results:
-            spent = cost(usage) if usage else 0.0
-            if over_budget(spent, worst):
-                return 1
-            s = samples[run["dataset"]][row["id"]]
-            out = score(s, row, run, built[run["run_id"]], judge)
-            worst = max(worst, cost(out["usage"]) if "usage" in out else 0.0)
-            out_rows.append(out)
-        (folder / "judge.jsonl").write_text(
-            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out_rows),
-            encoding="utf-8",
-        )
+        out_rows = []
+        with (folder / "judge.jsonl").open("w", encoding="utf-8") as sink:
+            for row in results:
+                s = samples[run["dataset"]][row["id"]]
+                try:
+                    out = score(s, row, run, built[run["run_id"]], judge, allow)
+                except OverBudget:
+                    return 1
+                judged_row(out, sink)
+                out_rows.append(out)
         spent_run = {
             k: sum(r.get("usage", {}).get(k, 0) for r in out_rows)
             for k in ("calls", "prompt_tokens", "completion_tokens")
         }
-        summary = {**meta, "usage": spent_run, "groups": summarize(out_rows)}
+        summary = {
+            **meta,
+            "prompt_version": run.get("prompt_version"),
+            "usage": spent_run,
+            "skipped": skips(out_rows),
+            "groups": summarize(out_rows),
+        }
         (folder / "judge-summary.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
         )

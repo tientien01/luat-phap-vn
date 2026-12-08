@@ -183,16 +183,23 @@ class Pipeline:
         period: Period | None,
         query: Query | None,
         as_of: date | None = None,
+        applied_date: bool = True,
     ) -> tuple[list[Chunk], list[Violation], list[dict[str, str]]]:
         """(context, records, prompt) for the ranked candidates; the eval
-        judge rebuilds a run's prompt with it (plan A3)."""
+        judge rebuilds a run's prompt with it (plan A3). `applied_date` False:
+        no "Thời điểm áp dụng" line, as prompt answer-v1 had."""
         context = list(ranked[: self.k_context])
         if self.graph is not None and period is not None:
             context += expand(context, self.chunks, self.graph, period)
         records = self._lookup(context, period, query)
         passages = [passage(c) for c in context]
         # a rule expired today read as "no basis" for a past day (plan m8 A2)
-        past_day = period and as_of is None and period[0] == period[1] < current
+        past_day = (
+            applied_date
+            and period
+            and as_of is None
+            and period[0] == period[1] < current
+        )
         on = period[0] if period and past_day else None
         return (
             context,

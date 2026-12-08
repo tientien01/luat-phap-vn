@@ -9,6 +9,7 @@ import pytest
 from eval.baselines import Passage
 from eval.judge import (
     CORPUS,
+    PROMPT_VERSION,
     Judge,
     Unrebuildable,
     _index,
@@ -61,7 +62,7 @@ def test_pick_ambiguous_or_unknown_ids_raise() -> None:
 
 
 def test_b1_context_is_the_b1_prompt() -> None:
-    run = {"k_context": 1, "current": "2026-12-02"}
+    run = {"k_context": 1, "current": "2026-12-02", "prompt_version": "answer-v1"}
     p = Passage("văn bản gốc", "36/2024/QH15", ("y#D2",))
     s = load_samples_from([SAMPLES[0]])["A1"]
     text = b1_context(run, [p])(s, {"retrieved": [["y#D2"], ["y#D2"]]})
@@ -80,7 +81,7 @@ def load_samples_from(rows: list[dict]) -> dict:
 
 def test_e6_context_holds_the_record_lines() -> None:
     # E6+: the judge sees the violation records the run's prompt carried
-    run = {"config": "E6", "lookup": "context", "k_context": 5, "current": "2026-12-02"}  # fmt: skip
+    run = {"config": "E6", "lookup": "context", "k_context": 5, "current": "2026-12-02", "prompt_version": "answer-v1"}  # fmt: skip
     s = load_samples_from([SAMPLES[0]])["A1"]
     build = e_context(run, CHUNKS, {}, [RECORD])
     row = {"retrieved": [[PID]], "info": {"records": 1}, "answer": "Phạt 4 triệu."}
@@ -99,7 +100,7 @@ def test_e6_context_holds_the_record_lines() -> None:
 
 def test_e3_context_has_no_records_and_query_lookup_refuses() -> None:
     s = load_samples_from([SAMPLES[0]])["A1"]
-    run = {"config": "E3", "k_context": 5, "current": "2026-12-02"}
+    run = {"config": "E3", "k_context": 5, "current": "2026-12-02", "prompt_version": "answer-v1"}  # fmt: skip
     text = e_context(run, CHUNKS, {}, [RECORD])(s, {"retrieved": [[PID]]})
     assert RECORD_LINE not in text and "mới: phạt 4 triệu" in text
     with pytest.raises(Unrebuildable):
@@ -112,7 +113,7 @@ def _run(tmp_path: Path, refuse_e: bool = True, sha: str | None = None) -> Path:
     folder = tmp_path / "E3-test-x"
     folder.mkdir()
     run = {"run_id": "E3-test-x", "config": "E3", "dataset": data.as_posix(),
-           "k_context": 5, "current": "2026-12-02",
+           "k_context": 5, "current": "2026-12-02", "prompt_version": "answer-v1",
            "corpus_sha256": sha or _corpus_sha256(tmp_path / CORPUS)}  # fmt: skip
     (folder / "run.json").write_text(json.dumps(run), "utf-8")
     refusal = "KHÔNG TÌM THẤY QUY ĐỊNH"
@@ -175,4 +176,56 @@ def test_calibration_sheet_then_agreement(tmp_path: Path, capsys) -> None:  # ty
     assert (
         main(["--agreement", "--sheet", str(sheet), "--sheet-judge", str(judged)]) == 0
     )
-    assert "5/5 graded; agreement 0.800" in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert "5/5 graded; agreement 0.800" in printed
+    assert "kappa uninformative" in printed  # the judge said faithful throughout
+
+
+PAST = {**SAMPLES[0], "question": "Ngày 01/06/2024 vượt đèn đỏ bị phạt bao nhiêu?"}
+
+
+def test_rebuild_follows_the_run_prompt_version() -> None:
+    # answer-v1 never had the applied-date line; the current version does
+    s = load_samples_from([PAST])["A1"]
+    run = {"config": "E3", "k_context": 5, "current": "2026-12-02"}
+    row = {"retrieved": [[PID]]}
+    v1 = e_context({**run, "prompt_version": "answer-v1"}, CHUNKS, {}, None)(s, row)
+    v2 = e_context({**run, "prompt_version": PROMPT_VERSION}, CHUNKS, {}, None)(s, row)
+    assert "Thời điểm áp dụng" not in v1 and "cũ: phạt 1 triệu" in v1
+    assert "Thời điểm áp dụng: 01/06/2024" in v2
+    with pytest.raises(Unrebuildable):
+        e_context({**run, "prompt_version": "answer-v0"}, CHUNKS, {}, None)
+
+
+def test_judge_errors_and_skips_are_counted_and_rows_kept(tmp_path: Path) -> None:
+    folder = _run(tmp_path)
+    rows = (folder / "results.jsonl").read_text("utf-8").splitlines()
+    first = json.loads(rows[0])
+    rows[0] = json.dumps({**first, "retrieved": [["z#D9"]]})  # not rebuildable
+    (folder / "results.jsonl").write_text("\n".join(rows) + "\n", "utf-8")
+    calls = []
+
+    def reply(m: list[dict[str, str]]) -> str:
+        calls.append(m)
+        if len(calls) == 1:
+            raise RuntimeError("boom")  # B1's judge call fails
+        return REPLY
+
+    assert main([str(folder), "--root", str(tmp_path)], FakeChat(reply), _contexts) == 0
+    out = [json.loads(x) for x in (folder / "judge.jsonl").read_text("utf-8").splitlines()]  # fmt: skip
+    assert "RuntimeError: boom" in out[1]["error"]
+    assert [r["faithfulness"] for r in out] == [None, None, 0.5, 0.5, None]
+    summary = json.loads((folder / "judge-summary.json").read_text("utf-8"))
+    assert summary["prompt_version"] == "answer-v1"
+    assert summary["skipped"] == {
+        "total": 2,
+        "by_group": {"A": 1, "B": 1},
+        "by_reason": {"N chunks hold": 1, "judge error": 1},
+    }
+
+
+def test_cap_stops_before_the_first_call(tmp_path: Path) -> None:
+    folder = _run(tmp_path)
+    chat = FakeChat(lambda m: REPLY)
+    argv = [str(folder), "--root", str(tmp_path), "--max-cost", "0"]
+    assert main(argv, chat, _contexts) == 1 and not chat.calls
