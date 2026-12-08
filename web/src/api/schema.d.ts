@@ -114,6 +114,8 @@ export interface components {
              * Format: date
              */
             as_of_used: string;
+            /** As Of Until */
+            as_of_until?: string | null;
             /** Intent */
             intent: string | null;
             /** Citations */

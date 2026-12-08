@@ -199,7 +199,11 @@ export function Turn({
       <div aria-live="polite" aria-busy={turn.status !== "done"}>
       {turn.status === "done" && r && (
         <>
-          <p className="mb-2 text-[0.8125rem] text-muted">{t.appliedAsOf(formatDate(r.as_of_used))}</p>
+          <p className="mb-2 text-[0.8125rem] text-muted">
+            {r.as_of_until
+              ? t.appliedPeriod(formatDate(r.as_of_used), formatDate(r.as_of_until))
+              : t.appliedAsOf(formatDate(r.as_of_used))}
+          </p>
           {r.confidence === "low" && r.citations.length > 0 && (
             <p className="mb-3 rounded-lg bg-warn-bg px-4 py-2 text-sm text-warn">{t.lowConfidence}</p>
           )}

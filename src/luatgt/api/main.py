@@ -91,6 +91,7 @@ class Citation(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     as_of_used: date
+    as_of_until: date | None = None  # last day when the period spans several
     intent: str | None
     citations: list[Citation]
     structured: list[dict[str, Any]] | None
@@ -144,12 +145,14 @@ def respond(
     gen: Generated, today: date, trace_id: str, known: Collection[str] | None = None
 ) -> AskResponse:
     as_of = gen.period[0] if gen.period else today
+    until = gen.period[1] if gen.period and gen.period[1] != gen.period[0] else None
     refused = gen.refusal is not None or gen.text.strip().upper().startswith(
         "KHÔNG TÌM THẤY QUY ĐỊNH"
     )
     return AskResponse(
         answer=MESSAGES.get(gen.refusal, MESSAGES[None]) if refused else gen.text,
         as_of_used=as_of,
+        as_of_until=until,
         intent=gen.query.intent if gen.query else None,
         citations=[] if refused else citations(gen, known),  # US-05 AC3
         structured=(
