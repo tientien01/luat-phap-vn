@@ -3,7 +3,16 @@ plan M6a step 3): chunks, not provision versions, carry the embeddings."""
 
 import psycopg
 
-SCHEMA = """
+# asks per UTC day across all clients: survives scale-to-zero (plan A4);
+# `PgStore.take_ask` creates it on first use, since only `luatgt.db.load`
+# applies SCHEMA and the served database predates the table
+ASK_DAYS = """
+CREATE TABLE IF NOT EXISTS ask_days (day DATE PRIMARY KEY, asks INTEGER NOT NULL);
+"""
+
+SCHEMA = (
+    ASK_DAYS
+    + """
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS documents (
@@ -86,9 +95,11 @@ CREATE TABLE IF NOT EXISTS feedback (
   id BIGSERIAL PRIMARY KEY, trace_id TEXT, rating SMALLINT, comment TEXT,
   created_at TIMESTAMPTZ DEFAULT now()
 );
-"""
 
-# every table but `feedback`, children first
+"""
+)
+
+# every table but `feedback` and `ask_days`, children first
 CONTENT = (
     "chunks",
     "violations",

@@ -1,6 +1,7 @@
 // Source: US-06 AC1/AC3, DESIGN.md (WCAG 2.2 AA, keyboard-only flow).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./mockApi";
 import { t } from "../src/strings";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];

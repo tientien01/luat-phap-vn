@@ -242,6 +242,7 @@ def main(
     parser.add_argument("--current", type=date.fromisoformat, default=None)
     parser.add_argument("--allow-test-rerun", action="store_true")
     parser.add_argument("--rerank-pool", type=int, default=None)  # A1, dev only
+    parser.add_argument("--ids", nargs="+", default=None)  # dev-only probe subset
     args = parser.parse_args(argv)
     if args.onnx and args.config in ("B0", "B1"):
         print(f"--onnx is for E configs, not {args.config}", file=sys.stderr)
@@ -263,6 +264,9 @@ def main(
     if args.rerank_pool is not None and args.split == "test":
         print("--rerank-pool: dev only until a config fixes it", file=sys.stderr)
         return 1
+    if args.ids is not None and args.split == "test":
+        print("--ids: dev only; test runs the whole split (§11.4)", file=sys.stderr)
+        return 1
     if args.rerank_with is not None and args.config not in ("E10", "E11", "E12"):
         print(f"--rerank-with: E10 only, not {args.config}", file=sys.stderr)
         return 1
@@ -280,6 +284,12 @@ def main(
         print(e, file=sys.stderr)
         return 1
     samples = [s for s in everything if s.split == args.split]
+    if args.ids is not None:
+        unknown = sorted(set(args.ids) - {s.id for s in samples})
+        if unknown:
+            print(f"--ids: not in {args.split}: {' '.join(unknown)}", file=sys.stderr)
+            return 1
+        samples = [s for s in samples if s.id in args.ids]
     if not samples:
         print(f"{args.dataset}: no {args.split} samples", file=sys.stderr)
         return 1
@@ -474,6 +484,7 @@ def main(
         "corpus": args.corpus.as_posix(),  # gitignored, so the commit does not pin it
         "corpus_sha256": _corpus_sha256(args.corpus),
         "samples": len(samples),
+        "ids": sorted(args.ids) if args.ids is not None else None,  # a dev subset
         "current": current.isoformat(),
         "k_context": k_context,
         "k_retrieve": K_RETRIEVE,

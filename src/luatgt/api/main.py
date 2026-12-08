@@ -283,14 +283,20 @@ class Store(Protocol):
 
     def add_feedback(self, trace_id: str, rating: int, comment: str | None) -> None: ...
 
+    def take_ask(self, day: date, cap: int) -> bool: ...
+
+
+EPOCH = date(1970, 1, 1).toordinal()  # day numbers of the UTC clock
+
 
 @dataclass(frozen=True)
 class Settings:
     rate_per_minute: int = 10  # user decision 2026-12-05 (SPEC §8.4 budget)
-    rate_per_day: int = 100
+    rate_per_day: int = 20  # user decision 2026-12-08 (plan m8-...-backlog A4)
     cors_origins: tuple[str, ...] = ()  # the SPA's domain only (§8.2)
     trusted_proxy: bool = False  # behind Azure ingress: client IP from X-Forwarded-For
     max_concurrent_asks: int = 4  # asks running at once; more get 503 (CPU, LLM budget)
+    ask_per_day_total: int = 100  # all clients together (A4; ~$0.6/day worst case)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> "Settings":
@@ -307,11 +313,13 @@ class Settings:
             ),
             env.get("LUATGT_TRUSTED_PROXY", "") == "1",
             int(env.get("LUATGT_MAX_CONCURRENT_ASKS", cls.max_concurrent_asks)),
+            int(env.get("LUATGT_ASK_PER_DAY_TOTAL", cls.ask_per_day_total)),
         )
         if min(settings.rate_per_minute, settings.rate_per_day,
-               settings.max_concurrent_asks) < 1:  # fmt: skip
+               settings.max_concurrent_asks, settings.ask_per_day_total) < 1:  # fmt: skip
             raise ValueError(
-                "LUATGT_RATE_* and LUATGT_MAX_CONCURRENT_ASKS must be >= 1"
+                "LUATGT_RATE_*, LUATGT_MAX_CONCURRENT_ASKS and "
+                "LUATGT_ASK_PER_DAY_TOTAL must be >= 1"
             )
         return settings
 
@@ -411,6 +419,20 @@ def create_app(
     limiter = RateLimiter(settings.rate_per_minute, settings.rate_per_day, clock)
     # history, violations, feedback: no LLM cost, but DB rows and scans
     light = RateLimiter(60, 60 * 60 * 24, clock)
+    # no database (tests, local runs): per process, so reset by a restart
+    everyone = RateLimiter(10**9, settings.ask_per_day_total, clock)
+
+    def spend_ask(request: Request) -> int | None:
+        """None when the day's global cap allows one more ask, else the wait."""
+        take = getattr(getattr(request.app.state, "store", None), "take_ask", None)
+        if take is None:  # also older test stores without the counter
+            return everyone.acquire("all")
+        now = clock()
+        day = int(now // 86400)
+        if take(date.fromordinal(EPOCH + day), settings.ask_per_day_total):
+            return None
+        return max(1, math.ceil((day + 1) * 86400 - now))
+
     slots = threading.BoundedSemaphore(settings.max_concurrent_asks)
 
     def throttle(request: Request, which: RateLimiter) -> None:
@@ -485,7 +507,11 @@ def create_app(
         slot = _Slot(slots)
         streaming = False
         try:
-            throttle(request, limiter)
+            throttle(request, limiter)  # per IP first: its refusals spend no global ask
+            if (wait := spend_ask(request)) is not None:
+                raise HTTPException(
+                    429, "daily limit reached", headers={"Retry-After": str(wait)}
+                )
             trace_id = uuid.uuid4().hex
             current = today()
             app_pipeline = request.app.state.pipeline

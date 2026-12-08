@@ -43,6 +43,8 @@ export const t = {
   retry: "Thử lại",
   error: "Không thể trả lời lúc này.",
   rateLimited: (s: number) => `Bạn hỏi quá nhanh, thử lại sau ${s} giây.`,
+  outOfAsks: (s: number) =>
+    `Đã hết lượt hỏi hôm nay, thử lại sau ${Math.ceil(s / 3600)} giờ.`,
   lowConfidence:
     "Độ tin cậy thấp: một số trích dẫn chưa được xác minh, hãy kiểm tra nguồn.",
   scopeHint: "LuatGT trả lời về xử phạt và quy tắc giao thông đường bộ Việt Nam.",

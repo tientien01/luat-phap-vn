@@ -8,7 +8,7 @@ from luatgt.generation.citations import REFUSAL
 from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import doc_label
 
-PROMPT_VERSION = "answer-v1"
+PROMPT_VERSION = "answer-v2"
 RECORDS_VERSION = "records-v1"  # the structured block E6+ adds (plan M5 step 4)
 
 SYSTEM = (
@@ -82,8 +82,11 @@ def messages(
     passages: Sequence[Passage] = (),
     records: Sequence[Violation] = (),
     as_of: date | None = None,
+    on: date | None = None,
 ) -> list[dict[str, str]]:
     parts = [f"Hôm nay là ngày {current:%d/%m/%Y}."]
+    if on is not None:  # a past day the question names (plan m8 A2)
+        parts.append(f"Thời điểm áp dụng: {on:%d/%m/%Y}")
     if as_of is not None:  # the API's date picker beats a date in the question
         parts.append(
             f"Áp dụng quy định có hiệu lực vào ngày {as_of:%d/%m/%Y} "

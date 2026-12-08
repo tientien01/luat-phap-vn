@@ -4,7 +4,8 @@ Date: 2026-12-08
 
 ## Status
 
-Active (Gate 1 approved 2026-12-08; Track A in progress on `fix/post-m7-backlog`)
+Active (Gate 1 approved 2026-12-08). Track A done 2026-12-08 on
+`fix/post-m7-backlog-2` (PR pending); Track B not started.
 
 ## Outcome
 
@@ -236,9 +237,11 @@ Track A
   them. README and §16 updated. Reviewer (Sonnet): 1 medium fixed (first
   wording credited the date filter), 3 low fixed (split the two kinds,
   report unparsed mentions, group C note, zero upper bound).
-- [ ] A7b. *M* (monthly cost): `az consumption usage list` returns nothing
-  for this Azure for Students subscription; needs the user (Needs your
-  input).
+- [x] A7b. *M* (monthly cost): `az consumption usage list` returns nothing
+  for this Azure for Students subscription. The user read Cost Management
+  (2026-12-08): $18.18 from 2026-12-01 to 2026-12-08, mostly Azure AI
+  Foundry (OpenAI tokens), i.e. mostly the eval runs of these days, not
+  serving alone.
 - [x] A1. Chat temperature checked (0, `src/luatgt/llm/__init__.py`).
   Rerank timed locally (2 ONNX threads ≈ the 2-vCPU container; same 3 sets
   of 30 real chunks; noisy machine): 30 pairs at max 1024 tokens ≈ 15.6 s,
@@ -257,7 +260,9 @@ Track A
   differences come only from questions whose context changed. Pool 15
   (~8.6 s rerank) cannot meet 8 s; pool 10 (~3.1 s) can.
 - [x] A1. E12 = E11 + rerank pool 10 (config, API `rerank_pool=10`).
-- [ ] A1. Output-preserving options timed; (b)/(c) only if still > 8 s.
+- [x] A1. Output-preserving options timed; (b)/(c) only if still > 8 s.
+  skip: E12 met the target (p95 7.7 s ≤ 8 s on Azure), so no further
+  latency work in Track A (2026-12-08).
 - [x] A1. E12 test run E12-test-20261208T064825Z (2026-12-08): fine accuracy 0.96
   [0.92, 1.00]; vs E11 +0.03 [+0.00, +0.07] (a tie given the run-to-run
   noise); group D citation recall -0.06 [-0.17, 0.00], same sign as dev:
@@ -266,12 +271,135 @@ Track A
   below k_context and on configs without a reranker) or documented (a
   relevant chunk at fused rank > 10 is no longer reranked; docs updated).
   README, §11.3, SPEC v0.17 updated.
-- [ ] A1. Deploy E12; warm p95 on Azure (`eval/bench_api.py warm --n 20`).
+- [x] A1. Deployed with PR #31 (883cfd0). Azure warm, 20 dev questions
+  (`eval/bench_api.py warm --n 20`, 2026-12-08): p50 6.2 s, p95 7.7 s, max
+  8.7 s; before: p50 14.2 s, p95 15.8 s. §1.5 target ≤ 8 s met (p95 by
+  0.3 s; max 8.7 s). README and §16 updated.
 - [ ] A2. "Not found" pattern reproduced on dev and fixed.
-- [ ] A3. Judge calibrated; Faithfulness and G-Eval scored.
-- [ ] A4. Daily ask cap.
-- [ ] A5. Playwright in CI.
-- [ ] A9. More-favorable-law note.
+  Diagnosis (2026-12-08, stored dev runs, no LLM; cause inferred): group B
+  questions with a past date refuse although the gold is at context rank
+  1–3: B082 4/4 independent v2 runs, B051 3/4, B035 1/4 (14/14 in v1).
+  Every passage shows a validity line ending before "today", and eval
+  passes no `as_of`, so the prompt's date line is absent; the refusal rule
+  ("không có quy định nào làm căn cứ") reads an expired rule as no basis.
+  2 of the 3 named test questions have the same shape. All 12 group E
+  model refusals in E11 dev are correct.
+  Probes (20 dev ids, twice each): a system-prompt sentence "expired today
+  is still a basis" fixed B082/B051/B035 but made E027/E031 answer
+  instead of refuse; its first half alone still broke E027/E032. Variant
+  B kept the v1 system prompt and adds "Thời điểm áp dụng: dd/mm/yyyy" to
+  the user message when the question names one past day and no date was
+  picked (prompt answer-v2, 70d3cff); its one miss, E032, has a prompt
+  byte-identical to v1, so that flip is Azure noise.
+- [x] A2. Fixed (2026-12-08, 70d3cff; dev only). The line changes 57 dev
+  prompts, all group B. E12 + answer-v2 on those 57
+  (E12-dev-20261208T074159Z) vs E11-dev-20261208T062025Z: fine accuracy
+  0.947 → 1.000, +0.05 [0.00, 0.12], fixed B045/B051/B082, broke none;
+  citation recall +0.05 [0.00, 0.12]; citation precision +0.02 [-0.03,
+  0.08]. One run; base has no rerank pool, so precision flips may be pool
+  or noise. `run_eval --ids` added for dev subsets. Test run: Needs your
+  input #3. Reviewer (Sonnet): no high; 2 medium fixed in 4ab8bff
+  (unknown `--ids` now fail; the record stores `ids`); low noted: B0/B1
+  records say answer-v2 though their messages equal v1 (they never pass a
+  date); "today" is `date.today()` in the API and the dataset's max
+  `as_of` in eval (existing); edge tests added (long date form, today,
+  span from a past day).
+  Test run (2026-12-08, user option a): E12-test-20261208T081112Z (E12 +
+  answer-v2) vs E12-test-20261208T064825Z (answer-v1): no difference on
+  any metric (fine accuracy 0.96 both, paired diff 0.00 [0.00, 0.00]);
+  B048 and B078 were already answered in the earlier E12 run, A088 still
+  refuses (another pattern). The dev gain does not show on test. A first
+  attempt omitted `--dataset` and ran on the v1 test split
+  (E12-test-20261208T080421Z, 62 samples), kept as a record, not reported;
+  the dirty-tree guard (A8) then caught an uncommitted friction note.
+- [x] A3. Judge calibrated; Faithfulness and G-Eval scored.
+  Built (2026-12-08, b540120, 102a854, 0cf9038): Test-author (Sonnet)
+  wrote `tests/test_judge.py` first (`states_as_of`, `calibration_sample`,
+  `agreement` with kappa). `eval/judge.py` rebuilds each stored answer's
+  prompt with the pipeline's own code (`Pipeline.period` / `Pipeline.prompt`,
+  split out of `answer`; B1 via `messages`), so expansions and records
+  match; a record count unequal to the run's is skipped, a corpus or
+  violations hash mismatch is an error. Rows whose stored provision ids
+  map to more than one chunk cannot be rebuilt and are skipped with the
+  reason (B1 24/95, E3 2, E11 4, E12 4 of the answered rows): a run
+  stores ids, not chunk text. DeepEval FaithfulnessMetric, judge
+  gpt-4.1-mini (`AZURE_OPENAI_DRAFT_DEPLOYMENT`), faithful = score ≥ 0.5;
+  criterion 1 (`as_of` stated) by regex. Reviewer (Sonnet): high 1 (the
+  rebuild added the A2 line to answer-v1 runs; came from the Lead's merge)
+  and medium 2–3 (skipped rows not recorded; one judge error lost the run)
+  fixed in 41b228b; the rebuild follows each run's `prompt_version`.
+  Calibration draw (2026-12-08): 30 answers (A 17, B 6, C 2, D 4, E 1;
+  B1 11, E3 9, E11 10), judge $0.10; 30 of 278 answers could not be
+  rebuilt (ambiguous chunk), listed in the sheet header. Waiting for the
+  user's grades in `eval/data/judge-calibration.md`.
+  Calibration (2026-12-08, user's 30 grades, in-sample): DeepEval
+  agreement 0.733, kappa 0.216, failed (≈2 claims per Vietnamese answer;
+  "borderline" counts as faithful). §11.5 fallback, an in-house Vietnamese
+  claim-level judge (`--metric vn`, gpt-4.1-mini, prompt written once from
+  the user's five grading rules: same behavior, same subject, Article
+  visible, nothing outside the context, whole chain): 0.800, kappa 0.552
+  (bar met, no margin; 2 of its 6 misses reject dates that appear only in
+  the question). Reviewer (Sonnet): high 1 fixed in 9cd8c5e (the summary
+  averaged claim support instead of the calibrated faithful rate); counts
+  of n/a, skipped, errors and zero-claim rows now reported.
+  Test faithful rate [95% CI] n (108c24b): B1 0.24 [0.14, 0.34] 71 (24
+  skipped: an easier subset), E3 0.84 [0.77, 0.92] 90, E11 0.77 [0.68,
+  0.86] 87, E12 0.82 [0.74, 0.90] 89; E3/E11/E12 overlap. Group B E11 0.46
+  vs E12 0.64 is likely mostly the judge's date strictness (E12's
+  applied-date line puts the date in context). Criterion 1 by regex per
+  row; 2 fires 0 times (A9); 3 is Track B; 4 is always shown by the UI.
+- [x] A4. Daily ask cap (2026-12-08). Test-author (Sonnet) wrote
+  `tests/test_daily_cap.py` and `web/src/dailyCap.test.tsx` first. Global
+  cap 100/UTC day (`LUATGT_ASK_PER_DAY_TOTAL`) counted in Postgres
+  (`ask_days`, atomic conditional upsert in `PgStore.take_ask`, table created
+  on first use); without a DB (tests, local) an in-memory counter. Per-IP day
+  limit 20; the per-IP check runs first, so its refusals spend no global ask.
+  UI: a Retry-After over 2 minutes shows "Đã hết lượt hỏi hôm nay, thử lại sau
+  N giờ." Security review (Sonnet): medium 1 fixed (the in-memory counter
+  reset on scale-to-zero and on env changes, which create a new revision);
+  medium 2 accepted (5 IPs, or one client rotating IPv6 addresses, can use
+  the day's cap: a global cap trades availability for a bounded bill);
+  low 3 accepted (an ask that fails mid-answer still counts). DB test run on
+  a throwaway pgvector:pg16 container (3 passed); CI has no Postgres, so it
+  skips there. `bash scripts/check.sh`: 910 passed, 13 skipped.
+- [x] A5. Playwright in CI (2026-12-08, 1228fff): `web/e2e/mockApi.ts`
+  answers `/api/*` with `page.route` (the `ask-fine.json` fixture as SSE)
+  when `E2E_BASE_URL` is unset or `E2E_MOCK=1`; the config builds and
+  serves the SPA on :4173; CI web job installs chromium and runs `npm run
+  e2e`. Local: lint clean, 56 unit tests, build, e2e 3 passed 1 skipped
+  (demo). Not yet run on GitHub; retry/error SSE events not exercised.
+- [x] A9. More-favorable-law note. Design finding (2026-12-08, before
+  tests): the past and current rules for one behavior are usually different
+  provisions in different decrees (100/2019 → 168/2024), with no stored link,
+  so "the same behavior today" needs a lookup, not an id match. Candidate:
+  reuse the E11 comparison path (records over [as_of_used, today], which
+  already builds the UI's period timeline) and compare the oldest and the
+  newest period's fine_max. Cost to check first: a second records lookup per
+  dated question (latency, now p95 7.7 s vs 8 s). Also likely rare: 168/2024
+  raised most fines, so "lighter today" may hit few questions; count it on
+  dev records offline before building.
+  Offline count (2026-12-08, measured, no LLM): of 57 dated dev questions
+  with a decree change between `as_of` and today (all group B), today's
+  fine_max is lower in 0, the same in 1 (B082), higher in 56; test group B:
+  0 / 1 / 27. Dated questions never reach today's record (E11 widens the
+  period only for undated compare questions, `generation/generate.py`
+  179-188), so the rule would need an in-process BM25 lookup over records
+  valid today (`_lookup` query mode, no DB or LLM call). Parked: Needs
+  your input #2; user chose (a) build it.
+  Built (2026-12-08, fd80039..4e06715): Test-author (Sonnet) wrote
+  `tests/test_favorable_note.py` first; `generation/favorable.py` appends
+  the §4.4 note after verification when the period ends before today and a
+  cited record (not a refusal, not an uncited answer) has a record valid
+  today for the same vehicle, most similar by Jaccard over pyvi words
+  (≥ 0.45), with fine_max lower and fine_min and suspension not higher.
+  Reviewer (Sonnet): 2 high fixed (an uncited or refusal answer got the
+  note through a fallback the first tests required; contract corrected by
+  the Lead, tests revised), medium fixed (strictly lighter; records
+  tokenized once at build: 3.6 s once, 6.4 ms per request). Threshold
+  data: the most similar record is the true pair in 57/57 dev B
+  behaviors (min Jaccard 0.50); a second candidate reaches 1.00 in 2, so
+  ranking, not the threshold, separates them. Offline count: 0 notes on
+  E11/E12 dev and test. API `done` carries the note; the web renders it.
 
 Track B
 - [ ] B1. Behavior list.
@@ -283,6 +411,16 @@ Track B
 - [ ] B7. Rule + Penalty answer format.
 - [ ] B8. E4b and E11+links on dev, then test; docs updated.
 
+Track A branch review (Sonnet, 2026-12-08, `main...HEAD` code): no high,
+nothing merge-blocking. Medium: (1) `ask_days` is created at the first ask
+by the API's DB role; if that role cannot create tables every ask returns
+500: check the role or run the DDL once before deploy; (2) the judge
+would count the A9 note as unsupported: fixed, it strips the note; (3) a
+clause-level citation marks every point under it as cited, so a heavier
+old point the answer did not discuss could trigger the note (fires 0
+times today; known limit). Low: cold start +3.6 s (pyvi), streamed tokens
+lack the note (the SPA shows `done`), the build runs twice in CI.
+
 ## Spend log (Azure OpenAI, Track A cap $6)
 
 Prices used: gpt-4.1 $2/M input, $8/M output tokens (from memory; matched
@@ -292,7 +430,16 @@ the 2026-12-07 bill). Totals from each run's `usage`.
 - 2026-12-08 E11 dev pool 15: 166,705 + 5,929 = $0.38.
 - 2026-12-08 E11 dev pool 10: 159,669 + 5,844 = $0.37.
 - 2026-12-08 E12 test: 244,591 + 16,407 = $0.62.
-- Total so far: $2.66 of $6.
+- 2026-12-08 A2 probes (20 dev ids; answer-v2 sentence ×2, variant A ×2,
+  variant B ×2): $0.22 + $0.33 = $0.55.
+- 2026-12-08 E12 + answer-v2 on 57 dev ids: 123,800 + 4,957 = $0.29.
+- 2026-12-08 A3 calibration judge (gpt-4.1-mini, 30 answers): $0.10.
+- 2026-12-08 E12 + answer-v2 test, v1 split by mistake: 149,355 + 10,082
+  = $0.38.
+- 2026-12-08 E12 + answer-v2 test, v2: 244,464 + 16,756 = $0.62.
+- 2026-12-08 A3 vn-judge calibration $0.06; vn scoring of 4 test runs:
+  908,991 + 145,212 tokens on gpt-4.1-mini = $0.60.
+- Total so far: $5.26 of $6.
 
 ## Decisions
 
@@ -314,6 +461,13 @@ the 2026-12-07 bill). Totals from each run's `usage`.
   months; every token spend and the daily cap are sized against it.
 - 2026-12-08 (auto): the served configuration after M8 is picked on dev, as
   in M7 (E10, E11).
+- 2026-12-08: A9 is built as a deterministic rule with unit tests, though
+  it fires 0 times on the benchmark (user, option a).
+- 2026-12-08: E12 + answer-v2 gets one test run now; PR #31 counts as its
+  own milestone (user, option a).
+- 2026-12-08: the user grades the 30-answer calibration sheet (A3).
+- 2026-12-08: open the Track A PR as soon as Track A is done, without
+  asking again (user).
 
 ## Needs your input
 
@@ -322,6 +476,24 @@ the 2026-12-07 bill). Totals from each run's `usage`.
   Article, maybe 1–2 hours. Options: (a) you review all; (b) cut to ~25
   behaviors. Recommend (a): the SPEC asks for ~50 and 100% verified. Blocks:
   B4–B8.
+- [x] 2026-12-08 — **A9 more-favorable-law note.** SPEC §4.4 asks for it,
+  but on the benchmark it would fire 0 times (168/2024 raised or kept every
+  fine). Options: (a) build it anyway as a small deterministic rule with
+  unit tests (lighter → note; same/heavier → none), ~1 step, a few ms per
+  dated question, risk of a wrong behavior match; (b) drop it and record a
+  decision that the SPEC rule is unmet because no lighter case exists in
+  the corpus. Recommend (a): it is the SPEC rule and cheap; the risk is
+  bounded by only matching a record with the same vehicle and a high
+  overlap score. Blocks: A9.
+- [x] 2026-12-08 — **Test run for the A2 fix.** answer-v2 changes served
+  answers, and the plan gives such a change one test run (~$0.62).
+  §11.4 says test runs at most once per milestone; E12 already had its test
+  run on 2026-12-08 (PR #31). Options: (a) run test now for E12 +
+  answer-v2 and report it as the Track A result (PR #31 counted as its own
+  milestone); (b) no test run now; report dev only, and run test once at
+  the end of M8 together with E11 + links. Recommend (a): the deployed app
+  changes now, so its reported numbers should match what is served. Blocks:
+  README/§11.3 update for A2 and the deploy.
 ## Validation
 
 - Focused proof: unit tests per step (dirty-tree guard, link loader, expansion

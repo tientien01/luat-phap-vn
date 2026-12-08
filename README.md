@@ -12,7 +12,8 @@ rules in force today. Product spec: [SPEC.md](SPEC.md).
 ([web/](web/README.md)) on Azure Static Web Apps, API on Azure Container Apps
 (scales to zero) with PostgreSQL + pgvector, eastasia. Deploy runbook:
 [infra/README.md](infra/README.md); CI deploys on merge to `main` through
-GitHub OIDC (no stored Azure secret).
+GitHub OIDC (no stored Azure secret). CI also runs the Playwright e2e tests
+(`web/e2e`) against the built SPA with a mocked API (`web/e2e/mockApi.ts`).
 
 Measured on Azure, 2026-12-07 (`eval/bench_api.py`; SPEC §1.5 targets):
 
@@ -20,15 +21,15 @@ Measured on Azure, 2026-12-07 (`eval/bench_api.py`; SPEC §1.5 targets):
 |---|---|---|
 | Cold start: replica wake (health 200), 5 runs | p50 31.6 s, max 32.1 s | — |
 | Cold start: first answer (wake + first ask) | ≈ 42–44 s | ≤ 60 s ✅ |
-| Warm answer, 20 dev questions, non-streamed | p50 14.2 s, p95 15.8 s | ≤ 8 s ❌ |
+| Warm answer, 20 dev questions, non-streamed (E12) | p50 6.2 s, p95 7.7 s, max 8.7 s | ≤ 8 s ✅ |
+| Same, before E12 (E9, M6b) | p50 14.2 s, p95 15.8 s | ≤ 8 s ❌ |
 
-Known limits (M7): warm latency misses the target (two chat calls plus a CPU
-reranker per question; local baseline 13.8 s). E12 reranks 10 candidates
-instead of 30 (local CPU rerank ~15 s → ~3 s); its Azure latency is not yet
-measured. E12 trades a little group D law-citation recall (−0.06
-[−0.17, 0.00] on test, same sign on dev) for that. The demo serves E9 until the
-M7 deploy; E11 fixes its wrong point for "xe máy vượt đèn đỏ" (motorbike red
-light) and answers comparisons with no date. The first visit after idle shows
+Latency: the CPU reranker was the main cost (30 candidates ~15 s on 2
+vCPU, measured locally). E12 reranks 10 instead, which brings warm p95 on
+Azure from 15.8 s to 7.7 s (2026-12-08, `eval/bench_api.py warm --n 20`). E12 trades a little group D law-citation recall (−0.06
+[−0.17, 0.00] on test, same sign on dev) for that. The demo serves E12 with
+the answer-v2 prompt once this branch is deployed (E12 with answer-v1 since
+PR #31). The first visit after idle shows
 "waking up the server" (US-08) for about 30 s.
 
 ## Results
@@ -46,8 +47,9 @@ Test split, one run per configuration (SPEC §11.4); to bound cost, only B0,
 B1, E3, E5, E11 and E12 ran on v2 (the other rows are in the v1 tables
 below). E12 is the served system: E9 + rerank scored against the understood
 rewrite (E10) + a comparison question with no date covers the whole corpus
-(E11) + only the top 10 fused candidates are reranked (E12, for CPU latency).
-Answer model `gpt-4.1`, temperature 0; E11 and E12 with ONNX int8 models and
+(E11) + only the top 10 fused candidates are reranked (E12, for CPU latency),
+with answer prompt `answer-v2` (M8 A2: a past single-day question gets a
+"Thời điểm áp dụng" line). Answer model `gpt-4.1`, temperature 0; E11 and E12 with ONNX int8 models and
 refusal below a rerank score of 0.5, as served. Temperature 0 is not
 deterministic on Azure: rerunning E11 on dev changed 77 of 211 answers, with
 group scores moving up to ±0.04, so E12 vs E11 is a tie, not a gain.
@@ -59,7 +61,8 @@ group scores moving up to ±0.04, so E12 vs E11 is a tie, not a gain.
 | E3 | 0.87 [0.79, 0.93] | 0.86 [0.79, 0.92] | 0.85 [0.77, 0.91] | 0.93 [0.88, 0.97] | 0.95 [0.91, 0.98] | 0.85 [0.62, 1.00] / 1.00 [1.00, 1.00] |
 | E5 | 0.89 [0.82, 0.96] | 0.84 [0.78, 0.90] | 0.88 [0.82, 0.93] | 0.96 [0.92, 0.99] | 0.94 [0.90, 0.98] | 0.73 [0.50, 0.93] / 1.00 [1.00, 1.00] |
 | E11 | 0.93 [0.87, 0.99] | 0.82 [0.76, 0.88] | 0.92 [0.86, 0.97] | 0.97 [0.93, 1.00] | 0.92 [0.87, 0.96] | 0.79 [0.55, 1.00] / 1.00 [1.00, 1.00] |
-| E12 | 0.96 [0.92, 1.00] | 0.81 [0.75, 0.87] | 0.93 [0.87, 0.98] | 0.96 [0.91, 0.99] | 0.91 [0.87, 0.96] | 0.92 [0.71, 1.00] / 1.00 [1.00, 1.00] |
+| E12, answer-v1 | 0.96 [0.92, 1.00] | 0.81 [0.75, 0.87] | 0.93 [0.87, 0.98] | 0.96 [0.91, 0.99] | 0.91 [0.87, 0.96] | 0.92 [0.71, 1.00] / 1.00 [1.00, 1.00] |
+| E12, answer-v2 | 0.96 [0.92, 1.00] | 0.81 [0.74, 0.86] | 0.93 [0.88, 0.98] | 0.96 [0.91, 0.99] | 0.91 [0.86, 0.95] | 0.92 [0.71, 1.00] / 1.00 [1.00, 1.00] |
 
 Fine accuracy by group (test). A C answer counts when it states each change
 date (or the day before it) and each period's amounts, oldest or newest
@@ -72,7 +75,7 @@ first; earlier periods it dates are allowed (SPEC §11.2, M7):
 | E3 | 0.91 [0.80, 1.00] n=35 | 0.89 [0.79, 1.00] n=28 | 0.69 [0.46, 0.92] n=13 | 0.60 [0.40, 0.80] n=20 |
 | E5 | 1.00 [1.00, 1.00] n=35 | 0.89 [0.79, 1.00] n=28 | 0.62 [0.38, 0.85] n=13 | 0.80 [0.60, 0.95] n=20 |
 | E11 | 0.94 [0.86, 1.00] n=35 | 0.93 [0.82, 1.00] n=28 | 0.92 [0.77, 1.00] n=13 | 0.90 [0.75, 1.00] n=20 |
-| E12 | 0.94 [0.86, 1.00] n=35 | 1.00 [1.00, 1.00] n=28 | 0.92 [0.77, 1.00] n=13 | 0.95 [0.85, 1.00] n=20 |
+| E12 (v1 and v2 prompt) | 0.94 [0.86, 1.00] n=35 | 1.00 [1.00, 1.00] n=28 | 0.92 [0.77, 1.00] n=13 | 0.95 [0.85, 1.00] n=20 |
 
 Paired differences on test (all groups; `eval/compare.py`):
 
@@ -83,7 +86,8 @@ Paired differences on test (all groups; `eval/compare.py`):
 | E5 vs B1 | +0.55 [+0.43, +0.67] | +0.62 [+0.51, +0.71] | +0.53 [+0.45, +0.62] | +0.62 [+0.57, +0.67] |
 | E11 vs B1 | +0.59 [+0.49, +0.70] | +0.58 [+0.47, +0.68] | +0.54 [+0.45, +0.64] | +0.60 [+0.55, +0.65] |
 | E11 vs E5 | +0.04 [−0.03, +0.12] | −0.03 [−0.09, +0.02] | +0.01 [−0.06, +0.07] | −0.02 [−0.05, +0.01] |
-| E12 vs E11 | +0.03 [+0.00, +0.07] | −0.01 [−0.05, +0.02] | +0.01 [−0.01, +0.04] | −0.00 [−0.02, +0.01] |
+| E12 (answer-v1) vs E11 | +0.03 [+0.00, +0.07] | −0.01 [−0.05, +0.02] | +0.01 [−0.01, +0.04] | −0.00 [−0.02, +0.01] |
+| E12 answer-v2 vs answer-v1 | 0.00 [0.00, 0.00] | −0.00 [−0.03, +0.02] | +0.01 [−0.01, +0.03] | −0.00 [−0.01, +0.00] |
 
 - The headline holds on new questions: on point-in-time questions (B,
   n = 28) the period filter takes fine accuracy from 0.29 (B1) to 0.89 (E3),
@@ -98,10 +102,69 @@ Paired differences on test (all groups; `eval/compare.py`):
   vehicle filter drops a "xe bánh xích" clause filed under cars, as in v1),
   C023, and A088, B048, B078 where the model answers "not found" with the
   gold clause in context (refusal precision 0.79).
+- Prompt `answer-v2` (M8 A2): group B questions with a past date were
+  refused ("not found") although the gold clause was in context, since every
+  passage's validity ends before today. answer-v2 adds the applied date to
+  the user message when the question names one past day; it changes 57 dev
+  prompts, all group B. On those 57, fine accuracy 0.947 → 1.000, +0.05
+  [0.00, 0.12] (`E12-dev-20261208T074159Z` vs `E11-dev-20261208T062025Z`;
+  fixes B045, B051, B082, breaks none). On test it changes nothing
+  (`E12-test-20261208T081112Z` vs `E12-test-20261208T064825Z`, every paired
+  difference holds 0; fine accuracy 0.96 both): B048 and B078 were already
+  answered in the answer-v1 E12 run, and A088 still answers "not found" (a
+  different pattern, not a past date).
+- An E12 answer-v2 run on the v1 test split (`E12-test-20261208T080421Z`,
+  `--dataset` left out by mistake) is kept as a record and not reported.
+- More-favorable-law note (§4.4, US-02 AC3; M8 A9) is a deterministic rule
+  (`src/luatgt/generation/favorable.py`): only for a cited behavior whose
+  record valid today, same vehicle and most similar behavior text (Jaccard
+  ≥ 0.45), is strictly lighter (lower maximum fine, minimum fine and
+  suspension not higher). It fires 0 times on dev and test: Decree 168/2024
+  raised or kept every benchmarked fine.
 - The rerank change (E10) was picked on dev and 10 live probes (8/10 →
   10/10, e.g. the motorbike red-light question); E10 has no test run.
 - The run records say `dirty`: the only uncommitted files at launch were
   dev run folders under `eval/reports/`; the code is commit 9496940.
+
+#### Faithfulness (M8 A3)
+
+Faithful rate: share of judged answers with no unsupported or contradicted
+claim, by an in-house Vietnamese claim-level judge (`eval/judge.py --metric
+vn`, prompt `vn-claims-v1`, `gpt-4.1-mini` deployment `draft-mini`, not the
+answer model `gpt-4.1`; SPEC §11.5 fallback). Against 30 human grades it
+agrees 0.800, kappa 0.552 (bar 0.80, met with no margin; in-sample, one
+grader); DeepEval's built-in metric failed (0.733, kappa 0.216). Refusals are
+n/a; rows whose context cannot be rebuilt are skipped. `as_of` stated is a
+regex check per answer, not a judge call.
+
+| Config | Faithful rate | n judged | Skipped | `as_of` stated |
+|---|---|---|---|---|
+| B1 | 0.24 [0.14, 0.34] | 71 | 24 | 0.35 [0.25, 0.45] n=95 |
+| E3 | 0.84 [0.77, 0.92] | 90 | 2 | 0.17 [0.10, 0.26] n=92 |
+| E11 | 0.77 [0.68, 0.86] | 87 | 4 | 0.24 [0.16, 0.34] n=91 |
+| E12, answer-v2 | 0.82 [0.74, 0.90] | 89 | 4 | 0.30 [0.22, 0.40] n=93 |
+
+By group (E: every answer a refusal, except one judged B1 answer, unfaithful):
+
+| Config | A current | B point-in-time | C cross-period | D rules |
+|---|---|---|---|---|
+| B1 | 0.19 [0.08, 0.35] n=26 | 0.00 [0.00, 0.00] n=20 | 0.29 [0.00, 0.57] n=7 | 0.59 [0.35, 0.82] n=17 |
+| E3 | 0.89 [0.77, 0.97] n=35 | 0.78 [0.63, 0.93] n=27 | 0.60 [0.30, 0.90] n=10 | 1.00 [1.00, 1.00] n=18 |
+| E11 | 0.88 [0.76, 0.97] n=34 | 0.46 [0.27, 0.65] n=26 | 0.89 [0.67, 1.00] n=9 | 0.94 [0.83, 1.00] n=18 |
+| E12, answer-v2 | 0.91 [0.82, 1.00] n=34 | 0.64 [0.46, 0.82] n=28 | 0.78 [0.56, 1.00] n=9 | 0.94 [0.83, 1.00] n=18 |
+
+- B1 skips 24 of 105 rows: its long provisions are split into chunks with the
+  same ids, so the judged context cannot be rebuilt. Its 0.24 covers an
+  easier subset.
+- The judge marks a date that appears only in the question as unsupported
+  (2 of 6 calibration disagreements). Most group B failures are only that:
+  unfaithful answers whose failed claims are all dates, E3 5 of 6, E11 11
+  of 14, E12 8 of 10 (measured on the judge rows). Without them group B is
+  E3 0.96, E11 0.88, E12 0.93. So group B mostly measures how often an
+  answer restates the asked date (`as_of` stated: E3 0.17, E11 0.24), not
+  invented law; E11 B 0.46 vs E12 B 0.64 is not an answer-quality gap.
+- E3, E11 and E12 differ inside overlapping CIs: inconclusive.
+- Cost: calibration $0.10 (DeepEval) + $0.06 (vn judge); full scoring ≈ $0.60.
 
 Runs: `eval/reports/*-test-20261208T*/`; dev runs next to them.
 
@@ -304,7 +367,7 @@ uv run python eval/compare.py eval/reports/<E run> eval/reports/<B1 run>
 
 ## API (local)
 
-The API serves E11 from Postgres + pgvector (SPEC §9): `POST /api/ask`
+The API serves E12 from Postgres + pgvector (SPEC §9): `POST /api/ask`
 (`"stream": true` for server-sent events `token`, `retry`, `done`, `error`),
 `GET /api/provisions/{id}/history`, `GET /api/violations`,
 `POST /api/feedback`, `GET /api/health`. It needs the ONNX int8 exports in
@@ -318,7 +381,9 @@ docker compose up -d --build api                                  # http://127.0
 ```
 
 Optional settings: `LUATGT_RATE_PER_MINUTE` / `LUATGT_RATE_PER_DAY` (per-IP
-limit on `/api/ask`, default 10 and 100), `LUATGT_CORS_ORIGINS` (comma-separated
+limit on `/api/ask`, default 10 and 20), `LUATGT_ASK_PER_DAY_TOTAL` (asks per
+UTC day across all clients, default 100; raise it on days the link is shared),
+`LUATGT_CORS_ORIGINS` (comma-separated
 web origins, no `*`), `LUATGT_TRUSTED_PROXY=1` (client IP from the last
 `X-Forwarded-For` hop, behind Azure ingress only), `LANGFUSE_PUBLIC_KEY`,
 `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` (tracing and feedback scores;

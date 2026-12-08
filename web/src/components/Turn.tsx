@@ -190,7 +190,11 @@ export function Turn({
       {turn.status === "streaming" && <p className="caret whitespace-pre-wrap">{turn.draft}</p>}
       {turn.status === "error" && (
         <div role="alert" className="rounded-lg bg-danger-bg px-4 py-3 text-danger">
-          {turn.retryAfter ? t.rateLimited(turn.retryAfter) : t.error}{" "}
+          {turn.retryAfter
+            ? turn.retryAfter > 120 // a day limit: hours, not seconds
+              ? t.outOfAsks(turn.retryAfter)
+              : t.rateLimited(turn.retryAfter)
+            : t.error}{" "}
           <button type="button" onClick={() => onRetry(turn)} className="ml-2 font-medium underline">
             {t.retry}
           </button>

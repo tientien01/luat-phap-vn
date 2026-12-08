@@ -60,7 +60,7 @@ def historical_sample() -> Sample:
 
 def test_prompt_version_citation_and_refusal_instructions() -> None:
     # M3 Interfaces (step 8), prompt.py, lines 413–417.
-    assert PROMPT_VERSION == "answer-v1"
+    assert PROMPT_VERSION == "answer-v2"
     system = SYSTEM.casefold()
     assert all(word in system for word in ("giao thông", "điểm", "khoản", "điều"))
     assert "nghị định" in system and "luật" in system

@@ -48,7 +48,7 @@ Labeling: LLM drafts from provisions → **100% human review** → stored in `ev
 | E9 | + vehicle-type filter on candidates (M6a) |
 | E10 | + rerank scores the understood rewrite, not the question (M7) |
 | E11 | + a comparison question with no date covers the whole corpus range, earliest date to today (M7, US-03 AC3) |
-| E12 | + rerank only the top 10 fused candidates (CPU latency, §1.5; full system, served by the API; picked on dev: fine accuracy +0.01 [−0.01, 0.03] vs E11) |
+| E12 | + rerank only the top 10 fused candidates (CPU latency, §1.5; full system, served by the API; picked on dev: fine accuracy +0.01 [−0.01, 0.03] vs E11). Since M8 A2 it uses answer prompt `answer-v2` (applied-date line for a past single-day question): dev, the 57 changed group B questions, fine accuracy +0.05 [0.00, 0.12]; test unchanged (paired difference 0.00), README |
 
 **Core hypothesis:** B1 fails substantially on groups B and C by mixing documents from different periods; E3 strongly improves those groups. This is the project's headline result. If results do not confirm it, report honestly and analyze why.
 
@@ -84,3 +84,16 @@ Rules:
 - `DEEPEVAL_TELEMETRY_OPT_OUT` set in all environments; results stay local in `eval/reports/` (no cloud upload).
 - Pin the DeepEval version in `pyproject.toml`; re-check its API docs when starting M3.
 - Batch runs (`run_eval.py`) and CI smoke tests (`eval/tests/`, pytest) share the same metric implementations.
+
+Faithfulness result (M8 A3; numbers in README):
+- **Method:** the fallback is in use. `eval/judge.py --metric vn` (prompt `vn-claims-v1`) splits each answer into claims and checks each against the rebuilt retrieved context; judge `gpt-4.1-mini`, deployment `draft-mini`, not the answer model `gpt-4.1`. Reported metric: **faithful rate**, the share of judged answers with no unsupported or contradicted claim, with a 95% bootstrap CI, per group. Refusals are n/a; rows whose context cannot be rebuilt (a long provision split into chunks with the same ids) are skipped and counted.
+- **Calibration** against the user's 30 human grades (`eval/data/judge-calibration.md`):
+
+| Judge | Agreement | Cohen's kappa | Result |
+|---|---|---|---|
+| In-house Vietnamese claim judge (`vn-claims-v1`) | 0.800 | 0.552 | Meets the 0.80 bar with no margin |
+| DeepEval `FaithfulnessMetric` | 0.733 | 0.216 | Fails: extracts ~2 claims per Vietnamese answer and counts "borderline" as faithful |
+
+The calibration is in-sample (the prompt's rules came from the grading notes on these items) with one grader. 2 of the 6 disagreements are dates that appear only in the question, which the judge marks unsupported; on test this accounts for most group B failures in every run (E3 5 of 6, E11 11 of 14, E12 8 of 10 unfaithful B answers fail only on date claims), so group B faithfulness is a lower bound. Next judge version: treat a date restated from the question as supported.
+- **G-Eval criteria:** (1) `as_of` stated is scored deterministically by regex in the judge rows, not by an LLM; (2) the more-favorable-law note is a deterministic rule (M8 A9) that fires 0 times on test, so it is not scored; (3) rule vs penalty moves to M8 Track B; (4) the disclaimer is always shown by the UI, so it is not judged per answer.
+- **Cost:** calibration $0.10 (DeepEval) + $0.06 (vn judge); full scoring of B1, E3, E11, E12 on test ≈ $0.60.

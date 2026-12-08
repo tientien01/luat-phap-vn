@@ -1,0 +1,198 @@
+{
+ "judge_model": "gpt-4.1-mini",
+ "judge_deployment": "draft-mini",
+ "deepeval": "4.3.7",
+ "metric": "vn-claims-v1",
+ "threshold": 0.5,
+ "corpus_drift": [],
+ "prompt_version": "answer-v1",
+ "reported": "faithful_rate",
+ "calibration": "in-sample, 30 items, agreement 0.800, kappa 0.552",
+ "usage": {
+  "calls": 71,
+  "prompt_tokens": 257893,
+  "completion_tokens": 31280
+ },
+ "skipped": {
+  "total": 24,
+  "by_group": {
+   "A": 9,
+   "B": 8,
+   "C": 6,
+   "D": 1
+  },
+  "by_reason": {
+   "N chunks hold": 24
+  }
+ },
+ "groups": {
+  "A": {
+   "counts": {
+    "answers": 35,
+    "judged": 26,
+    "na": 0,
+    "skipped": 9,
+    "errors": 0,
+    "zero_claim": 0
+   },
+   "faithful_rate": {
+    "point": 0.19230769230769232,
+    "low": 0.07692307692307693,
+    "high": 0.34615384615384615,
+    "n": 26
+   },
+   "faithfulness": {
+    "point": 0.5226190476190476,
+    "low": 0.3875045787545788,
+    "high": 0.6604555860805861,
+    "n": 26
+   },
+   "states_as_of": {
+    "point": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 35
+   }
+  },
+  "B": {
+   "counts": {
+    "answers": 28,
+    "judged": 20,
+    "na": 0,
+    "skipped": 8,
+    "errors": 0,
+    "zero_claim": 0
+   },
+   "faithful_rate": {
+    "point": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 20
+   },
+   "faithfulness": {
+    "point": 0.37833333333333335,
+    "low": 0.26164583333333336,
+    "high": 0.4966875,
+    "n": 20
+   },
+   "states_as_of": {
+    "point": 0.9285714285714286,
+    "low": 0.8214285714285714,
+    "high": 1.0,
+    "n": 28
+   }
+  },
+  "C": {
+   "counts": {
+    "answers": 13,
+    "judged": 7,
+    "na": 0,
+    "skipped": 6,
+    "errors": 0,
+    "zero_claim": 0
+   },
+   "faithful_rate": {
+    "point": 0.2857142857142857,
+    "low": 0.0,
+    "high": 0.5714285714285714,
+    "n": 7
+   },
+   "faithfulness": {
+    "point": 0.7095238095238096,
+    "low": 0.5357142857142857,
+    "high": 0.8785714285714286,
+    "n": 7
+   },
+   "states_as_of": {
+    "point": 0.5384615384615384,
+    "low": 0.3076923076923077,
+    "high": 0.7692307692307693,
+    "n": 13
+   }
+  },
+  "D": {
+   "counts": {
+    "answers": 18,
+    "judged": 17,
+    "na": 0,
+    "skipped": 1,
+    "errors": 0,
+    "zero_claim": 0
+   },
+   "faithful_rate": {
+    "point": 0.5882352941176471,
+    "low": 0.35294117647058826,
+    "high": 0.8235294117647058,
+    "n": 17
+   },
+   "faithfulness": {
+    "point": 0.8533613445378151,
+    "low": 0.7469082633053221,
+    "high": 0.9450980392156862,
+    "n": 17
+   },
+   "states_as_of": {
+    "point": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 18
+   }
+  },
+  "E": {
+   "counts": {
+    "answers": 11,
+    "judged": 1,
+    "na": 10,
+    "skipped": 0,
+    "errors": 0,
+    "zero_claim": 0
+   },
+   "faithful_rate": {
+    "point": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 1
+   },
+   "faithfulness": {
+    "point": 0.125,
+    "low": 0.125,
+    "high": 0.125,
+    "n": 1
+   },
+   "states_as_of": {
+    "point": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 1
+   }
+  },
+  "all": {
+   "counts": {
+    "answers": 105,
+    "judged": 71,
+    "na": 10,
+    "skipped": 24,
+    "errors": 0,
+    "zero_claim": 0
+   },
+   "faithful_rate": {
+    "point": 0.23943661971830985,
+    "low": 0.14084507042253522,
+    "high": 0.3380281690140845,
+    "n": 71
+   },
+   "faithfulness": {
+    "point": 0.5739939637826962,
+    "low": 0.4916981052984574,
+    "high": 0.6455914654594231,
+    "n": 71
+   },
+   "states_as_of": {
+    "point": 0.3473684210526316,
+    "low": 0.25263157894736843,
+    "high": 0.45263157894736844,
+    "n": 95
+   }
+  }
+ }
+}

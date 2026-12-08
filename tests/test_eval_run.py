@@ -58,6 +58,7 @@ RECORD_KEYS = {
     "corpus",
     "corpus_sha256",
     "samples",
+    "ids",
     "current",
     "k_context",
     "k_retrieve",
@@ -522,7 +523,7 @@ def test_main_records_reproducible_runs_with_injected_dependencies(
     assert isinstance(record["dirty"], bool)
     assert record["chat_model"] == chat.name
     assert record["embedder"] == (embedder.name if config == "B1" else None)
-    assert record["prompt_version"] == "answer-v1"
+    assert record["prompt_version"] == "answer-v2"
     assert Path(record["dataset"]).resolve() == DATASET
     assert record["dataset_sha256"] == hashlib.sha256(DATASET.read_bytes()).hexdigest()
     assert record["corpus"] == CORPUS.as_posix()
@@ -656,4 +657,19 @@ def test_main_blocks_second_test_run_of_same_config_and_dataset_hash_without_wri
     assert workspace_snapshot() == saved
     assert len(chat.calls) == 1
     assert main([*args, "--allow-test-rerun"], chat=chat) == 0
+    assert len(chat.calls) == 2
+
+
+def test_main_ids_answers_only_the_listed_dev_samples(
+    cli_reports: Path, samples: dict[str, Sample], capsys: pytest.CaptureFixture[str]
+) -> None:
+    # plan m8-rule-sanction-and-backlog A2: a dev probe on a few ids.
+    chat = FakeChat(lambda _: REFUSAL)
+    ids = ["--ids", samples["B"].id, samples["E"].id]
+    assert main([*_args("B0", "dev", cli_reports), *ids], chat=chat) == 0
+    assert len(chat.calls) == 2
+    assert main([*_args("B0", "test", cli_reports), *ids], chat=chat) == 1
+    assert "--ids: dev only" in capsys.readouterr().err
+    assert main([*_args("B0", "dev", cli_reports), "--ids", "NOPE"], chat=chat) == 1
+    assert "NOPE" in capsys.readouterr().err
     assert len(chat.calls) == 2

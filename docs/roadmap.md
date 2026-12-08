@@ -37,8 +37,10 @@
 3. Which Azure OpenAI models (small vs strong) are available in the chosen region? Compare against one open-weight model from Foundry?
 4. ~~License for the published benchmark and redistribution of verbatim legal text.~~ Answered 2026-12-07 (M7 #1): CC BY 4.0 for questions, answers and annotations; the dataset card states that quoted legal text is official state text, not protected by copyright (Law on Intellectual Property, Art. 15).
 
-## 16. Target CV Bullets (numbers from the M7 v2 test runs; *M* not measured)
+## 16. Target CV Bullets (numbers from the M7 v2 test runs; *M* from Azure Cost Management, M8 A7b)
 - Built a temporal-aware RAG system for Vietnamese traffic law that answers **as of the violation date**, consolidating 13 legal documents and amendments into versioned provisions.
 - Improved fine-amount accuracy on time-sensitive questions from 29% (naive RAG) to 89% with the date filter and 93% for the full system (point-in-time questions, v2 test) via temporal filtering, structure-aware chunking, hybrid retrieval and reranking.
 - Cut invalid citations (no such provision, or not in force on the violation date) from 36% with naive RAG to 0 of 143 (v2 test) through provision-level, structure-aware chunks, and added citation and numeric verification; released **LuatGT-TemporalQA** (316 questions) on HuggingFace.
-- Shipped on Azure (Container Apps, PostgreSQL/pgvector, Static Web Apps, Azure OpenAI) with Bicep IaC and GitHub Actions CI/CD; FastAPI backend with ONNX int8 models, React frontend; traced with Langfuse (warm p95 latency 15.8 s, about $0.006/query in tokens, ~$*M*/month).
+- Shipped on Azure (Container Apps, PostgreSQL/pgvector, Static Web Apps, Azure OpenAI) with Bicep IaC and GitHub Actions CI/CD; FastAPI backend with ONNX int8 models, React frontend; traced with Langfuse (warm p95 latency 7.7 s, about $0.006/query in tokens, ~$*M*/month).
+
+*M*: Azure Cost Management, 2026-12-01 to 2026-12-08: $18.18, mostly Azure AI Foundry (OpenAI tokens) and dominated by that week's eval runs, so it is an upper bound for that week, not a steady-state serving cost. A serving-only month is not measured yet.

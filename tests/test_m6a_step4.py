@@ -166,7 +166,8 @@ def test_app_seams() -> None:
 
     assert hasattr(api, "Settings"), "The API needs injectable Settings.from_env()"
     settings = api.Settings.from_env()
-    assert (settings.rate_per_minute, settings.rate_per_day) == (10, 100)
+    # per-IP day limit 100 -> 20: user decision 2026-12-08 (plan A4)
+    assert (settings.rate_per_minute, settings.rate_per_day) == (10, 20)
     tracer = FakeTracer()
     app = api.create_app(
         pipeline=pipeline,
