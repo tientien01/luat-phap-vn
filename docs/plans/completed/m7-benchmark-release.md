@@ -4,7 +4,9 @@ Date: 2026-12-07
 
 ## Status
 
-Active (plan approved 2026-12-07)
+Completed 2026-12-08 (PR #28, squash commit 4e5ebd6; PR #29, 8d41b87; tag `m7` on
+8d41b87). Dataset public at `tientien123/LuatGT-TemporalQA`; its three files match
+`dist/hf/` byte for byte. Blog publishing is left to the user.
 
 ## Outcome
 
@@ -200,14 +202,14 @@ cross-vendor checked").
   claim was dev-only (fixed); run.json has no `compare_period` field (config name + commit
   identify it); scorer and E11 both came from dev reads, test ran after both (01:15Z < 01:20Z).
 - [x] 7. README result tables (c80e579: v2 tables, v1 kept below, E11 served). Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
-- [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. 2026-12-08: exported v2 to `dist/hf/` (316). Left: user upload (#7).
+- [x] 8. HF export + card; user uploads (done 2026-12-08, public, files match the export). Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. 2026-12-08: exported v2 to `dist/hf/` (316). Left: user upload (#7).
 - [x] 9. Demo GIF, 2026-12-08: `docs/media/demo.gif` (994 KB, 18 s at 1.6x; the repo caps files at 1 MB) recorded by `web/e2e/demo.spec.ts` on the deployed E11 site (comparison question → period label → source panel). Planned: after merge + deploy (the site serves E9 until then): a Playwright spec with
   `video: "on"` on the public URL (warm `/api/health` first) asks an example, waits for the
   answer, opens a citation; `ffmpeg -i video.webm -vf "fps=10,scale=900:-1" docs/media/demo.gif`
   (ffmpeg is installed); keep < 5 MB; link it in README.
 - [x] 10. Blog draft (32fc8d1: v2 numbers, E11 section; user publishes). Skeleton 2026-12-07: `docs/blog/temporal-rag-vietnamese-traffic-law.md` with v1 numbers; `[v2]` marks wait for step 6.
 - [x] 11. SPEC/README updates (v0.16 E11, §11.2 scorer, US-03 AC3, api-ui `as_of_until`; roadmap §16 numbers 9748ed2; §13 M7 stays open until the dataset is public). Done 2026-12-07: §11.3 E10 row, §15 Q4 answered, changelog v0.15. Left: §13 M7 done, §16 numbers, README (E10 served, links).
-- [ ] 12. Branch review, PR, tag.
+- [x] 12. Branch review (Skeptic), PR #28 + #29 merged, tag `m7`.
 
 ## Decisions
 
@@ -319,7 +321,7 @@ cross-vendor checked").
 
 ## Result
 
-Draft, 2026-12-08 (PR open; merge, upload and GIF pending).
+2026-12-08: merged, deployed, dataset public, demo GIF in README.
 
 - Verified: dataset v2, 316 questions, validator 0 problems, no clause in both splits.
   Test v2 run once: fine accuracy B1 0.34 → E11 0.93; B point-in-time 0.29 (B1) → 0.89
@@ -328,5 +330,5 @@ Draft, 2026-12-08 (PR open; merge, upload and GIF pending).
 - Limitations: `periods_correct` checks amount order, not attribution (hand-checked on the
   E11 test C answers); E10 has no test run; E11 answers "not found" on 3 test questions it
   had context for; the new period label was not checked in a browser.
-- Follow-up: HF upload (user), merge + deploy, demo GIF, blog publishing, `dirty` run
-  records caused by untracked run folders (commit run folders before launching test runs).
+- Follow-up: blog publishing (user; two TODO figures); wrong "not found" answers with the
+  clause in context; commit run folders before launching test runs (`dirty` records).
