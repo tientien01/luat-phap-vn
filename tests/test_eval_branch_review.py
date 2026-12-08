@@ -64,7 +64,8 @@ def test_stated_dates_forms() -> None:
             True,
         ),
         (WRONG_DATE, False),  # right amounts, wrong change date (codex finding)
-        ("Từ 01/01/2025: 4 đến 6 triệu. Trước đó: 800.000 - 1 triệu đồng.", False),
+        # plan M7 #9 (a): reverse period order (today first) is now accepted
+        ("Từ 01/01/2025: 4 đến 6 triệu. Trước đó: 800.000 - 1 triệu đồng.", True),
         ("Phạt 800.000 đến 1 triệu đồng, nay 4 đến 6 triệu đồng.", False),  # no date
     ],
 )

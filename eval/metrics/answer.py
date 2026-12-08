@@ -4,7 +4,7 @@ import os
 import re
 import unicodedata
 from collections.abc import Collection, Sequence
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "YES")
@@ -68,23 +68,46 @@ def stated_dates(text: str) -> set[date]:
     return out
 
 
+def _dates_before_first_amount(answer: str) -> set[date]:
+    for m in re.finditer(r"\s|$", answer):
+        if parse_amounts(answer[: m.start()]).ordered:
+            return stated_dates(answer[: m.start()])
+    return stated_dates(answer)
+
+
 def periods_correct(answer: str, gold_answer: str) -> bool | None:
-    """Group C: every change date is stated, and the amounts follow the gold
-    periods in order (first mentions; a later recap repeats them)."""
+    """Group C: every change date is stated (or the day before it, "đến hết
+    31/12/2024"), and the amounts follow the gold periods in chronological or
+    reverse order (first mentions; a later recap repeats them). Periods older
+    than the gold's first are allowed when the answer dates them (M7 #9)."""
     parts = _PERIOD.split(unicodedata.normalize("NFC", gold_answer))
     starts = [date.fromisoformat(d) for d in parts[1::2]]
     if len(starts) < 2:
         return None
-    gold = [x for body in parts[2::2] for x in parse_amounts(body).ordered]
+    bodies = [parse_amounts(body).ordered for body in parts[2::2]]
+    forward = [x for b in bodies for x in b]
+    backward = [x for b in reversed(bodies) for x in b]
     got = parse_amounts(answer).ordered
-    kinds = dict.fromkeys(k for k, _ in gold)
+    stated = stated_dates(answer)
+    older = any(d < starts[0] for d in stated)
+    # today first: no older date before the first amount, else a swap
+    newest_first = all(d >= starts[-1] for d in _dates_before_first_amount(answer))
 
     def seq(items: Sequence[tuple[str, int]], kind: str) -> list[int]:
         return list(dict.fromkeys(v for k, v in items if k == kind))
 
-    return set(starts[1:]) <= stated_dates(answer) and all(
-        seq(got, k) == seq(gold, k) for k in kinds
-    )
+    def ok(kind: str) -> bool:
+        a, fwd, back = seq(got, kind), seq(forward, kind), seq(backward, kind)
+        if a == fwd or (newest_first and a == back):
+            return True
+        # periods older than the gold's: before it in time, after it backward
+        return older and (
+            a[-len(fwd) :] == fwd or (newest_first and a[: len(back)] == back)
+        )
+
+    return all(
+        s in stated or s - timedelta(days=1) in stated for s in starts[1:]
+    ) and all(ok(k) for k in dict.fromkeys(k for k, _ in forward))
 
 
 def is_refusal(text: str) -> bool:

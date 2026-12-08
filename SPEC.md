@@ -2,7 +2,7 @@
 
 > Working name: **LuatGT-RAG**
 > Status: Draft v0.16 · Updated: 2026-12-08
-> Changelog v0.16: E11, a comparison question with no date covers the whole corpus range, is the served configuration (§11.3, US-03 AC3).
+> Changelog v0.16: E11, a comparison question with no date covers the whole corpus range, is the served configuration (§11.3, US-03 AC3); group C Fine Accuracy accepts reverse order and dated older periods (§11.2).
 > Changelog v0.15: E10 reranks against the understood rewrite and is the served configuration (§11.3); benchmark license CC BY 4.0 (§15 Q4).
 > Changelog v0.14: shadcn/ui becomes optional; the citation panel is a plain Tailwind bottom sheet on small screens (§8.2).
 > Changelog v0.13: UI drops the date picker; the date comes from the question and each answer shows the date applied; questions stack as a thread of independent answers with a browser-only "Recent" list (§10, US-02 AC2, §8.2).

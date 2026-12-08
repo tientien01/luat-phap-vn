@@ -26,7 +26,7 @@ Labeling: LLM drafts from provisions → **100% human review** → stored in `ev
 | Layer | Metric |
 |---|---|
 | Retrieval | Recall@5, Recall@10, MRR, **Temporal Precision** (share of retrieved chunks valid at `as_of`) |
-| Answer | **Fine Accuracy** (exact match on VND/months/points), Citation Precision/Recall (an article mention with no document number after it in its sentence, e.g. "Điều 7 Nghị định 168", counts as a wrong citation), Faithfulness (LLM-as-judge), project-specific G-Eval criteria (§11.5) |
+| Answer | **Fine Accuracy** (exact match on VND/months/points; group C: every change date stated, or the day before it, and the amounts of each gold period in chronological or reverse-chronological order, with extra periods older than the gold's first allowed when the answer dates them; M7 #9, all runs rescored), Citation Precision/Recall (an article mention with no document number after it in its sentence, e.g. "Điều 7 Nghị định 168", counts as a wrong citation), Faithfulness (LLM-as-judge), project-specific G-Eval criteria (§11.5) |
 | Refusal | Refusal precision/recall on group E |
 | System | Latency p50/p95, cost per query |
 | Data | Parser coverage (%), spot-check precision (%), rule–sanction link precision (stretch) |
