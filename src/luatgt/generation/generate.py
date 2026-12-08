@@ -9,7 +9,7 @@ from datetime import date
 
 from luatgt.generation import Passage
 from luatgt.generation.citations import REFUSAL
-from luatgt.generation.favorable import NOTE, cited_records, lighter_today
+from luatgt.generation.favorable import NOTE, cited_records, lighter_today, prepare
 from luatgt.generation.prompts import messages
 from luatgt.generation.verify import retry_messages, verify
 from luatgt.ingest.extract import Violation
@@ -97,6 +97,8 @@ class Pipeline:
         if self.rerank_pool is not None and self.rerank_pool < self.k_context:
             # a smaller pool would fill the context with unscored chunks
             raise ValueError(f"rerank_pool must be >= k_context ({self.k_context})")
+        if self.records:
+            prepare(self.records)  # A9 note: tokenize at build, not per request
 
     def _vehicle_ok(self, vehicle: str | None) -> Callable[[Chunk], bool]:
         """Chunk test: an Article of the chunk is `vehicle`'s or names none."""
@@ -305,6 +307,7 @@ class Pipeline:
             period is not None
             and period[1] < current
             and self.records
+            and not text.strip().upper().startswith(REFUSAL)
             and lighter_today(cited_records(text, records), self.records, current)
         ):  # §4.4: a past day's rule heavier than today's (plan m8 A9)
             text += "\n\n" + NOTE

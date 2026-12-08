@@ -15,22 +15,26 @@ NOTE = (
     "Quy định hiện hành có mức phạt nhẹ hơn; theo nguyên tắc áp dụng quy định "
     "có lợi cho người vi phạm, nên hỏi ý kiến cơ quan có thẩm quyền."
 )
-# Jaccard of pyvi word sets with the best match; below it is another behavior
-MIN_OVERLAP = 0.5
+# Jaccard with the best match; 57 true dev pairs score >= 0.50 (plan m8 A9)
+MIN_OVERLAP = 0.45
 
 
 def cited_records(text: str, records: Sequence[Violation]) -> list[Violation]:
-    """The records `text` cites; all of them when it cites none, since a
-    context record the answer does not use must not trigger the note."""
+    """The records `text` cites: a context record the answer does not use
+    must not trigger the note, and an answer citing nothing gets none."""
     ids = parse_citations(text) + raw_ids(text)
-    if not ids:
-        return list(records)
     return [r for r in records if any(_related(p, r.provision_id) for p in ids)]
 
 
 @cache  # records are fixed per process, so the cache is bounded by them
 def _words(text: str) -> frozenset[str]:
     return frozenset(tokenize(text))
+
+
+def prepare(records: Sequence[Violation]) -> None:
+    """Tokenize every behavior once, so no request pays the pyvi cost."""
+    for r in records:
+        _words(r.behavior_text)
 
 
 def _overlap(a: str, b: str) -> float:
@@ -41,8 +45,9 @@ def _overlap(a: str, b: str) -> float:
 def lighter_today(
     cited: Sequence[Violation], records: Sequence[Violation], today: date
 ) -> bool:
-    """True when a `cited` record no longer valid `today` has a lighter
-    maximum fine in the most similar same-vehicle record valid today."""
+    """True when a `cited` record no longer valid `today` is strictly heavier
+    than the most similar same-vehicle record valid today: a lower maximum
+    fine, a minimum and a suspension no higher (None counts as 0)."""
     now = [
         r
         for r in records
@@ -59,6 +64,8 @@ def lighter_today(
             _overlap(c.behavior_text, best.behavior_text) >= MIN_OVERLAP
             and best.fine_max is not None
             and best.fine_max < c.fine_max
+            and (best.fine_min or 0) <= (c.fine_min or 0)
+            and (best.suspension_max_months or 0) <= (c.suspension_max_months or 0)
         ):
             return True
     return False
