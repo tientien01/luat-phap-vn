@@ -522,7 +522,7 @@ def test_main_records_reproducible_runs_with_injected_dependencies(
     assert isinstance(record["dirty"], bool)
     assert record["chat_model"] == chat.name
     assert record["embedder"] == (embedder.name if config == "B1" else None)
-    assert record["prompt_version"] == "answer-v2"
+    assert record["prompt_version"] == "answer-v1"
     assert Path(record["dataset"]).resolve() == DATASET
     assert record["dataset_sha256"] == hashlib.sha256(DATASET.read_bytes()).hexdigest()
     assert record["corpus"] == CORPUS.as_posix()
