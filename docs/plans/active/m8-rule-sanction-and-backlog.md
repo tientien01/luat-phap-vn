@@ -4,7 +4,8 @@ Date: 2026-12-08
 
 ## Status
 
-Active (Gate 1 approved 2026-12-08; Track A in progress on `fix/post-m7-backlog`)
+Active (Gate 1 approved 2026-12-08). Track A done 2026-12-08 on
+`fix/post-m7-backlog-2` (PR pending); Track B not started.
 
 ## Outcome
 
@@ -311,7 +312,7 @@ Track A
   attempt omitted `--dataset` and ran on the v1 test split
   (E12-test-20261208T080421Z, 62 samples), kept as a record, not reported;
   the dirty-tree guard (A8) then caught an uncommitted friction note.
-- [ ] A3. Judge calibrated; Faithfulness and G-Eval scored.
+- [x] A3. Judge calibrated; Faithfulness and G-Eval scored.
   Built (2026-12-08, b540120, 102a854, 0cf9038): Test-author (Sonnet)
   wrote `tests/test_judge.py` first (`states_as_of`, `calibration_sample`,
   `agreement` with kappa). `eval/judge.py` rebuilds each stored answer's
@@ -331,6 +332,22 @@ Track A
   B1 11, E3 9, E11 10), judge $0.10; 30 of 278 answers could not be
   rebuilt (ambiguous chunk), listed in the sheet header. Waiting for the
   user's grades in `eval/data/judge-calibration.md`.
+  Calibration (2026-12-08, user's 30 grades, in-sample): DeepEval
+  agreement 0.733, kappa 0.216, failed (≈2 claims per Vietnamese answer;
+  "borderline" counts as faithful). §11.5 fallback, an in-house Vietnamese
+  claim-level judge (`--metric vn`, gpt-4.1-mini, prompt written once from
+  the user's five grading rules: same behavior, same subject, Article
+  visible, nothing outside the context, whole chain): 0.800, kappa 0.552
+  (bar met, no margin; 2 of its 6 misses reject dates that appear only in
+  the question). Reviewer (Sonnet): high 1 fixed in 9cd8c5e (the summary
+  averaged claim support instead of the calibrated faithful rate); counts
+  of n/a, skipped, errors and zero-claim rows now reported.
+  Test faithful rate [95% CI] n (108c24b): B1 0.24 [0.14, 0.34] 71 (24
+  skipped: an easier subset), E3 0.84 [0.77, 0.92] 90, E11 0.77 [0.68,
+  0.86] 87, E12 0.82 [0.74, 0.90] 89; E3/E11/E12 overlap. Group B E11 0.46
+  vs E12 0.64 is likely mostly the judge's date strictness (E12's
+  applied-date line puts the date in context). Criterion 1 by regex per
+  row; 2 fires 0 times (A9); 3 is Track B; 4 is always shown by the UI.
 - [x] A4. Daily ask cap (2026-12-08). Test-author (Sonnet) wrote
   `tests/test_daily_cap.py` and `web/src/dailyCap.test.tsx` first. Global
   cap 100/UTC day (`LUATGT_ASK_PER_DAY_TOTAL`) counted in Postgres
@@ -410,7 +427,9 @@ the 2026-12-07 bill). Totals from each run's `usage`.
 - 2026-12-08 E12 + answer-v2 test, v1 split by mistake: 149,355 + 10,082
   = $0.38.
 - 2026-12-08 E12 + answer-v2 test, v2: 244,464 + 16,756 = $0.62.
-- Total so far: $4.60 of $6.
+- 2026-12-08 A3 vn-judge calibration $0.06; vn scoring of 4 test runs:
+  908,991 + 145,212 tokens on gpt-4.1-mini = $0.60.
+- Total so far: $5.26 of $6.
 
 ## Decisions
 
