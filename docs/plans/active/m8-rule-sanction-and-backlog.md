@@ -303,6 +303,14 @@ Track A
   date); "today" is `date.today()` in the API and the dataset's max
   `as_of` in eval (existing); edge tests added (long date form, today,
   span from a past day).
+  Test run (2026-12-08, user option a): E12-test-20261208T081112Z (E12 +
+  answer-v2) vs E12-test-20261208T064825Z (answer-v1): no difference on
+  any metric (fine accuracy 0.96 both, paired diff 0.00 [0.00, 0.00]);
+  B048 and B078 were already answered in the earlier E12 run, A088 still
+  refuses (another pattern). The dev gain does not show on test. A first
+  attempt omitted `--dataset` and ran on the v1 test split
+  (E12-test-20261208T080421Z, 62 samples), kept as a record, not reported;
+  the dirty-tree guard (A8) then caught an uncommitted friction note.
 - [ ] A3. Judge calibrated; Faithfulness and G-Eval scored.
   Built (2026-12-08, b540120, 102a854, 0cf9038): Test-author (Sonnet)
   wrote `tests/test_judge.py` first (`states_as_of`, `calibration_sample`,
@@ -343,7 +351,7 @@ Track A
   serves the SPA on :4173; CI web job installs chromium and runs `npm run
   e2e`. Local: lint clean, 56 unit tests, build, e2e 3 passed 1 skipped
   (demo). Not yet run on GitHub; retry/error SSE events not exercised.
-- [ ] A9. More-favorable-law note. Design finding (2026-12-08, before
+- [x] A9. More-favorable-law note. Design finding (2026-12-08, before
   tests): the past and current rules for one behavior are usually different
   provisions in different decrees (100/2019 → 168/2024), with no stored link,
   so "the same behavior today" needs a lookup, not an id match. Candidate:
@@ -360,7 +368,21 @@ Track A
   period only for undated compare questions, `generation/generate.py`
   179-188), so the rule would need an in-process BM25 lookup over records
   valid today (`_lookup` query mode, no DB or LLM call). Parked: Needs
-  your input #2.
+  your input #2; user chose (a) build it.
+  Built (2026-12-08, fd80039..4e06715): Test-author (Sonnet) wrote
+  `tests/test_favorable_note.py` first; `generation/favorable.py` appends
+  the §4.4 note after verification when the period ends before today and a
+  cited record (not a refusal, not an uncited answer) has a record valid
+  today for the same vehicle, most similar by Jaccard over pyvi words
+  (≥ 0.45), with fine_max lower and fine_min and suspension not higher.
+  Reviewer (Sonnet): 2 high fixed (an uncited or refusal answer got the
+  note through a fallback the first tests required; contract corrected by
+  the Lead, tests revised), medium fixed (strictly lighter; records
+  tokenized once at build: 3.6 s once, 6.4 ms per request). Threshold
+  data: the most similar record is the true pair in 57/57 dev B
+  behaviors (min Jaccard 0.50); a second candidate reaches 1.00 in 2, so
+  ranking, not the threshold, separates them. Offline count: 0 notes on
+  E11/E12 dev and test. API `done` carries the note; the web renders it.
 
 Track B
 - [ ] B1. Behavior list.
@@ -384,7 +406,11 @@ the 2026-12-07 bill). Totals from each run's `usage`.
 - 2026-12-08 A2 probes (20 dev ids; answer-v2 sentence ×2, variant A ×2,
   variant B ×2): $0.22 + $0.33 = $0.55.
 - 2026-12-08 E12 + answer-v2 on 57 dev ids: 123,800 + 4,957 = $0.29.
-- Total so far: $3.50 of $6.
+- 2026-12-08 A3 calibration judge (gpt-4.1-mini, 30 answers): $0.10.
+- 2026-12-08 E12 + answer-v2 test, v1 split by mistake: 149,355 + 10,082
+  = $0.38.
+- 2026-12-08 E12 + answer-v2 test, v2: 244,464 + 16,756 = $0.62.
+- Total so far: $4.60 of $6.
 
 ## Decisions
 
