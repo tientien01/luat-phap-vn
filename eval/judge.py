@@ -16,13 +16,16 @@ AZURE_OPENAI_API_VERSION and AZURE_OPENAI_DRAFT_DEPLOYMENT (gpt-4.1-mini: not
 the answer model, §11.4).
 
 Faithful = DeepEval faithfulness score >= THRESHOLD (0.5, DeepEval's default).
-Context = the prompt's user message as `messages()` built it: date line, the
-top k_context passages, question. E6+ records and E4+ expansions are not
-rebuilt (shortcut: the judge sees less than the model did for E4+; upgrade
-by storing the prompt context in run records).
+Context = the prompt's user message, rebuilt by the code that built it
+(B1: `messages`; E: the config's `Pipeline.period` and `Pipeline.prompt`):
+date line, top k_context passages, E4+ expansions, E6+ violation records,
+question. A row whose prompt the stored ids do not pin is skipped, with why.
+Inputs under `--root` must match the run's corpus_sha256 (and
+violations_sha256) unless `--allow-corpus-drift`.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -31,6 +34,7 @@ import sys
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date
+from functools import cache
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
@@ -39,6 +43,7 @@ if not __package__:  # run as a script: make the repo root importable
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "YES")  # before deepeval loads
 
+import numpy as np
 from deepeval.metrics import FaithfulnessMetric
 from deepeval.models import DeepEvalBaseLLM
 from deepeval.test_case import LLMTestCase
@@ -49,8 +54,11 @@ from eval.metrics.ci import bootstrap_ci
 from eval.run_eval import _corpus_sha256
 from eval.schema import Sample, load_samples
 from luatgt.generation.prompts import messages
+from luatgt.ingest.extract import Violation
 from luatgt.ingest.fetch import utf8_stdio
+from luatgt.ingest.index import Chunk
 from luatgt.llm import AzureChat, ChatModel, LLMConfigError
+from luatgt.retrieval.temporal import Period, overlaps
 
 THRESHOLD = 0.5
 JUDGE_MODEL = "gpt-4.1-mini"  # behind AZURE_OPENAI_DRAFT_DEPLOYMENT (plan A3)
@@ -58,6 +66,7 @@ PRICE_IN, PRICE_OUT = 0.40e-6, 1.60e-6  # USD per token, gpt-4.1-mini
 SHEET = Path("eval/data/judge-calibration.md")
 SHEET_JUDGE = Path("eval/data/judge-calibration-judge.jsonl")
 CALIBRATION_SEED = 0
+CORPUS = Path("data/processed/consolidated")
 
 
 def states_as_of(answer: str, day: date) -> bool:
@@ -140,51 +149,122 @@ def faithfulness(judge: Judge, question: str, context: str, answer: str) -> dict
     }
 
 
-def pick_passages(
-    retrieved: Sequence[Sequence[str]], pool: Sequence[Passage], as_of: date, k: int
-) -> list[Passage]:
-    """The stored top-k id tuples as passages. E chunks of one provision set
-    differ by version: take an unused one valid at `as_of`, else the first
-    unused (a comparison context holds several versions)."""
-    by_ids: dict[tuple[str, ...], list[Passage]] = defaultdict(list)
-    for p in pool:
-        by_ids[p.provision_ids].append(p)
-    out: list[Passage] = []
+Context = Callable[[Sample, Mapping[str, Any]], str]
+
+
+class Unrebuildable(ValueError):
+    """The stored run row does not pin the prompt the model saw."""
+
+
+def pick[T: Passage | Chunk](
+    retrieved: Sequence[Sequence[str]],
+    by_ids: Mapping[tuple[str, ...], Sequence[T]],
+    k: int,
+    period: Period | None,
+) -> list[T]:
+    """The stored top-k id tuples as passages or chunks. `retrieved` holds
+    provision ids, not the chunk version: an id tuple that more than one item
+    holds in the period (two versions, or a long B1 line split in pieces) is
+    ambiguous and raises rather than guessing."""
+    out: list[T] = []
     for ids in retrieved[:k]:
-        free = [p for p in by_ids.get(tuple(ids), []) if p not in out]
-        if not free:
-            raise KeyError(f"no passage holds {list(ids)}")
-
-        def valid(p: Passage) -> bool:
-            return p.valid_from is None or (
-                p.valid_from <= as_of and (p.valid_to is None or as_of < p.valid_to)
-            )
-
-        out.append(next((p for p in free if valid(p)), free[0]))
+        found = [
+            p
+            for p in by_ids.get(tuple(ids), ())
+            if period is None
+            or p.valid_from is None
+            or overlaps(p.valid_from, p.valid_to, period)
+        ]
+        if len(found) != 1:
+            raise Unrebuildable(f"{len(found)} chunks hold {list(ids)} in {period}")
+        out.append(found[0])
     return out
 
 
-def context_text(
-    sample: Sample,
-    row: Mapping[str, Any],
+def _index[T: Passage | Chunk](pool: Sequence[T]) -> dict[tuple[str, ...], list[T]]:
+    by_ids: dict[tuple[str, ...], list[T]] = defaultdict(list)
+    for p in pool:
+        by_ids[p.provision_ids].append(p)
+    return by_ids
+
+
+def b1_context(run: Mapping[str, Any], passages: Sequence[Passage]) -> Context:
+    """B1's prompt: `messages` over the top k_context passages (B1.answer)."""
+    by_ids, current = _index(passages), date.fromisoformat(run["current"])
+
+    def build(sample: Sample, row: Mapping[str, Any]) -> str:
+        hits = pick(row["retrieved"], by_ids, run["k_context"], None)
+        return messages(sample.question, current, hits)[1]["content"]
+
+    return build
+
+
+class _Unused:
+    """Embedder, reranker and chat the prompt rebuild never calls."""
+
+    name = "unused"
+
+    def encode(self, texts: Sequence[str]) -> np.ndarray:
+        return np.zeros((len(texts), 1), dtype=np.float32)
+
+    def score(self, query: str, texts: Sequence[str]) -> list[float]:
+        raise AssertionError("the judge never reranks")
+
+    def chat(self, messages: list[dict[str, str]]) -> str:
+        raise AssertionError("the judge never answers")
+
+
+def e_context(
     run: Mapping[str, Any],
-    pool: Sequence[Passage],
-) -> str:
-    """The prompt's user message the model answered from (prompts.messages)."""
-    hits = pick_passages(row["retrieved"], pool, sample.as_of, run["k_context"])
-    current = date.fromisoformat(run["current"])
-    return messages(sample.question, current, hits)[1]["content"]
+    chunks: Sequence[Chunk],
+    graph: Mapping[str, Sequence[tuple[str, date, date | None]]],
+    records: Sequence[Violation] | None,
+) -> Context:
+    """An E config's prompt via its own Pipeline (`period` + `prompt`, the
+    code `answer` runs): context chunks, expansions (E4+) and the context-mode
+    record lookup (E6+) for the run's period."""
+    from eval.baselines.e import E
+
+    lookup = run.get("lookup") or "context"
+    if lookup != "context":  # E6 variant b
+        raise Unrebuildable(
+            "lookup=query: records come from a BM25 search of the understood "
+            "rewrite, which results.jsonl does not store"
+        )
+    none = _Unused()
+    pipe = E(
+        run["config"], none, none, chunks, graph=graph, reranker=none,
+        k_context=run["k_context"], records=records, lookup=lookup,
+        corpus_ids=frozenset(),  # verification only, never rebuilt
+    ).pipeline  # fmt: skip
+    by_ids, current = _index(chunks), date.fromisoformat(run["current"])
+
+    def build(sample: Sample, row: Mapping[str, Any]) -> str:
+        info = row.get("info") or {}
+        if pipe.compare_period and "intent" not in info:
+            raise Unrebuildable("E11+ period needs the stored intent")
+        period = pipe.period(sample.question, current, None, info.get("intent"))
+        ranked = pick(row["retrieved"], by_ids, pipe.k_context, period)
+        _, recs, prompt = pipe.prompt(sample.question, current, ranked, period, None)
+        if "records" in info and info["records"] != len(recs):
+            raise Unrebuildable(
+                f"{len(recs)} records rebuilt, run had {info['records']}"
+            )
+        return prompt[1]["content"]
+
+    return build
 
 
 def score(
     sample: Sample,
     row: Mapping[str, Any],
     run: Mapping[str, Any],
-    pool: Sequence[Passage],
+    context: Context,
     judge: Judge | None,
 ) -> dict[str, Any]:
     """One judge.jsonl row; faithfulness and criterion 1 are None (n/a) for a
-    refusal or a blank answer. `judge` None: criterion 1 only."""
+    refusal or a blank answer, faithfulness None with `skipped` when the
+    prompt cannot be rebuilt. `judge` None: criterion 1 only."""
     answer = row["answer"]
     na = is_refusal(answer) or not answer.strip()
     out: dict[str, Any] = {
@@ -197,10 +277,13 @@ def score(
     }
     if na or judge is None:
         return out
-    context = context_text(sample, row, run, pool)
+    try:
+        text = context(sample, row)
+    except Unrebuildable as e:
+        return out | {"skipped": f"context: {e}"}
     usage = getattr(judge.chat, "usage", None)
     before = dict(usage) if usage else None
-    out |= faithfulness(judge, sample.question, context, answer)
+    out |= faithfulness(judge, sample.question, text, answer)
     if usage and before:
         out["usage"] = {k: usage[k] - before[k] for k in usage}
     return out
@@ -232,22 +315,61 @@ def load_run(folder: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return run, [json.loads(line) for line in lines if line.strip()]
 
 
-def load_pool(config: str, root: Path) -> list[Passage]:
-    """Every passage the config retrieves from, built as run_eval built it."""
+@cache
+def _count_tokens(root: Path) -> Callable[[str], int]:
     from luatgt.retrieval.embed import OnnxEmbedder
 
     # tokenizer only; 8192 = bge-m3's limit, so no count is capped
-    count = OnnxEmbedder(root / "models/onnx/bge-m3/int8", 8192).count_tokens
-    if config == "B1":
-        from eval.baselines.b1 import load_passages
+    return OnnxEmbedder(root / "models/onnx/bge-m3/int8", 8192).count_tokens
 
-        return load_passages(count, root)
-    from luatgt.generation.generate import passage
+
+@cache
+def _passages(root: Path) -> list[Passage]:
+    from eval.baselines.b1 import load_passages
+
+    return load_passages(_count_tokens(root), root)
+
+
+@cache
+def _chunks(root: Path) -> list[Chunk]:
     from luatgt.ingest.index import load_chunks
 
-    return [
-        passage(c) for c in load_chunks(count, root / "data/processed/consolidated")
-    ]
+    return load_chunks(_count_tokens(root), root / CORPUS)
+
+
+@cache
+def _graph(root: Path) -> dict[str, list[tuple[str, date, date | None]]]:
+    from luatgt.retrieval.expand import load_graph
+
+    return load_graph(root / CORPUS)
+
+
+def load_context(run: Mapping[str, Any], root: Path) -> Context:
+    """The run's prompt builder over the data under `root`, built as
+    run_eval built it."""
+    if run["config"] == "B1":
+        return b1_context(run, _passages(root))
+    records = None
+    if run.get("violations"):
+        from luatgt.ingest.extract import load_violations
+
+        records = load_violations(root / run["violations"])
+    return e_context(run, _chunks(root), _graph(root), records)
+
+
+def drift(run: Mapping[str, Any], root: Path) -> list[str]:
+    """Inputs under `root` that differ from the ones the run recorded."""
+    out = []
+    if run.get("corpus_sha256") != _corpus_sha256(root / CORPUS):
+        out.append(f"{root / CORPUS} (corpus_sha256)")
+    v = run.get("violations")
+    if v and run.get("violations_sha256") != _sha256(root / v):
+        out.append(f"{root / v} (violations_sha256)")
+    return out
+
+
+def _sha256(path: Path) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
 
 
 def write_sheet(items: Sequence[Mapping[str, Any]], path: Path) -> None:
@@ -297,7 +419,7 @@ def read_agreement(sheet: Path, judged: Path) -> tuple[int, int, float, float]:
 def main(
     argv: Sequence[str] | None = None,
     chat: ChatModel | None = None,
-    pools: Callable[[str, Path], list[Passage]] = load_pool,
+    contexts: Callable[[Mapping[str, Any], Path], Context] = load_context,
 ) -> int:
     utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -308,6 +430,7 @@ def main(
     parser.add_argument("--sheet", type=Path, default=SHEET)
     parser.add_argument("--sheet-judge", type=Path, default=SHEET_JUDGE)
     parser.add_argument("--max-cost", type=float, default=0.30)  # USD, plan A3
+    parser.add_argument("--allow-corpus-drift", action="store_true")
     args = parser.parse_args(argv)
 
     if args.agreement:
@@ -338,25 +461,28 @@ def main(
     judge = Judge(chat)
 
     runs = [load_run(f) for f in args.runs]
-    corpus_sha = _corpus_sha256(args.root / "data/processed/consolidated")
-    cache: dict[str, list[Passage]] = {}
+    if any(run["config"] == "B0" for run, _ in runs):
+        print("B0 has no context to judge", file=sys.stderr)
+        return 1
+    drifted = {run["run_id"]: drift(run, args.root) for run, _ in runs}
+    for run_id, paths in drifted.items():
+        for path in paths:
+            print(f"{run_id}: {path} differs from the run's", file=sys.stderr)
+    if any(drifted.values()) and not args.allow_corpus_drift:
+        print("reported numbers must use the run's inputs; restore them or pass "
+              "--allow-corpus-drift", file=sys.stderr)  # fmt: skip
+        return 1
     samples: dict[str, dict[str, Sample]] = {}
-    for run, _ in runs:
-        kind = "B1" if run["config"] == "B1" else "E"
-        if run["config"] == "B0":
-            print(f"{run['run_id']}: B0 has no context to judge", file=sys.stderr)
-            return 1
-        if kind not in cache:
-            cache[kind] = pools(run["config"], args.root)
-        if run["dataset"] not in samples:
-            samples[run["dataset"]] = {
-                s.id: s for s in load_samples(Path(run["dataset"]))
-            }
-        if run.get("corpus_sha256") != corpus_sha:
-            print(f"{run['run_id']}: corpus differs from the run's", file=sys.stderr)
-
-    def pool(run: Mapping[str, Any]) -> list[Passage]:
-        return cache["B1" if run["config"] == "B1" else "E"]
+    built: dict[str, Context] = {}
+    try:
+        for run, _ in runs:
+            if run["dataset"] not in samples:
+                ds = load_samples(Path(run["dataset"]))
+                samples[run["dataset"]] = {s.id: s for s in ds}
+            built[run["run_id"]] = contexts(run, args.root)
+    except Unrebuildable as e:
+        print(e, file=sys.stderr)
+        return 1
 
     meta = {
         "judge_model": JUDGE_MODEL,
@@ -364,7 +490,7 @@ def main(
         "deepeval": version("deepeval"),
         "metric": "FaithfulnessMetric",
         "threshold": THRESHOLD,
-        "corpus_sha256": corpus_sha,
+        "corpus_drift": sorted({p for ps in drifted.values() for p in ps}),
     }
     usage = getattr(chat, "usage", None)
 
@@ -375,12 +501,21 @@ def main(
         return True
 
     if args.calibration is not None:
-        rows = [
-            {"run": run["run_id"], "id": r["id"], "group": r["category"]}
-            for run, results in runs
-            for r in results
-            if r["answer"].strip() and not is_refusal(r["answer"])  # judgeable
-        ]
+        rows, prompts, unbuilt = [], {}, 0
+        for run, results in runs:
+            for r in results:
+                if not r["answer"].strip() or is_refusal(r["answer"]):
+                    continue  # nothing to judge
+                s = samples[run["dataset"]][r["id"]]
+                try:
+                    prompts[run["run_id"], r["id"]] = built[run["run_id"]](s, r)
+                except Unrebuildable as e:
+                    unbuilt += 1
+                    print(f"{run['run_id']}/{r['id']}: {e}", file=sys.stderr)
+                    continue
+                rows.append({"run": run["run_id"], "id": r["id"], "group": r["category"]})  # fmt: skip
+        if unbuilt:
+            print(f"{unbuilt} answers left out: prompt not rebuilt", file=sys.stderr)
         picked = calibration_sample(rows, args.calibration, CALIBRATION_SEED)
         by_key = {(run["run_id"], r["id"]): (run, r) for run, rs in runs for r in rs}
         items, judged, worst = [], [], 0.0
@@ -390,12 +525,12 @@ def main(
             spent = cost(usage) if usage else 0.0
             if over_budget(spent, worst):
                 return 1
-            out = score(s, row, run, pool(run), judge)
+            out = score(s, row, run, built[run["run_id"]], judge)
             worst = max(worst, cost(out["usage"]) if "usage" in out else 0.0)
             judged.append({**out, **meta})
             items.append(
                 {**out, "question": s.question, "answer": row["answer"],
-                 "context": context_text(s, row, run, pool(run))}
+                 "context": prompts[p["run"], p["id"]]}
             )  # fmt: skip
         write_sheet(items, args.sheet)
         args.sheet_judge.write_text(
@@ -413,7 +548,7 @@ def main(
             if over_budget(spent, worst):
                 return 1
             s = samples[run["dataset"]][row["id"]]
-            out = score(s, row, run, pool(run), judge)
+            out = score(s, row, run, built[run["run_id"]], judge)
             worst = max(worst, cost(out["usage"]) if "usage" in out else 0.0)
             out_rows.append(out)
         (folder / "judge.jsonl").write_text(

@@ -1,4 +1,4 @@
-"""A3 context rebuild and judge CLI with a fake judge (no network)."""
+"""A3 prompt rebuild and judge CLI with a fake judge (no network)."""
 
 import json
 from datetime import date
@@ -7,57 +7,119 @@ from pathlib import Path
 import pytest
 
 from eval.baselines import Passage
-from eval.judge import main, pick_passages, score
+from eval.judge import (
+    CORPUS,
+    Judge,
+    Unrebuildable,
+    _index,
+    b1_context,
+    e_context,
+    main,
+    pick,
+    score,
+)
+from eval.run_eval import _corpus_sha256
 from eval.schema import load_samples
+from luatgt.ingest.extract import Violation
+from luatgt.ingest.index import Chunk
 from luatgt.llm import FakeChat
 
-OLD = Passage("cũ: phạt 1 triệu", "100/2019/NĐ-CP", ("x#D1",), date(2020, 1, 1), date(2025, 1, 1))  # fmt: skip
-NEW = Passage("mới: phạt 4 triệu", "168/2024/NĐ-CP", ("x#D1",), date(2025, 1, 1), None)  # fmt: skip
-B1 = Passage("văn bản gốc", "36/2024/QH15", ("y#D2", "y#D2.K1"))
-POOL = [OLD, NEW, B1]
+PID = "168/2024/NĐ-CP#D7.K1.a"
+OLD = Chunk("c1", "cũ: phạt 1 triệu", "100/2019/NĐ-CP", (PID,), date(2020, 1, 1), date(2025, 1, 1))  # fmt: skip
+NEW = Chunk("c2", "mới: phạt 4 triệu", "168/2024/NĐ-CP", (PID,), date(2025, 1, 1), None)  # fmt: skip
+CHUNKS = [OLD, NEW]
+RECORD = Violation(
+    PID, "168/2024/NĐ-CP", "car", "vượt đèn đỏ", 4_000_000, 6_000_000,
+    None, None, None, (), (PID,), date(2025, 1, 1), None,
+)  # fmt: skip
+RECORD_LINE = "phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng"
 # one reply serves every DeepEval faithfulness prompt (truths, claims, verdicts)
 REPLY = json.dumps(
     {"truths": ["t"], "claims": ["a", "b"],
      "verdicts": [{"verdict": "yes"}, {"verdict": "no"}]}
 )  # fmt: skip
-
-
-def test_pick_prefers_version_valid_at_as_of() -> None:
-    assert pick_passages([["x#D1"]], POOL, date(2024, 6, 1), 5) == [OLD]
-    assert pick_passages([["x#D1"]], POOL, date(2025, 6, 1), 5) == [NEW]
-
-
-def test_pick_repeated_ids_take_the_other_version_and_k_cuts() -> None:
-    got = pick_passages([["x#D1"], ["x#D1"], ["y#D2", "y#D2.K1"]], POOL, date(2025, 6, 1), 2)  # fmt: skip
-    assert got == [NEW, OLD]
-
-
-def test_pick_unknown_ids_fail_loudly() -> None:
-    with pytest.raises(KeyError):
-        pick_passages([["z#D9"]], POOL, date(2025, 6, 1), 5)
-
-
 SAMPLES = [
-    {"id": f"{g}1", "question": f"Câu hỏi {g}?", "as_of": "2025-06-01",
-     "gold_provision_ids": [] if g == "E" else ["x#D1"], "gold_answer": "4 triệu",
+    {"id": f"{g}1", "question": f"Câu hỏi {g}?", "as_of": "2026-12-02",
+     "gold_provision_ids": [] if g == "E" else [PID], "gold_answer": "4 triệu",
      "category": g, "vehicle_type": None, "split": "test", "style": "legal"}
     for g in "ABCDE"
 ]  # fmt: skip
 
 
-def _run(tmp_path: Path, refuse_e: bool = True) -> Path:
+def test_pick_takes_the_version_in_the_period() -> None:
+    by_ids = _index(CHUNKS)
+    assert pick([[PID]], by_ids, 5, (date(2024, 6, 1),) * 2) == [OLD]
+    assert pick([[PID]], by_ids, 5, (date(2025, 6, 1),) * 2) == [NEW]
+
+
+def test_pick_ambiguous_or_unknown_ids_raise() -> None:
+    by_ids = _index(CHUNKS)
+    with pytest.raises(Unrebuildable):  # both versions meet the period
+        pick([[PID]], by_ids, 5, (date(2024, 1, 1), date(2026, 1, 1)))
+    with pytest.raises(Unrebuildable):
+        pick([["z#D9"]], by_ids, 5, None)
+
+
+def test_b1_context_is_the_b1_prompt() -> None:
+    run = {"k_context": 1, "current": "2026-12-02"}
+    p = Passage("văn bản gốc", "36/2024/QH15", ("y#D2",))
+    s = load_samples_from([SAMPLES[0]])["A1"]
+    text = b1_context(run, [p])(s, {"retrieved": [["y#D2"], ["y#D2"]]})
+    assert text.startswith("Hôm nay là ngày 02/12/2026.")
+    assert "[1] (36/2024/QH15)\nvăn bản gốc" in text and "[2]" not in text
+
+
+def load_samples_from(rows: list[dict]) -> dict:
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "ds.jsonl"
+        path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")  # fmt: skip
+        return {s.id: s for s in load_samples(path)}
+
+
+def test_e6_context_holds_the_record_lines() -> None:
+    # E6+: the judge sees the violation records the run's prompt carried
+    run = {"config": "E6", "lookup": "context", "k_context": 5, "current": "2026-12-02"}  # fmt: skip
+    s = load_samples_from([SAMPLES[0]])["A1"]
+    build = e_context(run, CHUNKS, {}, [RECORD])
+    row = {"retrieved": [[PID]], "info": {"records": 1}, "answer": "Phạt 4 triệu."}
+    chat = FakeChat(lambda m: REPLY)
+    out = score(s, row, {"run_id": "r"}, build, Judge(chat))
+    assert out["faithfulness"] == 0.5
+    prompts = " ".join(m["content"] for call in chat.calls for m in call)
+    assert "Bản ghi mức phạt" in prompts and RECORD_LINE in prompts
+    assert "mới: phạt 4 triệu" in prompts and "cũ: phạt" not in prompts
+    # a record count other than the run's: skipped, no judge call
+    n = len(chat.calls)
+    bad = score(s, {**row, "info": {"records": 2}}, {"run_id": "r"}, build, Judge(chat))  # fmt: skip
+    assert bad["faithfulness"] is None and "records" in bad["skipped"]
+    assert len(chat.calls) == n
+
+
+def test_e3_context_has_no_records_and_query_lookup_refuses() -> None:
+    s = load_samples_from([SAMPLES[0]])["A1"]
+    run = {"config": "E3", "k_context": 5, "current": "2026-12-02"}
+    text = e_context(run, CHUNKS, {}, [RECORD])(s, {"retrieved": [[PID]]})
+    assert RECORD_LINE not in text and "mới: phạt 4 triệu" in text
+    with pytest.raises(Unrebuildable):
+        e_context({**run, "config": "E6", "lookup": "query"}, CHUNKS, {}, [RECORD])
+
+
+def _run(tmp_path: Path, refuse_e: bool = True, sha: str | None = None) -> Path:
     data = tmp_path / "ds.jsonl"
     data.write_text("".join(json.dumps(s, ensure_ascii=False) + "\n" for s in SAMPLES), "utf-8")  # fmt: skip
     folder = tmp_path / "E3-test-x"
     folder.mkdir()
     run = {"run_id": "E3-test-x", "config": "E3", "dataset": data.as_posix(),
-           "k_context": 5, "current": "2026-12-02", "corpus_sha256": "?"}  # fmt: skip
+           "k_context": 5, "current": "2026-12-02",
+           "corpus_sha256": sha or _corpus_sha256(tmp_path / CORPUS)}  # fmt: skip
     (folder / "run.json").write_text(json.dumps(run), "utf-8")
-    refusal = "Tôi không tìm thấy quy định phù hợp để trả lời câu hỏi này."
+    refusal = "KHÔNG TÌM THẤY QUY ĐỊNH"
     rows = [
-        {"id": s["id"], "category": s["category"], "retrieved": [["x#D1"]],
+        {"id": s["id"], "category": s["category"], "retrieved": [[PID]],
          "answer": refusal if s["category"] == "E" and refuse_e
-         else "Tính đến 01/06/2025 phạt 4 triệu."}
+         else "Tính đến 02/12/2026 phạt 4 triệu."}
         for s in SAMPLES
     ]  # fmt: skip
     (folder / "results.jsonl").write_text(
@@ -66,37 +128,32 @@ def _run(tmp_path: Path, refuse_e: bool = True) -> Path:
     return folder
 
 
-def test_score_rebuilds_prompt_context_and_skips_refusal(tmp_path: Path) -> None:
-    from eval.judge import Judge, is_refusal
-
-    folder = _run(tmp_path)
-    run = json.loads((folder / "run.json").read_text("utf-8"))
-    rows = [json.loads(x) for x in (folder / "results.jsonl").read_text("utf-8").splitlines()]  # fmt: skip
-    samples = {s.id: s for s in load_samples(Path(run["dataset"]))}
-    chat = FakeChat(lambda m: REPLY)
-    out = score(samples["A1"], rows[0], run, POOL, Judge(chat))
-    assert out["faithfulness"] == 0.5 and out["states_as_of"] is True
-    # the judge read the passage valid at as_of, inside the answer prompt
-    prompts = " ".join(m["content"] for call in chat.calls for m in call)
-    assert "mới: phạt 4 triệu" in prompts and "cũ: phạt" not in prompts
-    assert "Hôm nay là ngày 02/12/2026." in prompts
-    assert is_refusal(rows[4]["answer"])
-    n = len(chat.calls)
-    e = score(samples["E1"], rows[4], run, POOL, Judge(chat))
-    assert e["faithfulness"] is None and e["states_as_of"] is None
-    assert len(chat.calls) == n  # a refusal costs no judge call
+def _contexts(run: dict, root: Path):  # type: ignore[no-untyped-def]
+    return e_context(run, CHUNKS, {}, None)
 
 
 def test_run_mode_writes_judge_files(tmp_path: Path) -> None:
     folder = _run(tmp_path)
     chat = FakeChat(lambda m: REPLY)
-    assert main([str(folder), "--root", str(tmp_path)], chat, lambda c, r: POOL) == 0
+    assert main([str(folder), "--root", str(tmp_path)], chat, _contexts) == 0
     rows = [json.loads(x) for x in (folder / "judge.jsonl").read_text("utf-8").splitlines()]  # fmt: skip
     assert [r["faithfulness"] for r in rows] == [0.5] * 4 + [None]
+    assert rows[0]["states_as_of"] is True and rows[4]["states_as_of"] is None
     summary = json.loads((folder / "judge-summary.json").read_text("utf-8"))
     assert summary["judge_deployment"] == "fake" and summary["deepeval"]
+    assert summary["corpus_drift"] == []
     assert summary["groups"]["all"]["faithfulness"]["n"] == 4
     assert summary["groups"]["E"]["faithfulness"]["point"] is None
+
+
+def test_corpus_drift_is_an_error_unless_allowed(tmp_path: Path) -> None:
+    folder = _run(tmp_path, sha="not-this-corpus")
+    chat = FakeChat(lambda m: REPLY)
+    argv = [str(folder), "--root", str(tmp_path)]
+    assert main(argv, chat, _contexts) == 1 and not chat.calls
+    assert main([*argv, "--allow-corpus-drift"], chat, _contexts) == 0
+    summary = json.loads((folder / "judge-summary.json").read_text("utf-8"))
+    assert summary["corpus_drift"]
 
 
 def test_calibration_sheet_then_agreement(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
@@ -104,7 +161,7 @@ def test_calibration_sheet_then_agreement(tmp_path: Path, capsys) -> None:  # ty
     sheet, judged = tmp_path / "sheet.md", tmp_path / "judge.jsonl"
     argv = [str(folder), "--root", str(tmp_path), "--calibration", "5",
             "--sheet", str(sheet), "--sheet-judge", str(judged)]  # fmt: skip
-    assert main(argv, FakeChat(lambda m: REPLY), lambda c, r: POOL) == 0
+    assert main(argv, FakeChat(lambda m: REPLY), _contexts) == 0
     text = sheet.read_text("utf-8")
     assert text.count("human: faithful yes/no") == 5
     assert "0.5" not in text  # the judge's verdict stays out of the sheet

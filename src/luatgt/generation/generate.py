@@ -158,6 +158,48 @@ class Pipeline:
             parts.append(piece)
         return "".join(parts)
 
+    def period(
+        self, question: str, current: date, as_of: date | None, intent: str | None
+    ) -> Period | None:
+        """The period retrieval and lookup use; `intent` from understanding."""
+        if as_of is not None:
+            return (as_of, as_of)
+        period = question_period(question, current) if self.temporal else None
+        if (
+            self.compare_period
+            and period is not None
+            and self.earliest is not None
+            and intent == "compare_over_time"
+            and not has_date(question)
+        ):  # "hiện nay và trước đây": every version since the corpus starts (US-03)
+            period = (self.earliest, current)
+        return period
+
+    def prompt(
+        self,
+        question: str,
+        current: date,
+        ranked: Sequence[Chunk],
+        period: Period | None,
+        query: Query | None,
+        as_of: date | None = None,
+    ) -> tuple[list[Chunk], list[Violation], list[dict[str, str]]]:
+        """(context, records, prompt) for the ranked candidates; the eval
+        judge rebuilds a run's prompt with it (plan A3)."""
+        context = list(ranked[: self.k_context])
+        if self.graph is not None and period is not None:
+            context += expand(context, self.chunks, self.graph, period)
+        records = self._lookup(context, period, query)
+        passages = [passage(c) for c in context]
+        # a rule expired today read as "no basis" for a past day (plan m8 A2)
+        past_day = period and as_of is None and period[0] == period[1] < current
+        on = period[0] if period and past_day else None
+        return (
+            context,
+            records,
+            messages(question, current, passages, records, as_of, on),
+        )
+
     def answer(
         self,
         question: str,
@@ -169,23 +211,10 @@ class Pipeline:
         """`as_of` (the API's date picker) overrides a date in the question.
         `on_token` streams the answer as written (SSE); `on_retry` says a
         failed verification is about to rewrite it."""
-        if as_of is not None:
-            period: Period | None = (as_of, as_of)
-        else:
-            period = question_period(question, current) if self.temporal else None
         query = (
             understand(self.understand_chat, question) if self.understand_chat else None
         )
-        if (
-            self.compare_period
-            and as_of is None
-            and period is not None
-            and self.earliest is not None
-            and query is not None
-            and query.intent == "compare_over_time"
-            and not has_date(question)
-        ):  # "hiện nay và trước đây": every version since the corpus starts (US-03)
-            period = (self.earliest, current)
+        period = self.period(question, current, as_of, query.intent if query else None)
         if query is not None and query.intent == "out_of_scope":
             return Generated(
                 REFUSAL, (), (), period=period, query=query, refusal="out_of_scope"
@@ -247,15 +276,10 @@ class Pipeline:
                 REFUSAL, tuple(ranked), (), period=period, query=query,
                 top_score=top, refusal="low_score",
             )  # fmt: skip
-        context = ranked[: self.k_context]
-        if self.graph is not None and period is not None:
-            context += expand(context, self.chunks, self.graph, period)
-        records = self._lookup(context, period, query)
+        context, records, prompt = self.prompt(
+            question, current, ranked, period, query, as_of
+        )
         passages = [passage(c) for c in context]
-        # a rule expired today read as "no basis" for a past day (plan m8 A2)
-        past_day = period and as_of is None and period[0] == period[1] < current
-        on = period[0] if period and past_day else None
-        prompt = messages(question, current, passages, records, as_of, on)
         text = self._write(prompt, on_token)
         problems: tuple[str, ...] = ()
         retries = 0
