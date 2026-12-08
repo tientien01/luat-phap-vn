@@ -14,8 +14,16 @@ Usage (from the repo root):
       → eval/data/judge-calibration-vn.jsonl: the sheet's items (the ones
         listed in judge-calibration-judge.jsonl) judged again, context and
         answer read from the sheet
+  uv run python eval/judge.py --summarize RUN_DIR...
+      → <run>/judge-summary.json rebuilt from <run>/judge.jsonl (no calls)
 `--metric deepeval` (default) is DeepEval's FaithfulnessMetric; `--metric vn`
 the in-house Vietnamese claim judge (§11.5 fallback, VN_PROMPT).
+
+Reported figure (judge-summary.json `reported`): `faithful_rate`, the share
+of judged answers the judge calls faithful, the binary label calibrated
+against the human grades; the claim-support mean `faithfulness` is
+secondary. Calibration is in-sample (CALIBRATION): the same 30 items the
+agreement was measured on, so it is an optimistic estimate.
 `--root` holds data/ and models/ (corpus, raw text, bge-m3 tokenizer).
 Environment: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY,
 AZURE_OPENAI_API_VERSION and AZURE_OPENAI_DRAFT_DEPLOYMENT (gpt-4.1-mini: not
@@ -74,6 +82,10 @@ SHEET = Path("eval/data/judge-calibration.md")
 SHEET_JUDGE = Path("eval/data/judge-calibration-judge.jsonl")
 SHEET_VN = Path("eval/data/judge-calibration-vn.jsonl")
 METRICS = {"deepeval": "FaithfulnessMetric", "vn": "vn-claims-v1"}
+CALIBRATION = {  # eval/judge.py --agreement on eval/data/judge-calibration.md
+    "deepeval": "in-sample, 30 items, agreement 0.733, kappa 0.216",
+    "vn": "in-sample, 30 items, agreement 0.800, kappa 0.552",
+}
 CALIBRATION_SEED = 0
 CORPUS = Path("data/processed/consolidated")
 # prompt versions the rebuild knows: does the prompt carry the applied-date line
@@ -241,12 +253,14 @@ def vn_faithfulness(judge: Judge, question: str, context: str, answer: str) -> d
              "theo dạng đã yêu cầu. Chỉ trả về đối tượng JSON."},
         ]  # fmt: skip
         claims = parse_claims(judge.chat.chat(msgs))
-    ok = sum(c["verdict"] == "supported" for c in claims)
-    return {
-        "faithfulness": ok / len(claims) if claims else 1.0,
-        "faithful": ok == len(claims),
-        "claims": claims,
-    }
+    return {**vn_score(claims), "claims": claims}
+
+
+def vn_score(claims: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Supported / claims and faithful (no failed claim; no claim: 1.0). A
+    "supported" claim that names no passage counts as unsupported."""
+    ok = sum(c["verdict"] == "supported" and c.get("passage") is not None for c in claims)  # fmt: skip
+    return {"faithfulness": ok / len(claims) if claims else 1.0, "faithful": ok == len(claims)}  # fmt: skip
 
 
 FAITHFULNESS = {"deepeval": faithfulness, "vn": vn_faithfulness}
@@ -425,20 +439,80 @@ def cost(usage: Mapping[str, int]) -> float:
     return usage["prompt_tokens"] * PRICE_IN + usage["completion_tokens"] * PRICE_OUT
 
 
+def faithful(row: Mapping[str, Any]) -> bool | None:
+    """The calibrated binary label of a judge.jsonl row (None: not judged);
+    vn rows are rescored from their claims, so the current rule applies."""
+    if row.get("faithfulness") is None:
+        return None
+    if "faithful" in row:
+        return bool(vn_score(row["claims"])["faithful"])
+    return bool(row["faithfulness"] >= THRESHOLD)
+
+
 def summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Per group and all: mean with a 95% bootstrap CI (§11.4) of each score."""
+    """Per group and all: mean with a 95% bootstrap CI (§11.4) of
+    faithful_rate (reported), faithfulness (claim support, secondary) and
+    states_as_of, plus row counts."""
     out: dict[str, dict[str, Any]] = {}
     for g in [*sorted({r["group"] for r in rows}), "all"]:
-        out[g] = {}
-        for key in ("faithfulness", "states_as_of"):
-            vals = [
-                float(r[key])
-                for r in rows
-                if r[key] is not None and (g == "all" or r["group"] == g)
-            ]
+        rs = [r for r in rows if g == "all" or r["group"] == g]
+        judged = [r for r in rs if r["faithfulness"] is not None]
+        out[g] = {"counts": {
+            "answers": len(rs),
+            "judged": len(judged),
+            "na": sum(r["states_as_of"] is None for r in rs),  # refusal or blank
+            "skipped": sum("skipped" in r for r in rs),
+            "errors": sum("error" in r for r in rs),
+            "zero_claim": sum(r.get("claims") == [] for r in judged),
+        }}  # fmt: skip
+        series = {
+            "faithful_rate": [float(bool(faithful(r))) for r in judged],
+            "faithfulness": [
+                float(vn_score(r["claims"])["faithfulness"] if "faithful" in r else r["faithfulness"])
+                for r in judged
+            ],
+            "states_as_of": [float(r["states_as_of"]) for r in rs if r["states_as_of"] is not None],
+        }  # fmt: skip
+        for key, vals in series.items():
             point, low, high = bootstrap_ci(vals) if vals else (None, None, None)
             out[g][key] = {"point": point, "low": low, "high": high, "n": len(vals)}
     return out
+
+
+def summary(
+    meta: Mapping[str, Any], run: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]
+) -> dict[str, Any]:
+    """judge-summary.json: `meta` plus what the rows give."""
+    metric = next((k for k, v in METRICS.items() if v == meta.get("metric")), None)
+    return {
+        **meta,
+        "prompt_version": run.get("prompt_version"),
+        "reported": "faithful_rate",
+        "calibration": CALIBRATION.get(metric or "", "none"),
+        "usage": {
+            k: sum(r.get("usage", {}).get(k, 0) for r in rows)
+            for k in ("calls", "prompt_tokens", "completion_tokens")
+        },
+        "skipped": skips(rows),
+        "groups": summarize(rows),
+    }
+
+
+def resummarize(folder: Path, meta: Mapping[str, Any]) -> None:
+    """judge-summary.json again from judge.jsonl, no judge call; the judge
+    fields come from the old summary when there is one, else `meta`."""
+    run, _ = load_run(folder)
+    old = folder / "judge-summary.json"
+    if old.exists():
+        keep = ("judge_model", "judge_deployment", "deepeval", "metric", "threshold", "corpus_drift")  # fmt: skip
+        prev = json.loads(old.read_text(encoding="utf-8"))
+        meta = {k: prev[k] for k in keep if k in prev}
+    lines = (folder / "judge.jsonl").read_text(encoding="utf-8").splitlines()
+    rows = [json.loads(x) for x in lines if x.strip()]
+    old.write_text(
+        json.dumps(summary(meta, run, rows), ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8",
+    )
 
 
 def skips(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -573,7 +647,7 @@ def read_agreement(sheet: Path, judged: Path) -> tuple[int, int, float, float, b
     if len(grades) != len(rows):
         raise ValueError(f"{len(grades)} sheet items vs {len(rows)} judge rows")
     pairs = [
-        (r.get("faithful", r["faithfulness"] >= THRESHOLD), g.strip() == "yes")
+        (bool(faithful(r)), g.strip() == "yes")
         for g, r in zip(grades, rows, strict=True)
         if g.strip() in ("yes", "no") and r.get("faithfulness") is not None
     ]
@@ -599,6 +673,7 @@ def main(
     parser.add_argument("--sheet-judge", type=Path, default=None,
                         help=f"default {SHEET_JUDGE}, {SHEET_VN} for --metric vn")  # fmt: skip
     parser.add_argument("--metric", choices=sorted(METRICS), default="deepeval")
+    parser.add_argument("--summarize", action="store_true")
     parser.add_argument("--rejudge", type=Path, nargs="?", const=SHEET_JUDGE,
                         metavar="LIST", help=f"items to judge again (default {SHEET_JUDGE})")  # fmt: skip
     parser.add_argument("--max-cost", type=float, default=0.30)  # USD, plan A3
@@ -623,6 +698,11 @@ def main(
     if not args.runs and not args.rejudge:
         print("give at least one run folder", file=sys.stderr)
         return 1
+    if args.summarize:
+        for folder in args.runs:
+            resummarize(folder, {"judge_model": JUDGE_MODEL, "metric": METRICS[args.metric]})  # fmt: skip
+            print(f"{folder / 'judge-summary.json'}: rebuilt")
+        return 0
     if chat is None:
         deployment = os.environ.get("AZURE_OPENAI_DRAFT_DEPLOYMENT", "")
         try:
@@ -680,11 +760,12 @@ def main(
     usage = getattr(chat, "usage", None)
 
     worst = 0.0  # dearest judged row so far
+    prompt_chars = len(VN_PROMPT) if args.metric == "vn" else 0  # deepeval: unknown
 
     def allow(text: str) -> bool:
         """Spent plus this row (its guess, or the dearest row so far) fits."""
         spent = cost(usage) if usage else 0.0
-        guess = len(text) / EST_CHARS_PER_TOKEN * (2 * PRICE_IN + PRICE_OUT)
+        guess = (len(text) + prompt_chars) / EST_CHARS_PER_TOKEN * (2 * PRICE_IN + PRICE_OUT)  # fmt: skip
         if spent + max(worst, guess) <= args.max_cost:
             return True
         print(f"stopped: ${spent:.4f} spent, cap ${args.max_cost}", file=sys.stderr)
@@ -749,19 +830,10 @@ def main(
                     return 1
                 judged_row(out, sink)
                 out_rows.append(out)
-        spent_run = {
-            k: sum(r.get("usage", {}).get(k, 0) for r in out_rows)
-            for k in ("calls", "prompt_tokens", "completion_tokens")
-        }
-        summary = {
-            **meta,
-            "prompt_version": run.get("prompt_version"),
-            "usage": spent_run,
-            "skipped": skips(out_rows),
-            "groups": summarize(out_rows),
-        }
         (folder / "judge-summary.json").write_text(
-            json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+            json.dumps(summary(meta, run, out_rows), ensure_ascii=False, indent=1)
+            + "\n",
+            encoding="utf-8",
         )
         print(f"{folder}: {len(out_rows)} answers judged")
     return 0
@@ -784,7 +856,7 @@ def rejudge(
     with out.open("w", encoding="utf-8") as sink:
         for it in items:
             spent = cost(usage) if usage else 0.0
-            guess = len(it["context"] + it["answer"]) / EST_CHARS_PER_TOKEN * (2 * PRICE_IN + PRICE_OUT)  # fmt: skip
+            guess = len(VN_PROMPT + it["context"] + it["answer"]) / EST_CHARS_PER_TOKEN * (2 * PRICE_IN + PRICE_OUT)  # fmt: skip
             if spent + max(worst, guess) > cap:
                 print(f"stopped: ${spent:.4f} spent, cap ${cap}", file=sys.stderr)
                 return 1

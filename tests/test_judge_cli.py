@@ -21,6 +21,7 @@ from eval.judge import (
     pick,
     read_sheet,
     score,
+    summarize,
     vn_faithfulness,
 )
 from eval.run_eval import _corpus_sha256
@@ -236,7 +237,7 @@ def test_cap_stops_before_the_first_call(tmp_path: Path) -> None:
 
 
 def _vn(*verdicts: str) -> str:
-    return json.dumps({"claims": [{"claim": f"c{i}", "verdict": v} for i, v in enumerate(verdicts)]})  # fmt: skip
+    return json.dumps({"claims": [{"claim": f"c{i}", "verdict": v, "passage": 1} for i, v in enumerate(verdicts)]})  # fmt: skip
 
 
 def test_vn_parses_and_scores_claims() -> None:
@@ -248,7 +249,13 @@ def test_vn_parses_and_scores_claims() -> None:
     contra = vn_faithfulness(Judge(FakeChat(lambda m: _vn("supported", "contradicted"))), "q", "c", "a")  # fmt: skip
     assert contra["faithful"] is False
     full = vn_faithfulness(Judge(FakeChat(lambda m: _vn("supported"))), "q", "c", "a")
-    assert full == {"faithfulness": 1.0, "faithful": True, "claims": [{"claim": "c0", "verdict": "supported"}]}  # fmt: skip
+    assert full == {"faithfulness": 1.0, "faithful": True, "claims": [{"claim": "c0", "verdict": "supported", "passage": 1}]}  # fmt: skip
+    # "supported" with no passage named counts as unsupported
+    nul = '{"claims": [{"verdict": "supported", "passage": null}]}'
+    assert (
+        vn_faithfulness(Judge(FakeChat(lambda m: nul)), "q", "c", "a")["faithful"]
+        is False
+    )
 
 
 def test_vn_zero_claims_is_faithful() -> None:
@@ -290,3 +297,54 @@ def test_rejudge_vn_then_agreement(tmp_path: Path, capsys) -> None:  # type: ign
     assert main(["--agreement", "--metric", "vn", "--sheet", str(sheet), "--sheet-judge", str(vn)]) == 0  # fmt: skip
     printed = capsys.readouterr().out
     assert "5/5 graded; agreement 1.000, Cohen's kappa 1.000 (metric vn" in printed
+
+
+def _row(group: str, **kw: object) -> dict:
+    return {"run": "r", "id": "x", "group": group, "states_as_of": True, "faithfulness": None, **kw}  # fmt: skip
+
+
+SUPPORTED = {"verdict": "supported", "passage": 1}
+FIXTURE = [
+    _row("A", faithfulness=1.0, faithful=True, claims=[SUPPORTED]),
+    _row("A", faithfulness=0.5, faithful=False, claims=[SUPPORTED, {"verdict": "unsupported", "passage": None}]),
+    _row("A", faithfulness=1.0, faithful=True, claims=[]),  # zero-claim answer
+    # stored faithful under the old rule; rescored: null passage fails
+    _row("B", faithfulness=1.0, faithful=True, claims=[{"verdict": "supported", "passage": None}]),
+    _row("B", states_as_of=None),  # refusal
+    _row("B", skipped="context: 0 chunks hold"),
+    _row("B", error="ValueError: bad"),
+]  # fmt: skip
+
+
+def test_summary_reports_faithful_rate_and_counts() -> None:
+    g = summarize(FIXTURE)
+    assert g["A"]["faithful_rate"]["point"] == pytest.approx(2 / 3)
+    assert g["A"]["faithfulness"]["point"] == pytest.approx(2.5 / 3)
+    assert (
+        g["B"]["faithful_rate"]["point"] == 0.0
+        and g["B"]["faithfulness"]["point"] == 0.0
+    )
+    assert g["all"]["faithful_rate"]["n"] == 4
+    assert g["A"]["counts"] == {"answers": 3, "judged": 3, "na": 0, "skipped": 0, "errors": 0, "zero_claim": 1}  # fmt: skip
+    assert g["B"]["counts"] == {"answers": 4, "judged": 1, "na": 1, "skipped": 1, "errors": 1, "zero_claim": 0}  # fmt: skip
+    deepeval = summarize([_row("A", faithfulness=0.4), _row("A", faithfulness=0.5)])
+    assert deepeval["A"]["faithful_rate"]["point"] == 0.5
+
+
+def test_summarize_rebuilds_without_calls(tmp_path: Path) -> None:
+    folder = tmp_path / "run"
+    folder.mkdir()
+    (folder / "run.json").write_text(json.dumps({"run_id": "r", "prompt_version": "answer-v1"}), "utf-8")  # fmt: skip
+    (folder / "results.jsonl").write_text("", "utf-8")
+    (folder / "judge.jsonl").write_text("".join(json.dumps(r) + "\n" for r in FIXTURE), "utf-8")  # fmt: skip
+    old = {"judge_model": "gpt-4.1-mini", "judge_deployment": "draft-mini", "metric": "vn-claims-v1", "groups": {}}  # fmt: skip
+    (folder / "judge-summary.json").write_text(json.dumps(old), "utf-8")
+    chat = FakeChat(lambda m: pytest.fail("no judge call"))  # type: ignore[arg-type,return-value]
+    assert main(["--summarize", str(folder)], chat) == 0
+    out = json.loads((folder / "judge-summary.json").read_text("utf-8"))
+    assert (
+        out["reported"] == "faithful_rate" and out["judge_deployment"] == "draft-mini"
+    )
+    assert out["calibration"] == "in-sample, 30 items, agreement 0.800, kappa 0.552"
+    assert out["prompt_version"] == "answer-v1" and out["skipped"]["total"] == 2
+    assert out["groups"]["all"]["counts"]["zero_claim"] == 1
