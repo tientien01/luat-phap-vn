@@ -1,12 +1,9 @@
 <!--
 Draft for dev.to / Medium (plan M7 step 10). The user publishes it.
-TODO(v2): numbers marked [v2] wait for the v2 test runs (plan step 6).
 Every number here must match README.md and eval/reports/ before publishing.
 -->
 
 # The fine depends on the date: building a temporal RAG for Vietnamese traffic law
-
-*Draft. Numbers marked [v2] are filled from the 300-question test runs.*
 
 ## The question a normal RAG gets wrong
 
@@ -35,29 +32,34 @@ built to prove it.
 
 ## The benchmark: LuatGT-TemporalQA
 
-- [v2] 300 Vietnamese questions in five groups: current fines, point-in-time
+- 316 Vietnamese questions in five groups: current fines, point-in-time
   (the answer differs from today's), cross-period comparisons, rules and
   concepts, and traps the system must refuse.
-- LLM-drafted from the provisions, 100% human-reviewed; ~20% written by hand
+- LLM-drafted from the provisions, 100% human-reviewed; 66 (21%) written by hand
   in spoken Vietnamese ("vượt đèn đỏ", "bị thổi phạt") so the questions do
   not copy the legal wording.
-- Split dev/test by provision family: no clause appears in both.
+- Split dev 211 / test 105 by provision family: no clause appears in both.
 - Public on HuggingFace: `tientien123/LuatGT-TemporalQA` (CC BY 4.0).
 
 ## The ablation
 
 Each configuration adds one step to the one before (B1 naive RAG → E1 point
-chunks → E2 hybrid BM25 + dense → E3 date filter → … → E10 served system).
+chunks → E2 hybrid BM25 + dense → E3 date filter → … → E11 served system).
 
-Headline on the v1 test split (62 questions), point-in-time questions
-(group B, n=17) and temporal precision over all questions:
+Fine accuracy on the test split (105 questions; 95% bootstrap intervals):
 
-| | Group B fine accuracy | Temporal precision |
-|---|---|---|
-| B1 naive RAG | 0.29 [0.12, 0.53] | 0.45 [0.40, 0.51] |
-| E3 + date filter | 0.94 [0.82, 1.00] | 0.91 [0.86, 0.96] |
+| | All | B point-in-time (n=28) | C cross-period (n=13) | Colloquial (n=20) | Temporal precision |
+|---|---|---|---|---|---|
+| B0 no retrieval | 0.26 [0.17, 0.37] | 0.39 | 0.00 | 0.35 | – |
+| B1 naive RAG | 0.34 [0.24, 0.45] | 0.29 | 0.00 | 0.25 | 0.32 |
+| E3 + date filter | 0.87 [0.79, 0.93] | 0.89 | 0.69 | 0.60 | 0.95 |
+| E5 + reranker | 0.89 [0.82, 0.96] | 0.89 | 0.62 | 0.80 | 0.94 |
+| E11 served system | 0.93 [0.87, 0.99] | 0.93 | 0.92 | 0.90 | 0.92 |
 
-[v2] Replace with the v2 test numbers for B0, B1, E3, E5, E10.
+The date filter is the step that matters: on point-in-time questions it
+takes B1's 0.29 to 0.89 (paired difference +0.61 [+0.43, +0.79]). Only a third
+of the passages the naive pipeline retrieves (temporal precision 0.32) are
+valid on the question's date.
 
 What did *not* help:
 
@@ -82,11 +84,28 @@ the dev set, no slice got worse and wrong refusals disappeared (refusal
 precision 0.92 → 1.00). Scoring both and taking the max looked safer but
 lost on cross-period questions, so the measurement picked the simpler one.
 
+## Comparisons with no date
+
+"Mức phạt hiện nay và trước đây … thay đổi thế nào?" ("how has the fine
+changed?") names no date, so the date step resolved it to today and the
+filter threw away every older version. The model then said the old fine was
+"not found", or invented one. Query understanding already labelled these
+questions `compare_over_time`; E11 uses that label to widen the period to
+the whole corpus when no date is given. Cross-period accuracy on test went
+from 0.62 (E5) to 0.92, paired +0.31 [+0.08, +0.54].
+
+Measuring it exposed a scoring bug too: the scorer demanded the periods
+oldest first, while the model answered "today's fine is …, before that …".
+The fixed scorer accepts both orders but still rejects an answer that gives
+an old period today's amount, and it changed no earlier score.
+
 ## Running it
 
 - Azure Container Apps (scale to zero), PostgreSQL + pgvector, Static Web
   Apps, Azure OpenAI; ONNX int8 embedder and reranker on CPU.
-- A 117-question eval run of the full system costs about $0.67 in tokens.
+- A 117-question eval run of the full system costs about $0.67 in tokens;
+  the 105-question test run of E11 used 239k prompt and 16k completion
+  tokens.
 - Honest limits: warm answers take ~14 s (p50), two chat calls plus a CPU
   reranker; a cold start takes ~42 s.
 
@@ -94,6 +113,8 @@ lost on cross-period questions, so the measurement picked the simpler one.
 
 - Faithfulness / LLM-as-judge metrics calibrated on human grades (not
   measured yet).
+- Wrong "not found" answers: 3 of E11's 5 test errors had the right clause
+  in context.
 - Cut latency: one chat call, or a smaller reranker.
 
 ## Links
