@@ -1,4 +1,4 @@
-"""FastAPI app (SPEC §9): `POST /api/ask` runs the E9 pipeline (SSE with
+"""FastAPI app (SPEC §9): `POST /api/ask` runs the E11 pipeline (SSE with
 `stream: true`), provision history, violations lookup, feedback, health.
 Per-IP rate limit, CORS and Langfuse tracing from the environment (M6a).
 
@@ -91,6 +91,7 @@ class Citation(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     as_of_used: date
+    as_of_until: date | None = None  # last day when the period spans several
     intent: str | None
     citations: list[Citation]
     structured: list[dict[str, Any]] | None
@@ -144,12 +145,14 @@ def respond(
     gen: Generated, today: date, trace_id: str, known: Collection[str] | None = None
 ) -> AskResponse:
     as_of = gen.period[0] if gen.period else today
+    until = gen.period[1] if gen.period and gen.period[1] != gen.period[0] else None
     refused = gen.refusal is not None or gen.text.strip().upper().startswith(
         "KHÔNG TÌM THẤY QUY ĐỊNH"
     )
     return AskResponse(
         answer=MESSAGES.get(gen.refusal, MESSAGES[None]) if refused else gen.text,
         as_of_used=as_of,
+        as_of_until=until,
         intent=gen.query.intent if gen.query else None,
         citations=[] if refused else citations(gen, known),  # US-05 AC3
         structured=(
@@ -171,7 +174,7 @@ def _configure(conn: Any) -> None:
 
 
 def build_pipeline() -> Pipeline:
-    """The E9 configuration over the local corpus, with the ONNX int8 models
+    """The E11 configuration over the local corpus, with the ONNX int8 models
     (`models/export_onnx.py`; user choice, plan M6a step 2): no torch."""
     deployment = os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", "")
     if not deployment:  # checked before minutes of model loading
@@ -245,6 +248,8 @@ def build_pipeline() -> Pipeline:
         earliest=min(c.valid_from for c in chunks),
         retrieve_with="both",  # E8 variant picked on dev (plan M6a step 1)
         vehicle_filter=True,  # E9 (plan M6a step 1b)
+        rerank_with="rewritten",  # E10 (plan M7 step 1)
+        compare_period=True,  # E11 (plan M7 #8)
     )
 
 

@@ -6,7 +6,11 @@ and `drafts.jsonl`; writes the reviewed samples. A `Văn nói` line replaces the
 question and sets `style: colloquial` (the reviewed gold is unchanged). Gold
 ids are never edited here. Split stays `dev` until step 7.
 
+`--base FILE` (plan M7 step 5): the output starts with FILE's samples,
+unchanged (split included), then the reviewed drafts.
+
 Usage: uv run python eval/build_dataset.py [--drafts DIR] [--out PATH]
+[--base FILE]
 """
 
 import argparse
@@ -105,16 +109,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--out", type=Path, default=Path("eval/data/luatgt-temporalqa-v1.jsonl")
     )
+    parser.add_argument("--base", type=Path, default=None)
     args = parser.parse_args(argv)
     try:
         drafts = load_samples(args.drafts / "drafts.jsonl")
         text = (args.drafts / "review.md").read_text(encoding="utf-8")
+        base = load_samples(args.base) if args.base else []
     except (DatasetError, OSError) as e:
         print(e, file=sys.stderr)
+        return 1
+    if args.base and args.out.resolve() == args.base.resolve():
+        # v1 stays frozen: its sha keys the test-once guard (§11.4)
+        print(f"--out {args.out}: same file as --base", file=sys.stderr)
         return 1
     reviews, problems = parse_review(text)
     samples, more = build(drafts, reviews)
     problems += more
+    taken = {s.id for s in base}
+    problems += [f"{d.id}: id already in {args.base}" for d in drafts if d.id in taken]
+    samples = base + samples
     for p in problems:
         print(p, file=sys.stderr)
     if problems:

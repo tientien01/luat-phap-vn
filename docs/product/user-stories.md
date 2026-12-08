@@ -27,6 +27,7 @@ As a **person cited in the past**, I want the penalty that applied on my violati
 As a **curious user**, I want to see how a penalty changed across periods, so that I understand the trend.
 - **AC1** Given "mức phạt vượt đèn đỏ xe máy thay đổi thế nào từ 2016?", then a timeline lists each period (document, validity interval, fine range) in chronological order, with no gaps or overlaps.
 - **AC2** Periods with unchanged penalties are merged or marked "unchanged".
+- **AC3** Given a comparison with no date ("mức phạt hiện nay và trước đây thay đổi thế nào?"), then the periods run from the earliest corpus date to today (E11; user decision 2026-12-08).
 - Verified by: group C; Fine Accuracy per period, Temporal Precision.
 
 ### US-04 (Must) — Rules and license points

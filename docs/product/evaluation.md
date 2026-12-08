@@ -26,7 +26,7 @@ Labeling: LLM drafts from provisions → **100% human review** → stored in `ev
 | Layer | Metric |
 |---|---|
 | Retrieval | Recall@5, Recall@10, MRR, **Temporal Precision** (share of retrieved chunks valid at `as_of`) |
-| Answer | **Fine Accuracy** (exact match on VND/months/points), Citation Precision/Recall (an article mention with no document number after it in its sentence, e.g. "Điều 7 Nghị định 168", counts as a wrong citation), Faithfulness (LLM-as-judge), project-specific G-Eval criteria (§11.5) |
+| Answer | **Fine Accuracy** (exact match on VND/months/points; group C: every change date stated, or the day before it, and the amounts of each gold period in chronological or reverse-chronological order, with extra periods older than the gold's first allowed when the answer dates them; M7 #9, all runs rescored), Citation Precision/Recall (an article mention with no document number after it in its sentence, e.g. "Điều 7 Nghị định 168", counts as a wrong citation), Faithfulness (LLM-as-judge), project-specific G-Eval criteria (§11.5) |
 | Refusal | Refusal precision/recall on group E |
 | System | Latency p50/p95, cost per query |
 | Data | Parser coverage (%), spot-check precision (%), rule–sanction link precision (stretch) |
@@ -45,7 +45,9 @@ Labeling: LLM drafts from provisions → **100% human review** → stored in `ev
 | E6 | + structured lookup |
 | E7 | + citation verification |
 | E8 | + retrieval with the question and its rewrite, fused by RRF (rerank still scores the question; M6a) |
-| E9 | + vehicle-type filter on candidates (full system, served by the API; M6a) |
+| E9 | + vehicle-type filter on candidates (M6a) |
+| E10 | + rerank scores the understood rewrite, not the question (M7) |
+| E11 | + a comparison question with no date covers the whole corpus range, earliest date to today (full system, served by the API; M7, US-03 AC3) |
 
 **Core hypothesis:** B1 fails substantially on groups B and C by mixing documents from different periods; E3 strongly improves those groups. This is the project's headline result. If results do not confirm it, report honestly and analyze why.
 

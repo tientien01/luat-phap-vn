@@ -1,0 +1,35 @@
+{
+ "run_id": "B1-dev-20261207T191612Z",
+ "config": "B1",
+ "split": "dev",
+ "commit": "1983e9970149122cf7c8b3bc495612251be2d26c",
+ "dirty": true,
+ "chat_model": "answer-main",
+ "embedder": "BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181",
+ "reranker": null,
+ "usage": {
+  "calls": 211,
+  "prompt_tokens": 639708,
+  "completion_tokens": 19916
+ },
+ "prompt_version": "answer-v1",
+ "dataset": "eval/data/luatgt-temporalqa-v2.jsonl",
+ "dataset_sha256": "bf3b373b03b86bf9960e5fc47079531f496fc2441084f59d05945e3a8fcef19b",
+ "corpus": "data/processed/consolidated",
+ "corpus_sha256": "da159278392cc57914a50a5d4398bf325c12c8786617abb4f26eca6f8aa9712d",
+ "samples": 211,
+ "current": "2026-12-02",
+ "k_context": 5,
+ "k_retrieve": 10,
+ "k_candidates": null,
+ "bootstrap": {
+  "resamples": 1000,
+  "seed": 0
+ },
+ "created_at": "2026-12-07T19:16:12+00:00",
+ "rescored": {
+  "commit": "16b652cf479642c212a14f82f5d631aced497cc9",
+  "dirty": true,
+  "at": "2026-12-08T01:15:23+00:00"
+ }
+}

@@ -277,6 +277,18 @@
       "format": "date",
       "title": "As Of Used"
      },
+     "as_of_until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Of Until"
+     },
      "intent": {
       "anyOf": [
        {

@@ -7,14 +7,17 @@ until every group A–E and the colloquial subset reach `round(n / 3)` test
 samples within ±1; the first seed from `--seed` on that meets it is used.
 Writes the dataset back with `split` set; prints the seed used.
 
-Usage: uv run python eval/split.py [dataset] [--seed N]
+`--keep FILE` (plan M7 step 2): samples of FILE keep their split, and so does
+the rest of their family; only the other families are drawn.
+
+Usage: uv run python eval/split.py [dataset] [--seed N] [--keep FILE]
 """
 
 import argparse
 import random
 import sys
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 
@@ -65,14 +68,30 @@ def targets(samples: Sequence[Sample]) -> dict[str, int]:
     return {k: round(v / 3) for k, v in n.items()}
 
 
-def split(samples: Sequence[Sample], seed: int) -> list[Sample] | None:
-    """Samples with `split` set, or None when this seed misses a target by > 1."""
+def split(
+    samples: Sequence[Sample], seed: int, keep: Mapping[str, str] | None = None
+) -> list[Sample] | None:
+    """Samples with `split` set, or None when this seed misses a target by > 1.
+    `keep` pins sample ids to a split, with their families; a family pinned to
+    both splits raises ValueError naming its unpinned samples."""
+    keep = keep or {}
     want = targets(samples)
     fams = families(samples)
     random.Random(seed).shuffle(fams)
     got: Counter[str] = Counter()
     test: set[int] = set()
+    free = []
     for fam in fams:
+        sides = {keep[samples[i].id] for i in fam if samples[i].id in keep}
+        if len(sides) > 1:
+            new = [samples[i].id for i in fam if samples[i].id not in keep]
+            raise ValueError(f"{', '.join(new)}: joins a dev and a test family")
+        if sides == {"test"}:
+            got += Counter(k for i in fam for k in _strata(samples[i]))
+            test.update(fam)
+        elif not sides:
+            free.append(fam)
+    for fam in free:
         add = Counter(k for i in fam for k in _strata(samples[i]))
         needed = any(got[k] < want[k] for k in add)
         fits = all(got[k] + add[k] <= want[k] + 1 for k in add)
@@ -105,20 +124,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=Path("eval/data/luatgt-temporalqa-v1.jsonl"),
     )
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--keep", type=Path, default=None)
     args = parser.parse_args(argv)
     try:
         samples = load_samples(args.dataset)
+        keep = {s.id: s.split for s in load_samples(args.keep)} if args.keep else None
     except (DatasetError, OSError) as e:
         print(e, file=sys.stderr)
         return 1
-    for seed in range(args.seed, args.seed + TRIES):
-        if (out := split(samples, seed)) is not None:
-            break
-    else:
-        print(
-            f"no seed in [{args.seed}, {args.seed + TRIES}) meets the targets",
-            file=sys.stderr,
-        )
+    try:
+        for seed in range(args.seed, args.seed + TRIES):
+            if (out := split(samples, seed, keep)) is not None:
+                break
+        else:
+            print(
+                f"no seed in [{args.seed}, {args.seed + TRIES}) meets the targets",
+                file=sys.stderr,
+            )
+            return 1
+    except ValueError as e:  # a new sample bridges a dev and a test family
+        print(e, file=sys.stderr)
         return 1
     dump_samples(out, args.dataset)
     test = Counter(k for s in out if s.split == "test" for k in _strata(s))

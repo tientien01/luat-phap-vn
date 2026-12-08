@@ -105,6 +105,7 @@ def test_ask_returns_response_schema_citation_and_unique_trace_id() -> None:
     assert body.keys() == {
         "answer",
         "as_of_used",
+        "as_of_until",
         "intent",
         "citations",
         "structured",

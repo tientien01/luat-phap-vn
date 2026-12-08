@@ -67,6 +67,11 @@ def _dates(text: str) -> list[tuple[int, Period]]:
     return sorted(found)
 
 
+def has_date(question: str) -> bool:
+    """The question names a date `question_period` reads."""
+    return bool(_dates(question.lower()))
+
+
 def question_period(question: str, current: date) -> Period:
     text = question.lower()
     found = _dates(text)

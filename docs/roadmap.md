@@ -35,10 +35,10 @@
 1. Include guidance Circulars (e.g. penalty procedures, driver training/testing) in v1 or defer to v2?
 2. Support multi-turn follow-ups ("what about cars?") in v1?
 3. Which Azure OpenAI models (small vs strong) are available in the chosen region? Compare against one open-weight model from Foundry?
-4. License for the published benchmark (proposed CC BY 4.0) and redistribution of verbatim legal text.
+4. ~~License for the published benchmark and redistribution of verbatim legal text.~~ Answered 2026-12-07 (M7 #1): CC BY 4.0 for questions, answers and annotations; the dataset card states that quoted legal text is official state text, not protected by copyright (Law on Intellectual Property, Art. 15).
 
-## 16. Target CV Bullets (fill in numbers when done)
-- Built a temporal-aware RAG system for Vietnamese traffic law that answers **as of the violation date**, consolidating *N* legal documents and amendments into versioned provisions.
-- Improved fine-amount accuracy on time-sensitive questions from *X%* (naive RAG) to *Y%* via temporal filtering, structure-aware chunking, hybrid retrieval and reranking.
-- Designed citation and numeric verification, reducing hallucinated citations to *Z%*; released **LuatGT-TemporalQA** (300 questions) on HuggingFace.
-- Shipped on Azure (Container Apps, PostgreSQL/pgvector, Static Web Apps, Azure OpenAI) with Bicep IaC and GitHub Actions CI/CD; FastAPI backend with ONNX int8 models, React frontend; traced with Langfuse (p95 latency *T*s, cost *C*/query, ~$*M*/month).
+## 16. Target CV Bullets (numbers from the M7 v2 test runs; *Z*, *M* not measured)
+- Built a temporal-aware RAG system for Vietnamese traffic law that answers **as of the violation date**, consolidating 13 legal documents and amendments into versioned provisions.
+- Improved fine-amount accuracy on time-sensitive questions from 29% (naive RAG) to 89% with the date filter and 93% for the full system (point-in-time questions, v2 test) via temporal filtering, structure-aware chunking, hybrid retrieval and reranking.
+- Designed citation and numeric verification, reducing hallucinated citations to *Z%*; released **LuatGT-TemporalQA** (316 questions) on HuggingFace.
+- Shipped on Azure (Container Apps, PostgreSQL/pgvector, Static Web Apps, Azure OpenAI) with Bicep IaC and GitHub Actions CI/CD; FastAPI backend with ONNX int8 models, React frontend; traced with Langfuse (warm p95 latency 15.8 s, about $0.006/query in tokens, ~$*M*/month).

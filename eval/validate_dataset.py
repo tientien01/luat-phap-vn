@@ -1,12 +1,13 @@
 """Check the eval dataset against the consolidated corpus (plan M3, step 1).
 
 Usage: uv run python eval/validate_dataset.py <jsonl> --current YYYY-MM-DD
-[--corpus DIR]
+[--corpus DIR] [--counts A=100,B=80,C=40,D=50,E=30]
 """
 
 import argparse
 import json
 import sys
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from datetime import date
 from pathlib import Path
@@ -91,6 +92,27 @@ def validate(
     return problems
 
 
+def count_problems(samples: Sequence[Sample], want: Mapping[str, int]) -> list[str]:
+    """One problem per group whose size differs from `want` (SPEC §11.1)."""
+    have = Counter(s.category for s in samples)
+    return [
+        f"dataset: group {g} has {have[g]} samples, want {n}"
+        for g, n in want.items()
+        if have[g] != n
+    ]
+
+
+def parse_counts(text: str) -> dict[str, int]:
+    """`A=100,B=80` → {"A": 100, "B": 80}; argparse type (bad value → exit 2)."""
+    out: dict[str, int] = {}
+    for part in text.split(","):
+        group, eq, n = part.partition("=")
+        if not eq or group not in GROUPS or not n.isdigit():
+            raise argparse.ArgumentTypeError(f"bad group count {part!r}")
+        out[group] = int(n)
+    return out
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -99,6 +121,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--corpus", type=Path, default=Path("data/processed/consolidated")
     )
+    parser.add_argument("--counts", type=parse_counts, default=None)
     args = parser.parse_args(argv)
     try:
         samples = load_samples(args.dataset)
@@ -115,6 +138,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     # §11.4: tuning on dev must not see test answers (same clause = same fine);
     # kept out of validate() so its rule-5 contract stays as specified
     problems += [f"dataset: clause {k} in dev and test" for k in leaks(samples)]
+    if args.counts is not None:
+        problems += count_problems(samples, args.counts)
     for p in problems:
         print(p, file=sys.stderr)
     print(f"{args.dataset}: {len(samples)} samples, {len(problems)} problems")

@@ -24,6 +24,7 @@ export const t = {
   send: "Gửi",
   hint: "Mỗi câu hỏi được trả lời độc lập · ghi ngày vào câu hỏi nếu cần",
   appliedAsOf: (date: string) => `Áp dụng tại ngày ${date}`,
+  appliedPeriod: (from: string, until: string) => `Áp dụng từ ngày ${from} đến ngày ${until}`,
   citation: (n: number) => `Nguồn ${n}`,
   sources: "Nguồn pháp lý",
   close: "Đóng",
