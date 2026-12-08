@@ -295,3 +295,18 @@ def test_run_eval_test_split_requires_default_rerank_with(
     assert "--rerank-with" in capsys.readouterr().err
     assert chat.calls == []
     assert not (tmp_path / "reports").exists()
+
+
+def test_rerank_pool_scores_only_the_top_fused_hits() -> None:
+    # plan m8-rule-sanction-and-backlog A1: rerank cost grows with the pool.
+    pipeline, reranker = _pipeline(TABLE)
+    seen: list[int] = []
+    score = reranker.score
+    reranker.score = lambda q, texts: seen.append(len(texts)) or score(q, texts)  # type: ignore[method-assign]
+
+    result = replace(pipeline, rerank_pool=2).answer(QUESTION, CURRENT)
+
+    assert seen == [2]
+    # fused 0,1 reranked by question scores (0.6, 0.2); 2 kept after, unscored
+    assert _order(result) == ["0", "1", "2"]
+    assert result.top_score == pytest.approx(0.6)

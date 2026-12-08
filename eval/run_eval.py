@@ -240,6 +240,7 @@ def main(
     parser.add_argument("--reports", type=Path, default=Path("eval/reports"))
     parser.add_argument("--current", type=date.fromisoformat, default=None)
     parser.add_argument("--allow-test-rerun", action="store_true")
+    parser.add_argument("--rerank-pool", type=int, default=None)  # A1, dev only
     args = parser.parse_args(argv)
     if args.onnx and args.config in ("B0", "B1"):
         print(f"--onnx is for E configs, not {args.config}", file=sys.stderr)
@@ -247,6 +248,9 @@ def main(
     if args.split == "test" and args.retrieve_with != E8_RETRIEVE_WITH:
         # §11.4: test runs once, for the variant dev picked (plan M6a step 1)
         print(f"--retrieve-with {args.retrieve_with}: dev only", file=sys.stderr)
+        return 1
+    if args.rerank_pool is not None and args.split == "test":
+        print("--rerank-pool: dev only until a config fixes it", file=sys.stderr)
         return 1
     if args.rerank_with is not None and args.config not in ("E10", "E11"):
         print(f"--rerank-with: E10 only, not {args.config}", file=sys.stderr)
@@ -407,6 +411,7 @@ def main(
             refuse_below=args.refuse_below,
             retrieve_with=args.retrieve_with,
             rerank_with=args.rerank_with or "question",  # E1–E9 ignore it
+            rerank_pool=args.rerank_pool,
         )
         if records is not None:
             from luatgt.generation.prompts import RECORDS_VERSION
@@ -423,6 +428,7 @@ def main(
                 "rerank_with": args.rerank_with
                 if args.config in ("E10", "E11")
                 else None,
+                "rerank_pool": args.rerank_pool,
                 "records_version": RECORDS_VERSION,
                 "qu_prompt_version": QU_VERSION,
                 "violations": args.violations.as_posix(),

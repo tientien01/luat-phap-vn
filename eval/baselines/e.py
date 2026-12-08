@@ -56,6 +56,7 @@ class E:
         refuse_below: float | None = None,
         retrieve_with: str = "both",  # E8/E9 as picked on dev (plan M6a)
         rerank_with: str = E10_RERANK_WITH,
+        rerank_pool: int | None = None,
     ) -> None:
         if name not in CONFIGS:
             raise ValueError(f"unknown config {name!r}")
@@ -94,6 +95,7 @@ class E:
             vehicle_filter=level >= 9,
             rerank_with=rerank_with if level >= 10 else "question",
             compare_period=level >= 11,
+            rerank_pool=rerank_pool if level >= 5 else None,
         )
 
     def answer(self, sample: Sample, current: date) -> Answer:
