@@ -319,4 +319,14 @@ cross-vendor checked").
 
 ## Result
 
-Complete after implementation.
+Draft, 2026-12-08 (PR open; merge, upload and GIF pending).
+
+- Verified: dataset v2, 316 questions, validator 0 problems, no clause in both splits.
+  Test v2 run once: fine accuracy B1 0.34 → E11 0.93; B point-in-time 0.29 (B1) → 0.89
+  (E3); C 0.92 (E11) vs 0.62 (E5). `bash scripts/check.sh`: 887 passed, 12 skipped; ruff and
+  mypy clean. Web: 54 Vitest tests, build and lint pass.
+- Limitations: `periods_correct` checks amount order, not attribution (hand-checked on the
+  E11 test C answers); E10 has no test run; E11 answers "not found" on 3 test questions it
+  had context for; the new period label was not checked in a browser.
+- Follow-up: HF upload (user), merge + deploy, demo GIF, blog publishing, `dirty` run
+  records caused by untracked run folders (commit run folders before launching test runs).
