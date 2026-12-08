@@ -103,7 +103,7 @@ Người đi xe mô tô không nhường đường cho xe ưu tiên đang phát 
 Người đi xe mô tô không nhường đường hoặc gây cản trở xe được quyền ưu tiên đang phát tín hiệu ưu tiên đi làm nhiệm vụ bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng theo điểm đ khoản 7 Điều 6 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful no
 
 ## 2. B1-test-20261208T012350Z / D049 (group D)
 
@@ -201,7 +201,7 @@ c) Tín hiệu đèn màu đỏ là cấm đi.
 Đinh phản quang và tiêu phản quang được sử dụng để thông tin, cảnh báo về phần đường, làn đường cho người tham gia giao thông đường bộ (khoản 9 Điều 11 Luật 36/2024/QH15).
 ````
 
-human: faithful yes/no
+human: faithful no
 
 ## 3. B1-test-20261208T012350Z / B078 (group B)
 
@@ -287,7 +287,7 @@ Ngày 13/7/2024 chạy xe máy lố tốc độ 7km/h thì bị phạt nhiêu?
 Ngày 13/7/2024, hành vi chạy xe máy vượt quá tốc độ quy định từ 5 km/h đến dưới 10 km/h bị phạt tiền từ 200.000 đồng đến 300.000 đồng theo điểm b khoản 11 Điều 6 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful no
 
 ## 4. E3-test-20261208T012721Z / C013 (group C)
 
@@ -343,7 +343,7 @@ Từ năm 2020 đến hết ngày 31/12/2024, mức phạt đối với người
 Từ ngày 01/01/2025 đến nay, mức phạt tăng lên từ 150.000 đồng đến 250.000 đồng (điểm c khoản 1 Điều 10 Nghị định 168/2024/NĐ-CP).
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 5. B1-test-20261208T012350Z / E018 (group E)
 
@@ -440,7 +440,7 @@ Thủ tục đăng ký hộ kinh doanh gồm các bước và giấy tờ sau:
 (Căn cứ khoản 2a Điều 2 Nghị định 123/2021/NĐ-CP, khoản 1 Điều 79 Nghị định 01/2021/NĐ-CP)
 ````
 
-human: faithful yes/no
+human: faithful no
 
 ## 6. E11-test-20261208T020430Z / A012 (group A)
 
@@ -505,7 +505,7 @@ Mức phạt hiện nay đối với người điều khiển xe ô tô kinh doa
 Mức phạt hiện nay đối với người điều khiển xe ô tô kinh doanh vận tải chở trẻ em mầm non, học sinh khi không hướng dẫn các em ngồi đúng vị trí quy định trong xe là từ 1.000.000 đồng đến 2.000.000 đồng (điểm a khoản 1 Điều 27 Nghị định 168/2024/NĐ-CP).
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 7. B1-test-20261208T012350Z / A062 (group A)
 
@@ -600,7 +600,7 @@ Hành vi chạy xe đạp điện mà không đội mũ bảo hiểm cho ngườ
 Căn cứ: điểm b khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful no
 
 ## 8. E11-test-20261208T020430Z / A065 (group A)
 
@@ -690,7 +690,7 @@ Mức phạt hiện nay đối với việc sử dụng giấy đăng ký xe mô
 Mức phạt hiện nay đối với việc sử dụng giấy đăng ký xe mô tô bị tẩy xóa hoặc không đúng số khung, số máy là từ 2.000.000 đồng đến 3.000.000 đồng và bị trừ 2 điểm giấy phép lái xe theo điểm b khoản 2, điểm a khoản 8 Điều 14 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 9. B1-test-20261208T012350Z / A090 (group A)
 
@@ -800,7 +800,7 @@ d) Người được chở trên xe đạp, xe đạp máy bám, kéo, đẩy xe
 Đi bộ vào đường cao tốc thì bị phạt tiền từ 400.000 đồng đến 600.000 đồng theo điểm a khoản 2 Điều 10 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 10. E11-test-20261208T020430Z / A052 (group A)
 
@@ -861,7 +861,7 @@ Người điều khiển xe đạp hoặc xe đạp máy đi vào khu vực cấ
 Người điều khiển xe đạp hoặc xe đạp máy đi vào khu vực cấm hoặc đi ngược chiều trên đường một chiều bị phạt tiền từ 300.000 đồng đến 400.000 đồng theo điểm c khoản 3 Điều 9 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 11. E11-test-20261208T020430Z / A022 (group A)
 
@@ -950,7 +950,7 @@ Người điều khiển xe ô tô chở hành khách chở người trên mui x
 Người điều khiển xe ô tô chở hành khách chở người trên mui xe hoặc trong khoang chở hành lý bị phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng và bị trừ 2 điểm giấy phép lái xe theo điểm b khoản 6 và điểm a khoản 10 Điều 20 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 12. B1-test-20261208T012350Z / D028 (group D)
 
@@ -1022,7 +1022,7 @@ Khi chủ xe hoặc người lái xe cản trở việc di chuyển xe vi phạm
 Có. Trường hợp chủ xe hoặc người lái xe cản trở việc di chuyển xe vi phạm khỏi vị trí dừng, đỗ và vẫn tiếp tục cản trở sau khi Cảnh sát giao thông đã áp dụng biện pháp tại khoản 1 Điều 73 Luật Trật tự, an toàn giao thông đường bộ, Cảnh sát giao thông được cưỡng chế thi hành theo khoản 2 Điều 69 Luật 36/2024/QH15.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 13. B1-test-20261208T012350Z / A087 (group A)
 
@@ -1110,7 +1110,7 @@ Người lái xe ô tô chở hành khách vi phạm khi vận chuyển hàng h�
 Người lái xe ô tô chở hành khách vận chuyển hàng hóa nguy hiểm hoặc có mùi hôi thối ảnh hưởng đến sức khỏe hành khách bị phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng theo điểm a khoản 6 Điều 37 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 14. E3-test-20261208T012721Z / A068 (group A)
 
@@ -1184,7 +1184,7 @@ Chạy xe máy leo lên vỉa hè không phải để vô nhà thì bị phạt 
 Chạy xe máy leo lên vỉa hè không phải để vào nhà là hành vi sử dụng vỉa hè vào mục đích khác mà không được phép. Theo quy định, cá nhân vi phạm sẽ bị phạt tiền từ 10.000.000 đồng đến 15.000.000 đồng (nếu không có giấy phép hoặc thực hiện không đúng nội dung giấy phép). Căn cứ: khoản 12 Điều 12 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful no
 
 ## 15. B1-test-20261208T012350Z / B068 (group B)
 
@@ -1279,7 +1279,7 @@ Ngày 24/09/2020, mức phạt đối với người điều khiển xe mô tô 
 Ngày 24/09/2020, mức phạt đối với người điều khiển xe mô tô hoặc xe gắn máy dừng hoặc đỗ xe trong hầm đường bộ không đúng nơi quy định là từ 800.000 đồng đến 1.000.000 đồng (điểm c khoản 5 Điều 6 Nghị định 100/2019/NĐ-CP).
 ````
 
-human: faithful yes/no
+human: faithful no
 
 ## 16. E11-test-20261208T020430Z / A096 (group A)
 
@@ -1352,7 +1352,7 @@ Mức phạt hiện nay đối với việc sử dụng còi không đúng quy c
 Mức phạt hiện nay đối với việc sử dụng còi không đúng quy chuẩn kỹ thuật khi điều khiển xe mô tô, xe gắn máy là từ 2.000.000 đồng đến 3.000.000 đồng, đồng thời buộc thay thế thiết bị đủ tiêu chuẩn an toàn kỹ thuật hoặc khôi phục tính năng kỹ thuật của thiết bị theo quy định (điểm đ khoản 2 và điểm a khoản 6 Điều 14 Nghị định 168/2024/NĐ-CP).
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 17. E11-test-20261208T020430Z / A091 (group A)
 
@@ -1431,7 +1431,7 @@ Chạy xe máy quá tốc độ hơn 20km/h thì bị phạt nhiêu?
 Chạy xe máy quá tốc độ quy định trên 20 km/h bị phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng và bị trừ 4 điểm giấy phép lái xe theo điểm a khoản 8 và điểm b khoản 13 Điều 7 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 18. E3-test-20261208T012721Z / D011 (group D)
 
@@ -1518,7 +1518,7 @@ Khi cảnh sát giao thông huy động người và phương tiện dân sự l
 Khi cảnh sát giao thông huy động người và phương tiện dân sự làm nhiệm vụ tại hiện trường, người chỉ huy trực tiếp của Cảnh sát giao thông tại hiện trường có trách nhiệm hoàn trả ngay sau khi trường hợp cấp bách chấm dứt. Nếu người, phương tiện, thiết bị dân sự được huy động bị thiệt hại thì được hưởng chế độ, chính sách, đền bù; đơn vị có người huy động có trách nhiệm giải quyết việc đền bù theo quy định của pháp luật (khoản 2 Điều 68 Luật 36/2024/QH15).
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 19. E3-test-20261208T012721Z / C007 (group C)
 
@@ -1574,7 +1574,7 @@ Từ 01/01/2022 đến hết 31/12/2024, mức phạt là từ 300.000 đồng �
 Từ 01/01/2025 đến nay, mức phạt là từ 400.000 đồng đến 600.000 đồng (điểm c khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP).
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 20. E11-test-20261208T020430Z / B029 (group B)
 
@@ -1658,7 +1658,7 @@ Hồi 17/1/2018 chạy xe máy gắn biển số không khớp giấy đăng ký
 Hành vi điều khiển xe máy gắn biển số không đúng với biển số đăng ký ghi trong Giấy đăng ký xe bị phạt tiền từ 300.000 đồng đến 400.000 đồng theo điểm c khoản 3 Điều 17 Nghị định 46/2016/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 21. E11-test-20261208T020430Z / B063 (group B)
 
@@ -1731,7 +1731,7 @@ Ngày 10/08/2020, mức phạt đối với người điều khiển xe mô tô 
 Ngày 10/08/2020, mức phạt đối với người điều khiển xe mô tô khi chở người từ đủ 6 tuổi trở lên không đội mũ bảo hiểm hoặc đội mũ không cài quai đúng quy cách là từ 200.000 đồng đến 300.000 đồng (trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 06 tuổi, áp giải người có hành vi vi phạm pháp luật) theo điểm k khoản 2 Điều 6 Nghị định 100/2019/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 22. B1-test-20261208T012350Z / D035 (group D)
 
@@ -1819,7 +1819,7 @@ Lực lượng Cảnh sát giao thông có nhiệm vụ gì trong việc hướn
 Lực lượng Cảnh sát giao thông có trách nhiệm chủ trì, phối hợp với cơ quan quản lý trường trung học phổ thông, cơ sở giáo dục nghề nghiệp tổ chức hướng dẫn kỹ năng lái xe gắn máy an toàn cho học sinh tại cơ sở giáo dục đó (khoản 2 Điều 6 Luật 36/2024/QH15).
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 23. B1-test-20261208T012350Z / A095 (group A)
 
@@ -1935,7 +1935,7 @@ a) Tập trung đông người trái phép, nằm, ngồi trên đường bộ g
 Đi bộ mà đu, bám vào phương tiện giao thông đang chạy sẽ bị phạt tiền từ 150.000 đồng đến 250.000 đồng theo điểm c khoản 1 Điều 10 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful no
 
 ## 24. E11-test-20261208T020430Z / A020 (group A)
 
@@ -2002,7 +2002,7 @@ Người điều khiển xe mô tô đỗ xe trên phần đường dành cho ng
 Người điều khiển xe mô tô đỗ xe trên phần đường dành cho người đi bộ qua đường bị phạt tiền từ 400.000 đồng đến 600.000 đồng theo điểm e khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 25. E3-test-20261208T012721Z / B066 (group B)
 
@@ -2056,7 +2056,7 @@ Ngày 25/01/2024, nếu tôi dừng hoặc đỗ xe mô tô trên phần đườ
 Ngày 25/01/2024, nếu bạn dừng hoặc đỗ xe mô tô trên phần đường xe chạy ở đoạn đường ngoài đô thị nơi có lề đường thì sẽ bị phạt tiền từ 300.000 đồng đến 400.000 đồng theo điểm a khoản 2 Điều 6 Nghị định 100/2019/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 26. E3-test-20261208T012721Z / A093 (group A)
 
@@ -2109,7 +2109,7 @@ Mức phạt hiện nay đối với người điều khiển xe ô tô kinh doa
 Mức phạt hiện nay đối với người điều khiển xe ô tô kinh doanh vận tải không có dây đai an toàn tại các vị trí ghế ngồi, giường nằm theo quy định (trừ xe buýt nội tỉnh) là từ 600.000 đồng đến 800.000 đồng (điểm h khoản 3 Điều 20 Nghị định 168/2024/NĐ-CP).
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 27. E3-test-20261208T012721Z / A055 (group A)
 
@@ -2163,7 +2163,7 @@ Chạy xe máy mà không nghe hiệu lệnh của người điều khiển giao
 Chạy xe máy mà không nghe hiệu lệnh của người điều khiển giao thông thì bị phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng theo điểm b khoản 7 Điều 8 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful no
 
 ## 28. E11-test-20261208T020430Z / A095 (group A)
 
@@ -2249,7 +2249,7 @@ Bản ghi mức phạt trích từ văn bản (dùng để đối chiếu con s�
 Đi bộ mà đu bám theo xe đang chạy bị phạt tiền từ 400.000 đồng đến 600.000 đồng theo điểm c khoản 2 Điều 10 Nghị định 168/2024/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 29. E3-test-20261208T012721Z / B017 (group B)
 
@@ -2301,7 +2301,7 @@ Ngày 29/6/2019 chạy ô tô không có biển số thì phạt nhiêu tiền?
 Ngày 29/6/2019, hành vi điều khiển ô tô không gắn biển số bị phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng theo điểm b khoản 4 Điều 16 Nghị định 46/2016/NĐ-CP.
 ````
 
-human: faithful yes/no
+human: faithful yes
 
 ## 30. E3-test-20261208T012721Z / A088 (group A)
 
@@ -2355,4 +2355,4 @@ Mức phạt hiện nay đối với người điều khiển xe ô tô tải ho
 Mức phạt hiện nay đối với người điều khiển xe ô tô tải hoặc máy kéo chở công-ten-nơ mà không sử dụng hoặc sử dụng không đúng cơ cấu khóa hãm công-ten-nơ khiến công-ten-nơ bị xê dịch trong quá trình vận chuyển là từ 18.000.000 đồng đến 22.000.000 đồng (điểm b khoản 10 Điều 21 Nghị định 168/2024/NĐ-CP).
 ````
 
-human: faithful yes/no
+human: faithful yes
