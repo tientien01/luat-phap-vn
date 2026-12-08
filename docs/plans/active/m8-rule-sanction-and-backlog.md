@@ -213,8 +213,21 @@ Track A.
 ## Progress
 
 Track A
-- [ ] A8. Dirty-tree guard on test runs.
-- [ ] A6. Period label checked in a browser.
+- [x] A8. Dirty-tree guard on test runs (2026-12-08): `_dirty()` ignores
+  `eval/reports/` (the M7 `dirty` records were only untracked dev run
+  folders); taken once next to `commit`, it refuses `--split test` and is
+  recorded; `rescore.py` uses it too. Tests `tests/test_run_eval_dirty.py`;
+  `tests/conftest.py` stubs it elsewhere. Reviewer (Sonnet): 2 medium fixed
+  (rescore kept the old check; `dirty` was read after the run), 3 low noted
+  (only the literal `eval/reports` is excluded; tracked probe files there
+  are hidden; a failing git reads as clean, `rev-parse` catches it first).
+  `bash scripts/check.sh`: 891 passed, 12 skipped; mypy clean.
+- [x] A6. Period label checked in a browser (2026-12-08, live demo, one ask
+  "Mức phạt xe máy vượt đèn đỏ hiện nay và trước đây thay đổi thế nào?"):
+  "Áp dụng từ ngày 01/07/2009 đến ngày 08/12/2026" renders above the answer;
+  four periods and the timeline card match. No fix. Note: the label starts
+  at the earliest corpus date (US-03 AC3), while the first period with a
+  penalty is 2016.
 - [ ] A7. *Z* measured; *M* read from the bill.
 - [ ] A1. Chat temperature checked; per-stage timing confirmed (or skipped).
 - [ ] A1. Offline impact of fewer rerank candidates; changed subset compared.

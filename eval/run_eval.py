@@ -159,6 +159,11 @@ def _git(*args: str) -> str:
     ).stdout.strip()
 
 
+def _dirty() -> bool:
+    # run folders under eval/reports/ are outputs, not code (M7 `dirty` records)
+    return bool(_git("status", "--porcelain", "--", ".", ":(exclude)eval/reports"))
+
+
 def _corpus_sha256(folder: Path) -> str:
     h = hashlib.sha256()
     for path in sorted(folder.glob("*.json")):
@@ -283,6 +288,10 @@ def main(
     commit = _git("rev-parse", "HEAD")
     if not commit:  # §11.4: a run record without its commit is not reproducible
         print(f"{ROOT}: git rev-parse HEAD failed", file=sys.stderr)
+        return 1
+    dirty = _dirty()  # the tree the run starts from, recorded next to `commit`
+    if args.split == "test" and dirty:  # §11.4: a test run must be reproducible
+        print(f"{ROOT}: uncommitted changes; commit before a test run", file=sys.stderr)
         return 1
     if chat is None:
         deployment = os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", "")
@@ -434,7 +443,7 @@ def main(
         "config": args.config,
         "split": args.split,
         "commit": commit,
-        "dirty": bool(_git("status", "--porcelain")),
+        "dirty": dirty,
         "chat_model": chat.name,
         "embedder": embedder.name if args.config != "B0" and embedder else None,
         "reranker": reranker.name if reranker else None,

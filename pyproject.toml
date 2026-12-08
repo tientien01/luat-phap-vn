@@ -59,6 +59,7 @@ default-groups = ["dev", "eval"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."] # `eval/` lives at the repo root, outside the package
+markers = ["real_dirty_check: skip the conftest stub of eval.run_eval._dirty"]
 
 [tool.ruff]
 # vendored by repository-harness; edits would conflict with `harness update`
