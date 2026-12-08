@@ -184,6 +184,10 @@ cross-vendor checked").
   and the 5 of the 8 failures read by hand (C026, C028, C032, C033, C040) state the gold amounts; they fail `periods_correct` because
   they list today's fine first (order) or add the 2016–2019 period of Decree 46/2016 (in the
   corpus, not in the gold). Held for #9.
+  #9 (a) done (16b652c, Test-author suite `tests/test_m7_periods.py`); no stored v1 test score
+  changes. Rescored dev: E10 fine 0.89 (C 0.52), E11 0.95 (C 0.93, A 0.96, refusal P 0.95);
+  paired E11−E10: all +0.06 [0.02, 0.11], C +0.41 [0.22, 0.59], A −0.03 [−0.07, 0.00]. Stopped
+  before the test runs (user).
 - [ ] 7. README result tables. Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
 - [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. Left: run on v2, user upload (#7).
 - [ ] 9. Demo GIF.
@@ -282,7 +286,7 @@ cross-vendor checked").
   map "trước đây" to the previous version, then rerun dev for E10 (and E9/E5 rows go stale). Better
   product, larger change, new code review. (c) keep as is and report it as a known limit; group C
   test numbers will look poor. Blocks: step 6 test runs, and 7, 10, 11, 12 after it.
-- [ ] 2026-12-08 — **#9 Group C scoring of correct answers.** `periods_correct`
+- [x] 2026-12-08 — **#9 (answered: a) Group C scoring of correct answers.** `periods_correct`
   (eval/metrics/answer.py) needs the amounts in the gold's chronological order and no extra
   period. E11 answers "hiện nay … trước đây" with today first, and sometimes adds Decree 46/2016
   (2016–2019), which the 2020-start gold omits. Options: (a, recommended) score each gold period
