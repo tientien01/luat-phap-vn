@@ -48,7 +48,10 @@ def test_test_split_refuses_dirty_tree(
 ) -> None:
     monkeypatch.setattr(run_eval, "_dirty", lambda: True)
     argv = ["--config", "B0", "--split", "test", "--allow-test-rerun"]
-    argv += ["--reports", str(tmp_path / "reports")]
+    corpus = tmp_path / "corpus"  # data/processed/ is gitignored: absent in CI
+    corpus.mkdir()
+    (corpus / "doc.json").write_text('{"versions": []}', encoding="utf-8")
+    argv += ["--reports", str(tmp_path / "reports"), "--corpus", str(corpus)]
     assert run_eval.main(argv) == 1
     assert "uncommitted changes" in capsys.readouterr().err
     assert not (tmp_path / "reports").exists()
