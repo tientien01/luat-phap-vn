@@ -252,7 +252,10 @@ class Pipeline:
             context += expand(context, self.chunks, self.graph, period)
         records = self._lookup(context, period, query)
         passages = [passage(c) for c in context]
-        prompt = messages(question, current, passages, records, as_of)
+        # a rule expired today read as "no basis" for a past day (plan m8 A2)
+        past_day = period and as_of is None and period[0] == period[1] < current
+        on = period[0] if period and past_day else None
+        prompt = messages(question, current, passages, records, as_of, on)
         text = self._write(prompt, on_token)
         problems: tuple[str, ...] = ()
         retries = 0
