@@ -266,10 +266,26 @@ Track A
   below k_context and on configs without a reranker) or documented (a
   relevant chunk at fused rank > 10 is no longer reranked; docs updated).
   README, §11.3, SPEC v0.17 updated.
-- [ ] A1. Deploy E12; warm p95 on Azure (`eval/bench_api.py warm --n 20`).
+- [x] A1. Deployed with PR #31 (883cfd0). Azure warm, 20 dev questions
+  (`eval/bench_api.py warm --n 20`, 2026-12-08): p50 6.2 s, p95 7.7 s, max
+  8.7 s; before: p50 14.2 s, p95 15.8 s. §1.5 target ≤ 8 s met (p95 by
+  0.3 s; max 8.7 s). README and §16 updated.
 - [ ] A2. "Not found" pattern reproduced on dev and fixed.
 - [ ] A3. Judge calibrated; Faithfulness and G-Eval scored.
-- [ ] A4. Daily ask cap.
+- [x] A4. Daily ask cap (2026-12-08). Test-author (Sonnet) wrote
+  `tests/test_daily_cap.py` and `web/src/dailyCap.test.tsx` first. Global
+  cap 100/UTC day (`LUATGT_ASK_PER_DAY_TOTAL`) counted in Postgres
+  (`ask_days`, atomic conditional upsert in `PgStore.take_ask`, table created
+  on first use); without a DB (tests, local) an in-memory counter. Per-IP day
+  limit 20; the per-IP check runs first, so its refusals spend no global ask.
+  UI: a Retry-After over 2 minutes shows "Đã hết lượt hỏi hôm nay, thử lại sau
+  N giờ." Security review (Sonnet): medium 1 fixed (the in-memory counter
+  reset on scale-to-zero and on env changes, which create a new revision);
+  medium 2 accepted (5 IPs, or one client rotating IPv6 addresses, can use
+  the day's cap: a global cap trades availability for a bounded bill);
+  low 3 accepted (an ask that fails mid-answer still counts). DB test run on
+  a throwaway pgvector:pg16 container (3 passed); CI has no Postgres, so it
+  skips there. `bash scripts/check.sh`: 910 passed, 13 skipped.
 - [ ] A5. Playwright in CI.
 - [ ] A9. More-favorable-law note.
 

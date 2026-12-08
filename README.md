@@ -20,12 +20,12 @@ Measured on Azure, 2026-12-07 (`eval/bench_api.py`; SPEC §1.5 targets):
 |---|---|---|
 | Cold start: replica wake (health 200), 5 runs | p50 31.6 s, max 32.1 s | — |
 | Cold start: first answer (wake + first ask) | ≈ 42–44 s | ≤ 60 s ✅ |
-| Warm answer, 20 dev questions, non-streamed | p50 14.2 s, p95 15.8 s | ≤ 8 s ❌ |
+| Warm answer, 20 dev questions, non-streamed (E12) | p50 6.2 s, p95 7.7 s, max 8.7 s | ≤ 8 s ✅ |
+| Same, before E12 (E9, M6b) | p50 14.2 s, p95 15.8 s | ≤ 8 s ❌ |
 
-Known limits (M7): warm latency misses the target (two chat calls plus a CPU
-reranker per question; local baseline 13.8 s). E12 reranks 10 candidates
-instead of 30 (local CPU rerank ~15 s → ~3 s); its Azure latency is not yet
-measured. E12 trades a little group D law-citation recall (−0.06
+Latency: the CPU reranker was the main cost (30 candidates ~15 s on 2
+vCPU, measured locally). E12 reranks 10 instead, which brings warm p95 on
+Azure from 15.8 s to 7.7 s (2026-12-08, `eval/bench_api.py warm --n 20`). E12 trades a little group D law-citation recall (−0.06
 [−0.17, 0.00] on test, same sign on dev) for that. The demo serves E9 until the
 M7 deploy; E11 fixes its wrong point for "xe máy vượt đèn đỏ" (motorbike red
 light) and answers comparisons with no date. The first visit after idle shows
@@ -318,7 +318,9 @@ docker compose up -d --build api                                  # http://127.0
 ```
 
 Optional settings: `LUATGT_RATE_PER_MINUTE` / `LUATGT_RATE_PER_DAY` (per-IP
-limit on `/api/ask`, default 10 and 100), `LUATGT_CORS_ORIGINS` (comma-separated
+limit on `/api/ask`, default 10 and 20), `LUATGT_ASK_PER_DAY_TOTAL` (asks per
+UTC day across all clients, default 100; raise it on days the link is shared),
+`LUATGT_CORS_ORIGINS` (comma-separated
 web origins, no `*`), `LUATGT_TRUSTED_PROXY=1` (client IP from the last
 `X-Forwarded-For` hop, behind Azure ingress only), `LANGFUSE_PUBLIC_KEY`,
 `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` (tracing and feedback scores;

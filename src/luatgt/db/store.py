@@ -10,6 +10,7 @@ from typing import Any
 import psycopg
 from psycopg_pool import ConnectionPool
 
+from luatgt.db.schema import ASK_DAYS
 from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import Chunk
 from luatgt.retrieval.embed import Embedder
@@ -173,6 +174,23 @@ class PgStore:
                     {"d": as_of, "v": vehicle_type, "t": tag, "n": limit},
                 )
             )
+
+    def take_ask(self, day: date, cap: int) -> bool:
+        """Count one ask on `day` unless `cap` asks are counted already."""
+        sql = (
+            "INSERT INTO ask_days (day, asks) VALUES (%s, 1) "
+            "ON CONFLICT (day) DO UPDATE SET asks = ask_days.asks + 1 "
+            "WHERE ask_days.asks < %s RETURNING asks"
+        )
+        with connection(self.db) as conn:
+            try:
+                row = conn.execute(sql, (day, cap)).fetchone()
+            except psycopg.errors.UndefinedTable:
+                conn.rollback()
+                conn.execute(ASK_DAYS)
+                row = conn.execute(sql, (day, cap)).fetchone()
+            conn.commit()
+        return row is not None
 
     def add_feedback(self, trace_id: str, rating: int, comment: str | None) -> None:
         with connection(self.db) as conn:
