@@ -287,7 +287,16 @@ Track A
   a throwaway pgvector:pg16 container (3 passed); CI has no Postgres, so it
   skips there. `bash scripts/check.sh`: 910 passed, 13 skipped.
 - [ ] A5. Playwright in CI.
-- [ ] A9. More-favorable-law note.
+- [ ] A9. More-favorable-law note. Design finding (2026-12-08, before
+  tests): the past and current rules for one behavior are usually different
+  provisions in different decrees (100/2019 → 168/2024), with no stored link,
+  so "the same behavior today" needs a lookup, not an id match. Candidate:
+  reuse the E11 comparison path (records over [as_of_used, today], which
+  already builds the UI's period timeline) and compare the oldest and the
+  newest period's fine_max. Cost to check first: a second records lookup per
+  dated question (latency, now p95 7.7 s vs 8 s). Also likely rare: 168/2024
+  raised most fines, so "lighter today" may hit few questions; count it on
+  dev records offline before building.
 
 Track B
 - [ ] B1. Behavior list.
