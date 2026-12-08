@@ -8,7 +8,7 @@ from luatgt.generation.citations import REFUSAL
 from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import doc_label
 
-PROMPT_VERSION = "answer-v1"
+PROMPT_VERSION = "answer-v2"
 RECORDS_VERSION = "records-v1"  # the structured block E6+ adds (plan M5 step 4)
 
 SYSTEM = (
@@ -19,6 +19,9 @@ SYSTEM = (
     '"điểm <x> khoản <y> Điều <z> <Nghị định|Luật> <số hiệu>", ví dụ '
     '"điểm a khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP" hoặc '
     '"khoản 1 Điều 9 Luật 36/2024/QH15" (bỏ điểm hoặc khoản nếu không có). '
+    "Quy định đã hết hiệu lực vào hôm nay vẫn là căn cứ trả lời nếu nó có hiệu "
+    "lực vào thời điểm câu hỏi đề cập; chỉ coi là không có căn cứ khi không đoạn "
+    "nào quy định hành vi được hỏi tại thời điểm đó. "
     "Nếu câu hỏi nằm ngoài pháp luật giao thông đường bộ hoặc không có quy định "
     f'nào làm căn cứ trả lời, chỉ trả lời đúng: "{REFUSAL}".'
 )
