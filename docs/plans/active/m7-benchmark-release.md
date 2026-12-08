@@ -176,6 +176,14 @@ cross-vendor checked").
   it is superseded. 2026-12-08: #8 answered (b), E11 added (0f9371a; Test-author suite
   `tests/test_m7_e11.py`); live probe: 12/12 new dev C questions get intent compare_over_time,
   20/20 A get fine_lookup. E10 and E11 dev rerun with the served flags; stop after dev (user).
+  Dev v2 with served flags (`E10-dev-20261207T235635Z`, `E11-dev-20261208T002713Z`, ~9 s/q):
+  E10 fine 0.89, C 0.52, refusal P 0.70; E11 fine 0.91, C 0.67, refusal P 0.95. Paired E11−E10:
+  C fine +0.15 [0.04, 0.30], A −0.03 [−0.07, 0.00] (A044, A075: intent fine_lookup, so the E11
+  path is not taken; chat nondeterminism), C temporal precision −0.30 (old versions retrieved
+  for an as_of of today; the same artifact as the v1 C questions). New C: 4/12 scored correct,
+  but reading the answers ~11/12 state the gold amounts: they fail `periods_correct` because
+  they list today's fine first (order) or add the 2016–2019 period of Decree 46/2016 (in the
+  corpus, not in the gold). Held for #9.
 - [ ] 7. README result tables. Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
 - [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. Left: run on v2, user upload (#7).
 - [ ] 9. Demo GIF.
@@ -274,6 +282,13 @@ cross-vendor checked").
   map "trước đây" to the previous version, then rerun dev for E10 (and E9/E5 rows go stale). Better
   product, larger change, new code review. (c) keep as is and report it as a known limit; group C
   test numbers will look poor. Blocks: step 6 test runs, and 7, 10, 11, 12 after it.
+- [ ] 2026-12-08 — **#9 Group C scoring of correct answers.** `periods_correct`
+  (eval/metrics/answer.py) needs the amounts in the gold's chronological order and no extra
+  period. E11 answers "hiện nay … trước đây" with today first, and sometimes adds Decree 46/2016
+  (2016–2019), which the 2020-start gold omits. Options: (a, recommended) score each gold period
+  by its start date in any order, and ignore periods that end before the gold's first start;
+  applied to every config by rescoring, a metric change recorded in §11.2; (b) extend the 16
+  gold answers to 2016; (c) keep the metric and report the gap. Blocks: test runs.
 
 ## Validation
 
