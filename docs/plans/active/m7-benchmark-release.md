@@ -181,7 +181,7 @@ cross-vendor checked").
   C fine +0.15 [0.04, 0.30], A −0.03 [−0.07, 0.00] (A044, A075: intent fine_lookup, so the E11
   path is not taken; chat nondeterminism), C temporal precision −0.30 (old versions retrieved
   for an as_of of today; the same artifact as the v1 C questions). New C: 4/12 scored correct,
-  but reading the answers ~11/12 state the gold amounts: they fail `periods_correct` because
+  and the 5 of the 8 failures read by hand (C026, C028, C032, C033, C040) state the gold amounts; they fail `periods_correct` because
   they list today's fine first (order) or add the 2016–2019 period of Decree 46/2016 (in the
   corpus, not in the gold). Held for #9.
 - [ ] 7. README result tables. Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
