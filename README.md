@@ -126,6 +126,43 @@ Paired differences on test (all groups; `eval/compare.py`):
 - The run records say `dirty`: the only uncommitted files at launch were
   dev run folders under `eval/reports/`; the code is commit 9496940.
 
+#### Faithfulness (M8 A3)
+
+Faithful rate: share of judged answers with no unsupported or contradicted
+claim, by an in-house Vietnamese claim-level judge (`eval/judge.py --metric
+vn`, prompt `vn-claims-v1`, `gpt-4.1-mini` deployment `draft-mini`, not the
+answer model `gpt-4.1`; SPEC §11.5 fallback). Against 30 human grades it
+agrees 0.800, kappa 0.552 (bar 0.80, met with no margin; in-sample, one
+grader); DeepEval's built-in metric failed (0.733, kappa 0.216). Refusals are
+n/a; rows whose context cannot be rebuilt are skipped. `as_of` stated is a
+regex check per answer, not a judge call.
+
+| Config | Faithful rate | n judged | Skipped | `as_of` stated |
+|---|---|---|---|---|
+| B1 | 0.24 [0.14, 0.34] | 71 | 24 | 0.35 [0.25, 0.45] n=95 |
+| E3 | 0.84 [0.77, 0.92] | 90 | 2 | 0.17 [0.10, 0.26] n=92 |
+| E11 | 0.77 [0.68, 0.86] | 87 | 4 | 0.24 [0.16, 0.34] n=91 |
+| E12, answer-v2 | 0.82 [0.74, 0.90] | 89 | 4 | 0.30 [0.22, 0.40] n=93 |
+
+By group (E: every answer a refusal, except one judged B1 answer, unfaithful):
+
+| Config | A current | B point-in-time | C cross-period | D rules |
+|---|---|---|---|---|
+| B1 | 0.19 [0.08, 0.35] n=26 | 0.00 [0.00, 0.00] n=20 | 0.29 [0.00, 0.57] n=7 | 0.59 [0.35, 0.82] n=17 |
+| E3 | 0.89 [0.77, 0.97] n=35 | 0.78 [0.63, 0.93] n=27 | 0.60 [0.30, 0.90] n=10 | 1.00 [1.00, 1.00] n=18 |
+| E11 | 0.88 [0.76, 0.97] n=34 | 0.46 [0.27, 0.65] n=26 | 0.89 [0.67, 1.00] n=9 | 0.94 [0.83, 1.00] n=18 |
+| E12, answer-v2 | 0.91 [0.82, 1.00] n=34 | 0.64 [0.46, 0.82] n=28 | 0.78 [0.56, 1.00] n=9 | 0.94 [0.83, 1.00] n=18 |
+
+- B1 skips 24 of 105 rows: its long provisions are split into chunks with the
+  same ids, so the judged context cannot be rebuilt. Its 0.24 covers an
+  easier subset.
+- In calibration the judge marked dates that appear only in the question as
+  unsupported (2 of 6 disagreements). This likely lowers group B for runs
+  without the applied-date line: E11 B 0.46 vs E12 B 0.64 is likely mostly
+  this, not answer quality.
+- E3, E11 and E12 differ inside overlapping CIs: inconclusive.
+- Cost: calibration $0.10 (DeepEval) + $0.06 (vn judge); full scoring ≈ $0.60.
+
 Runs: `eval/reports/*-test-20261208T*/`; dev runs next to them.
 
 ### v1 test (M4–M6)
