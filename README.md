@@ -12,7 +12,8 @@ rules in force today. Product spec: [SPEC.md](SPEC.md).
 ([web/](web/README.md)) on Azure Static Web Apps, API on Azure Container Apps
 (scales to zero) with PostgreSQL + pgvector, eastasia. Deploy runbook:
 [infra/README.md](infra/README.md); CI deploys on merge to `main` through
-GitHub OIDC (no stored Azure secret).
+GitHub OIDC (no stored Azure secret). CI also runs the Playwright e2e tests
+(`web/e2e`) against the built SPA with a mocked API (`web/e2e/mockApi.ts`).
 
 Measured on Azure, 2026-12-07 (`eval/bench_api.py`; SPEC §1.5 targets):
 
@@ -46,8 +47,9 @@ Test split, one run per configuration (SPEC §11.4); to bound cost, only B0,
 B1, E3, E5, E11 and E12 ran on v2 (the other rows are in the v1 tables
 below). E12 is the served system: E9 + rerank scored against the understood
 rewrite (E10) + a comparison question with no date covers the whole corpus
-(E11) + only the top 10 fused candidates are reranked (E12, for CPU latency).
-Answer model `gpt-4.1`, temperature 0; E11 and E12 with ONNX int8 models and
+(E11) + only the top 10 fused candidates are reranked (E12, for CPU latency),
+with answer prompt `answer-v2` (M8 A2: a past single-day question gets a
+"Thời điểm áp dụng" line). Answer model `gpt-4.1`, temperature 0; E11 and E12 with ONNX int8 models and
 refusal below a rerank score of 0.5, as served. Temperature 0 is not
 deterministic on Azure: rerunning E11 on dev changed 77 of 211 answers, with
 group scores moving up to ±0.04, so E12 vs E11 is a tie, not a gain.
@@ -59,7 +61,8 @@ group scores moving up to ±0.04, so E12 vs E11 is a tie, not a gain.
 | E3 | 0.87 [0.79, 0.93] | 0.86 [0.79, 0.92] | 0.85 [0.77, 0.91] | 0.93 [0.88, 0.97] | 0.95 [0.91, 0.98] | 0.85 [0.62, 1.00] / 1.00 [1.00, 1.00] |
 | E5 | 0.89 [0.82, 0.96] | 0.84 [0.78, 0.90] | 0.88 [0.82, 0.93] | 0.96 [0.92, 0.99] | 0.94 [0.90, 0.98] | 0.73 [0.50, 0.93] / 1.00 [1.00, 1.00] |
 | E11 | 0.93 [0.87, 0.99] | 0.82 [0.76, 0.88] | 0.92 [0.86, 0.97] | 0.97 [0.93, 1.00] | 0.92 [0.87, 0.96] | 0.79 [0.55, 1.00] / 1.00 [1.00, 1.00] |
-| E12 | 0.96 [0.92, 1.00] | 0.81 [0.75, 0.87] | 0.93 [0.87, 0.98] | 0.96 [0.91, 0.99] | 0.91 [0.87, 0.96] | 0.92 [0.71, 1.00] / 1.00 [1.00, 1.00] |
+| E12, answer-v1 | 0.96 [0.92, 1.00] | 0.81 [0.75, 0.87] | 0.93 [0.87, 0.98] | 0.96 [0.91, 0.99] | 0.91 [0.87, 0.96] | 0.92 [0.71, 1.00] / 1.00 [1.00, 1.00] |
+| E12, answer-v2 | 0.96 [0.92, 1.00] | 0.81 [0.74, 0.86] | 0.93 [0.88, 0.98] | 0.96 [0.91, 0.99] | 0.91 [0.86, 0.95] | 0.92 [0.71, 1.00] / 1.00 [1.00, 1.00] |
 
 Fine accuracy by group (test). A C answer counts when it states each change
 date (or the day before it) and each period's amounts, oldest or newest
@@ -72,7 +75,7 @@ first; earlier periods it dates are allowed (SPEC §11.2, M7):
 | E3 | 0.91 [0.80, 1.00] n=35 | 0.89 [0.79, 1.00] n=28 | 0.69 [0.46, 0.92] n=13 | 0.60 [0.40, 0.80] n=20 |
 | E5 | 1.00 [1.00, 1.00] n=35 | 0.89 [0.79, 1.00] n=28 | 0.62 [0.38, 0.85] n=13 | 0.80 [0.60, 0.95] n=20 |
 | E11 | 0.94 [0.86, 1.00] n=35 | 0.93 [0.82, 1.00] n=28 | 0.92 [0.77, 1.00] n=13 | 0.90 [0.75, 1.00] n=20 |
-| E12 | 0.94 [0.86, 1.00] n=35 | 1.00 [1.00, 1.00] n=28 | 0.92 [0.77, 1.00] n=13 | 0.95 [0.85, 1.00] n=20 |
+| E12 (v1 and v2 prompt) | 0.94 [0.86, 1.00] n=35 | 1.00 [1.00, 1.00] n=28 | 0.92 [0.77, 1.00] n=13 | 0.95 [0.85, 1.00] n=20 |
 
 Paired differences on test (all groups; `eval/compare.py`):
 
@@ -83,7 +86,8 @@ Paired differences on test (all groups; `eval/compare.py`):
 | E5 vs B1 | +0.55 [+0.43, +0.67] | +0.62 [+0.51, +0.71] | +0.53 [+0.45, +0.62] | +0.62 [+0.57, +0.67] |
 | E11 vs B1 | +0.59 [+0.49, +0.70] | +0.58 [+0.47, +0.68] | +0.54 [+0.45, +0.64] | +0.60 [+0.55, +0.65] |
 | E11 vs E5 | +0.04 [−0.03, +0.12] | −0.03 [−0.09, +0.02] | +0.01 [−0.06, +0.07] | −0.02 [−0.05, +0.01] |
-| E12 vs E11 | +0.03 [+0.00, +0.07] | −0.01 [−0.05, +0.02] | +0.01 [−0.01, +0.04] | −0.00 [−0.02, +0.01] |
+| E12 (answer-v1) vs E11 | +0.03 [+0.00, +0.07] | −0.01 [−0.05, +0.02] | +0.01 [−0.01, +0.04] | −0.00 [−0.02, +0.01] |
+| E12 answer-v2 vs answer-v1 | 0.00 [0.00, 0.00] | −0.00 [−0.03, +0.02] | +0.01 [−0.01, +0.03] | −0.00 [−0.01, +0.00] |
 
 - The headline holds on new questions: on point-in-time questions (B,
   n = 28) the period filter takes fine accuracy from 0.29 (B1) to 0.89 (E3),
@@ -98,6 +102,25 @@ Paired differences on test (all groups; `eval/compare.py`):
   vehicle filter drops a "xe bánh xích" clause filed under cars, as in v1),
   C023, and A088, B048, B078 where the model answers "not found" with the
   gold clause in context (refusal precision 0.79).
+- Prompt `answer-v2` (M8 A2): group B questions with a past date were
+  refused ("not found") although the gold clause was in context, since every
+  passage's validity ends before today. answer-v2 adds the applied date to
+  the user message when the question names one past day; it changes 57 dev
+  prompts, all group B. On those 57, fine accuracy 0.947 → 1.000, +0.05
+  [0.00, 0.12] (`E12-dev-20261208T074159Z` vs `E11-dev-20261208T062025Z`;
+  fixes B045, B051, B082, breaks none). On test it changes nothing
+  (`E12-test-20261208T081112Z` vs `E12-test-20261208T064825Z`, every paired
+  difference holds 0; fine accuracy 0.96 both): B048 and B078 were already
+  answered in the answer-v1 E12 run, and A088 still answers "not found" (a
+  different pattern, not a past date).
+- An E12 answer-v2 run on the v1 test split (`E12-test-20261208T080421Z`,
+  `--dataset` left out by mistake) is kept as a record and not reported.
+- More-favorable-law note (§4.4, US-02 AC3; M8 A9) is a deterministic rule
+  (`src/luatgt/generation/favorable.py`): only for a cited behavior whose
+  record valid today, same vehicle and most similar behavior text (Jaccard
+  ≥ 0.45), is strictly lighter (lower maximum fine, minimum fine and
+  suspension not higher). It fires 0 times on dev and test: Decree 168/2024
+  raised or kept every benchmarked fine.
 - The rerank change (E10) was picked on dev and 10 live probes (8/10 →
   10/10, e.g. the motorbike red-light question); E10 has no test run.
 - The run records say `dirty`: the only uncommitted files at launch were

@@ -92,7 +92,7 @@ Mandatory guardrails:
 4. Everything reproducible from Bicep, so the stack can be recreated in a new subscription when credit renews.
 
 ### 8.5. CI/CD
-- PR: lint (ruff, eslint), unit tests (pytest, Vitest), parser coverage gate (§5.4), small smoke eval (~20 questions via DeepEval pytest, no-regression threshold).
+- PR: lint (ruff, eslint), unit tests (pytest, Vitest), Playwright e2e on the built SPA against a mocked API (`web/e2e/mockApi.ts`, M8 A5), parser coverage gate (§5.4), small smoke eval (~20 questions via DeepEval pytest, no-regression threshold).
 - `main`: build & push image → deploy Container Apps; build SPA → deploy Static Web Apps.
 - Python jobs use `astral-sh/setup-uv` with cache, then `uv sync --frozen`; all commands run via `uv run`.
 
