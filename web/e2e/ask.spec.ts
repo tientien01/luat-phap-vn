@@ -1,5 +1,5 @@
-// Source: US-06 AC1 + AC3 (real API, cold start up to 90 s).
-import { expect, test } from "@playwright/test";
+// Source: US-06 AC1 + AC3 (mocked API by default; real API via E2E_BASE_URL, cold start up to 90 s).
+import { expect, test } from "./mockApi";
 import { t } from "../src/strings";
 
 test("ask an example, open a citation, see verbatim source", async ({ page }) => {
