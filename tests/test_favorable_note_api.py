@@ -2,29 +2,26 @@
 `done` answer, which the web UI renders (web/src/components/Turn.tsx)."""
 
 import json
-from datetime import date
 from typing import cast
 
 from fastapi.testclient import TestClient
-from test_favorable_note import PAST, TODAY, Search, _today
+from test_favorable_note import CITE, PAST, TODAY, Search, _today, chunk
 
 from luatgt.api.main import create_app
 from luatgt.api.tracing import NoopTracer
 from luatgt.generation.favorable import NOTE
 from luatgt.generation.generate import Pipeline
-from luatgt.ingest.index import Chunk
 from luatgt.llm import FakeChat
 from luatgt.retrieval.hybrid import Dense
 
 
-def test_stream_done_answer_ends_with_note() -> None:
-    chunk = Chunk("0", "Quy định", "100/2019/NĐ-CP", ("p1",), date(2000, 1, 1), None)
+def _done(today_max: int) -> str:
     pipeline = Pipeline(
-        chat=FakeChat(lambda _: "Mức phạt là 5.000.000 đồng."),
-        chunks=[chunk],
+        chat=FakeChat(lambda _: CITE),
+        chunks=[chunk()],
         dense=cast(Dense, Search()),
         temporal=True,
-        records=[PAST, _today(2_000_000)],
+        records=[PAST, _today(today_max)],
     )
     app = create_app(pipeline=pipeline, today=lambda: TODAY, tracer=NoopTracer())
     with TestClient(app) as client:
@@ -34,4 +31,12 @@ def test_stream_done_answer_ends_with_note() -> None:
                   "as_of": "2024-10-25", "stream": True},
         )  # fmt: skip
     done = response.text.split("event: done\ndata: ")[1].split("\n")[0]
-    assert json.loads(done)["answer"].endswith(NOTE)
+    return str(json.loads(done)["answer"])
+
+
+def test_stream_done_answer_ends_with_note() -> None:
+    assert _done(2_000_000).endswith(NOTE)
+
+
+def test_stream_done_answer_heavier_today_has_no_note() -> None:
+    assert NOTE not in _done(6_000_000)
