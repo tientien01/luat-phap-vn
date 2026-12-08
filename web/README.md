@@ -9,6 +9,7 @@ API_PROXY=https://<api> npm run dev   # proxy to a deployed API instead
 npm test                     # Vitest
 npm run lint && npm run build
 E2E_BASE_URL=http://localhost:5173 npx playwright test   # real API
+DEMO=1 E2E_BASE_URL=<site> npx playwright test demo     # records ../docs/media/demo.gif source video
 npm run gen:api              # after the FastAPI schema changes (openapi.json)
 ```
 

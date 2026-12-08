@@ -6,6 +6,8 @@ rules in force today. Product spec: [SPEC.md](SPEC.md).
 
 ## Live demo
 
+![Demo: a comparison question with no date, the period it covers, and a source](docs/media/demo.gif)
+
 **https://lively-mushroom-0601bd800.8.azurestaticapps.net** — React SPA
 ([web/](web/README.md)) on Azure Static Web Apps, API on Azure Container Apps
 (scales to zero) with PostgreSQL + pgvector, eastasia. Deploy runbook:
