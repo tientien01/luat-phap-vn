@@ -228,7 +228,17 @@ Track A
   four periods and the timeline card match. No fix. Note: the label starts
   at the earliest corpus date (US-03 AC3), while the first period with a
   penalty is 2016.
-- [ ] A7. *Z* measured; *M* read from the bill.
+- [x] A7a. *Z* measured (2026-12-08): `eval/citation_validity.py` (no LLM)
+  re-parses stored answers; invalid = no such provision or not in force at
+  `as_of` (group C: existence only). v2 test: B1 51/142 = 35.9% (CI
+  26.4–45.8%), E3 0/107, E11 0/143 (upper bound 2.1%); v1 test: E1 0/63,
+  E2 1/73, so provision-level chunks, not the date filter or E7, remove
+  them. README and §16 updated. Reviewer (Sonnet): 1 medium fixed (first
+  wording credited the date filter), 3 low fixed (split the two kinds,
+  report unparsed mentions, group C note, zero upper bound).
+- [ ] A7b. *M* (monthly cost): `az consumption usage list` returns nothing
+  for this Azure for Students subscription; needs the user (Needs your
+  input).
 - [ ] A1. Chat temperature checked; per-stage timing confirmed (or skipped).
 - [ ] A1. Offline impact of fewer rerank candidates; changed subset compared.
 - [ ] A1. Output-preserving options timed; (b)/(c) only if still > 8 s.

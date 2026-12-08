@@ -225,6 +225,13 @@ What the numbers say, and what they do not:
   with the suspension and points in front of it, the model also cites the
   additional-penalty Points, which gold does not list (the E4 effect again).
   They are what the API returns as `structured` (US-01 AC4).
+- Invalid citations (no such provision, or not in force on the question's
+  date; group C: existence only; `eval/citation_validity.py`): B1 51 of 142
+  = 35.9% (95% CI 26.4–45.8%; 35 no such provision, 16 not in force) on v2
+  test; E3 0 of 107, E11 0 of 143 (rule-of-three upper bound 2.1%). On v1
+  test E1, which has no date filter, is already 0 of 63 (E2 1 of 73), so
+  provision-level chunks remove them, not the date filter or E7. Citations
+  the parser cannot read are left out (B1 v2: 4 such mentions).
 - Verification and refusal (E7) change no answer metric on test (every
   difference vs E6 within ±0.02). All 6 group E traps are refused (refusal
   P/R 1.00/1.00, E5 0.86/1.00): 2 by intent, 1 by the score threshold, 3 by
