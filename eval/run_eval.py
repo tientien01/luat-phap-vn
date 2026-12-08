@@ -44,7 +44,7 @@ from eval.schema import DatasetError, Sample, load_samples
 from eval.validate_dataset import _at, load_corpus
 from luatgt.ingest.consolidate import Version
 from luatgt.ingest.fetch import utf8_stdio
-from luatgt.llm import AzureChat, ChatModel, LLMConfigError
+from luatgt.llm import AzureChat, CachedChat, ChatModel, LLMConfigError
 
 if TYPE_CHECKING:
     from eval.baselines.b1 import Embedder
@@ -304,6 +304,8 @@ def main(
         except LLMConfigError as e:
             print(e, file=sys.stderr)
             return 1
+        if args.split == "dev":  # a test run always calls the model (§11.4)
+            chat = CachedChat(chat, Path("data/processed/chat-cache.json"))
 
     # imported here so score/run/report work without the baselines' deps
     from eval.baselines.b0 import B0
