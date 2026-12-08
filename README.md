@@ -27,9 +27,9 @@ Measured on Azure, 2026-12-07 (`eval/bench_api.py`; SPEC §1.5 targets):
 Latency: the CPU reranker was the main cost (30 candidates ~15 s on 2
 vCPU, measured locally). E12 reranks 10 instead, which brings warm p95 on
 Azure from 15.8 s to 7.7 s (2026-12-08, `eval/bench_api.py warm --n 20`). E12 trades a little group D law-citation recall (−0.06
-[−0.17, 0.00] on test, same sign on dev) for that. The demo serves E9 until the
-M7 deploy; E11 fixes its wrong point for "xe máy vượt đèn đỏ" (motorbike red
-light) and answers comparisons with no date. The first visit after idle shows
+[−0.17, 0.00] on test, same sign on dev) for that. The demo serves E12 with
+the answer-v2 prompt once this branch is deployed (E12 with answer-v1 since
+PR #31). The first visit after idle shows
 "waking up the server" (US-08) for about 30 s.
 
 ## Results
@@ -327,7 +327,7 @@ uv run python eval/compare.py eval/reports/<E run> eval/reports/<B1 run>
 
 ## API (local)
 
-The API serves E11 from Postgres + pgvector (SPEC §9): `POST /api/ask`
+The API serves E12 from Postgres + pgvector (SPEC §9): `POST /api/ask`
 (`"stream": true` for server-sent events `token`, `retry`, `done`, `error`),
 `GET /api/provisions/{id}/history`, `GET /api/violations`,
 `POST /api/feedback`, `GET /api/health`. It needs the ONNX int8 exports in
