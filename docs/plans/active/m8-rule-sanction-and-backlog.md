@@ -258,7 +258,15 @@ Track A
   (~8.6 s rerank) cannot meet 8 s; pool 10 (~3.1 s) can.
 - [x] A1. E12 = E11 + rerank pool 10 (config, API `rerank_pool=10`).
 - [ ] A1. Output-preserving options timed; (b)/(c) only if still > 8 s.
-- [ ] A1. E12 test run if answers change; deploy; warm p95 on Azure.
+- [x] A1. E12 test run E12-test-20261208T064825Z (2026-12-08): fine accuracy 0.96
+  [0.92, 1.00]; vs E11 +0.03 [+0.00, +0.07] (a tie given the run-to-run
+  noise); group D citation recall -0.06 [-0.17, 0.00], same sign as dev:
+  laws sometimes rank below 10. Reviewer (Sonnet) on E12: 4 medium, fixed
+  in 95284e9 (record the effective pool, pin the API pool, reject pools
+  below k_context and on configs without a reranker) or documented (a
+  relevant chunk at fused rank > 10 is no longer reranked; docs updated).
+  README, §11.3, SPEC v0.17 updated.
+- [ ] A1. Deploy E12; warm p95 on Azure (`eval/bench_api.py warm --n 20`).
 - [ ] A2. "Not found" pattern reproduced on dev and fixed.
 - [ ] A3. Judge calibrated; Faithfulness and G-Eval scored.
 - [ ] A4. Daily ask cap.
@@ -283,7 +291,8 @@ the 2026-12-07 bill). Totals from each run's `usage`.
 - 2026-12-08 E11 dev rerun: 510,886 in + 33,369 out = $1.29.
 - 2026-12-08 E11 dev pool 15: 166,705 + 5,929 = $0.38.
 - 2026-12-08 E11 dev pool 10: 159,669 + 5,844 = $0.37.
-- Total so far: $2.04 of $6.
+- 2026-12-08 E12 test: 244,591 + 16,407 = $0.62.
+- Total so far: $2.66 of $6.
 
 ## Decisions
 

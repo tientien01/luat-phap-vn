@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.16 · Updated: 2026-12-08
+> Status: Draft v0.17 · Updated: 2026-12-08
+> Changelog v0.17: E12 reranks only the top 10 fused candidates and is the served configuration (§11.3; latency §1.5).
 > Changelog v0.16: E11, a comparison question with no date covers the whole corpus range, is the served configuration (§11.3, US-03 AC3); group C Fine Accuracy accepts reverse order and dated older periods (§11.2).
 > Changelog v0.15: E10 reranks against the understood rewrite and is the served configuration (§11.3); benchmark license CC BY 4.0 (§15 Q4).
 > Changelog v0.14: shadcn/ui becomes optional; the citation panel is a plain Tailwind bottom sheet on small screens (§8.2).

@@ -47,7 +47,8 @@ Labeling: LLM drafts from provisions → **100% human review** → stored in `ev
 | E8 | + retrieval with the question and its rewrite, fused by RRF (rerank still scores the question; M6a) |
 | E9 | + vehicle-type filter on candidates (M6a) |
 | E10 | + rerank scores the understood rewrite, not the question (M7) |
-| E11 | + a comparison question with no date covers the whole corpus range, earliest date to today (full system, served by the API; M7, US-03 AC3) |
+| E11 | + a comparison question with no date covers the whole corpus range, earliest date to today (M7, US-03 AC3) |
+| E12 | + rerank only the top 10 fused candidates (CPU latency, §1.5; full system, served by the API; picked on dev: fine accuracy +0.01 [−0.01, 0.03] vs E11) |
 
 **Core hypothesis:** B1 fails substantially on groups B and C by mixing documents from different periods; E3 strongly improves those groups. This is the project's headline result. If results do not confirm it, report honestly and analyze why.
 
