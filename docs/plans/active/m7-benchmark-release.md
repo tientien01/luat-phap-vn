@@ -193,6 +193,12 @@ cross-vendor checked").
   Test v2 once, 2026-12-08, commit 9496940 (`*-test-20261208T*`): fine B0 0.26, B1 0.34, E3 0.87,
   E5 0.89, E11 0.93; B: B1 0.29 → E3 0.89 (+0.61 [0.43, 0.79]); C: E11 0.92 vs E5 0.62 (+0.31
   [0.08, 0.54]). Records say `dirty`: only untracked dev run folders under eval/reports/.
+  Skeptic branch review 2026-12-08 (Sonnet, not cross-vendor checked): no high finding. Medium:
+  `periods_correct` checks amount order, not attribution (an answer labelled "hiện nay" with the
+  old amounts, in forward order, passes; also true before M7); the 12 E11 test C answers scored
+  right were read by hand, all attribute correctly; README/blog wording fixed. Low: blog refusal
+  claim was dev-only (fixed); run.json has no `compare_period` field (config name + commit
+  identify it); scorer and E11 both came from dev reads, test ran after both (01:15Z < 01:20Z).
 - [x] 7. README result tables (c80e579: v2 tables, v1 kept below, E11 served). Tooling done 2026-12-07: `eval/readme_tables.py RUN_DIR...` (12 Test-author tests; refuses mixed split or dataset sha); reproduces the v1 README rows of B0, B1, E3, E9 exactly. Left: run on the v2 test runs.
 - [ ] 8. HF export + card; user uploads. Tooling done 2026-12-07: `eval/export_hf.py` (11 Test-author tests); dry run on v1 gives 117 dev / 62 test and a card that parses. 2026-12-08: exported v2 to `dist/hf/` (316). Left: user upload (#7).
 - [ ] 9. Demo GIF. After merge + deploy (the site serves E9 until then): a Playwright spec with

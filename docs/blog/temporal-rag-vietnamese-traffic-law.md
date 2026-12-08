@@ -80,8 +80,9 @@ reranker still scored the *user's* words, and the right clause fell to rank
 11–14 of 30 candidates.
 
 Fix (E10): rerank against the rewrite. On 10 live probes, 8/10 → 10/10; on
-the dev set, no slice got worse and wrong refusals disappeared (refusal
-precision 0.92 → 1.00). Scoring both and taking the max looked safer but
+the 117-question v1 dev set, no slice got worse and refusal precision went
+0.92 → 1.00. That did not carry over to the test split: E11 still answers
+"not found" on 3 test questions whose clause it had (refusal precision 0.79). Scoring both and taking the max looked safer but
 lost on cross-period questions, so the measurement picked the simpler one.
 
 ## Comparisons with no date
@@ -96,8 +97,10 @@ from 0.62 (E5) to 0.92, paired +0.31 [+0.08, +0.54].
 
 Measuring it exposed a scoring bug too: the scorer demanded the periods
 oldest first, while the model answered "today's fine is …, before that …".
-The fixed scorer accepts both orders but still rejects an answer that gives
-an old period today's amount, and it changed no earlier score.
+The fixed scorer accepts both orders, and it changed no earlier score. It
+checks the order of amounts, not which period each belongs to, so I read the
+12 cross-period answers E11 got right on test: each states its periods
+correctly.
 
 ## Running it
 
