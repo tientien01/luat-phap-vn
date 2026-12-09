@@ -79,6 +79,8 @@ Precision: a manual spot-check of 50 random records per run against the source t
 CI fails if coverage drops below the last accepted baseline.
 
 ### 5.5. Rule–sanction linking (stretch goal, after M5)
+
+> Dropped 2026-12-09, not built (decision 0002). The design below is kept for reference.
 Laws state **rules** ("motorbike riders must wear helmets"); penalty decrees state **sanctions** ("not wearing a helmet: fine X–Y"). Complete answers cite both. Decrees usually do not cite the law article per behavior, so links are **inferred**:
 
 ```

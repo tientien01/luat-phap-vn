@@ -60,7 +60,7 @@ As **any user**, I want to know the server is waking up, so that I do not think 
 - **AC1** When `/api/health` does not respond within 3 s, the UI shows a "waking up the server…" state until it responds or 60 s pass, then shows a retry option.
 - Verified by: manual test after scale-to-zero; cold start target (§1.5).
 
-### US-09 (Could, stretch) — Rule + penalty in one answer
+### US-09 (Could, stretch; dropped, decision 0002) — Rule + penalty in one answer
 As a **driver**, I want both the rule and the penalty for breaking it, so that I get a complete answer.
 - **AC1** Given a question that needs both, the answer has a **Rule** section [law citation] and a **Penalty** section [decree citation], both valid at `as_of_used`, using only verified links (§5.5).
 - Verified by: group D dual-citation subset; ablation E4b.

@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.19 · Updated: 2026-12-08
+> Status: Draft v0.20 · Updated: 2026-12-09
+> Changelog v0.20: M8 rule–sanction linking (§5.5, US-09, E4b) is dropped: the eval set has no question that needs both a law and a decree, and group D law citations are near ceiling (decision 0002).
 > Changelog v0.19: Faithfulness uses the §11.5 fallback, an in-house Vietnamese claim-level judge (DeepEval's metric failed calibration); reported as faithful rate; G-Eval `as_of` is a regex check, the favorable-law note and disclaimer are not judged per answer, rule vs penalty moves to M8 Track B (§11.5).
 > Changelog v0.18: E12 uses answer prompt answer-v2 (applied-date line for past single-day questions; test unchanged, §11.3); the more-favorable-law note (§4.4, US-02 AC3) is a deterministic rule that fires 0 times on the benchmark; CI runs Playwright e2e against a mocked API (§8.5); *M* from Cost Management (§16).
 > Changelog v0.17: E12 reranks only the top 10 fused candidates and is the served configuration (§11.3; latency §1.5).

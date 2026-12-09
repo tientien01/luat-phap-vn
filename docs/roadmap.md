@@ -13,7 +13,7 @@
 | M5 | Week 5 | Structured extraction + citation verification (E6–E7); API | Fine Accuracy measured; `/api/ask` works end-to-end |
 | M6 | Week 6 | React SPA, ONNX int8 models, Docker, Langfuse; Bicep + GitHub Actions deploy to Azure | Public Static Web Apps URL live; budget alerts active; cold start measured |
 | M7 | Week 7 | Full eval set (300), HuggingFace release, README + demo GIF, technical blog post | Dataset public; README has results table |
-| M8 | Stretch | Rule–sanction linking for ~50 common behaviors (§5.5) | Links 100% manually verified; E4b row in ablation table |
+| M8 | Stretch | Rule–sanction linking for ~50 common behaviors (§5.5) | Dropped 2026-12-09 (decision 0002); its Track A backlog shipped in PR #31 and #32 |
 
 ## 14. Risks & Mitigations
 
