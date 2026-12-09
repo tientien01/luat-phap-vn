@@ -163,6 +163,37 @@ def respond(
     )
 
 
+def trace_details(gen: Generated, latency_s: float) -> dict[str, Any]:
+    """Trace metadata and tags: the evidence behind an answer, for debugging
+    live asks in Langfuse (why it refused, what it read, which stage was slow)."""
+    tags = []
+    if gen.refusal is not None:
+        tags.append(f"refusal:{gen.refusal}")
+    elif gen.text.strip().upper().startswith("KHÔNG TÌM THẤY QUY ĐỊNH"):
+        tags.append("refusal:model")  # the model found no basis in its context
+    if gen.confidence == "low":
+        tags.append("confidence:low")
+    if gen.retries:
+        tags.append("retried")
+    q = gen.query
+    return {
+        "period": [d.isoformat() for d in gen.period] if gen.period else None,
+        "intent": q.intent if q else None,
+        "vehicle_type": q.vehicle_type if q else None,
+        "rewritten_query": q.rewritten_query if q else None,
+        "top_score": gen.top_score,
+        "refusal": gen.refusal,
+        "confidence": gen.confidence,
+        "retries": gen.retries,
+        "problems": list(gen.problems),
+        "context_ids": [c.id for c in gen.context],
+        "ranked_ids": [c.id for c in gen.ranked[:10]],
+        "timings": dict(gen.timings),
+        "latency_s": round(latency_s, 3),
+        "tags": tags,
+    }
+
+
 def _require(records: Sequence[Violation]) -> None:
     if not records:  # E9's vehicle filter and the lookup would silently turn off
         raise RuntimeError("no violation records; run luatgt.ingest.extract / db.load")
@@ -481,13 +512,20 @@ def create_app(
             raise HTTPException(503, "no database configured")
         return found
 
-    def trace(request: Request, trace_id: str, body: AskRequest, out: Any) -> None:
+    def trace(
+        request: Request,
+        trace_id: str,
+        body: AskRequest,
+        out: Any,
+        details: Mapping[str, Any] | None = None,
+    ) -> None:
         try:
             request.app.state.tracer.record(
                 trace_id=trace_id,
                 question=body.question,
                 as_of=body.as_of,
                 response=out,
+                **(details or {}),
             )
         except Exception:  # tracing must never fail an answer
             log.exception("tracing failed (trace %s)", trace_id)
@@ -530,7 +568,9 @@ def create_app(
                     headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
                 )
             try:
+                started = time.perf_counter()
                 gen = app_pipeline.answer(body.question, current, as_of=body.as_of)
+                latency = time.perf_counter() - started
             except Exception:  # LLM or model failure: no internals to the client
                 log.exception("ask failed (trace %s)", trace_id)
                 trace(request, trace_id, body, {"error": "upstream failure"})
@@ -541,7 +581,10 @@ def create_app(
             if not streaming:
                 slot.release()
         out = respond(gen, current, trace_id, known)
-        trace(request, trace_id, body, out.model_dump(mode="json"))
+        trace(
+            request, trace_id, body, out.model_dump(mode="json"),
+            trace_details(gen, latency),
+        )  # fmt: skip
         return out
 
     async def stream(
@@ -572,6 +615,7 @@ def create_app(
 
         def run() -> None:
             worker_started.set()
+            started = time.perf_counter()
             try:
                 gen = app_pipeline.answer(
                     body.question,
@@ -580,8 +624,9 @@ def create_app(
                     on_token=lambda t: put("token", {"text": t}),
                     on_retry=lambda: put("retry", {}),
                 )
+                latency = time.perf_counter() - started
                 out = respond(gen, current, trace_id, known).model_dump(mode="json")
-                trace(request, trace_id, body, out)
+                trace(request, trace_id, body, out, trace_details(gen, latency))
                 put("done", out)
             except _Disconnected:
                 trace(request, trace_id, body, {"error": "client disconnected"})

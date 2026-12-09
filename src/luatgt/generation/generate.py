@@ -3,6 +3,7 @@
 → expansion [→ structured lookup] → prompt → chat [→ verify, retry once].
 Brackets are the M5 steps (E6, E7), off unless configured."""
 
+import time
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
@@ -50,6 +51,7 @@ class Generated:
     confidence: str = "high"  # "low" when verification still fails after a retry
     problems: tuple[str, ...] = ()  # verification problems of the final answer
     retries: int = 0
+    timings: dict[str, float] = field(default_factory=dict)  # stage -> seconds
 
 
 @dataclass
@@ -221,22 +223,34 @@ class Pipeline:
         """`as_of` (the API's date picker) overrides a date in the question.
         `on_token` streams the answer as written (SSE); `on_retry` says a
         failed verification is about to rewrite it."""
-        query = (
-            understand(self.understand_chat, question) if self.understand_chat else None
-        )
+        timings: dict[str, float] = {}
+        mark = time.perf_counter()
+
+        def lap(stage: str) -> None:  # time since the last lap, summed per stage
+            nonlocal mark
+            now = time.perf_counter()
+            timings[stage] = round(timings.get(stage, 0.0) + now - mark, 3)
+            mark = now
+
+        query = None
+        if self.understand_chat:
+            query = understand(self.understand_chat, question)
+            lap("understand")
         period = self.period(question, current, as_of, query.intent if query else None)
         if query is not None and query.intent == "out_of_scope":
             return Generated(
-                REFUSAL, (), (), period=period, query=query, refusal="out_of_scope"
-            )
+                REFUSAL, (), (), period=period, query=query, refusal="out_of_scope",
+                timings=timings,
+            )  # fmt: skip
         if (
             self.earliest is not None
             and period is not None
             and (period[0] > current or period[1] < self.earliest)
         ):
             return Generated(
-                REFUSAL, (), (), period=period, query=query, refusal="out_of_range"
-            )
+                REFUSAL, (), (), period=period, query=query, refusal="out_of_range",
+                timings=timings,
+            )  # fmt: skip
         vehicle_ok = self._vehicle_ok(query.vehicle_type if query else None)
         allowed = (
             None
@@ -257,6 +271,7 @@ class Pipeline:
             both = [self._candidates(t, allowed) for t in (question, rewrite)]
             idx = rrf(both)[:K_CANDIDATES]
         ranked = [self.chunks[i] for i in idx]
+        lap("retrieve")
         top: float | None = None
         if self.reranker is not None:
             tail = ranked[self.rerank_pool :] if self.rerank_pool else []
@@ -278,30 +293,35 @@ class Pipeline:
                 scored = [(ranked[i], best[i]) for i in order]
             ranked = [c for c, _ in scored] + tail  # tail keeps its fused order
             top = scored[0][1] if scored else None
+            lap("rerank")
         # no candidate left (filters) → refuse rather than answer from nothing
         if not ranked or (
             self.refuse_below is not None and (top is None or top < self.refuse_below)
         ):
             return Generated(
                 REFUSAL, tuple(ranked), (), period=period, query=query,
-                top_score=top, refusal="low_score",
+                top_score=top, refusal="low_score", timings=timings,
             )  # fmt: skip
         context, records, prompt = self.prompt(
             question, current, ranked, period, query, as_of
         )
         passages = [passage(c) for c in context]
         text = self._write(prompt, on_token)
+        lap("generate")
         problems: tuple[str, ...] = ()
         retries = 0
         if self.corpus_ids is not None:
             evidence = passages + [record_passage(r) for r in records]
             check = verify(text, evidence, self.corpus_ids, records)
+            lap("verify")
             if not check.ok:
                 retries = 1
                 if on_retry is not None:
                     on_retry()
                 text = self._write(retry_messages(prompt, text, check), on_token)
+                lap("retry")
                 check = verify(text, evidence, self.corpus_ids, records)
+                lap("verify")
             problems = check.problems
         if (
             period is not None
@@ -323,4 +343,5 @@ class Pipeline:
             "low" if problems else "high",
             problems,
             retries,
+            timings,
         )
