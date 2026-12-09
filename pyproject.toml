@@ -1,8 +1,9 @@
 [project]
 name = "luatgt"
 version = "0.1.0"
-description = "Temporal-aware Vietnamese traffic law RAG"
+description = "Temporal-aware RAG for Vietnamese traffic law: answers by the date of the violation, with verified citations"
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "Vo Ngoc Tien" }
 ]
