@@ -4,8 +4,8 @@ Date: 2026-12-08
 
 ## Status
 
-Active (Gate 1 approved 2026-12-08). Track A done 2026-12-08 on
-`fix/post-m7-backlog-2` (PR pending); Track B not started.
+Completed 2026-12-09. Track A merged in PR #32 (94cfbaf). Track B dropped
+before it started (user, 2026-12-09; `docs/decisions/0002-drop-m8-rule-sanction-links.md`).
 
 ## Outcome
 
@@ -275,7 +275,7 @@ Track A
   (`eval/bench_api.py warm --n 20`, 2026-12-08): p50 6.2 s, p95 7.7 s, max
   8.7 s; before: p50 14.2 s, p95 15.8 s. §1.5 target ≤ 8 s met (p95 by
   0.3 s; max 8.7 s). README and §16 updated.
-- [ ] A2. "Not found" pattern reproduced on dev and fixed.
+- [x] A2. "Not found" pattern reproduced on dev and fixed.
   Diagnosis (2026-12-08, stored dev runs, no LLM; cause inferred): group B
   questions with a past date refuse although the gold is at context rank
   1–3: B082 4/4 independent v2 runs, B051 3/4, B035 1/4 (14/14 in v1).
@@ -402,14 +402,14 @@ Track A
   E11/E12 dev and test. API `done` carries the note; the web renders it.
 
 Track B
-- [ ] B1. Behavior list.
-- [ ] B2. Candidate generation.
-- [ ] B3. LLM judge; precision before review recorded.
-- [ ] B4. User review of every link.
-- [ ] B5. Load verified links with validity.
-- [ ] B6. Expansion follows `sanctions_rule`.
-- [ ] B7. Rule + Penalty answer format.
-- [ ] B8. E4b and E11+links on dev, then test; docs updated.
+- [ ] B1. Behavior list. Dropped (2026-12-09).
+- [ ] B2. Candidate generation. Dropped (2026-12-09).
+- [ ] B3. LLM judge; precision before review recorded. Dropped (2026-12-09).
+- [ ] B4. User review of every link. Dropped (2026-12-09).
+- [ ] B5. Load verified links with validity. Dropped (2026-12-09).
+- [ ] B6. Expansion follows `sanctions_rule`. Dropped (2026-12-09).
+- [ ] B7. Rule + Penalty answer format. Dropped (2026-12-09).
+- [ ] B8. E4b and E11+links on dev, then test; docs updated. Dropped (2026-12-09).
 
 Track A branch review (Sonnet, 2026-12-08, `main...HEAD` code): no high,
 nothing merge-blocking. Medium: (1) `ask_days` is created at the first ask
@@ -468,10 +468,16 @@ the 2026-12-07 bill). Totals from each run's `usage`.
 - 2026-12-08: the user grades the 30-answer calibration sheet (A3).
 - 2026-12-08: open the Track A PR as soon as Track A is done, without
   asking again (user).
+- 2026-12-09: Track B (M8 rule–sanction links) dropped (user). The eval set
+  has 0 questions whose gold needs both a law and a decree (group D gold is
+  law-only, A–C decree-only), so E4b could not show a gain without new
+  questions, and group D law citations are already near ceiling (E12 test
+  18/18 law cited, citation recall 0.94; E11 dev 32/35). Decision 0002.
 
 ## Needs your input
 
-- [ ] 2026-12-08 — **Your time for M8 review (B4).** §5.5 needs every link
+- [x] 2026-12-08 — **Your time for M8 review (B4).** Moot: Track B dropped
+  2026-12-09. §5.5 needs every link
   checked by hand: about 50–100 links, each a decree clause next to a law
   Article, maybe 1–2 hours. Options: (a) you review all; (b) cut to ~25
   behaviors. Recommend (a): the SPEC asks for ~50 and 100% verified. Blocks:
@@ -506,4 +512,9 @@ the 2026-12-07 bill). Totals from each run's `usage`.
 
 ## Result
 
-Complete after implementation.
+- Track A: done and merged (PR #31 for A1, PR #32 for A2–A9). Warm p95 meets
+  SPEC §1.5 with E12; numbers in README.
+- Track B: dropped, not built (decision 0002). Evidence: stored runs, no LLM
+  calls; group D law-gold covered in citations on E4 dev 20/20, E11 dev
+  32/35, E11 test 18/18, E12 test 18/18.
+- Spend: $5.26 of the $6 Track A cap; none on Track B.
