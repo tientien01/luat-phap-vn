@@ -31,7 +31,7 @@ Labeling: LLM drafts from provisions → **100% human review** → stored in `ev
 | System | Latency p50/p95, cost per query |
 | Data | Parser coverage (%), spot-check precision (%), rule–sanction link precision (stretch) |
 
-### 11.3. Baselines & ablation (results table in README)
+### 11.3. Baselines & ablation (summary table in README, full tables in docs/results.md)
 | # | Configuration |
 |---|---|
 | B0 | LLM without RAG (closed-book) |
@@ -48,7 +48,7 @@ Labeling: LLM drafts from provisions → **100% human review** → stored in `ev
 | E9 | + vehicle-type filter on candidates (M6a) |
 | E10 | + rerank scores the understood rewrite, not the question (M7) |
 | E11 | + a comparison question with no date covers the whole corpus range, earliest date to today (M7, US-03 AC3) |
-| E12 | + rerank only the top 10 fused candidates (CPU latency, §1.5; full system, served by the API; picked on dev: fine accuracy +0.01 [−0.01, 0.03] vs E11). Since M8 A2 it uses answer prompt `answer-v2` (applied-date line for a past single-day question): dev, the 57 changed group B questions, fine accuracy +0.05 [0.00, 0.12]; test unchanged (paired difference 0.00), README |
+| E12 | + rerank only the top 10 fused candidates (CPU latency, §1.5; full system, served by the API; picked on dev: fine accuracy +0.01 [−0.01, 0.03] vs E11). Since M8 A2 it uses answer prompt `answer-v2` (applied-date line for a past single-day question): dev, the 57 changed group B questions, fine accuracy +0.05 [0.00, 0.12]; test unchanged (paired difference 0.00), docs/results.md |
 
 **Core hypothesis:** B1 fails substantially on groups B and C by mixing documents from different periods; E3 strongly improves those groups. This is the project's headline result. If results do not confirm it, report honestly and analyze why.
 
@@ -85,7 +85,7 @@ Rules:
 - Pin the DeepEval version in `pyproject.toml`; re-check its API docs when starting M3.
 - Batch runs (`run_eval.py`) and CI smoke tests (`eval/tests/`, pytest) share the same metric implementations.
 
-Faithfulness result (M8 A3; numbers in README):
+Faithfulness result (M8 A3; numbers in docs/results.md):
 - **Method:** the fallback is in use. `eval/judge.py --metric vn` (prompt `vn-claims-v1`) splits each answer into claims and checks each against the rebuilt retrieved context; judge `gpt-4.1-mini`, deployment `draft-mini`, not the answer model `gpt-4.1`. Reported metric: **faithful rate**, the share of judged answers with no unsupported or contradicted claim, with a 95% bootstrap CI, per group. Refusals are n/a; rows whose context cannot be rebuilt (a long provision split into chunks with the same ids) are skipped and counted.
 - **Calibration** against the user's 30 human grades (`eval/data/judge-calibration.md`):
 

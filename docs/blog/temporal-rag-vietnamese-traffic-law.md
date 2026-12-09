@@ -1,6 +1,6 @@
 <!--
 Draft for dev.to / Medium (plan M7 step 10). The user publishes it.
-Every number here must match README.md and eval/reports/ before publishing.
+Every number here must match docs/results.md and eval/reports/ before publishing.
 -->
 
 # The fine depends on the date: building a temporal RAG for Vietnamese traffic law
