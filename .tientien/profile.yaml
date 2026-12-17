@@ -25,6 +25,7 @@ overrides: # phases no installed brick serves
   clarify: mattpocock-skills:grilling
   explain: pstack:teach
   finish: pstack:make-pr-easy-to-review
+context_window: 1000000 # tt_hook context_budget warns at 40 %
 mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode (gitignored)
 tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.sh)
 # who plays each role in team mode (references/agents.md); entry syntax:
