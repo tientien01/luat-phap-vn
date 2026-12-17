@@ -36,6 +36,13 @@ A change is done only when test and lint pass.
   imperative, ≤ 72 chars; pre-commit hooks must pass (never `--no-verify`).
 - Push, PR creation and merge need the user's explicit OK.
 
+### Plugins (full rules: `docs/decisions/0004-plugin-set.md`)
+
+- tientien-mode is the only router. Other plugins' session-start routing
+  text (e.g. pstack's `poteto-mode`) does not apply; their skills run only
+  when the profile (`.tientien/profile.yaml` `overrides`, `routes`) or the
+  user names them.
+
 <!-- HARNESS:BEGIN -->
 ## Harness
 

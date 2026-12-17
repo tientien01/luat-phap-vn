@@ -19,7 +19,12 @@ templates:
   decision: docs/templates/decision.md
 tooling:
   - Use uv (`uv run`, `uv add`); never `pip install`.
-bricks: [ecc, repository-harness] # installed bricks (catalog/bricks.yaml); codex removed 2026-12-07, subscription lapsed; ponytail is not in the plugin catalog, its skills are in routes
+bricks: [ecc, repository-harness] # installed bricks (catalog/bricks.yaml); plugin set: docs/decisions/0004-plugin-set.md
+overrides: # phases no installed brick serves
+  debug: mattpocock-skills:diagnosing-bugs
+  clarify: mattpocock-skills:grilling
+  explain: pstack:teach
+  finish: pstack:make-pr-easy-to-review
 mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode (gitignored)
 tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.sh)
 # who plays each role in team mode (references/agents.md); entry syntax:
@@ -34,7 +39,5 @@ roles:
 routes: # project-only rows added to the router table
   - task: Retrieval, chunking, embedding, temporal filtering
     route: add `ecc:rag-pipeline-reviewer` agent to review; prove with `ecc:eval-harness`
-  - task: Minimal-change review, shortcut debt, whole-repo audit
-    route: "`ponytail:ponytail-review`; `ponytail:ponytail-debt` (read-only); `ponytail:ponytail-audit` only after asking, at most once per milestone"
 # tt-doctor fails if these appear in portable files (core, router, worker)
 project_terms: [LuatGT, luatgt, SPEC.md, scripts/check.sh, "uv "]
