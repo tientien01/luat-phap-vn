@@ -1,6 +1,8 @@
-# tientien-mode project profile: everything project-specific the portable
-# core needs. Read by the tientien-mode router, worker.md and tt-doctor.
+schema: 1
+# tientien-mode project profile: everything project-specific the plugin
+# needs. Read by the tientien-mode router, worker.md and tt_check.sh.
 project: LuatGT-RAG
+stack: [python-uv]
 language:
   chat: vi # replies to the user
   files: en # code, docs, commit messages
@@ -17,9 +19,15 @@ templates:
   decision: docs/templates/decision.md
 tooling:
   - Use uv (`uv run`, `uv add`); never `pip install`.
-bricks: [ecc, ponytail, repository-harness] # installed bricks (catalog/bricks.yaml); codex removed 2026-12-07, subscription lapsed
+bricks: [ecc, repository-harness] # installed bricks (catalog/bricks.yaml); plugin set: docs/decisions/0004-plugin-set.md
+overrides: # phases no installed brick serves
+  debug: mattpocock-skills:diagnosing-bugs
+  clarify: mattpocock-skills:grilling
+  explain: pstack:teach
+  finish: pstack:make-pr-easy-to-review
+context_window: 1000000 # tt_hook context_budget warns at 40 %
 mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode (gitignored)
-tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.py)
+tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.sh)
 # who plays each role in team mode (references/agents.md); entry syntax:
 # claude | claude-<model> | codex | codex:<model>, optional @<effort>
 roles:

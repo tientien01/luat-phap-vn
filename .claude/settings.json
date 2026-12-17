@@ -27,13 +27,15 @@
     ]
   },
   "hooks": {
-    "SessionStart": [
+    "PostToolUse": [
       {
+        "matcher": "Edit|Write|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "python -X utf8 \"$CLAUDE_PROJECT_DIR/.claude/skills/tientien-mode/hooks/scripts/session_state.py\"",
-            "timeout": 10
+            "command": "f=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty' | tr -d '\\r'); case \"$f\" in *.py) cd \"$CLAUDE_PROJECT_DIR\" && uv run ruff format -q \"$f\" && uv run ruff check -q --fix --unfixable F401 \"$f\" ;; esac; exit 0",
+            "timeout": 30,
+            "statusMessage": "ruff"
           }
         ]
       }
@@ -43,19 +45,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -X utf8 \"$CLAUDE_PROJECT_DIR/.claude/skills/tientien-mode/hooks/scripts/context_budget.py\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python -X utf8 \"$CLAUDE_PROJECT_DIR/.claude/skills/tientien-mode/hooks/scripts/context_budget.py\"",
-            "timeout": 10
+            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/hooks/stop_pytest.sh\"",
+            "timeout": 180,
+            "statusMessage": "pytest (changed .py)"
           }
         ]
       }
