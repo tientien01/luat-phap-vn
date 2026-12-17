@@ -1,6 +1,8 @@
-# tientien-mode project profile: everything project-specific the portable
-# core needs. Read by the tientien-mode router, worker.md and tt-doctor.
+schema: 1
+# tientien-mode project profile: everything project-specific the plugin
+# needs. Read by the tientien-mode router, worker.md and tt_check.sh.
 project: LuatGT-RAG
+stack: [python-uv]
 language:
   chat: vi # replies to the user
   files: en # code, docs, commit messages
@@ -17,9 +19,9 @@ templates:
   decision: docs/templates/decision.md
 tooling:
   - Use uv (`uv run`, `uv add`); never `pip install`.
-bricks: [ecc, ponytail, repository-harness] # installed bricks (catalog/bricks.yaml); codex removed 2026-12-07, subscription lapsed
+bricks: [ecc, repository-harness] # installed bricks (catalog/bricks.yaml); codex removed 2026-12-07, subscription lapsed; ponytail is not in the plugin catalog, its skills are in routes
 mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode (gitignored)
-tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.py)
+tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.sh)
 # who plays each role in team mode (references/agents.md); entry syntax:
 # claude | claude-<model> | codex | codex:<model>, optional @<effort>
 roles:
@@ -32,5 +34,7 @@ roles:
 routes: # project-only rows added to the router table
   - task: Retrieval, chunking, embedding, temporal filtering
     route: add `ecc:rag-pipeline-reviewer` agent to review; prove with `ecc:eval-harness`
+  - task: Minimal-change review, shortcut debt, whole-repo audit
+    route: "`ponytail:ponytail-review`; `ponytail:ponytail-debt` (read-only); `ponytail:ponytail-audit` only after asking, at most once per milestone"
 # tt-doctor fails if these appear in portable files (core, router, worker)
 project_terms: [LuatGT, luatgt, SPEC.md, scripts/check.sh, "uv "]

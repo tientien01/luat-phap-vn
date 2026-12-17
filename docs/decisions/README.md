@@ -13,3 +13,4 @@ documents here as real choices are accepted, then index them in this file.
 
 - [0001 Git workflow](0001-git-workflow.md)
 - [0002 Drop M8 rule–sanction links](0002-drop-m8-rule-sanction-links.md)
+- [0003 Use tientien-mode as a plugin](0003-tientien-mode-as-plugin.md)

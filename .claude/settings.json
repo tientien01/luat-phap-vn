@@ -25,40 +25,5 @@
       "Bash(git push -f:*)",
       "Bash(git reset --hard:*)"
     ]
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python -X utf8 \"$CLAUDE_PROJECT_DIR/.claude/skills/tientien-mode/hooks/scripts/session_state.py\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python -X utf8 \"$CLAUDE_PROJECT_DIR/.claude/skills/tientien-mode/hooks/scripts/context_budget.py\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python -X utf8 \"$CLAUDE_PROJECT_DIR/.claude/skills/tientien-mode/hooks/scripts/context_budget.py\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
   }
 }
