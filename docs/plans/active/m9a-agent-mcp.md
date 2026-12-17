@@ -126,13 +126,12 @@ User decisions from the spec interview, 2026-12-17:
 - 2026-12-17: Step order 0–8 above.
 - 2026-12-17: M10 gated on rerank ≥ 30% of p95; Serving Lab on Qwen3-8B
   (§13 rows M10, SL).
+- 2026-12-17: Harness branch merged first (PR #37 into #36, #36 squash-merged
+  into `main` as 1282351); this branch rebased onto it.
 
 ## Needs your input
 
-- [ ] 2026-12-17 — Branch `chore/dev-hooks` (4 harness commits) is not merged
-  into `main`; this branch starts from `main` without them. Options: (a) open
-  its PR and merge first, then rebase this branch; (b) leave it separate.
-  Recommend (a): the hooks help this milestone. Blocks: nothing.
+None open.
 
 ## Validation
 
