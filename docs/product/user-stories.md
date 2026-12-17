@@ -64,3 +64,18 @@ As **any user**, I want to know the server is waking up, so that I do not think 
 As a **driver**, I want both the rule and the penalty for breaking it, so that I get a complete answer.
 - **AC1** Given a question that needs both, the answer has a **Rule** section [law citation] and a **Penalty** section [decree citation], both valid at `as_of_used`, using only verified links (§5.5).
 - Verified by: group D dual-citation subset; ablation E4b.
+
+### US-10 (Must, M9a) — Total fine for several violations
+As a **driver stopped for several violations at once**, I want the total penalty, so that I know what I face overall.
+- **AC1** Given a question naming 2–4 violations (and optionally a vehicle type and date), then the answer has one row per violation (fine range, points, additional penalties, citation) and a total row (sum of minimums, sum of maximums, total points), all valid at `as_of_used`.
+- **AC2** Every amount is computed by code from structured records and links to its citation; no amount comes from the LLM alone (§17.3).
+- **AC3** If any violation has no matching provision, the answer says so for that row and gives no total, instead of a partial total.
+- **AC4** If the agent exceeds its budget or the LLM fails, the fast-path answer is shown with a note that it may be incomplete (§17.4).
+- Verified by: group F (§11.6); total fine accuracy, citation precision; fault-injection tests.
+
+### US-11 (Should, M9a) — Use the tools from my own assistant
+As a **developer or legal-tech user**, I want to call the lookup tools from an MCP client (e.g. Claude Desktop), so that my assistant answers with dated, cited traffic-law data.
+- **AC1** The MCP server lists `resolve_date`, `search_provisions`, `lookup_violation`, `get_provision`, `compute_total_fine`, `verify_answer`, each with input and output schemas (§17.5).
+- **AC2** Results carry provenance (document, path, validity interval); a miss returns `not_found`, never a near match.
+- **AC3** The public endpoint is read-only, rejects an invalid `Origin` with 403 and rate-limits per IP.
+- Verified by: MCP contract tests; security tests; a recorded demo session.

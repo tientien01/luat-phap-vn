@@ -1,0 +1,148 @@
+# Execution Plan: M9a Agent + MCP
+
+Date: 2026-12-17
+
+## Status
+
+Active
+
+## Outcome
+
+Questions with several violations, or comparing periods, are answered by a
+tool-calling agent that is measurably better than `/api/ask` on them, without
+regressing the rest of the benchmark; the same tools are usable from any MCP
+client. Product spec: [SPEC §17](../../product/agent.md).
+
+## Context
+
+- Spec: [§17 Agent & MCP](../../product/agent.md), US-10 and US-11
+  ([user stories](../../product/user-stories.md)), §9–10
+  ([API & UI](../../product/api-ui.md)), §11.4 and §11.6
+  ([evaluation](../../product/evaluation.md)), §13 ([roadmap](../../roadmap.md)).
+- Loop design: [decision 0005](../../decisions/0005-custom-agent-loop.md).
+- Code facts (read-only scan, 2026-12-17): `Pipeline.answer`
+  (`src/luatgt/generation/generate.py:213`), `question_period`
+  (`src/luatgt/retrieval/temporal.py:75`), `Store.violations`
+  (`src/luatgt/db/store.py:161`), `PgStore.history` (`store.py:143`),
+  `ChatModel` (`src/luatgt/llm/__init__.py:20`, chat and stream only, Azure
+  only), `verify` (`src/luatgt/generation/verify.py:85`). No tool calling, no
+  conversation state, no multi-violation questions in the v2 benchmark, no
+  per-stage latency split recorded.
+
+## Scope
+
+In scope:
+
+- Six agent tools with one envelope; step 0 tool-sufficiency check.
+- Benchmark v3 group F (80 questions).
+- Tool calling in `ChatModel`; own state-machine loop with budgets, guards,
+  fallback.
+- Router intents in `/api/ask`; `POST /api/agent`; SSE step events.
+- MCP server (stdio + `/mcp`) with protections and contract/security tests.
+- Eval: three model configurations, comparisons, per-stage latency breakdown.
+- SPA agent view; Playwright e2e.
+
+Out of scope:
+
+- Multi-turn and clarifying questions (M9b).
+- Aggravating/mitigating circumstances, repeat offences, "usual fine".
+- M10 and the Serving Lab (own plans later).
+
+## Approach
+
+Each step ends with its own proof. Step 1 runs in parallel with step 2.
+
+0. Spec, SPEC v0.21, this plan, decision 0005.
+1. Benchmark v3: generator script → 80 candidate questions → maintainer review
+   against official text → dev 40 / test 40.
+2. Tool layer (`src/luatgt/agent/tools.py`): envelope, Pydantic arguments,
+   six tools; confirm the multiple-violation rule and the "usual fine" rule
+   in Law 15/2012 and Law 88/2025 from the corpus; step 0 on 20–30 dev
+   questions (group C + F) with scripted ideal sequences.
+3. MCP server (`src/luatgt/mcp/`): stdio and Streamable HTTP, read-only DB
+   role, Origin check, rate limit, bounded arguments; demo with a local client.
+4. Agent loop (`src/luatgt/agent/loop.py`): tool calling in `ChatModel`,
+   state machine, budgets, number guard, verify, fallback, tracing spans;
+   fault-injection suite.
+5. Router and API: new intents, `/api/agent`, routing in `/api/ask`, SSE step
+   events.
+6. Eval: dev tuning, then one test run per configuration (gpt-4.1,
+   gpt-4.1-mini, hybrid); comparisons of §11.6; per-stage latency on Azure;
+   results in `docs/results.md`.
+7. SPA: steps block, status region, table with total, badge, highlighted
+   amounts; Playwright e2e against a mocked API.
+8. Deploy, HF v3 release, README, PR (each with the user's OK).
+
+## Risks And Recovery
+
+- Step 0 below 95% → fix tools (most likely gaps in violation extraction)
+  before step 4; if extraction gaps are large, park and ask whether to extend
+  M5 extraction inside M9a.
+- Agent does not beat `/api/ask` on group F → report the measured result;
+  inspect traces before changing prompts; no test-set tuning.
+- Router misroutes → tune the intent prompt on dev; fallback keeps answers
+  available.
+- Public `/mcp` abused → disable the route by config; the API keeps working.
+- Recovery: all work on `feat/m9a-agent-mcp`; `/api/ask` behavior for
+  non-routed intents is unchanged, so reverting the router restores v0.20
+  behavior.
+
+## Progress
+
+- [x] Step 0: spec (§17), SPEC v0.21, plan, decision 0005.
+- [ ] Step 1: benchmark v3 group F (80 questions reviewed).
+- [ ] Step 2: tool layer + step 0 sufficiency ≥ 95%.
+- [ ] Step 3: MCP server + contract and security tests.
+- [ ] Step 4: agent loop + fault-injection suite.
+- [ ] Step 5: router, `/api/agent`, SSE events.
+- [ ] Step 6: eval runs and results.
+- [ ] Step 7: SPA agent view + e2e.
+- [ ] Step 8: deploy, HF v3, README, PR.
+
+## Decisions
+
+User decisions from the spec interview, 2026-12-17:
+
+- 2026-12-17: Spec M9 in detail; M10 and Serving Lab as goals and metrics only.
+- 2026-12-17: Split M9 into M9a (multi-violation, comparison) and M9b
+  (multi-turn, clarifying questions); the agent takes `messages` from M9a.
+- 2026-12-17: Router inside `/api/ask` via query-understanding intents, plus
+  `/api/agent`.
+- 2026-12-17: JEV not used in M9a; optional ablation in M9b.
+- 2026-12-17: Six tools (§17.3), mandatory verify after `finish`, MCP adds
+  `verify_answer`, one envelope, step 0 gate ≥ 95%; no `compare_periods`.
+- 2026-12-17: Benchmark v3 group F: 80 questions, machine-drafted,
+  maintainer-checked against official text, dev 40 / test 40, published.
+- 2026-12-17: Three model configurations compared; choice by the
+  non-inferiority rule of §11.4 (margin −5 points).
+- 2026-12-17: Budget 8 steps / 30k tokens / 45 s; fallback to the fast path;
+  agent p95 ≤ 30 s; fallback rate ≤ 5%.
+- 2026-12-17: MCP public at `/mcp`, no auth, read-only, with the §17.5
+  protections; deploy needs a separate OK.
+- 2026-12-17: Done criteria of §17.7.
+- 2026-12-17: Min–max range only; "usual fine" to backlog (§15 Q5).
+- 2026-12-17: SPA agent view of §17.6.
+- 2026-12-17: Own state-machine loop, ADR vs LangGraph (decision 0005).
+- 2026-12-17: Step order 0–8 above.
+- 2026-12-17: M10 gated on rerank ≥ 30% of p95; Serving Lab on Qwen3-8B
+  (§13 rows M10, SL).
+
+## Needs your input
+
+- [ ] 2026-12-17 — Branch `chore/dev-hooks` (4 harness commits) is not merged
+  into `main`; this branch starts from `main` without them. Options: (a) open
+  its PR and merge first, then rebase this branch; (b) leave it separate.
+  Recommend (a): the hooks help this milestone. Blocks: nothing.
+
+## Validation
+
+- Focused proof: tool unit tests; step 0 sufficiency report; fault-injection
+  suite; MCP contract and security tests.
+- Integration or end-to-end proof: eval reports under `eval/reports/` for the
+  §11.6 comparisons; Playwright e2e for the agent view; a recorded MCP client
+  session.
+- Repository-required checks: `bash scripts/check.sh`.
+
+## Result
+
+Complete after implementation.

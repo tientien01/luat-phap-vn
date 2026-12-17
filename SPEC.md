@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.20 · Updated: 2026-12-09
+> Status: Draft v0.21 · Updated: 2026-12-17
+> Changelog v0.21: M9a agent + MCP server for multi-violation and cross-period questions (§17, US-10, US-11); router in `/api/ask`, `/api/agent`, `/mcp` (§9); agent-path p95 ≤ 30 s (§1.5); benchmark v3 adds group F, 80 multi-violation questions (§11.6); configuration choice by a pre-registered non-inferiority margin (§11.4); roadmap adds M9a, M9b, M10 and the Serving Lab (§13); the index below replaces a placeholder left by the v0.6 split.
 > Changelog v0.20: M8 rule–sanction linking (§5.5, US-09, E4b) is dropped: the eval set has no question that needs both a law and a decree, and group D law citations are near ceiling (decision 0002).
 > Changelog v0.19: Faithfulness uses the §11.5 fallback, an in-house Vietnamese claim-level judge (DeepEval's metric failed calibration); reported as faithful rate; G-Eval `as_of` is a regex check, the favorable-law note and disclaimer are not judged per answer, rule vs penalty moves to M8 Track B (§11.5).
 > Changelog v0.18: E12 uses answer prompt answer-v2 (applied-date line for past single-day questions; test unchanged, §11.3); the more-favorable-law note (§4.4, US-02 AC3) is a deterministic rule that fires 0 times on the benchmark; CI runs Playwright e2e against a mocked API (§8.5); *M* from Cost Management (§16).
@@ -61,8 +62,26 @@ Initial targets, measured on the **test split** (§11.4). They are provisional: 
 | Temporal correctness | Fine Accuracy, group B | ≥ 90% |
 | Citations | Citation Precision (all groups) | ≥ 95% |
 | Refusal | Refusal Recall, group E | ≥ 90% |
-| Latency | p95, warm instance | ≤ 8 s |
+| Latency | p95, warm instance (fast path, `/api/ask`) | ≤ 8 s |
+| Latency | p95, agent path (§17, M9a) | ≤ 30 s |
 | Cold start | First response after scale-to-zero | ≤ 60 s |
 | Cost | Total Azure + LLM spend | ≤ $10 / month |
 | Accessibility | Core flow (ask, read answer, open citation) | Keyboard-operable; WCAG 2.2 AA contrast |
-__INDEX__
+
+## Index
+
+| § | Topic | File |
+|---|---|---|
+| 1 | Overview, goals, targets | this file |
+| 2 | User stories & acceptance criteria | [docs/product/user-stories.md](docs/product/user-stories.md) |
+| 3 | Corpus scope | [docs/product/corpus.md](docs/product/corpus.md) |
+| 4 | Temporal model | [docs/product/temporal-model.md](docs/product/temporal-model.md) |
+| 5 | Document structure & chunking | [docs/product/chunking.md](docs/product/chunking.md) |
+| 6 | Database schema | [docs/architecture/data-model.md](docs/architecture/data-model.md) |
+| 7 | Architecture | [docs/architecture/overview.md](docs/architecture/overview.md) |
+| 8 | Tech stack & deployment | [docs/architecture/stack-deployment.md](docs/architecture/stack-deployment.md) |
+| 9–10 | API & UI | [docs/product/api-ui.md](docs/product/api-ui.md) |
+| 11 | Evaluation | [docs/product/evaluation.md](docs/product/evaluation.md) |
+| 12 | Repository layout | [docs/architecture/repo-layout.md](docs/architecture/repo-layout.md) |
+| 13–16 | Milestones, risks, open questions, CV bullets | [docs/roadmap.md](docs/roadmap.md) |
+| 17 | Agent & MCP (M9a) | [docs/product/agent.md](docs/product/agent.md) |

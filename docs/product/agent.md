@@ -1,0 +1,142 @@
+# Agent & MCP
+
+> Part of [SPEC](../../SPEC.md). Section numbers (§) are global across the spec.
+
+## 17. Agent & MCP (M9a)
+
+Decided in the M9 spec interview, 2026-12-17. Plan:
+[m9a-agent-mcp](../plans/active/m9a-agent-mcp.md). Loop design:
+[decision 0005](../decisions/0005-custom-agent-loop.md).
+
+### 17.1. Scope
+
+The agent answers the questions the single-pass pipeline (§7.2) handles worst:
+
+| Type | Example | In M9a |
+|---|---|---|
+| Multi-violation total | "Xe máy vượt đèn đỏ, không đội mũ, không mang bằng thì phạt tổng bao nhiêu?" | Yes (US-10) |
+| Cross-period comparison | "Mức phạt nồng độ cồn ô tô thay đổi qua các nghị định thế nào?" | Yes (US-03, group C) |
+| Multi-turn follow-up | "Vậy ô tô thì sao?" | No, M9b |
+| Clarifying question | "Bạn đi loại xe nào?" | No, M9b |
+
+Out of scope: aggravating or mitigating circumstances, repeat offences, and the
+"usual fine" within a range (answers keep the min–max range; backlog, §15 Q5).
+The agent takes a `messages` list, not a single question, so M9b adds history
+without rewriting the loop.
+
+### 17.2. Routing
+
+- `/api/ask` stays the fast path. Query understanding (§7.2 step 1) gains two
+  intents, `multi_violation` and `comparison`; questions with either intent go
+  to the agent, all others stay on the fast path. No extra LLM call.
+- `POST /api/agent` runs the agent directly, for eval and debugging (§9).
+- Router accuracy is measured (§11.6).
+
+### 17.3. Tools
+
+Every tool validates its arguments with Pydantic and returns one envelope:
+`{ result_id, status: "ok" | "not_found" | "error", data, provenance }`, where
+`provenance` lists document, Article/Clause/Point path, `valid_from`, `valid_to`
+and source URL. `not_found` is explicit; a tool never returns a near miss as a
+hit.
+
+| Tool | Input | Output | Built on |
+|---|---|---|---|
+| `resolve_date` | question text | date or period, source (`question` or `default_today`), `in_corpus_range` | `retrieval/temporal.py` |
+| `search_provisions` | query, as_of or period, vehicle_type?, limit ≤ 20 | ranked provisions with rerank scores | hybrid + temporal filter + rerank |
+| `lookup_violation` | behavior text, vehicle_type?, as_of | candidate violation records with match scores (fine min/max, suspension, points) | `Store.violations` + dense/rerank match on behavior text |
+| `get_provision` | citation or provision_id, as_of | version text valid at as_of, plus its timeline (every version with validity interval) | `PgStore.history` |
+| `compute_total_fine` | list of `result_id`s from `lookup_violation` | total min, total max, total points, additional penalties (suspension, confiscation) | new; pure code, no LLM |
+| `finish` | `type: answer \| refusal`, text, per-violation rows, citations | ends the loop | new |
+
+Rules:
+- Each fine, point or month in `finish` must reference a `result_id` from an
+  earlier tool call; an unreferenced number is rejected and the agent retries.
+- `compute_total_fine` applies the rule that each violation is fined
+  separately and the fines are added; the exact legal basis (Law 15/2012 as
+  amended by Law 88/2025) is confirmed from the corpus in M9a step 2, not
+  assumed.
+- A vehicle type left unspecified keeps US-01 AC2: list every vehicle type.
+- There is no `compare_periods` tool: the agent reads the timeline from
+  `get_provision` and calls `lookup_violation` per period. If group C shows
+  missed periods, a deterministic compare tool is added as an ablation.
+
+Mandatory verification after `finish` (not a tool the agent may skip), reusing
+`generation/verify.py`: every citation exists and is valid at its date, and
+every amount appears verbatim in the cited provision text.
+
+Step 0 (tool sufficiency): before the loop is built, scripted ideal tool
+sequences on 20–30 dev questions (group C + v3) must reach the gold answer on
+**≥ 95%**. Below that, fix the tools first. This is the ceiling of the agent.
+
+### 17.4. Agent loop
+
+- Own loop, no framework (decision 0005): an explicit state machine
+  plan → call tool → observe → … → `finish` → verify → respond, or fallback.
+- `ChatModel` (`src/luatgt/llm`) gains tool calling in the OpenAI schema, so
+  any OpenAI-compatible server (Azure, vLLM) can drive the loop.
+- Budget per question: **8 tool steps, 30k tokens, 45 s**.
+- Retries: the openai client retry plus backoff on 429 and timeout.
+- **Fallback:** budget exceeded, or the LLM still failing after retries →
+  answer from the fast path, with a note that the question was complex and the
+  answer may be incomplete. A partial total is never returned.
+- Each loop step is a tracing span.
+- Model: chosen by eval among gpt-4.1, gpt-4.1-mini and a hybrid (mini drives
+  the loop, 4.1 writes `finish`), by the selection rule of §11.4.
+
+### 17.5. MCP server
+
+- Official MCP Python SDK. Transports: stdio (local) and Streamable HTTP at
+  `/mcp` on the Azure API app, public, read-only, no auth (public legal data,
+  as OpenCaseLaw does).
+- Tools: `resolve_date`, `search_provisions`, `lookup_violation`,
+  `get_provision`, `compute_total_fine`, and `verify_answer` (citation and
+  verbatim-amount check that external clients call themselves). `finish` is
+  not exposed.
+- Every tool declares an `outputSchema` and returns `structuredContent`; the
+  server `instructions` tell clients to cite only tool results and to call
+  `verify_answer` before answering.
+- Protection (OWASP MCP cheat sheet): a read-only Postgres role; `Origin`
+  check (invalid → 403, missing → allowed); per-IP rate limit (30 requests per
+  minute); bounded arguments (`limit ≤ 20`, query length); rerank shares the
+  existing semaphore (503 when busy).
+- Deploying `/mcp` publicly needs the user's OK at that step.
+
+### 17.6. UI (agent path)
+
+- One steps block: open while the agent runs (each tool call as a line), then
+  collapses to "n bước · t s"; the user can reopen it.
+- A visually hidden `role="status"` region, present from first render,
+  announces events only ("Đang tra 3 vi phạm", "Đã có câu trả lời"); focus
+  stays in the question box; each answer has a heading.
+- Answer: applied date line, a badge "✓ n/n căn cứ đã đối chiếu" (icon and
+  text, not color alone), and a table with one row per violation (fine, points,
+  citation) plus a total row; a comparison uses one column per period.
+- Each amount links to its citation; the citation panel highlights the span
+  that verification matched.
+- Fallback answers show the fast-path answer with a one-line note.
+- No "agent" badge.
+
+### 17.7. Targets and done criteria
+
+Measured on the test split (§11.6):
+
+| Metric | Target |
+|---|---|
+| Total fine correct (min, max, points), v3 test | Agent > `/api/ask`, CIs not overlapping |
+| Fine accuracy, group C | Not worse than E11 (paired difference CI contains 0 or is positive) |
+| Invalid citations on agent answers | 0 |
+| Whole system on v2 (316) | No regression vs E12 in any group |
+| Router accuracy | ≥ 95% |
+| Fallback rate | ≤ 5% |
+| Agent path p95 latency | ≤ 30 s |
+| Fault-injection tests | 100% pass |
+
+A negative result is reported as measured.
+
+### 17.8. M9b preview (not specified yet)
+
+Multi-turn follow-ups (client sends history, server stays stateless; changes
+§10 "answered independently") and clarifying questions (`ask_user`; changes
+US-01 AC2 for the cases that ask). Optional ablation: a decision model such as
+JEV vs the LLM intent for "ask back or not". Specified after M9a results.

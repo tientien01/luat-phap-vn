@@ -43,7 +43,9 @@
 │   │   ├── prompts.py
 │   │   ├── generate.py
 │   │   └── verify.py
-│   ├── llm/                 # provider abstraction
+│   ├── llm/                 # provider abstraction (chat, stream, tool calling; Azure, vLLM)
+│   ├── agent/               # M9a: tools, envelope, state-machine loop, budgets, guards (§17)
+│   ├── mcp/                 # M9a: MCP server (stdio + Streamable HTTP at /mcp)
 │   ├── db/                  # schema, migrations
 │   └── api/                 # FastAPI app
 ├── web/                     # Vite + React + TS SPA
@@ -60,6 +62,7 @@
 │   ├── tests/               # pytest smoke eval for CI
 │   ├── run_eval.py
 │   └── reports/
+├── serving-lab/             # Serving Lab: Kaggle notebooks, vLLM benchmark scripts, results
 └── tests/
     ├── fixtures/            # real document excerpts for parser tests
     └── ...
