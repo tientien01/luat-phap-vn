@@ -2,6 +2,7 @@
 the API's trace_id. A no-op without keys, so local runs and tests send
 nothing out."""
 
+import contextlib
 import importlib
 import logging
 import os
@@ -28,6 +29,7 @@ class NoopTracer:
 class LangfuseTracer:
     def __init__(self, env: Mapping[str, str]) -> None:
         langfuse = importlib.import_module("langfuse")  # only when keys exist
+        self.langfuse = langfuse  # propagate_attributes: trace-level tags
         self.client = langfuse.Langfuse(
             public_key=env["LANGFUSE_PUBLIC_KEY"],
             secret_key=env["LANGFUSE_SECRET_KEY"],
@@ -37,14 +39,20 @@ class LangfuseTracer:
         )
 
     def record(self, *, trace_id: str, question: str, **fields: Any) -> None:
+        """`fields` beyond `response` and `as_of` become metadata; `tags`
+        (filters in the Langfuse UI) go on the trace."""
         response = fields.pop("response", None)
-        self.client.start_observation(
-            trace_context={"trace_id": trace_id},
-            name="ask",
-            input={"question": question, "as_of": str(fields.pop("as_of", None))},
-            output=response,
-            metadata=fields,
-        ).end()  # exported in the background by the SDK
+        as_of = fields.pop("as_of", None)
+        tags = fields.pop("tags", None)
+        tagged = self.langfuse.propagate_attributes(tags=tags) if tags else None
+        with tagged or contextlib.nullcontext():
+            self.client.start_observation(
+                trace_context={"trace_id": trace_id},
+                name="ask",
+                input={"question": question, "as_of": str(as_of)},
+                output=response,
+                metadata=fields,
+            ).end()  # exported in the background by the SDK
 
     def score(self, *, trace_id: str, rating: int, comment: str | None) -> None:
         self.client.create_score(
