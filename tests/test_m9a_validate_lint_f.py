@@ -13,7 +13,6 @@ import pytest
 
 # isort: split
 from eval.gold_total import GoldRow
-
 from eval.lint_dataset import main as lint_main
 from eval.schema import Sample, dump_samples
 from eval.validate_dataset import count_problems, parse_counts, validate
@@ -251,12 +250,21 @@ def _lint_corpus(root: Path) -> Path:
                 "Không thắt dây an toàn;",
             ),
             _unit(
-                f"{D100}#D5.K3.c",
+                f"{D100}#D5.K4",
                 D100,
                 "5",
-                "3",
+                "4",
+                None,
+                f"{D100}#D5",
+                "Phạt tiền từ 800.000 đồng đến 1.000.000 đồng đối với người điều khiển xe:",
+            ),
+            _unit(
+                f"{D100}#D5.K4.c",
+                D100,
+                "5",
+                "4",
                 "c",
-                f"{D100}#D5.K3",
+                f"{D100}#D5.K4",
                 "Dừng xe, đỗ xe trên cầu;",
             ),
         ],
@@ -272,7 +280,13 @@ def _lint_corpus(root: Path) -> Path:
                 f"{D100}#D5.K3.b", "Không thắt dây an toàn;", "2020-01-01", "2025-01-01"
             ),
             _ver(
-                f"{D100}#D5.K3.c",
+                f"{D100}#D5.K4",
+                "Phạt tiền từ 800.000 đồng đến 1.000.000 đồng đối với người điều khiển xe:",
+                "2020-01-01",
+                "2025-01-01",
+            ),
+            _ver(
+                f"{D100}#D5.K4.c",
                 "Dừng xe, đỗ xe trên cầu;",
                 "2020-01-01",
                 "2025-01-01",
@@ -365,7 +379,7 @@ def test_f_points_before_2025_flags_points_on_an_old_date(
 ) -> None:
     old = (
         GoldRow(f"{D100}#D5.K3.b", 800_000, 1_000_000, 2, None, None),
-        GoldRow(f"{D100}#D5.K3.c", 800_000, 1_000_000, None, None, None),
+        GoldRow(f"{D100}#D5.K4.c", 800_000, 1_000_000, None, None, None),
     )
     code, flags = _flags(tmp_path, capsys, f_sample(old, as_of=date(2024, 6, 1)))
     assert code == 1
@@ -377,6 +391,6 @@ def test_f_before_2025_without_points_is_clean(
 ) -> None:
     old = (
         GoldRow(f"{D100}#D5.K3.b", 800_000, 1_000_000, None, None, None),
-        GoldRow(f"{D100}#D5.K3.c", 800_000, 1_000_000, None, None, None),
+        GoldRow(f"{D100}#D5.K4.c", 800_000, 1_000_000, None, None, None),
     )
     assert _flags(tmp_path, capsys, f_sample(old, as_of=date(2024, 6, 1))) == (0, set())
