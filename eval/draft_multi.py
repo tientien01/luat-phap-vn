@@ -33,21 +33,22 @@ from pathlib import Path
 if not __package__:  # run as a script: make the repo root importable
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from eval.draft import _ask
+from eval.draft import chat_reply
 from eval.gold_total import POINTS_FROM, GoldRow, compute_total, gold_answer, vnd
 from eval.schema import SPLITS, DatasetError, Sample, dump_samples, load_samples
 from eval.split import clause_key
-from eval.validate_dataset import _at, load_corpus
+from eval.validate_dataset import load_corpus, version_at
 from luatgt.ingest.consolidate import Version
 from luatgt.ingest.extract import Violation, load_violations
 from luatgt.ingest.fetch import utf8_stdio
 from luatgt.llm import AzureChat, ChatModel, LLMConfigError
 
-PROMPT_VERSION = "draft-f-v1"
+PROMPT_VERSION = "draft-f-v2"
 VEHICLES = ("motorbike", "car")
 VEHICLE_NAMES = {"motorbike": "xe mô tô, xe gắn máy", "car": "xe ô tô"}
 STYLES_F = ("legal", "colloquial")
 TRIES = 200  # seeded slot redraws per split before a pool counts as too small
+NESTED_TRIES = 20  # re-picks to avoid a question nested in an earlier one
 MAX_REUSE = 5  # drafts per split that may use one clause
 PER_SPLIT = 44  # 40 kept per split after review, plus spare
 K_MIX = {2: 18, 3: 18, 4: 8}  # rows per question, out of PER_SPLIT
@@ -70,7 +71,15 @@ PERIODS = (
 PERIOD_MIX = (3, 5, 8, 12, 16)  # out of PER_SPLIT, in PERIODS order
 # one question names at most one behavior per exclusive topic (plan M9a step 1)
 TOPICS = {"speed": "tốc độ", "alcohol": "nồng độ cồn"}
-_AMOUNT = re.compile(r"\d{1,3}(?:\.\d{3})+\s*đồng")  # money only, not km/h or mg
+# money only ("300.000 đồng", "300000 đồng", "5 triệu đồng", "300.000đ"), not
+# km/h, mg, % or other numbers
+_AMOUNT = re.compile(
+    r"(?<![\w.,])\d[\d.,]*\s*(?:(?:triệu|nghìn|ngàn|tỷ)\s*)?(?:đồng|đ)(?!\w)",
+    re.IGNORECASE,
+)
+# a label the model may put before the question: "Câu hỏi:", "Question 1:"
+_LABEL = re.compile(r"^\s*(?:câu hỏi|question)\s*\d*\s*[:：.-]\s*", re.IGNORECASE)
+_QUOTES = "\"“”'«»"
 
 SYSTEM_STYLE = {
     "legal": "Viết rõ ràng, đầy đủ như một câu hỏi gửi luật sư.",
@@ -110,6 +119,7 @@ def eligible(v: Violation) -> bool:
         and "trừ các hành vi" not in v.behavior_text
         and "quy định tại" not in v.behavior_text
         and not _AMOUNT.search(v.behavior_text)
+        and (v.suspension_min_months is None) == (v.suspension_max_months is None)
     )
 
 
@@ -230,17 +240,20 @@ def plan(
         for _ in range(n)
     ]
     out: list[Plan] = []
+    earlier: list[frozenset[str]] = []  # behavior sets of the splits done
     for split in SPLITS:
         own = [v for v in records if pools[clause_key(v.provision_id)] == split]
         # a slot draw (k, vehicle, date per question) can ask a small pool for
         # more clauses than it has; redraw, seeded, before giving up
         for _ in range(TRIES):
-            got, problem = _draw(rng, split, own, ks, periods, current)
+            got, problem = _draw(rng, split, own, ks, periods, current, earlier)
             if problem is None:
                 break
         if problem is not None:
             problems.append(problem)
             continue
+        earlier += [frozenset(v.behavior_text for v in p.records) for p in got]
+        rng.shuffle(got)  # ids in random slot order: a cut keeps every period
         out += [replace(p, id=f"F{len(out) + i:03d}") for i, p in enumerate(got, 1)]
     return out, problems
 
@@ -263,6 +276,35 @@ def _pick(
         if len(picked) == k:
             break
     return picked, len(keys)
+
+
+def _fresh_set(
+    rng: random.Random,
+    pool: Sequence[Violation],
+    k: int,
+    used: Counter[str],
+    sets: Sequence[frozenset[str]],
+    picked: list[Violation],
+) -> list[Violation]:
+    """`picked`, or a seeded re-pick whose behaviors neither repeat, contain
+    nor sit inside an earlier question's in either split (a near-duplicate
+    question; one behavior text can recur across decrees); `picked` when
+    NESTED_TRIES re-picks find none."""
+
+    def nested(rows: Sequence[Violation]) -> bool:
+        keys = frozenset(v.behavior_text for v in rows)
+        return any(keys <= old or old <= keys for old in sets)
+
+    if not nested(picked):
+        return picked
+    order = list(pool)
+    for _ in range(NESTED_TRIES):
+        rng.shuffle(order)
+        order.sort(key=lambda v: used[clause_key(v.provision_id)])
+        again, _ = _pick(order, k, used)
+        if len(again) == k and not nested(again):
+            return again
+    return picked
 
 
 def vehicle_slots(
@@ -305,11 +347,13 @@ def _draw(
     ks: Sequence[int],
     periods: Sequence[Period],
     current: date,
+    earlier: Sequence[frozenset[str]] = (),
 ) -> tuple[list[Plan], str | None]:
     """One split's drafts, or the first slot its pool cannot fill. A slot
     whose vehicle pool cannot fill it (MAX_REUSE included) takes the other
     vehicle before the draw fails."""
     used: Counter[str] = Counter()
+    sets: list[frozenset[str]] = list(earlier)
     k_order = list(ks)
     rng.shuffle(k_order)
     vehicles = vehicle_slots(rng, own, periods, current)
@@ -326,6 +370,7 @@ def _draw(
             pool.sort(key=lambda v: used[clause_key(v.provision_id)])
             picked, usable = _pick(pool, k, used)
             if len(picked) == k:
+                picked = _fresh_set(rng, pool, k, used, sets, picked)
                 break
             tried.append(f"{vehicle} {usable}")
         else:
@@ -334,6 +379,7 @@ def _draw(
                 f"{', '.join(tried)} usable clauses (reuse cap {MAX_REUSE}), want {k}"
             )
         used.update(clause_key(v.provision_id) for v in picked)
+        sets.append(frozenset(v.behavior_text for v in picked))
         out.append(
             Plan("", split, period, as_of, vehicle, str(styles[i]), tuple(picked))
         )
@@ -394,11 +440,36 @@ def prompt(p: Plan) -> str:
         when = "Câu hỏi phải nêu rõ ngày vi phạm đó."
     lines += [
         "Viết một câu hỏi của người bị dừng xe vì cùng lúc vi phạm tất cả các hành "
-        "vi trên, hỏi tổng mức phạt. Câu hỏi phải nêu đủ các hành vi và loại xe. "
-        + when,
+        "vi trên, hỏi tổng mức phạt. Câu hỏi phải nêu loại xe và đúng một hành vi "
+        'cụ thể cho mỗi mục trên: nếu một mục liệt kê nhiều trường hợp ("hoặc", '
+        '"một trong các", dấu chấm phẩy), chỉ chọn một trường hợp; diễn đạt '
+        "ngắn gọn, tự nhiên. " + when,
         SYSTEM_STYLE[p.style],
+        "Chỉ trả về một câu hỏi trên một dòng, không ghi nhãn, không giải thích.",
     ]
     return "\n".join(lines)
+
+
+def clean_question(reply: str) -> str:
+    """The whole reply as one line: lines joined by a space, a leading label
+    ("Câu hỏi:") and surrounding quotes removed."""
+    text = " ".join(line.strip() for line in reply.splitlines() if line.strip())
+    text = text.strip().strip(_QUOTES).strip()
+    text = _LABEL.sub("", text)
+    return text.strip().strip(_QUOTES).strip()
+
+
+def missing_versions(
+    plans: Sequence[Plan], corpus: Mapping[str, Sequence[Version]]
+) -> list[str]:
+    """A problem per row or source id with no version valid at its as_of."""
+    out = []
+    for p in plans:
+        for v in p.records:
+            for pid in dict.fromkeys((*v.source_ids, v.provision_id)):
+                if version_at(corpus.get(pid, ()), p.as_of) is None:
+                    out.append(f"{p.id}: {pid} has no version valid at {p.as_of}")
+    return out
 
 
 def sample(p: Plan, question: str) -> Sample:
@@ -420,15 +491,23 @@ def sample(p: Plan, question: str) -> Sample:
 
 
 def _text(corpus: Mapping[str, Sequence[Version]], pid: str, day: date) -> str:
-    v = _at(corpus.get(pid, ()), day)
-    return v.content if v else f"(không có phiên bản {pid} hiệu lực ngày {day})"
+    v = version_at(corpus.get(pid, ()), day)
+    if v is None:  # main() checks every id before drafting (missing_versions)
+        raise ValueError(f"{pid} has no version valid at {day}")
+    return v.content
 
 
 def _opt(n: int | None) -> str:
     return "—" if n is None else str(n)
 
 
-def review_block(s: Sample, corpus: Mapping[str, Sequence[Version]]) -> list[str]:
+def review_block(
+    s: Sample,
+    corpus: Mapping[str, Sequence[Version]],
+    sources: Mapping[str, Sequence[str]] | None = None,
+) -> list[str]:
+    """One F block; `sources` maps a row id to its record's source ids (the
+    clause, the point, the clause that sets points or suspension)."""
     assert s.gold_rows is not None and s.gold_total is not None
     lines = [
         f"## {s.id}",
@@ -447,7 +526,8 @@ def review_block(s: Sample, corpus: Mapping[str, Sequence[Version]]) -> list[str
         )
         parent = clause_key(r.provision_id)
         chain = [parent, r.provision_id] if parent != r.provision_id else [parent]
-        lines += [f"  > {_text(corpus, pid, s.as_of)}" for pid in chain]
+        ids = dict.fromkeys([*(sources or {}).get(r.provision_id, chain), *chain])
+        lines += [f"  > [{pid}] {_text(corpus, pid, s.as_of)}" for pid in ids]
     t = s.gold_total
     lines += [
         f"- Tổng: {vnd(t.fine_min)}–{vnd(t.fine_max)} đồng · điểm {_opt(t.points)}",
@@ -461,7 +541,9 @@ def review_sheet(
     samples: Sequence[Sample],
     corpus: Mapping[str, Sequence[Version]],
     header: Sequence[str],
+    sources: Mapping[str, Mapping[str, Sequence[str]]] | None = None,
 ) -> str:
+    """`sources`: sample id -> row id -> source ids."""
     lines = ["# Eval v3 group F drafts: human review (plan M9a, step 1)", ""]
     lines += [*header, ""]
     lines += [
@@ -473,7 +555,7 @@ def review_sheet(
         "",
     ]
     for s in samples:
-        lines += review_block(s, corpus)
+        lines += review_block(s, corpus, (sources or {}).get(s.id))
     return "\n".join(lines)
 
 
@@ -530,6 +612,10 @@ def main(argv: Sequence[str] | None = None, chat: ChatModel | None = None) -> in
         for msg in problems:
             print(msg, file=sys.stderr)
         return 1  # nothing written, no LLM call spent
+    if problems := missing_versions(plans, corpus):
+        for msg in problems:
+            print(msg, file=sys.stderr)
+        return 1
     if chat is None:
         try:
             chat = _chat()
@@ -538,7 +624,7 @@ def main(argv: Sequence[str] | None = None, chat: ChatModel | None = None) -> in
             return 1
     samples: list[Sample] = []
     for p in plans:
-        question = _ask(chat, prompt(p))
+        question = clean_question(chat_reply(chat, prompt(p)))
         if not question:
             problems.append(f"{p.id}: empty question from {chat.name}")
             continue
@@ -555,12 +641,13 @@ def main(argv: Sequence[str] | None = None, chat: ChatModel | None = None) -> in
             f"current: {args.current}; per split: {args.per_split}."
         ),
         (
-            f"Clause pools: clauses of {args.base} keep their split; others by "
-            "seeded hash."
+            f"Clause pools: clauses of {args.base} keep their split; others are "
+            "balanced per period and vehicle (seeded)."
         ),
     ]
+    sources = {p.id: {v.provision_id: v.source_ids for v in p.records} for p in plans}
     (args.out / "review.md").write_text(
-        review_sheet(samples, corpus, header), encoding="utf-8", newline="\n"
+        review_sheet(samples, corpus, header, sources), encoding="utf-8", newline="\n"
     )
     by_split = {sp: sum(s.split == sp for s in samples) for sp in SPLITS}
     print(f"{args.out}: {len(samples)} drafts {by_split}")

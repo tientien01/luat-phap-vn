@@ -162,3 +162,31 @@ def test_amount_filter_drops_money_only() -> None:
         }
     )
     assert eligible(speed) and not eligible(money)
+
+
+def test_clean_question_joins_lines_and_drops_label_and_quotes() -> None:
+    from eval.draft_multi import clean_question
+
+    assert clean_question('Câu hỏi: "Tôi đi xe máy\n vượt đèn đỏ thì sao?"') == (
+        "Tôi đi xe máy vượt đèn đỏ thì sao?"
+    )
+    assert clean_question("  Phạt bao nhiêu?  \n") == "Phạt bao nhiêu?"
+
+
+@pytest.mark.parametrize(
+    ("text", "money"),
+    [
+        ("phạt 300.000 đồng", True),
+        ("phạt 300000 đồng", True),
+        ("phạt 5 triệu đồng", True),
+        ("phạt 300.000đ", True),
+        ("chạy quá 20 km/h", False),
+        ("vượt quá 50 miligam/100 mililít máu", False),
+        ("vượt trên 10% đến 20%", False),
+        ("chở từ 03 người trở lên đối với xe", False),
+        ("trừ 02 điểm", False),
+    ],
+)
+def test_amount_filter_forms(text: str, money: bool) -> None:
+    v = _v("x#D7.K4.a", "car", date(2025, 1, 1))
+    assert eligible(Violation(**{**v.__dict__, "behavior_text": text})) is not money

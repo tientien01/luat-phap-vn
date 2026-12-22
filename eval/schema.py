@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from eval.gold_total import GoldRow, GoldTotal, compute_total
+from eval.gold_total import GoldRow, GoldTotal, compute_total, gold_answer
 
 GROUPS = ("A", "B", "C", "D", "E", "F")
 SPLITS = ("dev", "test")
@@ -52,12 +52,12 @@ _TOTAL_KEYS = [f.name for f in fields(GoldTotal)]
 def _int(value: Any, nullable: bool) -> bool:
     if value is None:
         return nullable
-    return isinstance(value, int) and not isinstance(value, bool)
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
 def _record(obj: Any, keys: Sequence[str], ints: Sequence[str], where: str) -> None:
-    """`obj` is a JSON object with exactly `keys`; `ints` int, the rest int|null
-    except `provision_id` (a string)."""
+    """`obj` is a JSON object with exactly `keys`; `ints` non-negative int, the
+    rest non-negative int|null except `provision_id` (a string)."""
     if not isinstance(obj, dict) or set(obj) != set(keys):
         raise DatasetError(f"{where}: expected an object with keys {list(keys)}")
     for key in keys:
@@ -81,6 +81,14 @@ def _gold(
             raise DatasetError(f"{where}: gold_rows must be a list")
         for i, r in enumerate(raw, 1):
             _record(r, _ROW_KEYS, ("fine_min", "fine_max"), f"{where}: gold_rows[{i}]")
+            low, high = r["suspension_min_months"], r["suspension_max_months"]
+            if (low is None) != (high is None) or (
+                low is not None and not 0 < low <= high
+            ):
+                raise DatasetError(
+                    f"{where}: gold_rows[{i}]: suspension months must be both "
+                    f"null or 0 < min <= max, got {low}, {high}"
+                )
         rows = tuple(GoldRow(**r) for r in raw)
     if "gold_total" in row:
         raw = row["gold_total"]
@@ -109,6 +117,8 @@ def _check_f(s: Sample, where: str) -> None:
         raise DatasetError(f"{where}: {e}") from None
     if s.gold_total != want:
         raise DatasetError(f"{where}: gold_total {s.gold_total} != computed {want}")
+    if s.gold_answer != gold_answer(s.gold_rows, want):
+        raise DatasetError(f"{where}: gold_answer differs from the computed one")
 
 
 def _sample(row: Any, where: str) -> Sample:

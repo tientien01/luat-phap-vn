@@ -34,7 +34,7 @@ if not __package__:  # run as a script: make the repo root importable
 from eval.metrics.answer import REFUSAL
 from eval.metrics.numbers import parse_amounts
 from eval.schema import DatasetError, Sample, dump_samples, load_samples
-from eval.validate_dataset import _at, load_corpus, parse_counts
+from eval.validate_dataset import load_corpus, parse_counts, version_at
 from luatgt.ingest.consolidate import Provision, Version, parse_targets
 from luatgt.ingest.fetch import utf8_stdio
 from luatgt.llm import AzureChat, ChatModel, LLMConfigError
@@ -203,8 +203,8 @@ def fines(
     for p in provs.values():
         if p.document_id != doc or p.point is None or p.parent_id is None:
             continue
-        pv = _at(corpus.get(p.id, ()), day)
-        lv = _at(corpus.get(p.parent_id, ()), day)
+        pv = version_at(corpus.get(p.id, ()), day)
+        lv = version_at(corpus.get(p.parent_id, ()), day)
         if pv is None or lv is None or not lv.content.startswith("Phạt tiền"):
             continue
         vnd = parse_amounts(lv.content).vnd
@@ -243,10 +243,16 @@ def counterpart(fine: Fine, pool: Sequence[Fine]) -> Fine | None:
     return best
 
 
-def _ask(chat: ChatModel, prompt: str) -> str:
-    reply = chat.chat(
+def chat_reply(chat: ChatModel, prompt: str) -> str:
+    """The drafting model's raw reply to `prompt` under the SYSTEM rules."""
+    return chat.chat(
         [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
     )
+
+
+def ask_question(chat: ChatModel, prompt: str) -> str:
+    """The first non-empty reply line, quotes stripped."""
+    reply = chat_reply(chat, prompt)
     lines = [line.strip().strip("\"“”'") for line in reply.strip().splitlines()]
     return next((line for line in lines if line), "")
 
@@ -288,7 +294,7 @@ def draft(
         vehicle: str | None,
         source: list[str],
     ) -> None:
-        question = _ask(chat, prompt)
+        question = ask_question(chat, prompt)
         if not question:
             problems.append(f"{gid}: empty question from {chat.name}")
             return
@@ -401,7 +407,7 @@ def draft(
             continue
         if touched(p.id, deferred.get(p.document_id, set())):
             continue
-        v = _at(corpus.get(p.id, ()), current)
+        v = version_at(corpus.get(p.id, ()), current)
         if v is None or not 80 <= len(v.content) <= 600 or v.content.endswith(":"):
             continue
         if "hiệu lực" not in v.content and fresh("D", p.id):

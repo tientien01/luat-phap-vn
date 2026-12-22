@@ -40,7 +40,7 @@ def load_corpus(
     return corpus
 
 
-def _at(versions: Sequence[Version], day: date) -> Version | None:
+def version_at(versions: Sequence[Version], day: date) -> Version | None:
     for v in versions:
         if v.valid_from <= day and (v.valid_to is None or day < v.valid_to):
             return v
@@ -61,14 +61,14 @@ def validate(
             if pid not in corpus:
                 problems.append(f"{s.id}: gold id {pid} not in corpus")
                 continue
-            then = _at(corpus[pid], s.as_of)
+            then = version_at(corpus[pid], s.as_of)
             if then is None:
                 # group C compares periods: past-period ids need not be valid
                 if s.category != "C":
                     problems.append(f"{s.id}: {pid} has no version valid at {s.as_of}")
                 continue
             valid_ids += 1
-            now = _at(corpus[pid], current)
+            now = version_at(corpus[pid], current)
             changed |= now is None or now.content != then.content
         if s.category == "C" and s.gold_provision_ids and not valid_ids:
             problems.append(f"{s.id}: group C has no gold id valid at {s.as_of}")
@@ -85,6 +85,10 @@ def validate(
         in_group = [s for s in samples if s.category == group]
         n_test = sum(s.split == "test" for s in in_group)
         if group == "F":  # §11.6: dev 40 / test 40, exactly half
+            if len(in_group) % 2:
+                problems.append(
+                    f"dataset: group F has {len(in_group)} samples, want an even count"
+                )
             if n_test != len(in_group) // 2:
                 problems.append(
                     f"dataset: group F has {n_test} test samples, "
