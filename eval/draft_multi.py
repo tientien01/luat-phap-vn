@@ -48,6 +48,7 @@ VEHICLES = ("motorbike", "car")
 VEHICLE_NAMES = {"motorbike": "xe mô tô, xe gắn máy", "car": "xe ô tô"}
 STYLES_F = ("legal", "colloquial")
 TRIES = 200  # seeded slot redraws per split before a pool counts as too small
+MAX_REUSE = 5  # drafts per split that may use one clause
 PER_SPLIT = 44  # 40 kept per split after review, plus spare
 K_MIX = {2: 18, 3: 18, 4: 8}  # rows per question, out of PER_SPLIT
 
@@ -244,6 +245,59 @@ def plan(
     return out, problems
 
 
+def _pick(
+    pool: Sequence[Violation], k: int, used: Counter[str]
+) -> tuple[list[Violation], int]:
+    """Up to `k` records of distinct clauses and topics, each clause under
+    MAX_REUSE; and how many usable clauses the pool had."""
+    picked: list[Violation] = []
+    keys: set[str] = set()
+    topics: set[str] = set()
+    for v in pool:
+        key = clause_key(v.provision_id)
+        if key in keys or used[key] >= MAX_REUSE or _topics(v) & topics:
+            continue
+        picked.append(v)
+        keys.add(key)
+        topics |= _topics(v)
+        if len(picked) == k:
+            break
+    return picked, len(keys)
+
+
+def vehicle_slots(
+    rng: random.Random,
+    own: Sequence[Violation],
+    periods: Sequence[Period],
+    current: date,
+) -> list[str]:
+    """A vehicle per slot: each period's slots split between the vehicles in
+    proportion to their usable clauses in this split's pool (largest
+    remainder, seeded tie-break), in random order within the period."""
+    out: list[str] = []
+    for period in dict.fromkeys(periods):
+        n = sum(p == period for p in periods)
+        sizes = {
+            veh: len(
+                {
+                    clause_key(v.provision_id)
+                    for v in own
+                    if v.vehicle_type == veh and _overlaps(v, period, current)
+                }
+            )
+            for veh in VEHICLES
+        }
+        order = list(VEHICLES)
+        rng.shuffle(order)
+        if not any(sizes.values()):
+            sizes = dict.fromkeys(VEHICLES, 1)
+        counts = allocate(n, [sizes[veh] for veh in order])
+        slots = [veh for veh, c in zip(order, counts, strict=True) for _ in range(c)]
+        rng.shuffle(slots)
+        out += slots
+    return out
+
+
 def _draw(
     rng: random.Random,
     split: str,
@@ -252,37 +306,34 @@ def _draw(
     periods: Sequence[Period],
     current: date,
 ) -> tuple[list[Plan], str | None]:
-    """One split's drafts, or the first slot its pool cannot fill."""
+    """One split's drafts, or the first slot its pool cannot fill. A slot
+    whose vehicle pool cannot fill it (MAX_REUSE included) takes the other
+    vehicle before the draw fails."""
     used: Counter[str] = Counter()
     k_order = list(ks)
     rng.shuffle(k_order)
-    vehicles = _spread(rng, len(periods), VEHICLES)
+    vehicles = vehicle_slots(rng, own, periods, current)
     styles = _spread(rng, len(periods), STYLES_F)
     out: list[Plan] = []
     for i, period in enumerate(periods):
-        k, vehicle = k_order[i], str(vehicles[i])
+        k = k_order[i]
         as_of = _day(rng, period, current)
-        pool = [v for v in own if v.vehicle_type == vehicle and _valid(v, as_of)]
-        rng.shuffle(pool)
-        pool.sort(key=lambda v: used[clause_key(v.provision_id)])
-        picked: list[Violation] = []
-        keys: set[str] = set()
-        topics: set[str] = set()
-        for v in pool:
-            key = clause_key(v.provision_id)
-            if key in keys or _topics(v) & topics:
-                continue
-            picked.append(v)
-            keys.add(key)
-            topics |= _topics(v)
+        first = vehicles[i]
+        tried = []
+        for vehicle in (first, *(v for v in VEHICLES if v != first)):
+            pool = [v for v in own if v.vehicle_type == vehicle and _valid(v, as_of)]
+            rng.shuffle(pool)
+            pool.sort(key=lambda v: used[clause_key(v.provision_id)])
+            picked, usable = _pick(pool, k, used)
             if len(picked) == k:
                 break
-        if len(picked) < k:
+            tried.append(f"{vehicle} {usable}")
+        else:
             return [], (
-                f"period {period.name} split {split}: {vehicle} pool at "
-                f"{as_of} has {len(keys)} usable clauses, want {k}"
+                f"period {period.name} split {split}: pool at {as_of} has "
+                f"{', '.join(tried)} usable clauses (reuse cap {MAX_REUSE}), want {k}"
             )
-        used.update(keys)
+        used.update(clause_key(v.provision_id) for v in picked)
         out.append(
             Plan("", split, period, as_of, vehicle, str(styles[i]), tuple(picked))
         )

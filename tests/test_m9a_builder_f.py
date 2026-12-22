@@ -9,6 +9,7 @@ import pytest
 # isort: split
 from eval.build_dataset import parse_row_edit, take_per_split
 from eval.draft_multi import (
+    MAX_REUSE,
     PERIODS,
     allocate,
     clause_pools,
@@ -19,6 +20,7 @@ from eval.draft_multi import (
 )
 from eval.gold_total import GoldRow, GoldTotal, compute_total, gold_answer, vnd
 from eval.schema import Sample, load_samples
+from eval.split import clause_key
 from luatgt.ingest.extract import Violation, load_violations
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,7 +92,8 @@ def test_real_data_mix_and_pools() -> None:
         own = [p for p in plans if p.split == split]
         assert Counter(len(p.records) for p in own) == {2: 18, 3: 18, 4: 8}
         assert [sum(p.period == q for p in own) for q in PERIODS] == [3, 5, 8, 12, 16]
-        assert Counter(p.vehicle for p in own) == {"motorbike": 22, "car": 22}
+        use = Counter(clause_key(v.provision_id) for p in own for v in p.records)
+        assert max(use.values()) <= MAX_REUSE
     for p in plans:
         text = prompt(p)
         assert all(vnd(v.fine_min or 0) not in text for v in p.records)
