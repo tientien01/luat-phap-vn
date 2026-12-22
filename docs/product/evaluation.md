@@ -104,7 +104,8 @@ The calibration is in-sample (the prompt's rules came from the grading notes on 
 
 **Benchmark v3** = v2 + **group F, multi-violation totals: 80 questions, dev 40 / test 40.**
 - Generation: a script samples combinations (2–4 violations, vehicle type, dates across periods); an LLM writes natural and colloquial questions; the maintainer checks every fine against the **official text, not the database**, and computes the gold total. Gold therefore does not share a source with the tools.
-- Sample fields as §11.1, plus `gold_rows` (per violation: provision id, fine min/max, points) and `gold_total`.
+- Sample fields as §11.1, plus `gold_rows` (per violation: provision id, fine min/max, points, suspension months) and `gold_total` (fine min, fine max, points by the §17.3 multiple-violation rules: fine sums; points of the highest-point violation, 0 when a violation suspends the licence, null before 2025-01-01).
+- Split: dev and test draw violations from disjoint clause pools (a clause already in v2 keeps its v2 split), so no clause straddles the splits and v2 is unchanged.
 - Published on HuggingFace as v3 (CC BY 4.0), after the user's OK.
 
 **Metrics** (test split, 95% bootstrap CIs):

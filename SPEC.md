@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.21 · Updated: 2026-12-17
+> Status: Draft v0.22 · Updated: 2026-12-23
+> Changelog v0.22: total points for several violations follow the corpus rules, not a sum: the highest-point violation only, none when a violation suspends the licence, null before 2025 (§17.3, US-10 AC1); group F gold fields and disjoint dev/test clause pools (§11.6).
 > Changelog v0.21: M9a agent + MCP server for multi-violation and cross-period questions (§17, US-10, US-11); router in `/api/ask`, `/api/agent`, `/mcp` (§9); agent-path p95 ≤ 30 s (§1.5); benchmark v3 adds group F, 80 multi-violation questions (§11.6); configuration choice by a pre-registered non-inferiority margin (§11.4); roadmap adds M9a, M9b, M10 and the Serving Lab (§13); the index below replaces a placeholder left by the v0.6 split.
 > Changelog v0.20: M8 rule–sanction linking (§5.5, US-09, E4b) is dropped: the eval set has no question that needs both a law and a decree, and group D law citations are near ceiling (decision 0002).
 > Changelog v0.19: Faithfulness uses the §11.5 fallback, an in-house Vietnamese claim-level judge (DeepEval's metric failed calibration); reported as faithful rate; G-Eval `as_of` is a regex check, the favorable-law note and disclaimer are not judged per answer, rule vs penalty moves to M8 Track B (§11.5).

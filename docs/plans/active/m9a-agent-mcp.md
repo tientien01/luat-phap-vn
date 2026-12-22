@@ -73,6 +73,54 @@ Each step ends with its own proof. Step 1 runs in parallel with step 2.
    amounts; Playwright e2e against a mocked API.
 8. Deploy, HF v3 release, README, PR (each with the user's OK).
 
+### Step 1 detail: benchmark v3 group F (2026-12-23)
+
+Scout map of the v2 pipeline: `eval/draft.py`, `schema.py`, `build_dataset.py`,
+`lint_dataset.py`, `validate_dataset.py`, `split.py`, `export_hf.py`. Blockers it
+found: closed `GROUPS` enum (`schema.py:11`), strict fields (`:42-45`),
+`round(n/3)` test rule (`validate_dataset.py:84-91`, `split.py:62-68`) against
+40/40, A–E lists in `export_hf.py:25-31` and `eval/tests/test_smoke_eval.py:47`.
+
+Design:
+
+- Source of combinations: `data/processed/violations.jsonl` (offline), vehicle
+  `motorbike` or `car`, individual fine present, no residual rows ("trừ các
+  hành vi"), at most one row per clause and per exclusive topic (speed,
+  alcohol) in one question.
+- Periods and as_of: 46/2016 [2016-08-01, 2020-01-01), 100/2019 [2020-01-01,
+  2022-01-01), 100/2019 as amended [2022-01-01, 2025-01-01), 168/2024
+  [2025-01-01, 2026-08-15), 168/2024 as amended by 238/2026 [2026-08-15, now].
+  Per split 44 drafts: periods 3/5/8/12/16, violations k=2/3/4 as 18/18/8,
+  vehicle half and half, style legal/colloquial half and half. Past periods
+  state their date; the current period may omit it (as_of = `--current`).
+- Split by disjoint clause pools: a clause in v2 keeps its v2 split, other
+  clauses go to dev or test by a seeded hash; each split's questions draw only
+  from its pool. `split.py` is not rerun; v2 rows stay byte-identical.
+- Gold: rows prefilled from the records as a proposal; `gold_total` computed by
+  `eval/gold_total.py` (own code, not the step 2 tool) with the §17.3 rules;
+  the maintainer checks every row against the official text in `review.md`
+  (source text of the version valid at as_of shown beside each row), and
+  `lint` checks every amount appears verbatim in that text.
+- LLM only words the question (`draft-f-v1`, the draft deployment,
+  temperature 0). 88 drafts; `build_dataset` keeps the first 40 accepted per
+  split and fails with a clear message if fewer.
+- Schema: `F` added to `GROUPS`; `gold_rows` and `gold_total` optional, written
+  only when set; F requires both and a total equal to the recomputed one.
+- Total fine accuracy and the F report slice are step 6; step 1 only keeps
+  `run_eval`, `report` and `export_hf` working with F rows.
+
+Tasks:
+
+- [ ] 1a. Test-author: acceptance tests (gold total rules, schema, v2 bytes,
+  validate, lint, build, pools, offline drafting with a fake LLM, export).
+- [ ] 1b. Builder: `eval/draft_multi.py`, `eval/gold_total.py`, schema,
+  build, lint, validate, export, report changes until 1a passes.
+- [ ] 1c. Review: Reviewer plus `ecc:code-reviewer`,
+  `ecc:silent-failure-hunter`, `ecc:pr-test-analyzer`.
+- [ ] 1d. Lead: draft 88 candidates with Azure, `review.md` ready.
+- [ ] 1e. Maintainer review of `eval/data/drafts-f/review.md` (HALT).
+- [ ] 1f. Build v3, validate, lint, commit; HF release waits for step 8.
+
 ## Risks And Recovery
 
 - Step 0 below 95% → fix tools (most likely gaps in violation extraction)
@@ -128,6 +176,19 @@ User decisions from the spec interview, 2026-12-17:
   (§13 rows M10, SL).
 - 2026-12-17: Harness branch merged first (PR #37 into #36, #36 squash-merged
   into `main` as 1282351); this branch rebased onto it.
+- 2026-12-23: Total points for several violations follow the corpus, chosen
+  by the agent at the user's request ("chọn phương án tối ưu"): fine sums;
+  points of the highest-point violation (Decree 168/2024 Art. 50(1)(b)); none
+  when a violation suspends the licence (Art. 5(2)); null before 2025. SPEC
+  v0.22 (§17.3, §11.6, US-10 AC1).
+- 2026-12-23 (auto): group F dev/test from disjoint clause pools instead of
+  `split.py` — meets 40/40 exactly and keeps v2 frozen; families chained by
+  2–4 clauses per question would make 40/40 unreachable with `split.py`.
+- 2026-12-23 (auto): 88 drafts for 80 rows — room for rejected drafts, as v1
+  drafted 20% spare (`draft.py:43`).
+- 2026-12-23 (auto): Gate 1 taken as given by the user's "lên plan rồi làm
+  giúp tôi đi, chỉ dừng lại khi cần tôi"; the maintainer review (1e) is the
+  stop.
 
 ## Needs your input
 

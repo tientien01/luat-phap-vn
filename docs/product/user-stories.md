@@ -67,7 +67,7 @@ As a **driver**, I want both the rule and the penalty for breaking it, so that I
 
 ### US-10 (Must, M9a) — Total fine for several violations
 As a **driver stopped for several violations at once**, I want the total penalty, so that I know what I face overall.
-- **AC1** Given a question naming 2–4 violations (and optionally a vehicle type and date), then the answer has one row per violation (fine range, points, additional penalties, citation) and a total row (sum of minimums, sum of maximums, total points), all valid at `as_of_used`.
+- **AC1** Given a question naming 2–4 violations (and optionally a vehicle type and date), then the answer has one row per violation (fine range, points, additional penalties, citation) and a total row (sum of minimums, sum of maximums, total points by the multiple-violation rules of §17.3), all valid at `as_of_used`.
 - **AC2** Every amount is computed by code from structured records and links to its citation; no amount comes from the LLM alone (§17.3).
 - **AC3** If any violation has no matching provision, the answer says so for that row and gives no total, instead of a partial total.
 - **AC4** If the agent exceeds its budget or the LLM fails, the fast-path answer is shown with a note that it may be incomplete (§17.4).

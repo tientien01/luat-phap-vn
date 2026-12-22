@@ -52,10 +52,15 @@ hit.
 Rules:
 - Each fine, point or month in `finish` must reference a `result_id` from an
   earlier tool call; an unreferenced number is rejected and the agent retries.
-- `compute_total_fine` applies the rule that each violation is fined
-  separately and the fines are added; the exact legal basis (Law 15/2012 as
-  amended by Law 88/2025) is confirmed from the corpus in M9a step 2, not
-  assumed.
+- `compute_total_fine` applies the multiple-violation rules confirmed from the
+  corpus (2026-12-23): each violation is fined separately and the fines are
+  added, so total min and total max are the sums (Law 15/2012 Art. 3(1)(d) as
+  amended by Law 67/2020; Decree 168/2024 Art. 5(2); Decree 100/2019 Art.
+  81(2)). Total points, from 2025-01-01: only the violation with the most
+  points is deducted (Decree 168/2024 Art. 50(1)(b)), and none when any
+  violation also suspends the licence, since only the suspension applies
+  (Art. 5(2)). Before 2025-01-01 there are no points (null). The step 2 legal
+  check re-confirms these against Law 88/2025.
 - A vehicle type left unspecified keeps US-01 AC2: list every vehicle type.
 - There is no `compare_periods` tool: the agent reads the timeline from
   `get_provision` and calls `lookup_violation` per period. If group C shows
