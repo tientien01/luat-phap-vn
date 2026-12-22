@@ -17,7 +17,6 @@ import pytest
 # isort: split
 from eval.draft_multi import PROMPT_VERSION, main
 from eval.gold_total import compute_total, gold_answer
-
 from eval.schema import Sample, dump_samples, load_samples
 from eval.split import clause_key, leaks
 from luatgt.llm import FakeChat

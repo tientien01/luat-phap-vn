@@ -16,11 +16,10 @@ import numpy as np
 import pytest
 
 # isort: split
-from eval.gold_total import GoldRow
-
 from eval.baselines import Passage
 from eval.export_hf import GROUP_NAMES
 from eval.export_hf import main as export_main
+from eval.gold_total import GoldRow
 from eval.report import summarize
 from eval.run_eval import Result
 from eval.run_eval import main as run_main

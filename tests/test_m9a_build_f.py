@@ -10,9 +10,8 @@ from pathlib import Path
 import pytest
 
 # isort: split
-from eval.gold_total import GoldRow, compute_total, gold_answer
-
 from eval.build_dataset import main
+from eval.gold_total import GoldRow, compute_total, gold_answer
 from eval.schema import Sample, dump_samples, load_samples
 from tests.test_m9a_schema_f import AS_OF, D168, f_sample
 

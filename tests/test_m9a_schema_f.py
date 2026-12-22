@@ -14,7 +14,6 @@ import pytest
 
 # isort: split
 from eval.gold_total import GoldRow, GoldTotal, compute_total, gold_answer
-
 from eval.schema import GROUPS, DatasetError, Sample, dump_samples, load_samples
 
 D168 = "168/2024/NĐ-CP"
