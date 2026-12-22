@@ -40,6 +40,7 @@ _BOX = re.compile(r"\[(x| )\] (giữ|sửa|bỏ)")
 _EDIT = re.compile(r"^- (Sửa câu hỏi|Sửa gold|Văn nói): (.+)$")
 _ROW_EDIT = re.compile(r"^- Sửa dòng (\d+): (.+)$")
 _ROW_DROP = re.compile(r"^- Bỏ dòng (\d+)\s*$")
+_EDIT_LIKE = re.compile(r"^- (?:Sửa|Bỏ|Văn nói)")
 _AMOUNT = re.compile(r"\d{1,3}(?:\.\d{3})+|\d+")
 _MONTHS = re.compile(r"(\d+)\s*[-–]\s*(\d+)")
 ROW_KEYS = ("fine_min", "fine_max", "points", "suspension")
@@ -69,11 +70,13 @@ def parse_row_edit(text: str) -> dict[str, Any]:
         if key == "suspension":
             if value.lower() == "none":
                 out["suspension_min_months"] = out["suspension_max_months"] = None
-            elif m := _MONTHS.fullmatch(value):
+            elif (m := _MONTHS.fullmatch(value)) and 0 < int(m[1]) <= int(m[2]):
                 out["suspension_min_months"] = int(m[1])
                 out["suspension_max_months"] = int(m[2])
             else:
-                raise ValueError(f"bad suspension {value!r}, want a-b or none")
+                raise ValueError(
+                    f"bad suspension {value!r}, want a-b with 0 < a <= b, or none"
+                )
         elif key == "points" and value.lower() == "none":
             out[key] = None
         elif _AMOUNT.fullmatch(value):
@@ -103,24 +106,32 @@ def parse_review(text: str) -> tuple[dict[str, Review], list[str]]:
         edits: dict[str, str] = {}
         rows: dict[int, tuple[tuple[str, Any], ...]] = {}
         drops: list[int] = []
+        edited_rows: set[int] = set()
         for line in body.splitlines():
-            if m := _EDIT.match(line.strip()):
+            line = line.strip()
+            if m := _EDIT.match(line):
                 key = EDITS[m[1]]
                 if key in edits:
                     problems.append(f"{sid}: two '{m[1]}' lines")
                 edits[key] = m[2].strip()
-            elif m := _ROW_EDIT.match(line.strip()):
+            elif m := _ROW_EDIT.match(line):
                 n = int(m[1])
-                if n in rows:
+                if n in edited_rows:
                     problems.append(f"{sid}: two 'Sửa dòng {n}' lines")
+                edited_rows.add(n)
                 try:
                     rows[n] = tuple(parse_row_edit(m[2]).items())
                 except ValueError as e:
                     problems.append(f"{sid}: Sửa dòng {n}: {e}")
-            elif m := _ROW_DROP.match(line.strip()):
+            elif m := _ROW_DROP.match(line):
                 if int(m[1]) in drops:
                     problems.append(f"{sid}: two 'Bỏ dòng {m[1]}' lines")
                 drops.append(int(m[1]))
+            elif sid.startswith("F") and _EDIT_LIKE.match(line):
+                # group F (round 1, R5): a mistyped edit must not pass silently
+                problems.append(f"{sid}: unknown edit line {line!r}")
+        for n in sorted(edited_rows & set(drops)):
+            problems.append(f"{sid}: row {n} both edited and dropped")
         decision = ticked[0]
         edited = bool(edits or rows or drops)
         if decision == "fix" and not edited:

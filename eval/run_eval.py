@@ -41,7 +41,7 @@ from eval.metrics.answer import (
 from eval.metrics.retrieval import mrr, recall_at_k, temporal_precision
 from eval.report import summarize, write_report
 from eval.schema import DatasetError, Sample, load_samples
-from eval.validate_dataset import _at, load_corpus
+from eval.validate_dataset import load_corpus, version_at
 from luatgt.ingest.consolidate import Version
 from luatgt.ingest.fetch import utf8_stdio
 from luatgt.llm import AzureChat, CachedChat, ChatModel, LLMConfigError
@@ -74,7 +74,7 @@ def _valid(p: Passage, corpus: Mapping[str, Sequence[Version]], day: date) -> bo
         return p.valid_from <= day and (p.valid_to is None or day < p.valid_to)
 
     def enacted_in_force(pid: str) -> bool:
-        v = _at(corpus.get(pid, ()), day)
+        v = version_at(corpus.get(pid, ()), day)
         return v is not None and v.amended_by is None
 
     return all(enacted_in_force(pid) for pid in p.provision_ids)

@@ -4,10 +4,12 @@ Flags what the validator cannot see: a question that drops the vehicle or a
 numeric condition its source provision has, asks for more than the gold (points,
 licence, "như thế nào"), a C pair whose behaviors differ, a B past provision
 used twice, a D penalty question without a penalty gold, near-duplicate
-questions; in group F (plan M9a step 1) a row amount absent from its official
-text valid at as_of (`F-amount`), two rows of one clause (`F-dup-clause`) and
-points before 2025-01-01 (`F-points-before-2025`). A flag is a claim for a human: accept it by adding `<id> <rule>` to
-the accepted file, or fix the sample in review.md. Before proposing either,
+questions. In group F (plan M9a step 1): a row amount absent from its
+official text valid at as_of (`F-amount`), a row or ancestor with no version
+valid at as_of (`F-no-version`), two rows of one clause (`F-dup-clause`),
+points before 2025-01-01 (`F-points-before-2025`). A flag is a claim for a
+human: accept it by adding `<id> <rule>` to the accepted file, or fix the
+sample in review.md. Before proposing either,
 read the reviewed question and its full source provision (both versions for
 B and C); the flag text alone is often wrong.
 
@@ -29,7 +31,7 @@ from eval.draft import CURRENT_DECREE, load_provisions
 from eval.gold_total import POINTS_FROM, vnd
 from eval.schema import DatasetError, Sample, load_samples
 from eval.split import clause_key
-from eval.validate_dataset import _at, load_corpus
+from eval.validate_dataset import load_corpus, version_at
 from luatgt.ingest.consolidate import Provision, Version
 from luatgt.ingest.fetch import utf8_stdio
 
@@ -78,17 +80,21 @@ def _official(
     s: Sample,
     provs: Mapping[str, Provision],
     corpus: Mapping[str, Sequence[Version]] | None,
-) -> str:
-    """Texts of `pid` and its ancestors: the version valid at as_of when
-    `corpus` has it, else the provision text."""
-    texts = []
+) -> tuple[str, list[str]]:
+    """Texts of `pid` and its ancestors valid at as_of, and the ids with no
+    such version. Without `corpus` (a provisions-only lint) the provision
+    texts stand in."""
+    texts: list[str] = []
+    unversioned: list[str] = []
     for a in _ancestors(pid):
-        v = _at(corpus.get(a, ()), s.as_of) if corpus is not None else None
-        if v is not None:
+        if corpus is None:
+            if (p := provs.get(a)) is not None:
+                texts += [p.heading, p.text]
+        elif (v := version_at(corpus.get(a, ()), s.as_of)) is not None:
             texts += [v.heading, v.content]
-        elif (p := provs.get(a)) is not None:
-            texts += [p.heading, p.text]
-    return "\n".join(texts)
+        else:
+            unversioned.append(a)
+    return "\n".join(texts), unversioned
 
 
 def _amount_in(amount: int, text: str) -> bool:
@@ -104,9 +110,17 @@ def lint_f(
     flags: list[tuple[str, str, str]] = []
     seen: dict[str, str] = {}
     for i, r in enumerate(s.gold_rows or (), 1):
-        text = _official(r.provision_id, s, provs, corpus)
+        text, unversioned = _official(r.provision_id, s, provs, corpus)
         missing = [vnd(a) for a in (r.fine_min, r.fine_max) if not _amount_in(a, text)]
-        if missing:
+        if unversioned:  # R7: never check amounts against another period's text
+            flags.append(
+                (
+                    s.id,
+                    "F-no-version",
+                    f"row {i}: {', '.join(unversioned)} has no version at {s.as_of}",
+                )
+            )
+        elif missing:
             flags.append(
                 (s.id, "F-amount", f"row {i} {r.provision_id}: {', '.join(missing)}")
             )
