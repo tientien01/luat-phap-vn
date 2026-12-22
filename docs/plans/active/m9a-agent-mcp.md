@@ -111,13 +111,25 @@ Design:
 
 Tasks:
 
-- [ ] 1a. Test-author: acceptance tests (gold total rules, schema, v2 bytes,
+- [x] 1a. Test-author: acceptance tests (gold total rules, schema, v2 bytes,
   validate, lint, build, pools, offline drafting with a fake LLM, export).
-- [ ] 1b. Builder: `eval/draft_multi.py`, `eval/gold_total.py`, schema,
+  (commits: 31be728, 1f9331d)
+- [x] 1b. Builder: `eval/draft_multi.py`, `eval/gold_total.py`, schema,
   build, lint, validate, export, report changes until 1a passes.
-- [ ] 1c. Review: Reviewer plus `ecc:code-reviewer`,
-  `ecc:silent-failure-hunter`, `ecc:pr-test-analyzer`.
-- [ ] 1d. Lead: draft 88 candidates with Azure, `review.md` ready.
+  (commits: 73605fe, b8bad9e, 81a623e; merged f9c1a2c, 915ea1a)
+- [x] 1c. Review: Reviewer plus `ecc:code-reviewer`,
+  `ecc:silent-failure-hunter`, `ecc:pr-test-analyzer`. Round 1: no high
+  finding from the reviewers; accepted R1–R10 (one behavior per row in the
+  prompt, points source text in review.md, strict review-edit parsing,
+  suspension checks, no silent lint fallback, shuffled slots, even F count,
+  gold_answer check) from the reviews plus an Azure trial run of 88 drafts.
+  (commits: 14c0842, 5a50b95, 411dd1a; merged d0c9b3b). Round 2 re-review of
+  the fix diff: no high or medium; one low kept as known (`_fresh_set` keeps
+  a nested behavior set after 20 re-picks, silently; 0 cases on real data).
+- [x] 1d. Lead: draft 88 candidates with Azure, `review.md` ready. Run at
+  d0c9b3b, `--current 2026-12-23 --seed 0`, draft-f-v2, 88 drafts (44/44).
+  v2 + drafts: `validate_dataset` 404 samples, 0 problems; `lint_dataset`
+  0 F flags, 0 open.
 - [ ] 1e. Maintainer review of `eval/data/drafts-f/review.md` (HALT).
 - [ ] 1f. Build v3, validate, lint, commit; HF release waits for step 8.
 
@@ -189,6 +201,15 @@ User decisions from the spec interview, 2026-12-17:
 - 2026-12-23 (auto): Gate 1 taken as given by the user's "lên plan rồi làm
   giúp tôi đi, chỉ dừng lại khi cần tôi"; the maintainer review (1e) is the
   stop.
+- 2026-12-23 (auto): vehicles allocated per (split, period) in proportion to
+  usable clause counts, at most 5 drafts per clause per split, instead of
+  half and half — the test motorbike pools of 168/2024 hold 4 clauses, all
+  pinned by v2, so half and half reused one clause 11 times (now max 4);
+  cost: test split is 9 motorbike / 35 car.
+- 2026-12-23 (auto): review findings dismissed — null points from 2025
+  counted as 0 (most violations deduct none; the review now shows the points
+  source text); lost LLM calls on failure (client retries, a run costs
+  cents and ~2.5 min).
 
 ## Needs your input
 
