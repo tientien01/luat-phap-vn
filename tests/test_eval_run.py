@@ -348,7 +348,7 @@ def test_summarize_bootstraps_slices_using_only_defined_scores(
         _result(samples["E"], REFUSAL, {"fine_accuracy": None, "refusal_correct": 1.0}),
     ]
     summary = summarize(rows, seed=7)
-    assert summary.keys() == {"A", "B", "C", "D", "E", "colloquial", "all"}
+    assert summary.keys() == {"A", "B", "C", "D", "E", "F", "colloquial", "all"}
     point, low, high = bootstrap_ci([1.0, 0.0], seed=7)
     assert summary["all"]["fine_accuracy"] == {
         "n": 2,
