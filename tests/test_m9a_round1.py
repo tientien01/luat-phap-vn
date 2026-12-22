@@ -198,7 +198,17 @@ def test_r4_ids_are_not_grouped_by_period_and_stay_deterministic(
         changes = sum(a != b for a, b in pairwise(mine))
         assert changes >= 15, f"ids look grouped by period ({changes} changes)"
     first = (out / "drafts.jsonl").read_bytes()
-    assert run(world, out, 44, 0, "--force")[0] == 0
+    assert (
+        run(
+            world,
+            out,
+            44,
+            0,
+            "--force",
+            chat=FakeChat(lambda m: "Câu hỏi thử?"),
+        )[0]
+        == 0
+    )
     assert (out / "drafts.jsonl").read_bytes() == first
 
 

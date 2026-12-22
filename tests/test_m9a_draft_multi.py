@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 # isort: split
-from eval.draft_multi import PROMPT_VERSION, main
+from eval.draft_multi import main
 from eval.gold_total import compute_total, gold_answer
 from eval.schema import Sample, dump_samples, load_samples
 from eval.split import clause_key, leaks
@@ -285,10 +285,6 @@ def full(world: World, tmp_path_factory: pytest.TempPathFactory) -> Run:
 
 def _by_split(drafts: list[Sample], split: str) -> list[Sample]:
     return [d for d in drafts if d.split == split]
-
-
-def test_prompt_version_is_draft_f_v1() -> None:
-    assert PROMPT_VERSION == "draft-f-v1"
 
 
 def test_writes_88_drafts_and_review_sheet(full: Run) -> None:
