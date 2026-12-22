@@ -69,7 +69,7 @@ PERIODS = (
 PERIOD_MIX = (3, 5, 8, 12, 16)  # out of PER_SPLIT, in PERIODS order
 # one question names at most one behavior per exclusive topic (plan M9a step 1)
 TOPICS = {"speed": "tốc độ", "alcohol": "nồng độ cồn"}
-_AMOUNT = re.compile(r"\d{1,3}(?:\.\d{3})+")
+_AMOUNT = re.compile(r"\d{1,3}(?:\.\d{3})+\s*đồng")  # money only, not km/h or mg
 
 SYSTEM_STYLE = {
     "legal": "Viết rõ ràng, đầy đủ như một câu hỏi gửi luật sư.",
@@ -132,20 +132,56 @@ def allocate(total: int, weights: Sequence[int]) -> list[int]:
     return out
 
 
+def _overlaps(v: Violation, period: Period, current: date) -> bool:
+    end = current + timedelta(days=1) if period.end is None else period.end
+    return v.valid_from < end and (v.valid_to is None or v.valid_to > period.start)
+
+
+def _hash(seed: int, key: str) -> bytes:
+    return hashlib.sha256(f"{seed}:{key}".encode()).digest()
+
+
 def clause_pools(
-    records: Sequence[Violation], base: Sequence[Sample], seed: int
+    records: Sequence[Violation],
+    base: Sequence[Sample],
+    seed: int,
+    current: date | None = None,
 ) -> dict[str, str]:
-    """Clause key -> split: a key cited in `base` keeps that split (first
-    citation wins), the others go by a seeded hash."""
+    """Clause key -> split. A key cited in `base` keeps that split (first
+    citation wins). The others are balanced: each (period, vehicle) cell
+    should hold as many usable clauses in dev as in test. Keys go in order of
+    their scarcest cell (seeded hash breaks ties), each to the split that is
+    behind over its cells; an even score goes by the seeded hash."""
+    day = current or max((v.valid_from for v in records), default=date.min)
     out: dict[str, str] = {}
     for s in base:
         for pid in s.gold_provision_ids:
             out.setdefault(clause_key(pid), s.split)
+    cells: dict[str, set[tuple[str, str]]] = {}
     for v in records:
         key = clause_key(v.provision_id)
-        if key not in out:
-            digest = hashlib.sha256(f"{seed}:{key}".encode()).digest()
-            out[key] = SPLITS[digest[0] % 2]
+        mine = cells.setdefault(key, set())
+        for period in PERIODS:
+            if period.start <= day and _overlaps(v, period, day):
+                mine.add((period.name, str(v.vehicle_type)))
+    size: Counter[tuple[str, str]] = Counter(c for cs in cells.values() for c in cs)
+    count: dict[str, Counter[tuple[str, str]]] = {sp: Counter() for sp in SPLITS}
+    for key, cs in cells.items():
+        if key in out:
+            count[out[key]].update(cs)
+    free = [k for k in cells if k not in out]
+    free.sort(
+        key=lambda k: (min((size[c] for c in cells[k]), default=0), _hash(seed, k))
+    )
+    for key in free:
+        cs = cells[key]
+        lead = sum(count["dev"][c] - count["test"][c] for c in cs)
+        if lead == 0:
+            split = SPLITS[_hash(seed, key)[0] % 2]
+        else:
+            split = "test" if lead > 0 else "dev"
+        out[key] = split
+        count[split].update(cs)
     return out
 
 
@@ -174,7 +210,7 @@ def plan(
     problems (a period/split pool too small for the mix)."""
     rng = random.Random(seed)
     records = [v for v in violations if eligible(v)]
-    pools = clause_pools(records, base, seed)
+    pools = clause_pools(records, base, seed, current)
     problems = [
         f"period {p.name}: starts after --current {current}"
         for p in PERIODS
@@ -262,7 +298,7 @@ def pool_sizes(
     """(period, vehicle, split) -> clause keys usable at the period's first day
     (the last period: at `current`); for reports."""
     records = [v for v in violations if eligible(v)]
-    pools = clause_pools(records, base, seed)
+    pools = clause_pools(records, base, seed, current)
     out: dict[tuple[str, str, str], int] = {}
     for p in PERIODS:
         day = current if p.end is None else p.start

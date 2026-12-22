@@ -8,10 +8,18 @@ import pytest
 
 # isort: split
 from eval.build_dataset import parse_row_edit, take_per_split
-from eval.draft_multi import PERIODS, allocate, plan, pool_sizes, prompt
+from eval.draft_multi import (
+    PERIODS,
+    allocate,
+    clause_pools,
+    eligible,
+    plan,
+    pool_sizes,
+    prompt,
+)
 from eval.gold_total import GoldRow, GoldTotal, compute_total, gold_answer, vnd
 from eval.schema import Sample, load_samples
-from luatgt.ingest.extract import load_violations
+from luatgt.ingest.extract import Violation, load_violations
 
 ROOT = Path(__file__).resolve().parents[1]
 VIOLATIONS = ROOT / "data/processed/violations.jsonl"
@@ -88,3 +96,66 @@ def test_real_data_mix_and_pools() -> None:
         assert all(vnd(v.fine_min or 0) not in text for v in p.records)
     sizes = pool_sizes(violations, base, current)
     assert len(sizes) == len(PERIODS) * 4 and min(sizes.values()) >= 3
+
+
+def _v(pid: str, vehicle: str, start: date, end: date | None = None) -> Violation:
+    return Violation(
+        pid,
+        pid.split("#")[0],
+        vehicle,
+        f"Hành vi {pid}",
+        100_000,
+        200_000,
+        None,
+        None,
+        None,
+        (),
+        (pid,),
+        start,
+        end,
+    )
+
+
+def test_clause_pools_balance_each_cell_and_keep_pins() -> None:
+    d168 = "168/2024/NĐ-CP"
+    day = date(2025, 1, 1)
+    records = [_v(f"{d168}#D7.K{i}.a", "motorbike", day) for i in range(1, 11)]
+    records += [_v(f"{d168}#D6.K{i}.a", "car", day) for i in range(1, 8)]
+    pinned = Sample(
+        "A001",
+        "q",
+        date(2026, 1, 1),
+        (f"{d168}#D7.K1.b", f"{d168}#D7.K2.b"),
+        "g",
+        "A",
+        "motorbike",
+        "dev",
+        "legal",
+    )
+    current = date(2026, 12, 23)
+    for seed in range(5):
+        pools = clause_pools(records, [pinned], seed, current)
+        assert pools[f"{d168}#D7.K1"] == pools[f"{d168}#D7.K2"] == "dev"
+        for prefix, n in (("D7", 10), ("D6", 7)):
+            keys = [k for k in pools if f"#{prefix}." in k]
+            dev = sum(pools[k] == "dev" for k in keys)
+            assert len(keys) == n and abs(dev - (n - dev)) <= 1
+    assert clause_pools(records, [pinned], 3, current) == clause_pools(
+        records, [pinned], 3, current
+    )
+
+
+def test_amount_filter_drops_money_only() -> None:
+    day = date(2025, 1, 1)
+    speed = _v("x#D7.K4.a", "car", day)
+    money = _v("x#D7.K5", "car", day)
+    speed = Violation(
+        **{**speed.__dict__, "behavior_text": "Chạy quá tốc độ 1.000 km/h"}
+    )
+    money = Violation(
+        **{
+            **money.__dict__,
+            "behavior_text": "Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng",
+        }
+    )
+    assert eligible(speed) and not eligible(money)
