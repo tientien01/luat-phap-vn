@@ -1,7 +1,7 @@
 """Check the eval dataset against the consolidated corpus (plan M3, step 1).
 
 Usage: uv run python eval/validate_dataset.py <jsonl> --current YYYY-MM-DD
-[--corpus DIR] [--counts A=100,B=80,C=40,D=50,E=30]
+[--corpus DIR] [--counts A=100,B=80,C=40,D=50,E=30,F=80]
 """
 
 import argparse
@@ -84,6 +84,13 @@ def validate(
     for group in GROUPS:
         in_group = [s for s in samples if s.category == group]
         n_test = sum(s.split == "test" for s in in_group)
+        if group == "F":  # §11.6: dev 40 / test 40, exactly half
+            if n_test != len(in_group) // 2:
+                problems.append(
+                    f"dataset: group F has {n_test} test samples, "
+                    f"want {len(in_group) // 2}"
+                )
+            continue
         target = round(len(in_group) / 3)
         if abs(n_test - target) > 1:
             problems.append(

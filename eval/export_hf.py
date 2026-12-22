@@ -28,6 +28,7 @@ GROUP_NAMES = {
     "C": "Cross-period comparison",
     "D": "Rules and concepts",
     "E": "Out-of-scope and false-premise traps (gold: refuse)",
+    "F": "Multi-violation totals",
 }
 
 FRONT = """---
@@ -103,10 +104,12 @@ the lexical overlap of LLM-drafted questions with the legal text.
 | `as_of` | date `YYYY-MM-DD` | The date the question is asked about |
 | `gold_provision_ids` | list of strings | Provisions that answer it, `<document>#D<article>.K<clause>.<point>`; empty in group E |
 | `gold_answer` | string | Reference answer, with the fine amounts |
-| `category` | `A`–`E` | Group, see above |
+| `category` | `A`–`F` | Group, see above |
 | `vehicle_type` | string or null | Vehicle the question is about |
 | `split` | `dev` or `test` | Tune on dev; report on test |
 | `style` | `legal` or `colloquial` | Question wording |
+| `gold_rows` | list of objects, group F only | Per violation: `provision_id`, `fine_min`, `fine_max` (VND), `points`, `suspension_min_months`, `suspension_max_months` (null when none) |
+| `gold_total` | object, group F only | `fine_min`, `fine_max` (sums of the rows), `points` (the highest-point violation; 0 when a violation suspends the licence; null before 2025-01-01) |
 
 `as_of` dates range from {dates[0]} to {dates[-1]}.
 

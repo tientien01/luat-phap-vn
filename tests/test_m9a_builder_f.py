@@ -1,0 +1,90 @@
+"""Builder unit tests for benchmark v3 group F (plan M9a step 1)."""
+
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+# isort: split
+from eval.build_dataset import parse_row_edit, take_per_split
+from eval.draft_multi import PERIODS, allocate, plan, pool_sizes, prompt
+from eval.gold_total import GoldRow, GoldTotal, compute_total, gold_answer, vnd
+from eval.schema import Sample, load_samples
+from luatgt.ingest.extract import load_violations
+
+ROOT = Path(__file__).resolve().parents[1]
+VIOLATIONS = ROOT / "data/processed/violations.jsonl"
+V2 = ROOT / "eval/data/luatgt-temporalqa-v2.jsonl"
+
+
+def test_vnd_uses_dots() -> None:
+    assert vnd(4_000_000) == "4.000.000"
+    assert vnd(500) == "500"
+
+
+def test_gold_answer_suspension_zeroes_points() -> None:
+    rows = (
+        GoldRow("x#D6.K4.a", 4_000_000, 6_000_000, 4, None, None),
+        GoldRow("x#D6.K9.b", 400_000, 600_000, None, 10, 12),
+    )
+    total = compute_total(rows, date(2025, 3, 10))
+    assert total == GoldTotal(4_400_000, 6_600_000, 0)
+    assert gold_answer(rows, total) == (
+        "Lỗi 1 (x#D6.K4.a): phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng, trừ 4 "
+        "điểm giấy phép lái xe. Lỗi 2 (x#D6.K9.b): phạt tiền từ 400.000 đồng đến "
+        "600.000 đồng, tước quyền sử dụng giấy phép lái xe từ 10 đến 12 tháng. "
+        "Tổng: phạt tiền từ 4.400.000 đồng đến 6.600.000 đồng; không trừ điểm vì "
+        "có hình thức tước giấy phép lái xe."
+    )
+
+
+def test_allocate_largest_remainder() -> None:
+    assert allocate(44, [3, 5, 8, 12, 16]) == [3, 5, 8, 12, 16]
+    assert sum(allocate(10, [3, 5, 8, 12, 16])) == 10
+    assert allocate(22, [18, 18, 8]) == [9, 9, 4]
+
+
+def test_parse_row_edit_keys() -> None:
+    assert parse_row_edit("fine_min=4.000.000, points=none, suspension=10-12") == {
+        "fine_min": 4_000_000,
+        "points": None,
+        "suspension_min_months": 10,
+        "suspension_max_months": 12,
+    }
+    assert parse_row_edit("suspension=none") == {
+        "suspension_min_months": None,
+        "suspension_max_months": None,
+    }
+    for bad in ("fine=1", "points=x", "suspension=10", "points=1, points=2"):
+        with pytest.raises(ValueError):
+            parse_row_edit(bad)
+
+
+def _s(sid: str, split: str) -> Sample:
+    return Sample(sid, "q", date(2026, 1, 1), ("a",), "g", "A", None, split, "legal")
+
+
+def test_take_per_split_names_the_short_split() -> None:
+    got, problems = take_per_split([_s("F003", "dev"), _s("F001", "dev")], 1)
+    assert [s.id for s in got] == ["F001"]
+    assert problems == ["split test: 0 kept drafts, want 1"]
+
+
+@pytest.mark.skipif(not VIOLATIONS.exists(), reason="needs data/processed")
+def test_real_data_mix_and_pools() -> None:
+    violations = load_violations(VIOLATIONS)
+    base = load_samples(V2)
+    current = date(2026, 12, 23)
+    plans, problems = plan(violations, base, current)
+    assert problems == []
+    for split in ("dev", "test"):
+        own = [p for p in plans if p.split == split]
+        assert Counter(len(p.records) for p in own) == {2: 18, 3: 18, 4: 8}
+        assert [sum(p.period == q for p in own) for q in PERIODS] == [3, 5, 8, 12, 16]
+        assert Counter(p.vehicle for p in own) == {"motorbike": 22, "car": 22}
+    for p in plans:
+        text = prompt(p)
+        assert all(vnd(v.fine_min or 0) not in text for v in p.records)
+    sizes = pool_sizes(violations, base, current)
+    assert len(sizes) == len(PERIODS) * 4 and min(sizes.values()) >= 3
