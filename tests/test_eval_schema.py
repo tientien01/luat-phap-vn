@@ -53,7 +53,7 @@ def _error(tmp_path: Path, lines: list[str]) -> tuple[str, Path]:
 
 
 def test_enums_match_contract() -> None:
-    assert GROUPS == ("A", "B", "C", "D", "E")
+    assert GROUPS == ("A", "B", "C", "D", "E", "F")
     assert SPLITS == ("dev", "test")
     assert STYLES == ("legal", "colloquial")
 
@@ -126,7 +126,7 @@ def test_wrong_type_names_path_and_line(
 
 
 @pytest.mark.parametrize(
-    "field,value", [("category", "F"), ("split", "train"), ("style", "slang")]
+    "field,value", [("category", "G"), ("split", "train"), ("style", "slang")]
 )
 def test_value_outside_enum_names_path_and_line(
     tmp_path: Path, field: str, value: str

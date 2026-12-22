@@ -11,7 +11,7 @@ import pytest
 from eval import report
 from eval.metrics import ci
 
-SLICES = ("A", "B", "C", "D", "E", "colloquial", "all")
+SLICES = ("A", "B", "C", "D", "E", "F", "colloquial", "all")
 BASE_RUN_ID = "B1-dev-20261203T000000Z"
 RUN_FILES = ("run.json", "results.jsonl", "summary.json", "report.md")
 

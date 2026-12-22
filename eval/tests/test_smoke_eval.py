@@ -90,6 +90,6 @@ def test_smoke_eval_reports_every_group_and_colloquial_slice(
         "report.md",
     }
     summary = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
-    assert summary.keys() == {"A", "B", "C", "D", "E", "colloquial", "all"}
+    assert summary.keys() == {"A", "B", "C", "D", "E", "F", "colloquial", "all"}
     assert summary["colloquial"]["refusal_correct"]["n"] == 1
     assert summary["all"]["refusal_correct"]["n"] == 5

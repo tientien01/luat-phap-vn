@@ -4,7 +4,9 @@ Flags what the validator cannot see: a question that drops the vehicle or a
 numeric condition its source provision has, asks for more than the gold (points,
 licence, "như thế nào"), a C pair whose behaviors differ, a B past provision
 used twice, a D penalty question without a penalty gold, near-duplicate
-questions. A flag is a claim for a human: accept it by adding `<id> <rule>` to
+questions; in group F (plan M9a step 1) a row amount absent from its official
+text valid at as_of (`F-amount`), two rows of one clause (`F-dup-clause`) and
+points before 2025-01-01 (`F-points-before-2025`). A flag is a claim for a human: accept it by adding `<id> <rule>` to
 the accepted file, or fix the sample in review.md. Before proposing either,
 read the reviewed question and its full source provision (both versions for
 B and C); the flag text alone is often wrong.
@@ -24,8 +26,11 @@ if not __package__:  # run as a script: make the repo root importable
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from eval.draft import CURRENT_DECREE, load_provisions
+from eval.gold_total import POINTS_FROM, vnd
 from eval.schema import DatasetError, Sample, load_samples
-from luatgt.ingest.consolidate import Provision
+from eval.split import clause_key
+from eval.validate_dataset import _at, load_corpus
+from luatgt.ingest.consolidate import Provision, Version
 from luatgt.ingest.fetch import utf8_stdio
 
 VEHICLE_TERMS = {
@@ -61,13 +66,73 @@ def _behavior(pid: str, provs: Mapping[str, Provision]) -> str:
     return p.text if p else ""
 
 
-def lint(
-    samples: Sequence[Sample], provs: Mapping[str, Provision]
+def _ancestors(pid: str) -> list[str]:
+    """`doc#D6.K4.b` -> itself, `doc#D6.K4`, `doc#D6`."""
+    doc, _, unit = pid.partition("#")
+    parts = unit.split(".")
+    return [f"{doc}#{'.'.join(parts[:n])}" for n in range(len(parts), 0, -1)]
+
+
+def _official(
+    pid: str,
+    s: Sample,
+    provs: Mapping[str, Provision],
+    corpus: Mapping[str, Sequence[Version]] | None,
+) -> str:
+    """Texts of `pid` and its ancestors: the version valid at as_of when
+    `corpus` has it, else the provision text."""
+    texts = []
+    for a in _ancestors(pid):
+        v = _at(corpus.get(a, ()), s.as_of) if corpus is not None else None
+        if v is not None:
+            texts += [v.heading, v.content]
+        elif (p := provs.get(a)) is not None:
+            texts += [p.heading, p.text]
+    return "\n".join(texts)
+
+
+def _amount_in(amount: int, text: str) -> bool:
+    return re.search(rf"(?<![\d.]){re.escape(vnd(amount))}(?!\.?\d)", text) is not None
+
+
+def lint_f(
+    s: Sample,
+    provs: Mapping[str, Provision],
+    corpus: Mapping[str, Sequence[Version]] | None = None,
 ) -> list[tuple[str, str, str]]:
-    """(sample id, rule, detail) flags."""
+    """Group F flags of one sample."""
+    flags: list[tuple[str, str, str]] = []
+    seen: dict[str, str] = {}
+    for i, r in enumerate(s.gold_rows or (), 1):
+        text = _official(r.provision_id, s, provs, corpus)
+        missing = [vnd(a) for a in (r.fine_min, r.fine_max) if not _amount_in(a, text)]
+        if missing:
+            flags.append(
+                (s.id, "F-amount", f"row {i} {r.provision_id}: {', '.join(missing)}")
+            )
+        key = clause_key(r.provision_id)
+        if key in seen:
+            flags.append((s.id, "F-dup-clause", f"{seen[key]} and {r.provision_id}"))
+        seen.setdefault(key, r.provision_id)
+        if r.points is not None and s.as_of < POINTS_FROM:
+            flags.append(
+                (s.id, "F-points-before-2025", f"row {i} has {r.points} points")
+            )
+    return flags
+
+
+def lint(
+    samples: Sequence[Sample],
+    provs: Mapping[str, Provision],
+    corpus: Mapping[str, Sequence[Version]] | None = None,
+) -> list[tuple[str, str, str]]:
+    """(sample id, rule, detail) flags. `corpus` gives group F the versions
+    valid at as_of; without it F amounts are checked against `provs` text."""
     flags: list[tuple[str, str, str]] = []
     for s in samples:
         q, cat = s.question, s.category
+        if cat == "F":
+            flags += lint_f(s, provs, corpus)
         if cat in "ABC":
             if m := EXTRA_ASK.search(q):
                 flags.append((s.id, "extra-ask", m[0]))
@@ -148,7 +213,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not provs:
         print(f"{args.corpus}: no consolidated corpus (*.json)", file=sys.stderr)
         return 1
-    flags = lint(samples, provs)
+    flags = lint(samples, provs, load_corpus(args.corpus))
     left = open_flags(flags, load_accepted(args.accepted))
     for sid, rule, detail in flags:
         if rule in WARN_ONLY:
