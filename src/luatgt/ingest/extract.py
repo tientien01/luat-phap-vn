@@ -5,7 +5,9 @@ bị ...") give suspension, licence points or other penalties to the Points
 they name. Every amount is parsed from, so occurs verbatim in, its source.
 Conditional suspensions or points ("gây tai nạn", "trường hợp", "tái phạm")
 go to manual review instead of a record; the condition holds back only its own
-sentence, or its own "; " reference group when it sits in parentheses.
+sentence, its own "; " rule ("...; tái phạm ... quy định tại ... bị ..."), or
+its own "; " reference group when it sits in parentheses. A "(trừ ...)"
+exception before the suspension or points is no condition on them.
 
 Usage: uv run python -m luatgt.ingest.extract"""
 
@@ -67,6 +69,14 @@ _POINTS = re.compile(
 )
 _CONDITION = re.compile(r"gây tai nạn|trường hợp|tái phạm", re.IGNORECASE)
 _PAREN_CONDITION = re.compile(rf"\([^)]*(?:{_CONDITION.pattern})[^)]*\)", re.IGNORECASE)
+# "bị tịch thu phương tiện (trừ trường hợp xe ô tô ...) và bị tước ...":
+# an exception to an earlier penalty, not a condition on the suspension
+_EXCEPTION = re.compile(r"\(\s*trừ\b[^)]*\)", re.IGNORECASE)
+_REFERS = re.compile(r"quy định tại", re.IGNORECASE)
+_UNIT = re.compile(r"\b(?:điều|khoản|điểm)\b", re.IGNORECASE)
+# "...; tái phạm ... hành vi quy định tại ... bị ...": a "; " part that
+# starts its own rule, as opposed to a reference group ("; Khoản 9 Điều này")
+_RULE_SPLIT = re.compile(r";\s+")
 # a sentence ends at ". " before any capital, accented ones included
 _SENTENCE = re.compile(r"(?<=\.)\s+(?=[^\W\d_])")
 _OTHER = re.compile(r"tịch thu|buộc", re.IGNORECASE)
@@ -153,15 +163,48 @@ class _Draft:
     others: tuple[str, ...] = ()
 
 
+def _starts_rule(part: str) -> bool:
+    """Whether a "; " part is a rule of its own: it refers ("quy định tại")
+    and names no unit before doing so, and a penalty verb follows."""
+    m = _REFERS.search(part)
+    return (
+        m is not None
+        and not _UNIT.search(part[: m.start()])
+        and _VERB.search(part, m.end()) is not None
+    )
+
+
+def _rules(sentence: str) -> list[str]:
+    """`sentence` split into the rules it joins with "; ", e.g. a penalty and
+    its "tái phạm" aggravation, so a condition holds back only its own rule."""
+    parts = _RULE_SPLIT.split(sentence)
+    out = [parts[0]]
+    for part in parts[1:]:
+        if _starts_rule(part):
+            out[-1] += ";"
+            out.append(part)
+        else:
+            out[-1] += "; " + part
+    return out
+
+
+def _unconditional(text: str) -> str:
+    """`text` without "(trừ ...)" exceptions that precede its suspension or
+    points; what is left decides whether the penalty is conditional."""
+    m = _SUSPENSION.search(text) or _POINTS.search(text)
+    end = m.start() if m else len(text)
+    return _EXCEPTION.sub("", text[:end]) + text[end:]
+
+
 def _drop_conditional_groups(text: str) -> tuple[str, bool]:
     """`text` without the "; " reference groups a parenthesized condition
     qualifies ("Khoản 4 (trường hợp vượt ...); Điểm c Khoản 3 Điều này bị
     ..."), and whether any was dropped. The last group, which names the
     Article, is never dropped: such a text stays whole (manual review)."""
-    start = text.find("quy định tại")
-    if start < 0:
+    refers = _REFERS.search(text)
+    if refers is None:
         return text, False
-    start += len("quy định tại")
+    start = refers.end()
     verb = _VERB.search(text, start)
     end = verb.start() if verb else len(text)
     segment = text[start:end]
@@ -178,10 +221,10 @@ def _drop_conditional_groups(text: str) -> tuple[str, bool]:
 def _targets(article: Provision, text: str) -> list[str]:
     """Same-Article ids named after "quy định tại", up to the penalty verb;
     none when the reference leaves the Article's document."""
-    start = _nfc(text).find("quy định tại")
-    if start < 0:
+    refers = _REFERS.search(_nfc(text))
+    if refers is None:
         return []
-    segment = _nfc(text)[start:]
+    segment = _nfc(text)[refers.start() :]
     if (verb := _VERB.search(segment)) is not None:
         segment = segment[: verb.start()]
     if _EXTERNAL.search(segment):
@@ -236,6 +279,7 @@ def _drafts_at(
         parts = _SENTENCE.split(_nfc(whole))
         # split only before capitals; "... 1. bị ..." stays one sentence
         sentences = parts if all(t[0].isupper() for t in parts) else [_nfc(whole)]
+        sentences = [r for s in sentences for r in _rules(s)]
         if not any(_hit(drafts, _targets(article, t)) for t in sentences):
             continue  # names none of this Article's fine leaves: nothing to review
         lead = _nfc(whole_shown[: len(whole_shown) - len(whole)])  # "" or "<lead> "
@@ -246,7 +290,7 @@ def _drafts_at(
                 and (
                     _SUSPENSION.search(text)
                     or _POINTS.search(text)
-                    or _CONDITION.search(text)
+                    or _CONDITION.search(_unconditional(text))
                 )
             ):
                 problems.extra[prov.id] = None  # its Points are in another sentence
@@ -283,7 +327,7 @@ def _apply_extra(
     ):
         pts_ = None  # another vehicle's deduction; the text stays in others
     several = len(_SUSPENSION.findall(flat)) > 1
-    if several or ((susp or pts_) and _CONDITION.search(flat)):
+    if several or ((susp or pts_) and _CONDITION.search(_unconditional(flat))):
         problems.extra[prov.id] = None  # conditional: manual review
         return
     for leaf in hit:
