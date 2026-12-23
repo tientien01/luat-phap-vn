@@ -114,7 +114,10 @@ The calibration is in-sample (the prompt's rules came from the grading notes on 
 |---|---|
 | Total fine accuracy | Exact match of total min, total max and total points (group F) |
 | Router accuracy | Groups C and F should go to the agent, A, B, D, E to the fast path |
-| Tool-call accuracy | Agent trace vs the scripted ideal sequence of step 0: right tools, right arguments (vehicle type, date), missing or extra steps; reported, no threshold yet |
+| Evidence recall | Share of gold provisions that appear in some tool result of the agent's trace, in any order, extra calls allowed; plus vehicle type and date arguments matching the question. Diagnostic, no threshold: the outcome (total fine accuracy) is graded, not the path |
+| Steps and tool errors | Tool steps per question, share of tool calls rejected for invalid arguments, budget hits; reported per model configuration |
+| Consistency (dev) | pass^3: share of dev questions answered correctly in all 3 of 3 runs, beside pass@1 |
+| Failure classes | Each wrong agent answer as one of: gold record not in any candidate, in candidates but not picked, wrong record data, wrong total, finish/format rejected, fallback; step 0 is the ceiling, so the gap to it is the loop's share |
 | Fallback rate | Share of agent questions answered by the fast path |
 | Blocked numbers | Count of `finish` calls rejected for an unreferenced amount; reported |
 | Latency, cost | p50/p95 per path; tokens and USD per question per model configuration |

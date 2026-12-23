@@ -172,6 +172,100 @@ Tasks:
   `validate_dataset --current 2026-12-23 --counts …F=80` 0 problems;
   `lint_dataset` 0 F flags, 0 open; `scripts/check.sh` green (1136 passed).
 
+### Step 2 detail: tool layer and step 0 (planned 2026-12-24)
+
+Authority: SPEC §17.3 (tools, envelope, total rules, step 0 ≥ 95%), §17.5
+(the MCP server reuses these tools: bounded arguments, no session state).
+
+Code facts (read 2026-12-24): `question_period`/`has_date`/`overlaps`
+(`retrieval/temporal.py:70-90`); `Pipeline._candidates`, `_lookup`,
+`period` (`generation/generate.py:120-180`) hold hybrid, record lookup and
+period logic inline; `PgStore.history` returns every version of one
+provision (`db/store.py:143`); `PgStore.violations` filters by substring only
+(`store.py:161`); `verify` (`generation/verify.py:85`); `eval/gold_total.py`
+is the gold's own total code and must stay separate from the tool; group F
+dev 40, group C dev 27 in `luatgt-temporalqa-v3.jsonl`; corpus has
+`consolidated/88-2025-QH15.json` and `15-2012-QH13.json`.
+
+Design:
+
+- Package `src/luatgt/agent/`: `envelope.py` (Pydantic `Envelope`,
+  `Provenance`), `tools.py` (six tools, each a Pydantic args model plus a
+  function returning an `Envelope`), `__init__.py`. No LLM call in any tool.
+- Backend: tools take a `ToolContext` with the loaded records, the retrieval
+  parts of `Pipeline`, `earliest`, and a `history(provision_id)` callable.
+  Served: `PgStore.history`; offline (tests, step 0): versions read from
+  `data/processed/consolidated/*.json`. Same tool code on both.
+- Stateless `result_id`: it encodes what it points to
+  (`viol:<provision_id>@<valid_from>:<vehicle>`), so `compute_total_fine`
+  resolves ids without a session store and the HTTP MCP server (step 3) needs
+  no state. An id that does not resolve → `not_found`, never a guess.
+- `search_provisions`: extract the ranking in `Pipeline.answer` into one
+  method that both the fast path and the tool call; fast-path output must not
+  change (existing tests and a cached v2 dev run, byte-equal ranked ids).
+- `lookup_violation`: takes 1–4 behavior texts in one call (SPEC v0.23: a
+  4-violation question fits the 8-step budget with room for retries); per
+  text, hybrid (BM25 + dense) over `behavior_text`, filtered by as_of and
+  vehicle (a record with no vehicle passes), then rerank; returns up to
+  `limit` candidates with scores. `not_found` only when the filter leaves
+  nothing; a low score is returned as a low score, not hidden.
+- Output for the model: each candidate carries a readable citation ("điểm a
+  khoản 5 Điều 6 Nghị định 168/2024/NĐ-CP") beside its id;
+  `response_format: concise` (default) cuts the "trừ các hành vi …" exception
+  lists of residual rows, `detailed` keeps the full text. Errors carry a
+  `hint` that says what to change (allowed values, bounds).
+- `compute_total_fine`: own implementation of the §17.3 rules (sums; points
+  max from 2025-01-01, 0 when any row suspends, null before); does not import
+  `eval/gold_total.py`. Rejects ids from different as_of periods.
+- `finish`: args model only here (type, text, rows, citations); the number
+  guard and verify run in the step 4 loop.
+- Bounds for MCP reuse: `limit ≤ 20`, query and behavior text ≤ 500 chars,
+  ≤ 10 ids per total.
+
+Step 0 (tool sufficiency, SPEC §17.3):
+
+- Questions: every dev question of group F (40, about 105 behaviors) and
+  group C (27), one scripted tool sequence each in
+  `eval/data/step0/sequences.jsonl`; negatives: the false-premise questions
+  of group E dev.
+- Script rule: tool arguments use only what the question says (behavior
+  phrases copied or shortened from the question, its date, its vehicle); never
+  the gold `behavior_text` or a gold provision id. A second run passes the
+  whole question as the behavior text, as a floor for argument sensitivity.
+- Measure A, sufficiency (the gate): oracle pick, the candidate whose
+  provision is the gold one when it is among the `limit` returned. F correct
+  when the total (min, max, points) equals `gold_total`; C correct when every
+  period's min–max built from tool output equals the gold answer's. Gate
+  ≥ 95% of the 67 questions (≥ 64).
+- Measure B, ranking (diagnostic): per behavior, the gold record's rank:
+  Hit@1, Recall@5, MRR, for the scripted and the whole-question arguments;
+  top-1 score of negatives vs positives, to pick a low-score threshold for
+  step 4 from data instead of a guess.
+- Failure classes for every miss: gold not in candidates, in candidates
+  below rank 5, wrong record data (extraction), wrong total.
+- `eval/step0.py` runs offline (no Azure call), writes
+  `eval/reports/step0-<timestamp>.json` with each miss's tool outputs, and
+  exits non-zero below the gate, so a rerun is a regression check.
+- Below the gate: fix the tools (likely lookup ranking or extraction gaps),
+  rerun; extraction gaps too large for M9a → PARK (Risks above).
+
+Tasks:
+
+- [ ] 2a. Legal check: read Law 88/2025 and Law 15/2012 (as amended) in the
+  corpus for the multiple-violation and points rules; record the articles
+  here. A conflict with §17.3 → PARK with a SPEC change proposal.
+- [ ] 2b. Tests first: envelope shape, each tool's ok/not_found/error,
+  bounds, `result_id` round trip, total rules (own fixtures, not
+  `gold_total`), fast-path ranking unchanged.
+- [ ] 2c. Build `src/luatgt/agent/` and the `Pipeline` ranking extraction
+  until 2b passes; `scripts/check.sh` green.
+- [ ] 2d. Step 0: sequences file, `eval/step0.py`, run, report (A gate
+  ≥ 64/67, B ranks, negatives, failure classes); read every miss's tool
+  output before changing a tool.
+- [ ] 2e. Review: `ecc:rag-pipeline-reviewer` (profile route: retrieval)
+  plus `ecc:code-reviewer` on the step 2 diff.
+- [ ] 2f. Commits per logical step on this branch; results here.
+
 ## Risks And Recovery
 
 - Step 0 below 95% → fix tools (most likely gaps in violation extraction)
@@ -249,6 +343,17 @@ User decisions from the spec interview, 2026-12-17:
   counted as 0 (most violations deduct none; the review now shows the points
   source text); lost LLM calls on failure (client retries, a run costs
   cents and ~2.5 min).
+
+- 2026-12-24: After a survey of comparable repos and eval guidance
+  (kelvin2250/Agentic-RAG-Traffic-Law, meowwkhoa agentic RAG, OpenCaseLaw MCP,
+  Anthropic tool and eval posts, τ-bench, agentevals, BFCL), the user approved
+  SPEC v0.23: `lookup_violation` takes 1–4 behaviors and `response_format`;
+  step 0 on all C and F dev with oracle pick, ranking and negatives beside it;
+  evidence recall instead of path matching, steps and tool errors, pass^3 on
+  dev, failure classes (§11.6); agent vs `/api/ask` by paired difference CI
+  (§17.7). Reason: path grading is brittle, a top-1 pick mixes ranking with
+  coverage, and with 40 test questions non-overlapping CIs need a gap of
+  about 30 points.
 
 ## Needs your input
 

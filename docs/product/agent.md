@@ -44,7 +44,7 @@ hit.
 |---|---|---|---|
 | `resolve_date` | question text | date or period, source (`question` or `default_today`), `in_corpus_range` | `retrieval/temporal.py` |
 | `search_provisions` | query, as_of or period, vehicle_type?, limit ≤ 20 | ranked provisions with rerank scores | hybrid + temporal filter + rerank |
-| `lookup_violation` | behavior text, vehicle_type?, as_of | candidate violation records with match scores (fine min/max, suspension, points) | `Store.violations` + dense/rerank match on behavior text |
+| `lookup_violation` | 1–4 behavior texts, vehicle_type?, as_of, response_format? (`concise` \| `detailed`) | per behavior text: candidate violation records with match scores (fine min/max, suspension, points, readable citation) | `Store.violations` + dense/rerank match on behavior text |
 | `get_provision` | citation or provision_id, as_of | version text valid at as_of, plus its timeline (every version with validity interval) | `PgStore.history` |
 | `compute_total_fine` | list of `result_id`s from `lookup_violation` | total min, total max, total points, additional penalties (suspension, confiscation) | new; pure code, no LLM |
 | `finish` | `type: answer \| refusal`, text, per-violation rows, citations | ends the loop | new |
@@ -71,8 +71,12 @@ Mandatory verification after `finish` (not a tool the agent may skip), reusing
 every amount appears verbatim in the cited provision text.
 
 Step 0 (tool sufficiency): before the loop is built, scripted ideal tool
-sequences on 20–30 dev questions (group C + v3) must reach the gold answer on
-**≥ 95%**. Below that, fix the tools first. This is the ceiling of the agent.
+sequences on every dev question of groups C and F must reach the gold answer
+on **≥ 95%**. The script picks the gold record when it is among the returned
+candidates (oracle pick), so the gate measures what the tools can reach, not
+how they rank; ranking is reported beside it per behavior (Hit@1, Recall@5,
+MRR), with false-premise questions of group E dev as negatives. Below the
+gate, fix the tools first. This is the ceiling of the agent.
 
 ### 17.4. Agent loop
 
@@ -128,7 +132,7 @@ Measured on the test split (§11.6):
 
 | Metric | Target |
 |---|---|
-| Total fine correct (min, max, points), v3 test | Agent > `/api/ask`, CIs not overlapping |
+| Total fine correct (min, max, points), v3 test | Agent > `/api/ask`: paired bootstrap 95% CI of the difference above 0 (§11.4) |
 | Fine accuracy, group C | Not worse than E11 (paired difference CI contains 0 or is positive) |
 | Invalid citations on agent answers | 0 |
 | Whole system on v2 (316) | No regression vs E12 in any group |

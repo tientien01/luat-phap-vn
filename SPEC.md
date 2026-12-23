@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.22 · Updated: 2026-12-23
+> Status: Draft v0.23 · Updated: 2026-12-24
+> Changelog v0.23: `lookup_violation` takes 1–4 behavior texts and a `response_format` (§17.3); step 0 runs on every C and F dev question with an oracle pick among candidates, ranking (Hit@1, Recall@5, MRR) and group E negatives reported beside it (§17.3); tool-call accuracy becomes evidence recall, plus steps and tool errors, pass^3 on dev and failure classes (§11.6); agent vs `/api/ask` judged by the paired bootstrap difference CI, not by non-overlapping CIs (§17.7).
 > Changelog v0.22: total points for several violations follow the corpus rules, not a sum: the highest-point violation only, none when a violation suspends the licence, null before 2025 (§17.3, US-10 AC1); group F gold fields and disjoint dev/test clause pools (§11.6).
 > Changelog v0.21: M9a agent + MCP server for multi-violation and cross-period questions (§17, US-10, US-11); router in `/api/ask`, `/api/agent`, `/mcp` (§9); agent-path p95 ≤ 30 s (§1.5); benchmark v3 adds group F, 80 multi-violation questions (§11.6); configuration choice by a pre-registered non-inferiority margin (§11.4); roadmap adds M9a, M9b, M10 and the Serving Lab (§13); the index below replaces a placeholder left by the v0.6 split.
 > Changelog v0.20: M8 rule–sanction linking (§5.5, US-09, E4b) is dropped: the eval set has no question that needs both a law and a decree, and group D law citations are near ceiling (decision 0002).
