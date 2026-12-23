@@ -71,6 +71,19 @@ def test_parse_row_edit_keys() -> None:
             parse_row_edit(bad)
 
 
+def test_parse_row_edit_provision() -> None:
+    assert parse_row_edit("provision=168/2024/NĐ-CP#D22.K3.c, points=4") == {
+        "provision_id": "168/2024/NĐ-CP#D22.K3.c",
+        "points": 4,
+    }
+    assert parse_row_edit("provision=100/2019/NĐ-CP#D24.K8a")["provision_id"] == (
+        "100/2019/NĐ-CP#D24.K8a"
+    )
+    for bad in ("provision=D22.K3.c", "provision=168/2024/NĐ-CP#D22", "provision="):
+        with pytest.raises(ValueError):
+            parse_row_edit(bad)
+
+
 def _s(sid: str, split: str) -> Sample:
     return Sample(sid, "q", date(2026, 1, 1), ("a",), "g", "A", None, split, "legal")
 

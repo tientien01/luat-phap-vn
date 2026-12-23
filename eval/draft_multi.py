@@ -52,6 +52,7 @@ NESTED_TRIES = 20  # re-picks to avoid a question nested in an earlier one
 MAX_REUSE = 5  # drafts per split that may use one clause
 PER_SPLIT = 44  # 40 kept per split after review, plus spare
 K_MIX = {2: 18, 3: 18, 4: 8}  # rows per question, out of PER_SPLIT
+EXTRA_KS = (3, 4)  # rows per extra draft (`--extra`), cycled
 
 
 @dataclass(frozen=True)
@@ -258,6 +259,59 @@ def plan(
     return out, problems
 
 
+def plan_extra(
+    violations: Sequence[Violation],
+    base: Sequence[Sample],
+    drafts: Sequence[Sample],
+    current: date,
+    split: str,
+    n: int,
+    seed: int = 0,
+) -> tuple[list[Plan], list[str]]:
+    """`n` more drafts of one split after a reviewed run: same clause pools
+    (same seed), the split's existing clause uses count toward MAX_REUSE, no
+    behavior set repeating or nesting an existing draft's, ids after the
+    last. k cycles EXTRA_KS (a review drops rows, so k>=3 runs short)."""
+    rng = random.Random(f"extra:{seed}:{split}:{len(drafts)}")
+    records = [v for v in violations if eligible(v)]
+    pools = clause_pools(records, base, seed, current)
+    own = [v for v in records if pools[clause_key(v.provision_id)] == split]
+    by_pid: dict[str, list[Violation]] = {}
+    for v in records:
+        by_pid.setdefault(v.provision_id, []).append(v)
+
+    def behaviors(d: Sample) -> frozenset[str]:
+        return frozenset(
+            v.behavior_text
+            for r in d.gold_rows or ()
+            for v in by_pid.get(r.provision_id, ())
+            if _valid(v, d.as_of)
+        )
+
+    used = Counter(
+        clause_key(r.provision_id)
+        for d in drafts
+        if d.split == split
+        for r in d.gold_rows or ()
+    )
+    ks = [EXTRA_KS[i % len(EXTRA_KS)] for i in range(n)]
+    periods = [
+        p
+        for p, c in zip(PERIODS, allocate(n, PERIOD_MIX), strict=True)
+        for _ in range(c)
+    ]
+    earlier = [behaviors(d) for d in drafts]
+    for _ in range(TRIES):
+        got, problem = _draw(rng, split, own, ks, periods, current, earlier, used)
+        if problem is None:
+            break
+    if problem is not None:
+        return [], [problem]
+    rng.shuffle(got)
+    last = max((int(d.id[1:]) for d in drafts), default=0)
+    return [replace(p, id=f"F{last + i:03d}") for i, p in enumerate(got, 1)], []
+
+
 def _pick(
     pool: Sequence[Violation], k: int, used: Counter[str]
 ) -> tuple[list[Violation], int]:
@@ -348,11 +402,13 @@ def _draw(
     periods: Sequence[Period],
     current: date,
     earlier: Sequence[frozenset[str]] = (),
+    used_before: Mapping[str, int] | None = None,
 ) -> tuple[list[Plan], str | None]:
     """One split's drafts, or the first slot its pool cannot fill. A slot
     whose vehicle pool cannot fill it (MAX_REUSE included) takes the other
-    vehicle before the draw fails."""
-    used: Counter[str] = Counter()
+    vehicle before the draw fails. `used_before`: clause uses of drafts that
+    already exist in this split (extra drafts)."""
+    used: Counter[str] = Counter(used_before or {})
     sets: list[frozenset[str]] = list(earlier)
     k_order = list(ks)
     rng.shuffle(k_order)
@@ -568,6 +624,61 @@ def _chat() -> ChatModel:
     return AzureChat(deployment)
 
 
+def _extra(args: argparse.Namespace, chat: ChatModel | None) -> int:
+    """`--extra N --extra-split S`: append N drafts of split S to an existing
+    drafts.jsonl and review.md; the reviewed text is left byte-identical."""
+    drafts_path, review_path = args.out / "drafts.jsonl", args.out / "review.md"
+    if args.extra < 1 or args.extra_split not in SPLITS:
+        print(
+            f"--extra {args.extra} --extra-split {args.extra_split!r}: want N >= 1 "
+            f"and a split in {SPLITS}",
+            file=sys.stderr,
+        )
+        return 1
+    if not drafts_path.is_file() or not review_path.is_file():
+        print(f"{args.out}: --extra needs drafts.jsonl and review.md", file=sys.stderr)
+        return 1
+    try:
+        violations = load_violations(args.violations)
+        base = load_samples(args.base)
+        drafts = load_samples(drafts_path)
+    except (DatasetError, OSError, ValueError, KeyError, TypeError) as e:
+        print(e, file=sys.stderr)
+        return 1
+    corpus = load_corpus(args.corpus)
+    plans, problems = plan_extra(
+        violations, base, drafts, args.current, args.extra_split, args.extra, args.seed
+    )
+    problems += missing_versions(plans, corpus)
+    if problems:
+        for msg in problems:
+            print(msg, file=sys.stderr)
+        return 1
+    if chat is None:
+        try:
+            chat = _chat()
+        except LLMConfigError as e:
+            print(e, file=sys.stderr)
+            return 1
+    new: list[Sample] = []
+    for p in plans:
+        question = clean_question(chat_reply(chat, prompt(p)))
+        if not question:
+            print(f"{p.id}: empty question from {chat.name}", file=sys.stderr)
+            return 1
+        new.append(sample(p, question))
+    dump_samples([*drafts, *new], drafts_path)
+    sources = {p.id: {v.provision_id: v.source_ids for v in p.records} for p in plans}
+    blocks = [line for s in new for line in review_block(s, corpus, sources.get(s.id))]
+    old = review_path.read_text(encoding="utf-8")
+    sep = "" if old.endswith("\n") else "\n"
+    review_path.write_text(
+        old + sep + "\n".join(blocks), encoding="utf-8", newline="\n"
+    )
+    print(f"{args.out}: {len(new)} extra {args.extra_split} drafts ({chat.name})")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None, chat: ChatModel | None = None) -> int:
     utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -587,7 +698,13 @@ def main(argv: Sequence[str] | None = None, chat: ChatModel | None = None) -> in
     parser.add_argument(
         "--force", action="store_true", help="overwrite an existing review.md"
     )
+    parser.add_argument(
+        "--extra", type=int, default=0, help="append N drafts after a reviewed run"
+    )
+    parser.add_argument("--extra-split", default="", help="split of the extras")
     args = parser.parse_args(argv)
+    if args.extra or args.extra_split:
+        return _extra(args, chat)
     if (args.out / "review.md").exists() and not args.force:
         print(
             f"{args.out / 'review.md'}: exists (human review); pass --force",

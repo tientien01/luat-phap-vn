@@ -9,8 +9,9 @@ ids are never edited here. Split stays `dev` until step 7.
 `--base FILE` (plan M7 step 5): the output starts with FILE's samples,
 unchanged (split included), then the reviewed drafts.
 
-Group F (plan M9a step 1): `- Sửa dòng N: fine_min=…, fine_max=…, points=…,
-suspension=a-b` (any subset; `points=none`, `suspension=none` clear) and
+Group F (plan M9a step 1): `- Sửa dòng N: provision=…, fine_min=…, fine_max=…,
+points=…, suspension=a-b` (any subset; `points=none`, `suspension=none` clear;
+a new provision is checked by validate_dataset and lint_dataset) and
 `- Bỏ dòng N` edit gold row N (numbered as drafted); gold_total and
 gold_answer are then recomputed. `--take-per-split N` keeps the first N kept
 drafts per split, in id order, and fails when a split has fewer.
@@ -43,7 +44,8 @@ _ROW_DROP = re.compile(r"^- Bỏ dòng (\d+)\s*$")
 _EDIT_LIKE = re.compile(r"^- (?:Sửa|Bỏ|Văn nói)")
 _AMOUNT = re.compile(r"\d{1,3}(?:\.\d{3})+|\d+")
 _MONTHS = re.compile(r"(\d+)\s*[-–]\s*(\d+)")
-ROW_KEYS = ("fine_min", "fine_max", "points", "suspension")
+_PROVISION = re.compile(r"[^#\s]+/[^#\s]+#D\d+\.K\d+[a-z]?(?:\.[a-zđ])?")
+ROW_KEYS = ("provision", "fine_min", "fine_max", "points", "suspension")
 
 
 @dataclass(frozen=True)
@@ -58,8 +60,8 @@ class Review:
 
 
 def parse_row_edit(text: str) -> dict[str, Any]:
-    """`fine_min=4.000.000, points=none, suspension=10-12` -> GoldRow fields;
-    ValueError naming a bad part."""
+    """`provision=…#D22.K3.c, fine_min=4.000.000, points=none, suspension=10-12`
+    -> GoldRow fields; ValueError naming a bad part."""
     out: dict[str, Any] = {}
     seen: set[str] = set()
     for part in text.split(","):
@@ -67,7 +69,11 @@ def parse_row_edit(text: str) -> dict[str, Any]:
         if not eq or key not in ROW_KEYS or key in seen:
             raise ValueError(f"bad row edit {part.strip()!r}")
         seen.add(key)
-        if key == "suspension":
+        if key == "provision":
+            if not _PROVISION.fullmatch(value):
+                raise ValueError(f"bad provision {value!r}, want doc#Dn.Kn[.x]")
+            out["provision_id"] = value
+        elif key == "suspension":
             if value.lower() == "none":
                 out["suspension_min_months"] = out["suspension_max_months"] = None
             elif (m := _MONTHS.fullmatch(value)) and 0 < int(m[1]) <= int(m[2]):
