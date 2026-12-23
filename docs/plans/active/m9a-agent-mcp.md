@@ -130,8 +130,47 @@ Tasks:
   d0c9b3b, `--current 2026-12-23 --seed 0`, draft-f-v2, 88 drafts (44/44).
   v2 + drafts: `validate_dataset` 404 samples, 0 problems; `lint_dataset`
   0 F flags, 0 open.
-- [ ] 1e. Maintainer review of `eval/data/drafts-f/review.md` (HALT).
-- [ ] 1f. Build v3, validate, lint, commit; HF release waits for step 8.
+- [x] 1e. Maintainer review of `eval/data/drafts-f/review.md` (HALT).
+  Approved by the maintainer 2026-12-24 ("build v3 rồi commit đi").
+  2026-12-23: Lead pre-review (own checker against consolidated versions plus
+  reading every row), an independent re-review subagent and a decision
+  subagent; written into review.md at the user's request: keep 40, fix 40,
+  drop 8 (4 test, mutually inconsistent; 4 dev, F011/F020/F025/F026, so the
+  first-40 cut keeps F041–F044). Defects: 3 missing suspensions (from
+  `violations.jsonl`), articles of the wrong vehicle sub-type (Đ20/21/27…),
+  vague thresholds. Trial build: 396 samples, F dev k=2/3/4 17/17/6, test
+  24/10/6, validate 0 problems, lint 0 F flags. Waits for the maintainer's
+  read-through.
+  Outside reviews (user, 2026-12-23): F017/F021 suspensions confirmed against
+  the Công báo files in `data/raw`; F008, F034, F051 reworded; F049 dropped
+  (needs Đ22 K3 c, but Đ22 K3 is a dev clause). `build_dataset` gained
+  `Sửa dòng N: provision=…`; `draft_multi --extra N --extra-split S` appends
+  drafts after a reviewed run (k cycles 3, 4). 3 test extras drafted
+  (F089–F091; F089 dropped, F090 fills test, F091 spare). Trial build: F dev
+  17/17/6, test 23/11/6, validate 0 problems, lint 0 F flags.
+  Third outside review: F070 dropped (no camera duty on 2020-03-10: NĐ
+  10/2020 from 2020-04-01, NQ 66/NQ-CP paused fines to 2021-12-31), F091
+  fills test (0 spare); F023/F041 used "xe được quyền ưu tiên" points on
+  ordinary cars (F023 row dropped, F041 made an ambulance); F007 business
+  age-limit row dropped; wording fixed in F039, F054, F056, F069, F084, F087.
+  Corpus gap: 238/2026 Đ8 K3 (Đ21 K5 c from 2026-08-15) not applied
+  ("unrecognized amendment command"); F080 gold unchanged. Trial build: F dev
+  19/15/6, test 22/12/6; test car 31 / motorbike 9; validate 0, lint 0.
+  3 more test spares (F092–F094): F093 dropped (exclusive trailer tiers,
+  superheavy permit weight under Đ33 instead of Đ25), F092/F094 fixed; test
+  42 kept, 2 spare. Validate 0, lint 0.
+  2026-12-24, after 2ac4f76 (suspension links): drafted rows vs the new
+  `violations.jsonl` (provision, vehicle, valid at as_of) differ in 3 rows,
+  all suspensions the old extraction missed (F017 r4, F021 r2, F053 r1);
+  review.md already fixes all 3, reviewed rows 0 mismatches. Trial build 396
+  samples (keep 33, fix 49, drop 12), validate 0, lint 0 F flags, 0 open.
+- [x] 1f. Build v3, validate, lint, commit; HF release waits for step 8.
+  2026-12-24: `build_dataset --drafts eval/data/drafts-f --base v2
+  --take-per-split 40` wrote `eval/data/luatgt-temporalqa-v3.jsonl`, 396
+  samples (A106 B85 C40 D53 E32 F80); first 316 lines byte-identical to v2.
+  F dev k=2/3/4 19/15/6, test 22/12/6; car/motorbike dev 25/15, test 31/9.
+  `validate_dataset --current 2026-12-23 --counts …F=80` 0 problems;
+  `lint_dataset` 0 F flags, 0 open; `scripts/check.sh` green (1136 passed).
 
 ## Risks And Recovery
 
@@ -150,7 +189,7 @@ Tasks:
 ## Progress
 
 - [x] Step 0: spec (§17), SPEC v0.21, plan, decision 0005.
-- [ ] Step 1: benchmark v3 group F (80 questions reviewed).
+- [x] Step 1: benchmark v3 group F (80 questions reviewed).
 - [ ] Step 2: tool layer + step 0 sufficiency ≥ 95%.
 - [ ] Step 3: MCP server + contract and security tests.
 - [ ] Step 4: agent loop + fault-injection suite.
