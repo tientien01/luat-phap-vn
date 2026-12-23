@@ -10,6 +10,7 @@ of step 3 stays stateless).
 
 import hashlib
 import json
+import logging
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -32,9 +33,11 @@ from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import Chunk
 from luatgt.retrieval.temporal import Period, has_date, question_period
 
+log = logging.getLogger(__name__)
 POINTS_FROM = date(2025, 1, 1)  # Decree 168/2024 Art. 50: points start here
 VehicleType = Literal["car", "motorbike", "tractor", "bicycle", "pedestrian"]
 Behavior = Annotated[str, StringConstraints(min_length=1, max_length=500)]
+ShortId = Annotated[str, StringConstraints(min_length=1, max_length=200)]
 Match = Callable[[str, Sequence[Violation], int], list[tuple[Violation, float]]]
 Search = Callable[[str, Period, str | None, int], list[tuple[Chunk, float]]]
 History = Callable[[str], list[dict[str, Any]] | None]
@@ -102,15 +105,15 @@ class GetProvisionArgs(_Args):
 
 
 class ComputeTotalFineArgs(_Args):
-    result_ids: list[str] = Field(min_length=1, max_length=10)
+    result_ids: list[ShortId] = Field(min_length=1, max_length=10)
     as_of: date
 
 
 class FinishArgs(_Args):
     type: Literal["answer", "refusal"]
     text: str = Field(max_length=4000)
-    rows: list[str] = Field(default_factory=list, max_length=10)
-    citations: list[str] = Field(default_factory=list, max_length=20)
+    rows: list[ShortId] = Field(default_factory=list, max_length=10)
+    citations: list[ShortId] = Field(default_factory=list, max_length=20)
 
 
 def _valid_at(r: Violation, day: date) -> bool:
@@ -365,6 +368,8 @@ def compute_total_fine(ctx: ToolContext, args: ComputeTotalFineArgs) -> Envelope
             for r in suspends
         ],
         "other_penalties": others,
+        # warning-only rows ("Phạt cảnh cáo") add no fine: named, not hidden
+        "no_fine": [violation_id(r) for r in records if r.fine_min is None],
     }
     return Envelope(
         result_id=_call_id("compute_total_fine", args), status="ok", data=data,
@@ -398,22 +403,30 @@ def _hint(exc: ValidationError) -> str:
     return "; ".join(parts)
 
 
-def call(ctx: ToolContext, name: str, args: Mapping[str, Any] | str) -> Envelope:
+def call(ctx: ToolContext, name: str, args: object) -> Envelope:
     """Run tool `name` on raw arguments; bad input → an error envelope."""
     if name not in TOOLS:
         return error(f"unknown tool {name!r}; tools: {', '.join(TOOLS)}")
     model, fn = TOOLS[name]
-    try:
-        raw = json.loads(args) if isinstance(args, str) else dict(args)
-    except json.JSONDecodeError as exc:
-        return error(f"arguments are not valid JSON: {exc.msg}")
-    if not isinstance(raw, dict):
+    if isinstance(args, str):
+        try:
+            raw = json.loads(args)
+        except (json.JSONDecodeError, RecursionError) as exc:
+            msg = exc.msg if isinstance(exc, json.JSONDecodeError) else "too deep"
+            return error(f"arguments are not valid JSON: {msg}")
+    else:
+        raw = args
+    if not isinstance(raw, Mapping):
         return error("arguments must be a JSON object")
     try:
-        parsed = model.model_validate(raw)
+        parsed = model.model_validate(dict(raw))
     except ValidationError as exc:
         return error(_hint(exc))
-    return fn(ctx, parsed)
+    try:
+        return fn(ctx, parsed)
+    except Exception:  # a backend failure (DB, models) must not reach a client
+        log.exception("tool %s failed", name)
+        return error("internal error; retry later or answer without this tool")
 
 
 def openai_tools() -> list[dict[str, Any]]:

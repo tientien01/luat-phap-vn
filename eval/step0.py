@@ -172,8 +172,10 @@ def run_c(ctx: Any, s: Sample, args: dict[str, Any]) -> Outcome:
     if source == "default_today" or start == end:
         start = ctx.earliest  # an undated comparison spans the corpus (E11)
     behaviors = args["behaviors"][:1] or [s.question[:500]]
-    # where a gold version begins: the timeline an agent reads by get_provision
-    starts = sorted({r.valid_from for r in ctx.records if r.provision_id in gold_ids})
+    # no gold hit on a day: move to the next date any record changes, a corpus
+    # boundary (decree or amendment start), not a gold version start
+    starts = sorted({r.valid_from for r in ctx.records})
+    missed = False
     found: list[tuple[int, int]] = []
     day: date | None = start
     for _ in range(12):
@@ -200,6 +202,7 @@ def run_c(ctx: Any, s: Sample, args: dict[str, Any]) -> Outcome:
         if r is not None:  # gold valid here but ranked below what an agent sees
             out.failure = "below_rank_5"
             break
+        missed = missed or exists  # gold valid here, not in any candidate
         later = [d for d in starts if d > day]
         if not later:
             break
@@ -213,7 +216,9 @@ def run_c(ctx: Any, s: Sample, args: dict[str, Any]) -> Outcome:
     if out.correct:
         out.failure = None
     elif out.failure is None:
-        out.failure = "not_in_candidates" if not found else "wrong_record_data"
+        out.failure = (
+            "not_in_candidates" if missed or not found else "wrong_record_data"
+        )
     return out
 
 
@@ -326,6 +331,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         for line in opts.args.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    want = {s.id for s in samples.values() if s.category in "CF"}
+    if missing := want - {a["id"] for a in scripted}:  # the gate counts every one
+        print(f"{opts.args}: no arguments for {sorted(missing)}", file=sys.stderr)
+        return 2
     base = build_context(opts.onnx)
     outcomes: list[Outcome] = []
     negatives: list[float] = []

@@ -9,9 +9,10 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from luatgt.agent.tools import History, Match, Search
+from luatgt.agent.tools import History, Match, Search, violation_id
 from luatgt.generation.generate import Pipeline
 from luatgt.ingest.extract import Violation
+from luatgt.ingest.index import Chunk
 from luatgt.retrieval.embed import Embedder, encode_cached
 from luatgt.retrieval.hybrid import Bm25, Dense, hybrid, tokenize
 from luatgt.retrieval.rerank import Reranker
@@ -31,12 +32,12 @@ def behavior_matcher(
     texts = [r.behavior_text for r in records]
     bm25 = Bm25(texts, tokenize)
     dense = Dense(encode_cached(embedder, texts, cache_dir), embedder)
-    index = {id(r): i for i, r in enumerate(records)}
+    index = {violation_id(r): i for i, r in enumerate(records)}
 
     def match(
         text: str, pool: Sequence[Violation], limit: int
     ) -> list[tuple[Violation, float]]:
-        allowed = [index[id(r)] for r in pool if id(r) in index]
+        allowed = [i for r in pool if (i := index.get(violation_id(r))) is not None]
         if not allowed:
             return []
         fused = hybrid(text, bm25, dense, max(RERANK_POOL, limit), allowed)
@@ -53,7 +54,9 @@ def behavior_matcher(
 def pipeline_search(pipeline: Pipeline) -> Search:
     """`search_provisions` over the fast path's chunks, filters and reranker."""
 
-    def search(query: str, period: Period, vehicle: str | None, limit: int) -> Any:
+    def search(
+        query: str, period: Period, vehicle: str | None, limit: int
+    ) -> list[tuple[Chunk, float]]:
         return pipeline.rank(query, period, vehicle, limit)
 
     return search
@@ -61,6 +64,8 @@ def pipeline_search(pipeline: Pipeline) -> Search:
 
 def offline_history(folder: Path = Path("data/processed/consolidated")) -> History:
     """`PgStore.history` read from the consolidated JSON files."""
+    if not folder.is_dir():  # an empty history would turn every ref not_found
+        raise FileNotFoundError(f"{folder}: no consolidated corpus")
     versions: dict[str, list[dict[str, Any]]] = {}
     for path in sorted(folder.glob("*.json")):
         for v in json.loads(path.read_text(encoding="utf-8"))["versions"]:

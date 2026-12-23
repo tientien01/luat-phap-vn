@@ -138,8 +138,8 @@ class Pipeline:
         ranked = [self.chunks[i] for i in self._candidates(text, allowed)]
         if self.reranker is None:
             return [(c, 1 / (n + 1)) for n, c in enumerate(ranked[:limit])]
-        pool = ranked[: self.rerank_pool] if self.rerank_pool else ranked
-        return rerank_scored(text, pool, self.reranker, limit)
+        size = max(self.rerank_pool, limit) if self.rerank_pool else len(ranked)
+        return rerank_scored(text, ranked[:size], self.reranker, limit)
 
     def _lookup(
         self, context: Sequence[Chunk], period: Period | None, query: Query | None
