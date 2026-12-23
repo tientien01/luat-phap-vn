@@ -222,6 +222,59 @@ Design:
 - Bounds for MCP reuse: `limit ≤ 20`, query and behavior text ≤ 500 chars,
   ≤ 10 ids per total.
 
+Interface (contract for 2b; tests target only this):
+
+- `luatgt.agent.envelope`: `Provenance(document_id, provision_id, citation,
+  valid_from, valid_to | None, source_url | None)`; `Envelope(result_id |
+  None, status: "ok" | "not_found" | "error", data, provenance:
+  list[Provenance], hint | None)`, Pydantic models.
+- `luatgt.agent.tools.ToolContext` (frozen dataclass): `records:
+  Sequence[Violation]`, `history: Callable[[str], list[dict] | None]` (the
+  `PgStore.history` shape), `earliest: date`, `current: date`, `match:
+  Callable[[str, Sequence[Violation], int], list[tuple[Violation, float]]]`
+  (ranks pre-filtered records for one behavior text), `search: Callable[[str,
+  Period, str | None, int], list[tuple[Chunk, float]]]`, `source_urls:
+  Mapping[str, str]` (document id → URL, default empty).
+- `call(ctx, name, args: dict | str) -> Envelope`: validates with the tool's
+  args model; unknown tool or invalid args → `status="error"` with a `hint`
+  naming the field and the allowed values or bound; never raises for bad
+  input. `TOOLS` maps name → (args model, function); `openai_tools()` returns
+  the six tools in the OpenAI `{"type": "function", "function": {name,
+  description, parameters}}` shape, parameters from `model_json_schema()`.
+- Args (Pydantic, extra fields forbidden):
+  - `resolve_date(question ≤ 2000)` → data `{from, to, source: "question" |
+    "default_today", in_corpus_range}`; `in_corpus_range` false when the
+    period ends before `earliest` or starts after `current`.
+  - `search_provisions(query ≤ 500, as_of? | date_from? + date_to?,
+    vehicle_type?, limit 1–20 = 5)`: exactly one date form; → data
+    `{results: [{chunk_id, provision_ids, citation, text, valid_from,
+    valid_to, score}]}`; empty → `not_found`.
+  - `lookup_violation(behaviors: 1–4 texts ≤ 500, vehicle_type?, as_of, limit
+    1–20 = 5, response_format: "concise" | "detailed" = "concise")`: records
+    valid at as_of (`valid_from ≤ as_of < valid_to`) and, when a vehicle is
+    given, of that vehicle or none, ranked by `ctx.match` per behavior → data
+    `{results: [{behavior, status, candidates: [{result_id, provision_id,
+    citation, behavior_text, vehicle_type, fine_min, fine_max, points,
+    suspension_min_months, suspension_max_months, other_penalties,
+    valid_from, valid_to, score}]}]}`; envelope `not_found` only when every
+    behavior has no candidate. `concise` cuts `behavior_text` at its "trừ các
+    hành vi" exception list.
+  - `result_id` of a candidate: `viol:<provision_id>@<valid_from>:<vehicle |
+    any>`; resolved against `ctx.records` with no other state.
+  - `get_provision(ref ≤ 200: provision id or citation text, as_of)` → data
+    `{provision_id, citation, as_of, text | None, timeline: [{valid_from,
+    valid_to, amended_by}]}`; unknown provision → `not_found`; known but no
+    version at as_of → `not_found` with the timeline in data.
+  - `compute_total_fine(result_ids: 1–10, as_of)`: an id that does not
+    resolve → `not_found` (hint lists it); a duplicate id, or a record not
+    valid at as_of → `error`; → data `{fine_min, fine_max, points, rows,
+    suspensions, other_penalties}` with sums of fines; points null before
+    2025-01-01, 0 when any row has suspension months > 0, else the max of
+    row points (null as 0).
+  - `finish(type: "answer" | "refusal", text ≤ 4000, rows: result ids,
+    citations: provision ids)` → `ok` with the args as data.
+- `citation` text comes from `generation.prompts.cite`.
+
 Step 0 (tool sufficiency, SPEC §17.3):
 
 - Questions: every dev question of group F (40, about 105 behaviors) and
@@ -251,9 +304,20 @@ Step 0 (tool sufficiency, SPEC §17.3):
 
 Tasks:
 
-- [ ] 2a. Legal check: read Law 88/2025 and Law 15/2012 (as amended) in the
+- [x] 2a. Legal check: read Law 88/2025 and Law 15/2012 (as amended) in the
   corpus for the multiple-violation and points rules; record the articles
   here. A conflict with §17.3 → PARK with a SPEC change proposal.
+  2026-12-24, from `data/processed/consolidated/*.json`: no conflict.
+  Fines per violation, summed: Law 15/2012 Art. 3(1)(d) ("bị xử phạt về
+  từng hành vi vi phạm"), version 2013-07-01, and as amended by 67/2020 from
+  2022-01-01 (adds the repeat-offence exception, out of scope), still valid;
+  Law 88/2025 amends Arts. 37a, 38–, 54, 87, not Art. 3. Decree 168/2024
+  Art. 5(2) (fine each violation; suspension replaces points) and Art.
+  50(1)(b) (only the highest-point violation), both from 2025-01-01, not
+  amended by 238/2026. Decree 100/2019 Art. 81(2) carries the summing rule
+  only from 2022-01-01 (its 2020 text is about suspension length); for
+  2020–2021 the basis is Law 15/2012 Art. 3(1)(d), same result. Decree
+  46/2016 periods: same Law article.
 - [ ] 2b. Tests first: envelope shape, each tool's ok/not_found/error,
   bounds, `result_id` round trip, total rules (own fixtures, not
   `gold_total`), fast-path ranking unchanged.
