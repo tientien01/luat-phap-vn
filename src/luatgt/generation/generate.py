@@ -122,6 +122,25 @@ class Pipeline:
             return hybrid(text, self.bm25, self.dense, K_CANDIDATES, allowed)
         return self.dense.search(text, K_CANDIDATES, allowed)
 
+    def rank(
+        self, text: str, period: Period, vehicle: str | None, limit: int
+    ) -> list[tuple[Chunk, float]]:
+        """Chunks valid in `period` (and of `vehicle`'s Articles when the
+        vehicle filter is on), fused then reranked: the agent's
+        `search_provisions` (SPEC §17.3). `answer` keeps its own inline
+        ranking. Without a reranker the score is 1 / fused rank."""
+        vehicle_ok = self._vehicle_ok(vehicle)
+        allowed = [
+            i
+            for i, c in enumerate(self.chunks)
+            if overlaps(c.valid_from, c.valid_to, period) and vehicle_ok(c)
+        ]
+        ranked = [self.chunks[i] for i in self._candidates(text, allowed)]
+        if self.reranker is None:
+            return [(c, 1 / (n + 1)) for n, c in enumerate(ranked[:limit])]
+        pool = ranked[: self.rerank_pool] if self.rerank_pool else ranked
+        return rerank_scored(text, pool, self.reranker, limit)
+
     def _lookup(
         self, context: Sequence[Chunk], period: Period | None, query: Query | None
     ) -> list[Violation]:

@@ -1,0 +1,431 @@
+"""The six agent tools of SPEC §17.3, plain code over loaded corpus data.
+
+Each tool is a Pydantic args model plus a function returning an `Envelope`;
+`call` validates raw arguments (an LLM's or an MCP client's) and turns bad
+input into an error envelope with a hint, never an exception. Tools hold no
+state between calls: a violation's `result_id` names the record itself, so
+`compute_total_fine` resolves it from the records alone (the HTTP MCP server
+of step 3 stays stateless).
+"""
+
+import hashlib
+import json
+import re
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Annotated, Any, Literal, NamedTuple
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationError,
+    model_validator,
+)
+
+from luatgt.agent.envelope import Envelope, Provenance, error, not_found
+from luatgt.generation.citations import parse_citations
+from luatgt.generation.prompts import cite
+from luatgt.ingest.extract import Violation
+from luatgt.ingest.index import Chunk
+from luatgt.retrieval.temporal import Period, has_date, question_period
+
+POINTS_FROM = date(2025, 1, 1)  # Decree 168/2024 Art. 50: points start here
+VehicleType = Literal["car", "motorbike", "tractor", "bicycle", "pedestrian"]
+Behavior = Annotated[str, StringConstraints(min_length=1, max_length=500)]
+Match = Callable[[str, Sequence[Violation], int], list[tuple[Violation, float]]]
+Search = Callable[[str, Period, str | None, int], list[tuple[Chunk, float]]]
+History = Callable[[str], list[dict[str, Any]] | None]
+
+_EXCEPTIONS = re.compile(r",?\s*trừ\s+các\s+hành\s+vi", re.IGNORECASE)
+_SEARCH_TEXT = 600  # chars of a chunk shown to the model
+
+
+@dataclass(frozen=True)
+class ToolContext:
+    records: Sequence[Violation]
+    history: History
+    earliest: date
+    current: date
+    match: Match
+    search: Search
+    source_urls: Mapping[str, str] = field(default_factory=dict)
+
+
+class _Args(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ResolveDateArgs(_Args):
+    question: str = Field(min_length=1, max_length=2000)
+
+
+class SearchProvisionsArgs(_Args):
+    query: str = Field(min_length=1, max_length=500)
+    as_of: date | None = None
+    date_from: date | None = None
+    date_to: date | None = None
+    vehicle_type: VehicleType | None = None
+    limit: int = Field(5, ge=1, le=20)
+
+    @model_validator(mode="after")
+    def _one_date_form(self) -> "SearchProvisionsArgs":
+        span = (self.date_from, self.date_to)
+        if self.as_of is not None and any(d is not None for d in span):
+            raise ValueError("give as_of or date_from + date_to, not both")
+        if self.as_of is None and None in span:
+            raise ValueError("give as_of, or both date_from and date_to")
+        if self.date_from and self.date_to and self.date_from > self.date_to:
+            raise ValueError("date_from must not be after date_to")
+        return self
+
+    def period(self) -> Period:
+        if self.as_of is not None:
+            return self.as_of, self.as_of
+        assert self.date_from is not None and self.date_to is not None
+        return self.date_from, self.date_to
+
+
+class LookupViolationArgs(_Args):
+    behaviors: list[Behavior] = Field(min_length=1, max_length=4)
+    vehicle_type: VehicleType | None = None
+    as_of: date
+    limit: int = Field(5, ge=1, le=20)
+    response_format: Literal["concise", "detailed"] = "concise"
+
+
+class GetProvisionArgs(_Args):
+    ref: str = Field(min_length=1, max_length=200)
+    as_of: date
+
+
+class ComputeTotalFineArgs(_Args):
+    result_ids: list[str] = Field(min_length=1, max_length=10)
+    as_of: date
+
+
+class FinishArgs(_Args):
+    type: Literal["answer", "refusal"]
+    text: str = Field(max_length=4000)
+    rows: list[str] = Field(default_factory=list, max_length=10)
+    citations: list[str] = Field(default_factory=list, max_length=20)
+
+
+def _valid_at(r: Violation, day: date) -> bool:
+    return r.valid_from <= day and (r.valid_to is None or day < r.valid_to)
+
+
+def violation_id(r: Violation) -> str:
+    return f"viol:{r.provision_id}@{r.valid_from.isoformat()}:{r.vehicle_type or 'any'}"
+
+
+def _resolve(ctx: ToolContext, result_id: str) -> Violation | None:
+    head, sep, vehicle = result_id.rpartition(":")
+    pid, at, start = head.removeprefix("viol:").rpartition("@")
+    if not (sep and at and head.startswith("viol:")):
+        return None
+    for r in ctx.records:
+        if (
+            r.provision_id == pid
+            and r.valid_from.isoformat() == start
+            and (r.vehicle_type or "any") == vehicle
+        ):
+            return r
+    return None
+
+
+def _provenance(ctx: ToolContext, document_id: str, pid: str, start: date,
+                end: date | None) -> Provenance:  # fmt: skip
+    return Provenance(
+        document_id=document_id, provision_id=pid, citation=cite(pid),
+        valid_from=start, valid_to=end, source_url=ctx.source_urls.get(document_id),
+    )  # fmt: skip
+
+
+def _record_provenance(ctx: ToolContext, r: Violation) -> Provenance:
+    return _provenance(ctx, r.document_id, r.provision_id, r.valid_from, r.valid_to)
+
+
+def _concise(text: str) -> str:
+    m = _EXCEPTIONS.search(text)
+    return (
+        text
+        if m is None
+        else text[: m.start()].rstrip(" ,;") + " (trừ một số hành vi khác)"
+    )
+
+
+def _candidate(r: Violation, score: float, detailed: bool) -> dict[str, Any]:
+    return {
+        "result_id": violation_id(r),
+        "provision_id": r.provision_id,
+        "citation": cite(r.provision_id),
+        "behavior_text": r.behavior_text if detailed else _concise(r.behavior_text),
+        "vehicle_type": r.vehicle_type,
+        "fine_min": r.fine_min,
+        "fine_max": r.fine_max,
+        "points": r.points_deducted,
+        "suspension_min_months": r.suspension_min_months,
+        "suspension_max_months": r.suspension_max_months,
+        "other_penalties": list(r.other_penalties),
+        "valid_from": r.valid_from.isoformat(),
+        "valid_to": r.valid_to.isoformat() if r.valid_to else None,
+        "score": round(score, 4),
+    }
+
+
+def _call_id(name: str, args: BaseModel) -> str:
+    digest = hashlib.sha1(args.model_dump_json().encode()).hexdigest()[:10]
+    return f"{name}:{digest}"
+
+
+def resolve_date(ctx: ToolContext, args: ResolveDateArgs) -> Envelope:
+    """Read the date or period a question asks about; today when it names none."""
+    start, end = question_period(args.question, ctx.current)
+    data = {
+        "from": start.isoformat(),
+        "to": end.isoformat(),
+        "source": "question" if has_date(args.question) else "default_today",
+        "in_corpus_range": not (end < ctx.earliest or start > ctx.current),
+    }
+    return Envelope(result_id=_call_id("resolve_date", args), status="ok", data=data)
+
+
+def search_provisions(ctx: ToolContext, args: SearchProvisionsArgs) -> Envelope:
+    """Search provision text valid in a date or period, ranked by relevance."""
+    hits = ctx.search(args.query, args.period(), args.vehicle_type, args.limit)
+    if not hits:
+        return not_found(
+            "no provision matches in that period; try other words or dates"
+        )
+    results = [
+        {
+            "chunk_id": c.id,
+            "provision_ids": list(c.provision_ids),
+            "citation": cite(c.provision_ids[0]) if c.provision_ids else c.document_id,
+            "text": c.text[:_SEARCH_TEXT],
+            "valid_from": c.valid_from.isoformat(),
+            "valid_to": c.valid_to.isoformat() if c.valid_to else None,
+            "score": round(score, 4),
+        }
+        for c, score in hits
+    ]
+    prov = [
+        _provenance(ctx, c.document_id, pid, c.valid_from, c.valid_to)
+        for c, _ in hits
+        for pid in c.provision_ids[:1]
+    ]
+    return Envelope(
+        result_id=_call_id("search_provisions", args), status="ok",
+        data={"results": results}, provenance=prov,
+    )  # fmt: skip
+
+
+def lookup_violation(ctx: ToolContext, args: LookupViolationArgs) -> Envelope:
+    """Find the violation records (fine, points, suspension) for 1-4 behaviors
+    at a date; one candidate list per behavior, best match first."""
+    pool = [
+        r
+        for r in ctx.records
+        if _valid_at(r, args.as_of)
+        and (args.vehicle_type is None or r.vehicle_type in (args.vehicle_type, None))
+    ]
+    detailed = args.response_format == "detailed"
+    results, prov, seen = [], [], set()
+    for behavior in args.behaviors:
+        ranked = ctx.match(behavior, pool, args.limit) if pool else []
+        results.append(
+            {
+                "behavior": behavior,
+                "status": "ok" if ranked else "not_found",
+                "candidates": [_candidate(r, s, detailed) for r, s in ranked],
+            }
+        )
+        for r, _ in ranked:
+            if (key := violation_id(r)) not in seen:
+                seen.add(key)
+                prov.append(_record_provenance(ctx, r))
+    if not any(item["candidates"] for item in results):
+        return not_found(
+            "no violation record is valid at that date for that vehicle",
+            {"results": results},
+        )
+    return Envelope(
+        result_id=_call_id("lookup_violation", args), status="ok",
+        data={"results": results}, provenance=prov,
+    )  # fmt: skip
+
+
+class _Version(NamedTuple):
+    valid_from: date
+    valid_to: date | None
+    amended_by: Any
+    content: str | None
+
+
+def _day(value: Any) -> date:
+    return value if isinstance(value, date) else date.fromisoformat(str(value))
+
+
+def get_provision(ctx: ToolContext, args: GetProvisionArgs) -> Envelope:
+    """The text of one provision valid at a date, plus every version's interval."""
+    if "#" in args.ref:
+        pid = args.ref.strip()
+    else:
+        ids = parse_citations(args.ref)
+        if not ids:
+            return error(
+                "ref must be a provision id like 168/2024/NĐ-CP#D7.K7.c or a "
+                "citation with a document number, e.g. điểm c khoản 7 Điều 7 "
+                "Nghị định 168/2024/NĐ-CP"
+            )
+        pid = ids[0]
+    versions = ctx.history(pid)
+    if versions is None:
+        return not_found(f"unknown provision {pid}")
+    timeline = [
+        _Version(
+            _day(v["valid_from"]), _day(v["valid_to"]) if v["valid_to"] else None,
+            v.get("amended_by"), v.get("content"),
+        )
+        for v in versions
+    ]  # fmt: skip
+    current = next(
+        (
+            v
+            for v in timeline
+            if v.valid_from <= args.as_of
+            and (v.valid_to is None or args.as_of < v.valid_to)
+        ),
+        None,
+    )
+    data = {
+        "provision_id": pid,
+        "citation": cite(pid),
+        "as_of": args.as_of.isoformat(),
+        "text": current.content if current else None,
+        "timeline": [
+            {
+                "valid_from": v.valid_from.isoformat(),
+                "valid_to": v.valid_to.isoformat() if v.valid_to else None,
+                "amended_by": v.amended_by,
+            }
+            for v in timeline
+        ],
+    }
+    if current is None:
+        return not_found(f"{pid} has no version valid at {args.as_of}", data)
+    document_id = pid.partition("#")[0]
+    prov = [_provenance(ctx, document_id, pid, current.valid_from, current.valid_to)]
+    return Envelope(
+        result_id=_call_id("get_provision", args), status="ok", data=data,
+        provenance=prov,
+    )  # fmt: skip
+
+
+def compute_total_fine(ctx: ToolContext, args: ComputeTotalFineArgs) -> Envelope:
+    """Total penalty for several violations punished together (SPEC §17.3):
+    fines add up; points of the highest-point violation only, none when one
+    suspends the licence, no points before 2025-01-01."""
+    if len(set(args.result_ids)) != len(args.result_ids):
+        return error("each result_id may appear once; a violation is fined once")
+    rows = [(rid, _resolve(ctx, rid)) for rid in args.result_ids]
+    missing = [rid for rid, r in rows if r is None]
+    if missing:
+        return not_found(
+            "unknown result_id: " + ", ".join(missing)
+            + "; use ids returned by lookup_violation"
+        )  # fmt: skip
+    records = [r for _, r in rows if r is not None]
+    stale = [violation_id(r) for r in records if not _valid_at(r, args.as_of)]
+    if stale:
+        return error(f"not valid at {args.as_of}: " + ", ".join(stale))
+    suspends = [r for r in records if (r.suspension_max_months or 0) > 0]
+    points: int | None
+    if args.as_of < POINTS_FROM:
+        points = None
+    elif suspends:
+        points = 0
+    else:
+        points = max(r.points_deducted or 0 for r in records)
+    others = list(dict.fromkeys(p for r in records for p in r.other_penalties))
+    data = {
+        "fine_min": sum(r.fine_min or 0 for r in records),
+        "fine_max": sum(r.fine_max or 0 for r in records),
+        "points": points,
+        "rows": [_candidate(r, 1.0, detailed=False) for r in records],
+        "suspensions": [
+            {
+                "result_id": violation_id(r),
+                "min_months": r.suspension_min_months,
+                "max_months": r.suspension_max_months,
+            }
+            for r in suspends
+        ],
+        "other_penalties": others,
+    }
+    return Envelope(
+        result_id=_call_id("compute_total_fine", args), status="ok", data=data,
+        provenance=[_record_provenance(ctx, r) for r in records],
+    )  # fmt: skip
+
+
+def finish(ctx: ToolContext, args: FinishArgs) -> Envelope:
+    """End with the answer (or a refusal), its per-violation rows and citations;
+    every amount in the text must come from an earlier tool result."""
+    return Envelope(
+        result_id=_call_id("finish", args), status="ok", data=args.model_dump()
+    )
+
+
+TOOLS: dict[str, tuple[type[_Args], Callable[[ToolContext, Any], Envelope]]] = {
+    "resolve_date": (ResolveDateArgs, resolve_date),
+    "search_provisions": (SearchProvisionsArgs, search_provisions),
+    "lookup_violation": (LookupViolationArgs, lookup_violation),
+    "get_provision": (GetProvisionArgs, get_provision),
+    "compute_total_fine": (ComputeTotalFineArgs, compute_total_fine),
+    "finish": (FinishArgs, finish),
+}
+
+
+def _hint(exc: ValidationError) -> str:
+    parts = []
+    for e in exc.errors()[:3]:
+        loc = ".".join(str(p) for p in e["loc"]) or "arguments"
+        parts.append(f"{loc}: {e['msg']}")
+    return "; ".join(parts)
+
+
+def call(ctx: ToolContext, name: str, args: Mapping[str, Any] | str) -> Envelope:
+    """Run tool `name` on raw arguments; bad input → an error envelope."""
+    if name not in TOOLS:
+        return error(f"unknown tool {name!r}; tools: {', '.join(TOOLS)}")
+    model, fn = TOOLS[name]
+    try:
+        raw = json.loads(args) if isinstance(args, str) else dict(args)
+    except json.JSONDecodeError as exc:
+        return error(f"arguments are not valid JSON: {exc.msg}")
+    if not isinstance(raw, dict):
+        return error("arguments must be a JSON object")
+    try:
+        parsed = model.model_validate(raw)
+    except ValidationError as exc:
+        return error(_hint(exc))
+    return fn(ctx, parsed)
+
+
+def openai_tools() -> list[dict[str, Any]]:
+    """The tools in the OpenAI function-calling schema."""
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": name,
+                "description": " ".join((fn.__doc__ or name).split()),
+                "parameters": model.model_json_schema(),
+            },
+        }
+        for name, (model, fn) in TOOLS.items()
+    ]
