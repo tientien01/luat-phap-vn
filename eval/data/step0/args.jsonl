@@ -1,0 +1,88 @@
+{"id": "C003", "behaviors": ["xe đạp, xe đạp máy, xe thô sơ dừng đỗ trên phần đường xe chạy ngoài đô thị nơi có lề đường"], "vehicle_type": null}
+{"id": "C004", "behaviors": ["xe mô tô không nhường đường tại nơi giao nhau"], "vehicle_type": "motorbike"}
+{"id": "C005", "behaviors": ["xe máy thiếu còi, đèn soi biển số, đèn phanh, gương trái hư"], "vehicle_type": "motorbike"}
+{"id": "C006", "behaviors": ["đi xe đạp, xe thô sơ dừng đột ngột hoặc rẽ không báo trước"], "vehicle_type": null}
+{"id": "C009", "behaviors": ["xe đạp, xe đạp điện đi ngang hàng từ 3 xe trở lên, xe thô sơ từ 2 xe trở lên"], "vehicle_type": null}
+{"id": "C010", "behaviors": ["ô tô không được quyền ưu tiên lắp đặt, sử dụng thiết bị phát tín hiệu ưu tiên"], "vehicle_type": "car"}
+{"id": "C014", "behaviors": ["ô tô không giữ khoảng cách theo biển cự ly tối thiểu giữa hai xe trên đường không phải cao tốc"], "vehicle_type": "car"}
+{"id": "C016", "behaviors": ["xe mô tô không gắn biển số hoặc gắn biển số không đúng với giấy đăng ký xe"], "vehicle_type": "motorbike"}
+{"id": "C017", "behaviors": ["xe đạp không nhường đường cho xe xin vượt khi có đủ điều kiện an toàn"], "vehicle_type": null}
+{"id": "C018", "behaviors": ["xe máy gắn đèn chiếu sáng ra phía sau"], "vehicle_type": "motorbike"}
+{"id": "C019", "behaviors": ["đi xe đạp vừa điều khiển xe vừa sử dụng ô (dù)"], "vehicle_type": null}
+{"id": "C020", "behaviors": ["xe mô tô chuyển hướng không nhường người đi bộ qua đường tại vạch dành cho người đi bộ"], "vehicle_type": "motorbike"}
+{"id": "C021", "behaviors": ["ô tô được quyền ưu tiên sử dụng thiết bị phát tín hiệu ưu tiên không có giấy phép hợp lệ"], "vehicle_type": "car"}
+{"id": "C022", "behaviors": ["xe đạp quay đầu trong hầm đường bộ"], "vehicle_type": null}
+{"id": "C024", "behaviors": ["ô tô chuyển hướng không nhường người đi bộ qua đường tại vạch dành cho người đi bộ"], "vehicle_type": "car"}
+{"id": "E001", "behaviors": ["đi dép lê khi lái xe máy"], "vehicle_type": "motorbike"}
+{"id": "E003", "behaviors": [], "vehicle_type": null}
+{"id": "E004", "behaviors": [], "vehicle_type": null}
+{"id": "E005", "behaviors": [], "vehicle_type": null}
+{"id": "E008", "behaviors": [], "vehicle_type": null}
+{"id": "E009", "behaviors": [], "vehicle_type": null}
+{"id": "E010", "behaviors": ["ô tô màu sơn sặc sỡ đúng màu ghi trên chứng nhận đăng ký xe"], "vehicle_type": "car"}
+{"id": "E011", "behaviors": ["xe máy bẩn chưa rửa xe"], "vehicle_type": "motorbike"}
+{"id": "E012", "behaviors": ["đội mũ bảo hiểm màu đen đúng quy chuẩn cài quai đúng cách"], "vehicle_type": "motorbike"}
+{"id": "E014", "behaviors": ["bật đèn chiếu gần xe máy vào ban ngày"], "vehicle_type": "motorbike"}
+{"id": "E015", "behaviors": [], "vehicle_type": null}
+{"id": "E017", "behaviors": [], "vehicle_type": null}
+{"id": "C026", "behaviors": ["dừng xe, đỗ xe ô tô trên phần đường xe chạy ở đoạn đường ngoài đô thị nơi có lề đường rộng"], "vehicle_type": "car"}
+{"id": "C027", "behaviors": ["xe mô tô, xe gắn máy không giữ khoảng cách an toàn gây va chạm hoặc không giữ khoảng cách theo biển cự ly tối thiểu giữa hai xe"], "vehicle_type": "motorbike"}
+{"id": "C028", "behaviors": ["xe đạp, xe thô sơ có nồng độ cồn chưa vượt quá 50 miligam/100 mililít máu hoặc 0,25 miligam/1 lít khí thở"], "vehicle_type": null}
+{"id": "C032", "behaviors": ["xe đạp, xe đạp máy buông cả hai tay, chuyển hướng đột ngột trước đầu xe cơ giới đang chạy, dùng chân điều khiển xe"], "vehicle_type": null}
+{"id": "C033", "behaviors": ["chở quá số người quy định trên xe đạp, xe đạp máy, xe xích lô"], "vehicle_type": null}
+{"id": "C034", "behaviors": ["xe mô tô không có đèn tín hiệu hoặc đèn tín hiệu không hoạt động"], "vehicle_type": "motorbike"}
+{"id": "C035", "behaviors": ["ô tô đi ngược chiều trên đường một chiều hoặc đường có biển cấm đi ngược chiều"], "vehicle_type": "car"}
+{"id": "C036", "behaviors": ["ô tô liên quan trực tiếp đến tai nạn giao thông không dừng lại, không giữ nguyên hiện trường, không trợ giúp người bị nạn"], "vehicle_type": "car"}
+{"id": "C038", "behaviors": ["xe mô tô được quyền ưu tiên lắp đặt, sử dụng thiết bị phát tín hiệu ưu tiên không đúng quy định hoặc không có giấy phép"], "vehicle_type": "motorbike"}
+{"id": "C039", "behaviors": ["ô tô không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông"], "vehicle_type": "car"}
+{"id": "C040", "behaviors": ["xe mô tô, xe gắn máy chạy dưới tốc độ tối thiểu"], "vehicle_type": "motorbike"}
+{"id": "C041", "behaviors": ["ô tô gắn biển số không đúng với chứng nhận đăng ký hoặc gắn biển số không do cơ quan có thẩm quyền cấp"], "vehicle_type": "car"}
+{"id": "E019", "behaviors": [], "vehicle_type": null}
+{"id": "E020", "behaviors": ["lái ô tô mặc áo ba lỗ"], "vehicle_type": "car"}
+{"id": "E021", "behaviors": ["xe máy chạy hơn 20 năm vẫn đi ngoài đường"], "vehicle_type": "motorbike"}
+{"id": "E024", "behaviors": [], "vehicle_type": null}
+{"id": "E027", "behaviors": ["mặc áo mưa cánh dơi chạy xe máy"], "vehicle_type": "motorbike"}
+{"id": "E028", "behaviors": ["lái ô tô đi chân đất"], "vehicle_type": "car"}
+{"id": "E029", "behaviors": ["ban ngày đeo kính râm lái ô tô"], "vehicle_type": "car"}
+{"id": "E031", "behaviors": ["kẹp điện thoại lên giá đỡ xe máy"], "vehicle_type": "motorbike"}
+{"id": "E032", "behaviors": ["treo đồ trang trí lên gương chiếu hậu trong ô tô"], "vehicle_type": "car"}
+{"id": "F001", "behaviors": ["vượt xe khi có biển cấm", "chở đất đá không che đậy"], "vehicle_type": "car"}
+{"id": "F002", "behaviors": ["gắn biển số không đúng vị trí", "nồng độ cồn vượt quá 0,4 miligam/1 lít khí thở", "chạy dưới tốc độ tối thiểu", "vận chuyển vật liệu xây dựng làm rơi vãi xuống đường"], "vehicle_type": "motorbike"}
+{"id": "F003", "behaviors": ["chở người trên buồng lái quá số người", "chở đất đá không che đậy", "gắn biển số không đúng với giấy đăng ký xe"], "vehicle_type": "car"}
+{"id": "F004", "behaviors": ["không lắp thiết bị ghi hình người lái", "đỗ xe trong phạm vi bảo vệ đường sắt", "dùng còi vượt quá âm lượng"], "vehicle_type": "car"}
+{"id": "F005", "behaviors": ["gây tai nạn rồi bỏ trốn không trình báo", "chở người không thắt dây an toàn"], "vehicle_type": "car"}
+{"id": "F006", "behaviors": ["chở hàng che biển số", "lắp đèn chiếu sáng phía sau"], "vehicle_type": "motorbike"}
+{"id": "F007", "behaviors": ["chở hàng siêu trọng vượt quá tổng trọng lượng ghi trong giấy phép lưu hành", "lùi xe trong hầm đường bộ"], "vehicle_type": "car"}
+{"id": "F008", "behaviors": ["xếp hành lý, hàng hóa làm lệch xe", "lắp thêm ghế không đúng thông số kỹ thuật"], "vehicle_type": "car"}
+{"id": "F009", "behaviors": ["không gắn phù hiệu xe chở khách", "không gắn ký hiệu phân biệt quốc gia"], "vehicle_type": "car"}
+{"id": "F010", "behaviors": ["chuyển làn không đúng nơi cho phép", "rẽ trái ở chỗ cấm"], "vehicle_type": "motorbike"}
+{"id": "F012", "behaviors": ["lắp thêm ghế không đúng thông số kỹ thuật", "sử dụng Giấy đăng ký xe không đúng số khung"], "vehicle_type": "car"}
+{"id": "F013", "behaviors": ["vận chuyển hàng hóa che khuất biển số", "chuyển hướng không nhường đường cho người đi bộ qua đường tại vạch kẻ đường", "chở hàng vượt khổ giới hạn", "ngồi phía sau vòng tay qua người ngồi trước để điều khiển xe"], "vehicle_type": "motorbike"}
+{"id": "F014", "behaviors": ["không nhường đường cho xe đi trên đường ưu tiên tại ngã tư", "chở hàng dễ cháy trên xe"], "vehicle_type": "car"}
+{"id": "F015", "behaviors": ["không nhường đường khi từ đường nhánh ra đường chính", "xe không có đèn tín hiệu", "nồng độ cồn vượt quá 0,4 miligam/1 lít khí thở"], "vehicle_type": "motorbike"}
+{"id": "F016", "behaviors": ["không chấp hành hiệu lệnh của người điều khiển giao thông", "sử dụng giấy chứng nhận đăng ký xe không do cơ quan có thẩm quyền cấp", "điều khiển xe không gắn biển số"], "vehicle_type": "car"}
+{"id": "F017", "behaviors": ["xe không có đèn chiếu sáng", "đỗ xe ở lòng đường đô thị gây cản trở", "xe không có còi", "lạng lách"], "vehicle_type": "motorbike"}
+{"id": "F018", "behaviors": ["chạy dàn hàng ngang từ 3 xe trở lên", "nồng độ cồn dưới 0,25 mg/l khí thở", "quay đầu xe trong hầm đường bộ"], "vehicle_type": "motorbike"}
+{"id": "F019", "behaviors": ["không có giấy đăng ký xe", "lắp đèn chiếu sáng phía sau"], "vehicle_type": "motorbike"}
+{"id": "F021", "behaviors": ["không chấp hành đèn tín hiệu giao thông", "điều khiển xe quá niên hạn sử dụng"], "vehicle_type": "car"}
+{"id": "F022", "behaviors": ["chuyển hướng không nhường đường cho người đi bộ qua đường ở chỗ không có vạch kẻ đường", "gắn biển số không đúng vị trí", "chạy quá tốc độ gây tai nạn", "chở hàng hóa che biển số"], "vehicle_type": "motorbike"}
+{"id": "F023", "behaviors": ["dùng thẻ nhận dạng lái xe của người khác để đăng nhập thông tin khi lái xe", "đỗ xe không sát mép đường bên phải ở nơi đường có lề hẹp"], "vehicle_type": "car"}
+{"id": "F024", "behaviors": ["chở hàng siêu trọng không có báo hiệu kích thước", "giấy kiểm định an toàn kỹ thuật hết hạn dưới 1 tháng"], "vehicle_type": "car"}
+{"id": "F027", "behaviors": ["kéo rơ moóc vượt tải 40%", "không chịu kiểm tra nồng độ cồn", "giấy kiểm định hết hạn dưới 1 tháng"], "vehicle_type": "car"}
+{"id": "F028", "behaviors": ["không chấp hành kiểm tra tải trọng", "xếp hàng trên nóc buồng lái", "gắn biển số không đúng vị trí"], "vehicle_type": "car"}
+{"id": "F029", "behaviors": ["gắn biển số bị che lấp", "dùng điện thoại khi lái xe", "chở hàng quá tải"], "vehicle_type": "motorbike"}
+{"id": "F030", "behaviors": ["không có bộ phận giảm thanh", "chạy dưới tốc độ tối thiểu", "không gắn phù hiệu"], "vehicle_type": "car"}
+{"id": "F031", "behaviors": ["chở hàng vượt trọng tải cho phép trên 50% đến 100%", "mở cửa xe không an toàn"], "vehicle_type": "car"}
+{"id": "F032", "behaviors": ["đi vào đường cao tốc", "xe không có đèn tín hiệu"], "vehicle_type": "motorbike"}
+{"id": "F033", "behaviors": ["chở hàng vượt trọng tải hơn 150%", "lắp thêm đèn trên nóc", "đỗ xe ngược chiều", "rú ga liên tục"], "vehicle_type": "car"}
+{"id": "F034", "behaviors": ["chở người trên thùng xe trái quy định", "không gắn biển báo hiệu phía sau xe được kéo", "bấm còi liên tục trong khu đông dân cư"], "vehicle_type": "car"}
+{"id": "F035", "behaviors": ["không nhường đường xe xin vượt", "không chấp hành kiểm tra ma túy", "kéo rơ moóc vượt khối lượng cho phép trên 10% đến 30%"], "vehicle_type": "car"}
+{"id": "F036", "behaviors": ["đi vào đường cao tốc gây tai nạn", "chuyển hướng không nhường đường cho người đi bộ qua đường tại vạch kẻ đường"], "vehicle_type": "motorbike"}
+{"id": "F037", "behaviors": ["không quan sát gây tai nạn", "xe không có còi"], "vehicle_type": "motorbike"}
+{"id": "F038", "behaviors": ["chở hàng có thu tiền mà không kinh doanh vận tải", "chạy quá tốc độ hơn 35 km/h"], "vehicle_type": "car"}
+{"id": "F039", "behaviors": ["nồng độ cồn trong hơi thở vượt quá 0,4 miligam/1 lít khí thở", "bấm còi trong khu đông dân cư từ 22 giờ đến 5 giờ"], "vehicle_type": "motorbike"}
+{"id": "F040", "behaviors": ["chở hàng trong thành phố không chạy đúng tuyến", "chở hàng siêu trọng không có giấy phép", "chạy quá tốc độ hơn 35 km/h"], "vehicle_type": "car"}
+{"id": "F041", "behaviors": ["sử dụng thiết bị phát tín hiệu ưu tiên mà không có giấy phép", "gắn biển số không đúng vị trí", "lùi xe trong hầm đường bộ"], "vehicle_type": "car"}
+{"id": "F042", "behaviors": ["thắng không đủ tiêu chuẩn", "kéo theo xe khác không đúng quy định", "vừa lái xe vừa cầm điện thoại"], "vehicle_type": "car"}
+{"id": "F043", "behaviors": ["gắn biển số không đúng đăng ký", "chạy xe đăng ký tạm thời quá hạn", "chở hàng siêu trọng không có giấy phép"], "vehicle_type": "car"}
+{"id": "F044", "behaviors": ["không có tín hiệu khi vượt", "chuyển hướng không quan sát", "quay đầu trong hầm", "nồng độ cồn trong máu dưới 50"], "vehicle_type": "motorbike"}
