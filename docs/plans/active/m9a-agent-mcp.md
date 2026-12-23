@@ -318,17 +318,53 @@ Tasks:
   only from 2022-01-01 (its 2020 text is about suspension length); for
   2020–2021 the basis is Law 15/2012 Art. 3(1)(d), same result. Decree
   46/2016 periods: same Law article.
-- [ ] 2b. Tests first: envelope shape, each tool's ok/not_found/error,
+- [x] 2b. Tests first: envelope shape, each tool's ok/not_found/error,
   bounds, `result_id` round trip, total rules (own fixtures, not
-  `gold_total`), fast-path ranking unchanged.
-- [ ] 2c. Build `src/luatgt/agent/` and the `Pipeline` ranking extraction
-  until 2b passes; `scripts/check.sh` green.
-- [ ] 2d. Step 0: sequences file, `eval/step0.py`, run, report (A gate
-  ≥ 64/67, B ranks, negatives, failure classes); read every miss's tool
-  output before changing a tool.
-- [ ] 2e. Review: `ecc:rag-pipeline-reviewer` (profile route: retrieval)
-  plus `ecc:code-reviewer` on the step 2 diff.
-- [ ] 2f. Commits per logical step on this branch; results here.
+  `gold_total`), fast-path ranking unchanged. Test-author (Sonnet, own
+  worktree, contract only): 49 tests (0fd4b5b, merged). Two test fixes with
+  evidence: vehicle `motorcycle` → `motorbike` (data: 280 motorbike rows, 0
+  motorcycle; the contract named no values), and the token-overlap fake
+  checks the best candidate only.
+- [x] 2c. Build `src/luatgt/agent/` (envelope, tools, backends) and
+  `Pipeline.rank` until 2b passes; `scripts/check.sh` green (37e79e4).
+- [x] 2d. Step 0 (20bfdea, rerun after review 1fde5a8). Behavior arguments
+  in `eval/data/step0/args.jsonl`, written by a subagent that saw only the
+  questions (no gold, no records). Report
+  `eval/reports/step0-20261223T184155Z.json`, int8 ONNX, no Azure call:
+  - A (gate): 66/67 = 98.5% ≥ 95%, PASS; C 27/27, F 39/40. Miss: F004
+    "không lắp thiết bị ghi hình người lái" (ô tô đầu kéo), gold
+    Đ21 K3 b at rank 6 (camera rows of several vehicle Articles).
+  - B, scripted arguments: F (107 behaviors) Hit@1 0.841, Recall@5 0.991,
+    Recall@20 1.0, MRR 0.914; C (60 lookups) Hit@1 0.75, Recall@5 1.0.
+    Colloquial subset: F 21/21, Recall@5 1.0; legal F 18/19.
+  - B, whole question as the behavior (floor): F Hit@1 0.103, Recall@5
+    0.374, Recall@20 0.813; C Hit@1 0.556, Recall@5 0.926. Splitting a
+    multi-violation question into behaviors is what makes lookup work; the
+    loop's prompt must ask for it.
+  - Negatives (group E dev, 12 behaviors with a lookup; 9 off-domain
+    questions have none): top-1 rerank score min 0.05, median 0.17, max
+    0.61; hits' top-1 (n 135) min 0.43, median 0.99. Overlap 0.43–0.61, n
+    12: no threshold chosen here.
+  - Limits: a ceiling, not agent quality (oracle pick among 5, best rank
+    over behaviors); questions were LLM-drafted from the records, so their
+    words are close to `behavior_text` (the colloquial subset holds up);
+    dev only.
+- [x] 2e. Review: Reviewer (Sonnet), `ecc:rag-pipeline-reviewer`,
+  `ecc:code-reviewer`, fresh contexts, same vendor (not cross-vendor
+  checked). No high. Fixed (1fde5a8, regression tests in
+  `tests/test_agent_review_fixes.py`): `call` raised on non-object args and
+  backend failures; unbounded id strings; silent empty history on a missing
+  folder; matcher keyed by object identity; `Pipeline.rank` short of
+  `limit` under a small rerank pool; rows with no fine added as 0 silently
+  (now `no_fine`); step 0 C walk jumped to gold version starts (now corpus
+  boundaries; C still 27/27); missing-args check for the gate; C failure
+  class. Dismissed: "arguments written with the gold in view" (the writer
+  saw questions only); rerank cache mixing int8/fp32 (keyed by model name,
+  `rerank.py` `_key(self.inner.name, ...)`). Kept as known, for step 4/6:
+  low-score threshold from 12 negatives; fused-pool sweep (20/50/100) on
+  free text; duplicate rate in top 5; lax date parsing (`as_of: 0` →
+  1970-01-01, answers not_found).
+- [x] 2f. Commits: 4c89d48, 1b8b005, 0fd4b5b, 37e79e4, 20bfdea, 1fde5a8.
 
 ## Risks And Recovery
 
@@ -348,7 +384,7 @@ Tasks:
 
 - [x] Step 0: spec (§17), SPEC v0.21, plan, decision 0005.
 - [x] Step 1: benchmark v3 group F (80 questions reviewed).
-- [ ] Step 2: tool layer + step 0 sufficiency ≥ 95%.
+- [x] Step 2: tool layer + step 0 sufficiency ≥ 95% (66/67, 98.5%).
 - [ ] Step 3: MCP server + contract and security tests.
 - [ ] Step 4: agent loop + fault-injection suite.
 - [ ] Step 5: router, `/api/agent`, SSE events.
@@ -418,6 +454,13 @@ User decisions from the spec interview, 2026-12-17:
   (§17.7). Reason: path grading is brittle, a top-1 pick mixes ranking with
   coverage, and with 40 test questions non-overlapping CIs need a gap of
   about 30 points.
+
+- 2026-12-24 (auto): `Pipeline.rank` added beside `answer()` instead of
+  extracting the ranking out of it — the fast path stays byte-for-byte the
+  same code, so no v2 rerun is needed; cost: two copies of the filter and
+  rerank steps (same helpers).
+- 2026-12-24 (auto): step 0 runs on int8 ONNX models (the served
+  configuration), offline history from the consolidated JSON.
 
 ## Needs your input
 
