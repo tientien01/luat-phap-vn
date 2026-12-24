@@ -50,8 +50,8 @@ from agent_support import (
     timeout,
     tool_messages,
 )
-from luatgt.agent.loop import Agent, AgentResult, Budget
 
+from luatgt.agent.loop import Agent, AgentResult, Budget
 from luatgt.agent.tools import agent_tools, openai_tools
 from luatgt.llm import ToolReply
 
@@ -310,7 +310,11 @@ def test_fault_13_several_calls_in_one_reply_run_in_order() -> None:
     assert result.status == "answer"
     assert result.tool_steps == 4  # 3 calls + finish
     messages = rig.snaps[1]
-    at = next(i for i, m in enumerate(messages) if m.get("tool_calls"))
+    at = next(
+        i
+        for i, m in enumerate(messages)
+        if any(c["id"] == c1.id for c in m.get("tool_calls") or [])
+    )
     assert [c["id"] for c in messages[at]["tool_calls"]] == [c1.id, c2.id, c3.id]
     following = messages[at + 1 : at + 4]
     assert [m["role"] for m in following] == ["tool"] * 3
