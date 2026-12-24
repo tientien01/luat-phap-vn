@@ -507,16 +507,39 @@ Tests (written first, `tests/test_mcp_*.py`):
 Tasks:
 
 - [x] 3a. Q1 A, Q2 A (user, 2026-12-24); SPEC v0.24 §17.5.
-- [ ] 3b. Tests first (above), red.
-- [ ] 3c. Build `src/luatgt/mcp/`, `verify_answer`, context builders, reader
-  pool, middleware; green; `bash scripts/check.sh`.
+- [x] 3b. Tests first (team mode, Test-author Sonnet in its own worktree,
+  0f0ddfe, a875f00): 98 tests, red before the code. Two test defects fixed by
+  the author on the Lead's evidence: deep JSON failed inside the SDK client
+  before reaching the server (now through `call`); a problem-text check
+  assumed "5.000.000" while `verify` writes "5,000,000".
+- [x] 3c. Built (4b540f8, fecd4e6, 861f335): `verify_answer` +
+  `PUBLIC_TOOLS`, `open_reader` + `READER_ROLE_SQL`, `luatgt.mcp`
+  (server, http, stdio, `__main__`), `/mcp` in `create_app`.
 - [ ] 3d. Demo: `scripts/mcp_demo.py` (SDK client over stdio: list, lookup 2
-  behaviors, total, verify), transcript in `docs/results/mcp-demo.md`; a
-  Claude Desktop config snippet in the README draft (US-11 "recorded demo").
-- [ ] 3e. Review: `cap:security-review` (OWASP MCP list: Origin, Host, rate
-  limit, bounded args, read-only role, no stack traces to clients) and code
-  review; high risk → suggest a second-model review.
-- [ ] 3f. Commits per task; record results here.
+  behaviors, total, verify), transcript in `docs/mcp-demo.md` with a Claude
+  Desktop config snippet (US-11 "recorded demo"). First stdio start without
+  local int8 chunk vectors encodes the corpus once (> 20 min on this CPU).
+- [x] 3e. Review: Reviewer (Sonnet) and `ecc:security-reviewer`, fresh
+  contexts, same vendor (not cross-vendor checked). Fixed (8b7c867,
+  regression tests 33abd7f, `tests/test_mcp_review_fixes.py`): tools ran on
+  the event loop (a search stalled the whole API) → worker thread; served
+  context built inside startup (≈ 865 s to encode 2,303 records without the
+  cache, measured by the Reviewer) → background load, "warming up" error
+  until ready; `open_reader` did not fail fast → `wait(timeout)`, pool
+  `timeout`; `verify_answer` unbounded history queries → 30 per call; record
+  source provisions flagged "not in context"; reader role had SELECT on
+  `feedback` (user comments) → corpus tables only; lifespan leaked the
+  pipeline pool on a failed startup; no warning on an empty Host allowlist;
+  stdio history from JSON while search used Postgres. Dismissed: "Azure
+  embedding cost on /mcp" (the embedder is local ONNX, `build_pipeline`).
+  Kept for step 8: ship the record-vector cache in the image (or the
+  warm-up takes minutes); confirm the Azure ingress appends the client IP
+  (`LUATGT_TRUSTED_PROXY`); CORS for browser MCP clients is off on purpose
+  (Origin allowlist = the SPA); rate-limiter dicts pruned daily only
+  (as before); `verify.sentences` is quadratic on many line breaks (fast
+  path code, 0.53 s at 4,000 chars).
+- [x] 3f. Commits above; check.sh: 1317 passed, 14 skipped, ruff and mypy
+  clean.
 
 ## Risks And Recovery
 
@@ -613,6 +636,18 @@ User decisions from the spec interview, 2026-12-17:
   rerank steps (same helpers).
 - 2026-12-24 (auto): step 0 runs on int8 ONNX models (the served
   configuration), offline history from the consolidated JSON.
+- 2026-12-24 (auto): MCP on the SDK's low-level `Server`, not `MCPServer`
+  decorators — schemas come from the existing Pydantic args models and calls
+  go through `call()`, one source for bounds and hints (commits: 861f335).
+- 2026-12-24 (auto): `/mcp` is a `Route` on the API app, not `Mount("/")` —
+  a root mount would catch every unknown path and count it against the MCP
+  limit (861f335).
+- 2026-12-24 (auto): `/mcp` loads its context in a background thread and
+  answers "warming up" until ready, instead of blocking startup — record
+  matching encodes 2,303 behaviors (≈ 865 s without the cache) and `/api/*`
+  must stay up (8b7c867).
+- 2026-12-24 (auto): `verify_answer` checks at most 30 citations against
+  history per call; more → ok false with a "not checked" problem (8b7c867).
 
 ## Needs your input
 
