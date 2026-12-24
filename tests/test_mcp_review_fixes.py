@@ -27,7 +27,7 @@ from mcp_support import (
 )
 from test_api import TODAY
 
-from luatgt.agent.tools import PUBLIC_TOOLS, call
+from luatgt.agent.tools import PUBLIC_TOOLS, call, violation_id
 from luatgt.api.main import Settings, create_app
 from luatgt.db import schema
 from luatgt.db.store import open_reader
@@ -231,3 +231,94 @@ def test_r7_configured_hosts_log_no_such_warning(
     assert not [
         r for r in caplog.records if "LUATGT_MCP_ALLOWED_HOSTS" in r.getMessage()
     ]
+
+
+# --- R8: verify_answer accepts the total compute_total_fine returns -------------
+
+BIG = violation(
+    f"{D168}#D6.K5.a",
+    behavior_text="hành vi thứ nhất",
+    fine_min=4_000_000,
+    fine_max=6_000_000,
+)
+SMALL = violation(
+    f"{D168}#D6.K4.a",
+    behavior_text="hành vi thứ hai",
+    fine_min=400_000,
+    fine_max=600_000,
+)
+
+
+def _vnd(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def _total_answer(ids: list[str], total_min: int, total_max: int) -> str:
+    rows = (
+        f"Hành vi 1: từ {_vnd(BIG.fine_min or 0)} đồng đến "
+        f"{_vnd(BIG.fine_max or 0)} đồng theo [{BIG.provision_id}]. "
+        f"Hành vi 2: từ {_vnd(SMALL.fine_min or 0)} đồng đến "
+        f"{_vnd(SMALL.fine_max or 0)} đồng theo [{SMALL.provision_id}]. "
+    )
+    return rows + f"Tổng: {_vnd(total_min)} – {_vnd(total_max)} đồng."
+
+
+def _r8_ctx() -> Any:
+    return make_context(
+        records=(BIG, SMALL),
+        corpus_ids={BIG.provision_id, SMALL.provision_id},
+        history=lambda _: None,
+    )
+
+
+def _r8_ids() -> list[str]:
+    return [violation_id(BIG), violation_id(SMALL)]
+
+
+def _verify(ctx: Any, answer: str, ids: list[str]) -> Any:
+    return call(
+        ctx,
+        "verify_answer",
+        {"answer": answer, "result_ids": ids, "as_of": AS_OF},
+        tools=PUBLIC_TOOLS,
+    )
+
+
+def _total(ctx: Any, ids: list[str]) -> Any:
+    env = call(
+        ctx,
+        "compute_total_fine",
+        {"result_ids": ids, "as_of": AS_OF},
+        tools=PUBLIC_TOOLS,
+    )
+    assert env.status == "ok"
+    return env.data
+
+
+def test_r8_total_from_compute_total_fine_is_accepted() -> None:
+    ctx, ids = _r8_ctx(), _r8_ids()
+    total = _total(ctx, ids)
+    answer = _total_answer(ids, total["fine_min"], total["fine_max"])
+    env = _verify(ctx, answer, ids)
+    assert env.status == "ok"
+    assert env.data["unresolved"] == []
+    assert env.data["ok"] is True, env.data["problems"]
+
+
+def test_r8_total_that_is_not_the_sum_is_rejected() -> None:
+    ctx, ids = _r8_ctx(), _r8_ids()
+    total = _total(ctx, ids)
+    assert total["fine_min"] != 4_500_000
+    env = _verify(ctx, _total_answer(ids, 4_500_000, total["fine_max"]), ids)
+    assert env.data["ok"] is False
+    assert env.data["problems"]
+
+
+def test_r8_sum_is_not_accepted_with_a_single_result_id() -> None:
+    # the total rule needs two or more ids; one id's total is its own row
+    ctx, ids = _r8_ctx(), _r8_ids()
+    total = _total(ctx, ids)
+    answer = _total_answer(ids, total["fine_min"], total["fine_max"])
+    env = _verify(ctx, answer, ids[:1])
+    assert env.data["ok"] is False
+    assert env.data["problems"]
