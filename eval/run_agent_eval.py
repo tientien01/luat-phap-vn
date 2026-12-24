@@ -151,6 +151,24 @@ class AgentSystem:
             info["usd"] = round(info["usd"] + chat_cost(before, usage), 6)
         return Answer(res.text, _hits(res.fallback), info)
 
+    def billed_usd(self) -> float:
+        """USD actually billed so far: the inner models' usage counters, which
+        a cache hit does not move (cached prompt tokens priced in full: an
+        upper bound, fit for a cost cap)."""
+        models = [
+            (self.pipeline.understand_chat, "answer"),
+            (getattr(self.agent, "driver", None), None),
+            (getattr(self.agent, "writer", None), None),
+        ]
+        usd = 0.0
+        for m, role in models:
+            usage = getattr(m, "usage", None)
+            if not usage:
+                continue
+            inp, _, out = PRICES[role or self.roles.get(m.name, "answer")]  # type: ignore[union-attr]
+            usd += usage["prompt_tokens"] * inp + usage["completion_tokens"] * out
+        return usd
+
 
 def agent_info(
     sample: Sample, res: "AgentResult", roles: Mapping[str, str]
@@ -202,15 +220,15 @@ def run(
     max_cost: float,
 ) -> list[Result]:
     out: list[Result] = []
-    spent = 0.0
+    start_billed = system.billed_usd()
     for s in samples:
+        spent = system.billed_usd() - start_billed  # cache hits cost nothing
         if spent > max_cost:
-            raise SystemExit(f"--max-cost {max_cost}: spent {spent:.2f} USD; stopped")
+            raise SystemExit(f"--max-cost {max_cost}: billed {spent:.2f} USD; stopped")
         start = time.perf_counter()
         answer = system.answer(s, current)
         seconds = round(time.perf_counter() - start, 3)
         answer = replace(answer, info={**answer.info, "latency_s": seconds})
-        spent += float(_info(answer).get("usd") or 0.0)
         # agent rows have no ranked list: retrieval metrics stay n/a, not 0
         out.append(score(s, answer, corpus, 5, _info(answer).get("route") == "fast"))
         print(s.id, _info(answer).get("route"), _info(answer).get("status"),
@@ -344,6 +362,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--split", choices=("dev", "test"), required=True)
     p.add_argument("--repeat", type=int, default=1)  # dev only: pass^k
     p.add_argument("--ids", nargs="+", default=None)  # dev only
+    p.add_argument("--groups", nargs="+", default=None)  # dev only, e.g. C F
     p.add_argument("--max-cost", type=float, default=5.0)  # USD per run
     p.add_argument("--no-prefill-date", action="store_true")  # dev ablation
     p.add_argument("--no-force-finish", action="store_true")  # dev ablation
@@ -361,8 +380,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = p.parse_args(argv)
     test = args.split == "test"
     ablated = args.no_prefill_date or args.no_force_finish
-    if test and (args.repeat != 1 or args.ids is not None or ablated):
-        print("--repeat, --ids, ablations: dev only (§11.4, Q6 A)", file=sys.stderr)
+    subset = args.ids is not None or args.groups is not None
+    if test and (args.repeat != 1 or subset or ablated):
+        print("--repeat, --ids, --groups, ablations: dev only (§11.4, Q6 A)",
+              file=sys.stderr)  # fmt: skip
         return 1
     if args.repeat < 1:
         print("--repeat: at least 1", file=sys.stderr)
@@ -375,6 +396,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     samples = [s for s in everything if s.split == args.split]
     if args.ids is not None:
         samples = [s for s in samples if s.id in set(args.ids)]
+    if args.groups is not None:
+        samples = [s for s in samples if s.category in set(args.groups)]
     if not samples:
         print(f"{args.dataset}: no {args.split} samples selected", file=sys.stderr)
         return 1

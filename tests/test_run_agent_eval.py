@@ -225,10 +225,44 @@ def test_run_keeps_retrieval_metrics_na_on_agent_rows(
     assert "latency_s" in r.info
 
 
-def test_run_stops_at_the_cost_cap(monkeypatch: pytest.MonkeyPatch) -> None:
-    sys_ = system(monkeypatch, "multi_violation", FakeAgent(result()))
+class Billed:
+    """A model whose inner usage counter moves only on billed calls."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self.usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
+
+
+class BillingAgent(FakeAgent):
+    def __init__(self, out: AgentResult, billed: bool) -> None:
+        super().__init__(out)
+        self.driver = Billed("mini")
+        self.writer = None
+        self.billed = billed
+
+    def run(
+        self, messages: Any, current: date, as_of: Any = None, **kw: Any
+    ) -> AgentResult:
+        if self.billed:  # 1M prompt tokens of mini: 0.40 USD
+            self.driver.usage["prompt_tokens"] += 1_000_000
+        return super().run(messages, current, as_of, **kw)
+
+
+def test_run_stops_when_billed_spend_passes_the_cap(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sys_ = system(monkeypatch, "multi_violation", BillingAgent(result(), billed=True))
     with pytest.raises(SystemExit, match="max-cost"):
-        rae.run([sample(sid="F001"), sample(sid="F002")], sys_, {}, AFTER, max_cost=0.0)
+        rae.run([sample(sid="F001"), sample(sid="F002")], sys_, {}, AFTER, max_cost=0.3)
+
+
+def test_cache_hits_never_trip_the_cap(monkeypatch: pytest.MonkeyPatch) -> None:
+    # every row still reports its step-based cost, but nothing was billed
+    sys_ = system(monkeypatch, "multi_violation", BillingAgent(result(), billed=False))
+    out = rae.run(
+        [sample(sid=f"F00{i}") for i in range(1, 4)], sys_, {}, AFTER, max_cost=0.0
+    )
+    assert len(out) == 3 and all(r.info["usd"] > 0 for r in out)
 
 
 def test_trials_and_summary(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -250,6 +284,7 @@ def test_trials_and_summary(monkeypatch: pytest.MonkeyPatch) -> None:
     [
         ["--repeat", "3"],
         ["--ids", "F001"],
+        ["--groups", "F"],
         ["--no-force-finish"],
         ["--no-prefill-date"],
     ],
