@@ -1205,7 +1205,14 @@ Tasks:
   pass^k estimator and infra-error rule, repeat-aware cache key, stage
   split from `Step`, failure classes, selection rule on fixture numbers,
   (Q5) cluster bootstrap.
-- [ ] 6b. Build `eval/run_agent_eval.py` and the report additions; reuse
+- [x] 6b. Done: Q7 A parser `parse_total` (Test-author round 2, d30ec3b,
+  38 tests, tt_guard ok; built in a1979d9, 38/38 first run; reads all 6
+  F answers of the step 4 smoke equal to the structured total); runner
+  61e870f + e225dc9 (fast path on ONNX int8, as `E12-test`), 15 Builder
+  tests with fakes; check.sh 1648 passed, 14 skipped. Smoke (AMINI, dev
+  F001 F002 A001, scratch folder, not a result): routes right, F001 total
+  1.0 in 11 s, F002 `finish_rejected` then fallback (the step 4 F002 gap),
+  A001 fast 1.0; 0.035 USD. Build `eval/run_agent_eval.py` and the report additions; reuse
   `run_eval.score`, `report`, `compare`.
 - [ ] 6c. Dev tuning (dev only): prompt fixes for C005/C006 and the
   `behavior_text` pick; ablations `prefill_date` on/off and forced
