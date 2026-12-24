@@ -515,10 +515,16 @@ Tasks:
 - [x] 3c. Built (4b540f8, fecd4e6, 861f335): `verify_answer` +
   `PUBLIC_TOOLS`, `open_reader` + `READER_ROLE_SQL`, `luatgt.mcp`
   (server, http, stdio, `__main__`), `/mcp` in `create_app`.
-- [ ] 3d. Demo: `scripts/mcp_demo.py` (SDK client over stdio: list, lookup 2
-  behaviors, total, verify), transcript in `docs/mcp-demo.md` with a Claude
-  Desktop config snippet (US-11 "recorded demo"). First stdio start without
-  local int8 chunk vectors encodes the corpus once (> 20 min on this CPU).
+- [x] 3d. Demo (2963e0a): `scripts/mcp_demo.py` (SDK client over stdio:
+  list, lookup 2 behaviors, total, verify twice), transcript in
+  `docs/mcp-demo.md` with a Claude Desktop config snippet (US-11 "recorded
+  demo"). Session 29 s with warm caches; the first stdio start encoded the
+  int8 chunk vectors once (1,261 s on this CPU), no stdout noise during load.
+  The demo found two issues the fake-context tests could not: verify_answer
+  rejected the total compute_total_fine returns (fixed 956730a, tests
+  8022b68); "vượt đèn đỏ" ranks "Gây mất trật tự trên xe" first (Điều 33)
+  while the decree wording finds 168/2024 Đ7.K7.c — slang-to-legal ranking
+  is step 4/6 work (step 0 measure B), the demo uses decree wording.
 - [x] 3e. Review: Reviewer (Sonnet) and `ecc:security-reviewer`, fresh
   contexts, same vendor (not cross-vendor checked). Fixed (8b7c867,
   regression tests 33abd7f, `tests/test_mcp_review_fixes.py`): tools ran on
@@ -560,7 +566,8 @@ Tasks:
 - [x] Step 0: spec (§17), SPEC v0.21, plan, decision 0005.
 - [x] Step 1: benchmark v3 group F (80 questions reviewed).
 - [x] Step 2: tool layer + step 0 sufficiency ≥ 95% (66/67, 98.5%).
-- [ ] Step 3: MCP server + contract and security tests.
+- [x] Step 3: MCP server + contract and security tests (106 + 11 tests,
+  demo recorded).
 - [ ] Step 4: agent loop + fault-injection suite.
 - [ ] Step 5: router, `/api/agent`, SSE events.
 - [ ] Step 6: eval runs and results.
@@ -648,6 +655,10 @@ User decisions from the spec interview, 2026-12-17:
   must stay up (8b7c867).
 - 2026-12-24 (auto): `verify_answer` checks at most 30 citations against
   history per call; more → ok false with a "not checked" problem (8b7c867).
+- 2026-12-24 (auto): with ≥ 2 result_ids, `verify_answer` also accepts the
+  fine sums and total points `compute_total_fine` gives for exactly those
+  ids — still stateless, and the amounts stay code-computed (§17.3 AC2);
+  without it the documented flow always failed (956730a).
 
 ## Needs your input
 
