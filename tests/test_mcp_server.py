@@ -33,6 +33,7 @@ NAMES = {
     "resolve_date",
     "search_provisions",
     "lookup_violation",
+    "compare_periods",
     "get_provision",
     "compute_total_fine",
     "verify_answer",
@@ -58,12 +59,12 @@ async def call_tool(
 # --- tools/list (US-11 AC1) ---------------------------------------------------
 
 
-async def test_lists_exactly_the_six_tools_without_finish() -> None:
+async def test_lists_exactly_the_seven_tools_without_finish() -> None:
     # US-11 AC1; agent.md 17.5 ("finish is not exposed").
     async with Client(build_server(make_context())) as client:
         listed = await client.list_tools()
     assert {t.name for t in listed.tools} == NAMES
-    assert len(listed.tools) == 6
+    assert len(listed.tools) == 7
 
 
 async def test_every_tool_declares_input_and_output_schema() -> None:
@@ -333,6 +334,7 @@ async def test_backend_failure_does_not_leak_to_the_client() -> None:
     [
         ("lookup_violation", LOOKUP),
         ("search_provisions", {"query": "đèn tín hiệu", "as_of": AS_OF}),
+        ("compare_periods", {"behavior": CAR_LIGHT.behavior_text}),
     ],
 )
 async def test_busy_slots_return_an_error_with_a_retry_hint(
@@ -361,7 +363,7 @@ async def test_busy_slots_return_an_error_with_a_retry_hint(
 async def test_other_tools_work_while_slots_are_busy(
     name: str, args: dict[str, Any]
 ) -> None:
-    # Interface: only search_provisions and lookup_violation take a slot.
+    # Interface: only the reranker tools (HEAVY) take a slot.
     slots = threading.Semaphore(1)
     assert slots.acquire(blocking=False)
     is_error, structured, _ = await call_tool(name, args, slots=slots)

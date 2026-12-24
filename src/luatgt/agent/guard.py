@@ -30,11 +30,14 @@ from luatgt.ingest.extract import Violation
 _NO_CITATION = "câu trả lời không có trích dẫn nào"
 
 
+RECORD_TOOLS = ("lookup_violation", "compare_periods")  # tools that give result_ids
+
+
 @dataclass
 class Evidence:
     """What the tools of one run returned."""
 
-    result_ids: set[str] = field(default_factory=set)  # from lookup_violation
+    result_ids: set[str] = field(default_factory=set)  # from RECORD_TOOLS
     provision_ids: set[str] = field(default_factory=set)  # from any tool
 
     def add(self, name: str, env: Envelope) -> None:
@@ -49,7 +52,7 @@ class Evidence:
             for cand in item.get("candidates") or []:
                 if not isinstance(cand, dict):
                     continue
-                if name == "lookup_violation" and cand.get("result_id"):
+                if name in RECORD_TOOLS and cand.get("result_id"):
                     self.result_ids.add(cand["result_id"])
                 if cand.get("provision_id"):
                     self.provision_ids.add(cand["provision_id"])
@@ -114,7 +117,9 @@ def check_finish(ctx: ToolContext, args: FinishArgs, seen: Evidence) -> Check:
         problems.append("một result_id xuất hiện hai lần trong rows")
     for rid in dict.fromkeys(args.rows):
         if rid not in seen.result_ids:
-            problems.append(f"result_id {rid} không do lookup_violation trả về")
+            problems.append(
+                f"result_id {rid} không do lookup_violation hay compare_periods trả về"
+            )
             continue
         r = _resolve(ctx, rid)
         if r is None:

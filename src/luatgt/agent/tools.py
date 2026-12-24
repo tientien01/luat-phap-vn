@@ -1,4 +1,4 @@
-"""The six agent tools of SPEC §17.3, plain code over loaded corpus data.
+"""The seven agent tools of SPEC §17.3, plain code over loaded corpus data.
 
 Each tool is a Pydantic args model plus a function returning an `Envelope`;
 `call` validates raw arguments (an LLM's or an MCP client's) and turns bad
@@ -14,7 +14,7 @@ import logging
 import re
 from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from typing import Annotated, Any, Literal, NamedTuple
 
 from pydantic import (
@@ -46,6 +46,7 @@ History = Callable[[str], list[dict[str, Any]] | None]
 
 _EXCEPTIONS = re.compile(r",?\s*trừ\s+các\s+hành\s+vi", re.IGNORECASE)
 _SEARCH_TEXT = 600  # chars of a chunk shown to the model
+MAX_PERIODS = 12  # compare_periods: match calls per request (corpus has <= 10)
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,20 @@ class LookupViolationArgs(_Args):
     response_format: Literal["concise", "detailed"] = "concise"
 
 
+class ComparePeriodsArgs(_Args):
+    behavior: Behavior
+    vehicle_type: VehicleType | None = None
+    date_from: date | None = None  # default: the corpus start
+    date_to: date | None = None  # default: today
+    limit: int = Field(3, ge=1, le=5)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> "ComparePeriodsArgs":
+        if self.date_from and self.date_to and self.date_from > self.date_to:
+            raise ValueError("date_from must not be after date_to")
+        return self
+
+
 class GetProvisionArgs(_Args):
     ref: str = Field(min_length=1, max_length=200)
     as_of: date
@@ -122,7 +137,7 @@ class FinishArgs(_Args):
         default_factory=list,
         max_length=10,
         description="result_id of each violation the answer states, as "
-        "lookup_violation returned it (viol:...@...:...)",
+        "lookup_violation or compare_periods returned it (viol:...@...:...)",
     )
     citations: list[ShortId] = Field(
         default_factory=list,
@@ -284,6 +299,69 @@ def lookup_violation(ctx: ToolContext, args: LookupViolationArgs) -> Envelope:
     )  # fmt: skip
 
 
+def compare_periods(ctx: ToolContext, args: ComparePeriodsArgs) -> Envelope:
+    """The fine records for one behavior in every period between the dates
+    (default: all the data), oldest first: one candidate list per period,
+    adjacent periods with the same candidates merged. Use it to compare fines
+    over time instead of one lookup_violation per period."""
+    lo = max(args.date_from or ctx.earliest, ctx.earliest)
+    hi = min(args.date_to or ctx.current, ctx.current)
+    if lo > hi:
+        return not_found(
+            f"the data covers {ctx.earliest.isoformat()} to "
+            f"{ctx.current.isoformat()}; pick dates inside that range"
+        )
+    fitting = [
+        r
+        for r in ctx.records
+        if args.vehicle_type is None or r.vehicle_type in (args.vehicle_type, None)
+    ]
+    edges = {lo} | {
+        d
+        for r in fitting
+        for d in (r.valid_from, r.valid_to)
+        if d is not None and lo < d <= hi
+    }
+    starts = sorted(edges)
+    truncated = len(starts) > MAX_PERIODS  # keep the latest periods
+    starts = starts[-MAX_PERIODS:]
+    periods: list[dict[str, Any]] = []
+    prov: list[Provenance] = []
+    seen: set[str] = set()
+    last_pool: list[Violation] | None = None
+    ranked: list[tuple[Violation, float]] = []
+    for i, start in enumerate(starts):
+        end = starts[i + 1] - timedelta(days=1) if i + 1 < len(starts) else hi
+        pool = [r for r in fitting if _valid_at(r, start)]
+        if pool != last_pool:  # an unchanged pool ranks the same: no new match
+            ranked = ctx.match(args.behavior, pool, args.limit) if pool else []
+            last_pool = pool
+        candidates = [_candidate(r, s, False) for r, s in ranked]
+        ids = [c["result_id"] for c in candidates]
+        last = periods[-1] if periods else None
+        if last is not None and [c["result_id"] for c in last["candidates"]] == ids:
+            last["to"] = end.isoformat()
+        else:
+            periods.append({
+                "from": start.isoformat(), "to": end.isoformat(),
+                "status": "ok" if candidates else "not_found",
+                "candidates": candidates,
+            })  # fmt: skip
+        for r, _ in ranked:
+            if (key := violation_id(r)) not in seen:
+                seen.add(key)
+                prov.append(_record_provenance(ctx, r))
+    data: dict[str, Any] = {"behavior": args.behavior, "results": periods}
+    if truncated:
+        data["truncated"] = True
+    if not prov:
+        return not_found("no violation record matches in that period", data)
+    return Envelope(
+        result_id=_call_id("compare_periods", args), status="ok",
+        data=data, provenance=prov,
+    )  # fmt: skip
+
+
 class _Version(NamedTuple):
     valid_from: date
     valid_to: date | None
@@ -381,7 +459,7 @@ def compute_total_fine(ctx: ToolContext, args: ComputeTotalFineArgs) -> Envelope
     if missing:
         return not_found(
             "unknown result_id: " + ", ".join(missing)
-            + "; use ids returned by lookup_violation"
+            + "; use ids returned by lookup_violation or compare_periods"
         )  # fmt: skip
     records = [r for _, r in rows if r is not None]
     stale = [violation_id(r) for r in records if not _valid_at(r, args.as_of)]
@@ -526,6 +604,7 @@ TOOLS: dict[str, Tool] = {
     "resolve_date": (ResolveDateArgs, resolve_date),
     "search_provisions": (SearchProvisionsArgs, search_provisions),
     "lookup_violation": (LookupViolationArgs, lookup_violation),
+    "compare_periods": (ComparePeriodsArgs, compare_periods),
     "get_provision": (GetProvisionArgs, get_provision),
     "compute_total_fine": (ComputeTotalFineArgs, compute_total_fine),
     "finish": (FinishArgs, finish),
@@ -641,7 +720,7 @@ def _strict(schema: Any) -> Any:
 
 
 def agent_tools(strict: bool = True) -> list[dict[str, Any]]:
-    """The six agent tools for the loop; `strict` asks the server to keep
+    """The seven agent tools for the loop; `strict` asks the server to keep
     arguments to the schema (servers without strict mode get the plain one)."""
     tools = openai_tools()
     if not strict:

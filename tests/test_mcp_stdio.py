@@ -38,6 +38,7 @@ async def test_stdio_round_trip_initialize_list_and_call() -> None:
             "resolve_date",
             "search_provisions",
             "lookup_violation",
+            "compare_periods",
             "get_provision",
             "compute_total_fine",
             "verify_answer",

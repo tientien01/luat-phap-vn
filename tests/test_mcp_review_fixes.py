@@ -38,6 +38,7 @@ SIX = {
     "resolve_date",
     "search_provisions",
     "lookup_violation",
+    "compare_periods",
     "get_provision",
     "compute_total_fine",
     "verify_answer",

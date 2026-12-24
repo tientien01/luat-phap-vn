@@ -27,13 +27,15 @@ from luatgt.agent.tools import PUBLIC_TOOLS, ToolContext, call
 INSTRUCTIONS = (
     "Vietnamese road-traffic law lookup, every result dated. Resolve the date "
     "first (resolve_date), then look up violations or provisions valid at that "
-    "date. Cite only provisions and amounts that tool results returned; never "
+    "date; to compare fines over time, call compare_periods once per behavior. Cite only provisions and amounts that tool results returned; never "
     "state a fine, point or period from memory. Before answering, call "
     "verify_answer with your answer, the result_ids and provision_ids it relied "
     "on and as_of, and fix every problem it reports. A not_found result means "
     "the corpus has no match: say so instead of guessing."
 )
-HEAVY = frozenset({"search_provisions", "lookup_violation"})  # run the reranker
+HEAVY = frozenset(  # run the reranker
+    {"search_provisions", "lookup_violation", "compare_periods"}
+)
 BUSY = "busy: the server is answering other questions; retry in 5 seconds"
 WARMING = "warming up: the server is still loading its data; retry in 60 seconds"
 

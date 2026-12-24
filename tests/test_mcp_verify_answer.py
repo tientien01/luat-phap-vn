@@ -28,6 +28,7 @@ PUBLIC_NAMES = {
     "resolve_date",
     "search_provisions",
     "lookup_violation",
+    "compare_periods",
     "get_provision",
     "compute_total_fine",
     "verify_answer",
@@ -42,17 +43,18 @@ def verify(ctx: ToolContext, **args: Any) -> Any:
 # --- registries ---------------------------------------------------------------
 
 
-def test_public_tools_are_the_six_without_finish() -> None:
+def test_public_tools_are_the_seven_without_finish() -> None:
     # Interface: PUBLIC_TOOLS = the MCP registry, no `finish`.
     assert set(PUBLIC_TOOLS) == PUBLIC_NAMES
 
 
 def test_agent_tools_registry_is_unchanged() -> None:
-    # Interface: `TOOLS` (the agent's six) is unchanged.
+    # Interface: `TOOLS` (the agent's seven) is unchanged.
     assert set(TOOLS) == {
         "resolve_date",
         "search_provisions",
         "lookup_violation",
+        "compare_periods",
         "get_provision",
         "compute_total_fine",
         "finish",

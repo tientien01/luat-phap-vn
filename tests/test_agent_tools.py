@@ -697,19 +697,20 @@ NAMES = {
     "resolve_date",
     "search_provisions",
     "lookup_violation",
+    "compare_periods",
     "get_provision",
     "compute_total_fine",
     "finish",
 }
 
 
-def test_tools_registry_has_six_tools() -> None:
+def test_tools_registry_has_seven_tools() -> None:
     assert set(TOOLS) == NAMES
 
 
 def test_openai_tools_shape() -> None:
     tools = openai_tools()
-    assert len(tools) == 6
+    assert len(tools) == 7
     assert {t["function"]["name"] for t in tools} == NAMES
     for t in tools:
         assert t["type"] == "function"

@@ -103,7 +103,7 @@ def test_settings_read_the_mcp_environment_variables() -> None:
 # --- mounting -------------------------------------------------------------------
 
 
-def test_mcp_lists_the_six_tools_inside_create_app() -> None:
+def test_mcp_lists_the_seven_tools_inside_create_app() -> None:
     # Interface: /mcp is mounted when mcp_context is given.
     with TestClient(make_app()) as client:
         res = rpc(client, "tools/list")
@@ -113,6 +113,7 @@ def test_mcp_lists_the_six_tools_inside_create_app() -> None:
         "resolve_date",
         "search_provisions",
         "lookup_violation",
+        "compare_periods",
         "get_provision",
         "compute_total_fine",
         "verify_answer",
