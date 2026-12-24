@@ -43,32 +43,45 @@ def total_correct(got: Mapping[str, Any] | None, gold: GoldTotal) -> float:
 
 
 POINTS_FROM = date(2025, 1, 1)  # licence points exist from this day (§17.3)
-_TOTAL = re.compile("tổng", re.IGNORECASE)
-_WINDOW_END = re.compile(r"\n|(?<!\d)\.|\.(?!\d)")  # "4.000.000" stays whole
+_SENTENCE_END = re.compile(r"\n|(?<!\d)\.|\.(?!\d)")  # "4.000.000" stays whole
 _NO_POINTS = re.compile(r"không (?:bị )?trừ điểm", re.IGNORECASE)
 
 
+def _sentences(text: str) -> list[list[tuple[str, int]]]:
+    """Each non-empty sentence's amounts in order, as (kind, value)."""
+    parts = _SENTENCE_END.split(text)
+    return [list(parse_amounts(p).ordered) for p in parts if p.strip()]
+
+
 def parse_total(text: str, as_of: date) -> dict[str, int | None] | None:
-    """The total an answer states (Q7 A): the last "tổng" sentence with an
-    amount; one rule for the agent and `/api/ask`."""
+    """The total an answer states (Q7 A, rule v2): the sentence with the
+    largest amount, since a total is never below a part; one rule for the
+    agent and `/api/ask` (SPEC §11.6)."""
     text = unicodedata.normalize("NFC", text)
-    found: dict[str, int | None] | None = None
-    for m in _TOTAL.finditer(text):
-        end = _WINDOW_END.search(text, m.end())
-        window = text[m.start() : end.start() if end else len(text)]
-        ordered = parse_amounts(window).ordered
-        vnd = [v for k, v in ordered if k == "vnd"]
-        if not vnd:
-            continue
-        points: int | None = next((v for k, v in ordered if k == "points"), None)
-        if points is None and (_NO_POINTS.search(window) or as_of >= POINTS_FROM):
-            points = 0
-        found = {
-            "fine_min": vnd[0],
-            "fine_max": vnd[1] if len(vnd) > 1 else vnd[0],
-            "points": points,
-        }
-    return found
+    sentences = _sentences(text)
+    vnds = [[v for k, v in s if k == "vnd"] for s in sentences]
+    if not any(vnds):
+        return None
+    top = max(v for vs in vnds for v in vs)
+    at = next(i for i, vs in enumerate(vnds) if top in vs)
+    vs = vnds[at]
+    i = vs.index(top)
+    low = vs[i - 1] if i > 0 and vs[i - 1] <= top else top
+    points = next((v for k, v in sentences[at] if k == "points"), None)
+    if points is None and _NO_POINTS.search(text):
+        points = 0
+    if points is None:
+        alone = [
+            v
+            for s, vs_ in zip(sentences, vnds, strict=True)
+            if not vs_
+            for k, v in s
+            if k == "points"
+        ]
+        points = alone[-1] if alone else None
+    if points is None and as_of >= POINTS_FROM:
+        points = 0
+    return {"fine_min": low, "fine_max": top, "points": points}
 
 
 def score_total(sample: Sample, text: str) -> float | None:
