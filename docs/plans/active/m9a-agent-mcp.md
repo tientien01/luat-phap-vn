@@ -1359,6 +1359,16 @@ Tasks:
       of identity: dev C rerun answered 27/27 from the v4 cache (same
       text, max latency 0.31 s, no billed call). Billed ≈ 4.1 USD in
       all.
+  - Step-budget ablation (user asked, 2026-12-24; `--steps`, dev only,
+    commit after b611662): agent-v4, dev C, 3 repeats, 15 steps
+    (`AMINI-ablate-dev-20261224T182728Z`) vs 8 (`T162908Z`): C 0.93 /
+    0.89 / 0.85 (mean 0.889 vs 0.864; paired per-question difference
+    +0.025, bootstrap 95% CI [−0.049, +0.123], contains 0), pass^3 0.78
+    vs 0.81, fallbacks 10/81 (6 rejected, 2 steps, 1 tokens, 1 format)
+    vs 16/81, mean tool steps 9.5 vs 7.5, prompt tokens per question 37k
+    vs 24k (80% cached), 0.64 vs 0.42 USD (+54%), p95 17.1 s vs 15.2 s.
+    Inconclusive on accuracy, more costly; fallback still above 5%. The
+    §17.4 budget stays 8 unless the user decides otherwise.
 - [ ] 6d. Freeze: prompt versions, budgets and configs recorded; selection
   rule above unchanged; dev report committed.
 - [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E11 and E12 on v3
