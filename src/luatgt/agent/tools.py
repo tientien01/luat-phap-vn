@@ -12,7 +12,7 @@ import hashlib
 import json
 import logging
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Annotated, Any, Literal, NamedTuple
@@ -27,8 +27,10 @@ from pydantic import (
 )
 
 from luatgt.agent.envelope import Envelope, Provenance, error, not_found
+from luatgt.generation import Passage
 from luatgt.generation.citations import parse_citations
 from luatgt.generation.prompts import cite
+from luatgt.generation.verify import raw_ids, verify
 from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import Chunk
 from luatgt.retrieval.temporal import Period, has_date, question_period
@@ -55,6 +57,7 @@ class ToolContext:
     match: Match
     search: Search
     source_urls: Mapping[str, str] = field(default_factory=dict)
+    corpus_ids: Collection[str] = frozenset()  # known provision ids
 
 
 class _Args(BaseModel):
@@ -114,6 +117,13 @@ class FinishArgs(_Args):
     text: str = Field(max_length=4000)
     rows: list[ShortId] = Field(default_factory=list, max_length=10)
     citations: list[ShortId] = Field(default_factory=list, max_length=20)
+
+
+class VerifyAnswerArgs(_Args):
+    answer: str = Field(min_length=1, max_length=4000)
+    result_ids: list[ShortId] = Field(default_factory=list, max_length=10)
+    provision_ids: list[ShortId] = Field(default_factory=list, max_length=20)
+    as_of: date
 
 
 def _valid_at(r: Violation, day: date) -> bool:
@@ -272,6 +282,27 @@ def _day(value: Any) -> date:
     return value if isinstance(value, date) else date.fromisoformat(str(value))
 
 
+def _timeline(versions: Sequence[Mapping[str, Any]]) -> list[_Version]:
+    return [
+        _Version(
+            _day(v["valid_from"]), _day(v["valid_to"]) if v["valid_to"] else None,
+            v.get("amended_by"), v.get("content"),
+        )
+        for v in versions
+    ]  # fmt: skip
+
+
+def _version_at(timeline: Sequence[_Version], day: date) -> _Version | None:
+    return next(
+        (
+            v
+            for v in timeline
+            if v.valid_from <= day and (v.valid_to is None or day < v.valid_to)
+        ),
+        None,
+    )
+
+
 def get_provision(ctx: ToolContext, args: GetProvisionArgs) -> Envelope:
     """The text of one provision valid at a date, plus every version's interval."""
     if "#" in args.ref:
@@ -288,22 +319,8 @@ def get_provision(ctx: ToolContext, args: GetProvisionArgs) -> Envelope:
     versions = ctx.history(pid)
     if versions is None:
         return not_found(f"unknown provision {pid}")
-    timeline = [
-        _Version(
-            _day(v["valid_from"]), _day(v["valid_to"]) if v["valid_to"] else None,
-            v.get("amended_by"), v.get("content"),
-        )
-        for v in versions
-    ]  # fmt: skip
-    current = next(
-        (
-            v
-            for v in timeline
-            if v.valid_from <= args.as_of
-            and (v.valid_to is None or args.as_of < v.valid_to)
-        ),
-        None,
-    )
+    timeline = _timeline(versions)
+    current = _version_at(timeline, args.as_of)
     data = {
         "provision_id": pid,
         "citation": cite(pid),
@@ -385,13 +402,90 @@ def finish(ctx: ToolContext, args: FinishArgs) -> Envelope:
     )
 
 
-TOOLS: dict[str, tuple[type[_Args], Callable[[ToolContext, Any], Envelope]]] = {
+class _KnownIds(Collection[str]):
+    """Provision ids that exist: the context's set, else any with a history."""
+
+    def __init__(self, ctx: ToolContext) -> None:
+        self.ctx = ctx
+
+    def __contains__(self, pid: object) -> bool:
+        if not isinstance(pid, str):
+            return False
+        return pid in self.ctx.corpus_ids or self.ctx.history(pid) is not None
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self.ctx.corpus_ids)
+
+    def __len__(self) -> int:
+        return len(self.ctx.corpus_ids)
+
+
+def verify_answer(ctx: ToolContext, args: VerifyAnswerArgs) -> Envelope:
+    """Check an answer before giving it: every citation must exist and be among
+    the given ids, every amount must appear in the cited records or provision
+    texts. Pass the result_ids and provision_ids the answer relied on, and
+    as_of; ids are resolved again here, so nothing is remembered between
+    calls."""
+    context: list[Passage] = []
+    records: list[Violation] = []
+    prov: list[Provenance] = []
+    unresolved: list[str] = []
+
+    def text_at(pid: str) -> _Version | None:
+        versions = ctx.history(pid)
+        return _version_at(_timeline(versions), args.as_of) if versions else None
+
+    for rid in dict.fromkeys(args.result_ids):
+        r = _resolve(ctx, rid)
+        if r is None or not _valid_at(r, args.as_of):
+            unresolved.append(rid)
+            continue
+        records.append(r)
+        prov.append(_record_provenance(ctx, r))
+        version = text_at(r.provision_id)
+        text = version.content if version and version.content else ""
+        context.append(Passage(text, r.document_id, (r.provision_id,)))
+    for pid in dict.fromkeys(args.provision_ids):
+        version = text_at(pid)
+        if version is None:
+            unresolved.append(pid)
+            continue
+        document_id = pid.partition("#")[0]
+        context.append(Passage(version.content or "", document_id, (pid,)))
+        prov.append(
+            _provenance(ctx, document_id, pid, version.valid_from, version.valid_to)
+        )
+    check = verify(args.answer, context, _KnownIds(ctx), records)
+    problems = [f"không đối chiếu được id {i} tại {args.as_of}" for i in unresolved]
+    problems += check.problems
+    citations = list(dict.fromkeys(parse_citations(args.answer) + raw_ids(args.answer)))
+    data = {
+        "ok": not problems,
+        "problems": problems,
+        "citations": citations,
+        "unresolved": unresolved,
+    }
+    return Envelope(
+        result_id=_call_id("verify_answer", args), status="ok", data=data,
+        provenance=prov,
+    )  # fmt: skip
+
+
+Tool = tuple[type[_Args], Callable[[ToolContext, Any], Envelope]]
+
+TOOLS: dict[str, Tool] = {
     "resolve_date": (ResolveDateArgs, resolve_date),
     "search_provisions": (SearchProvisionsArgs, search_provisions),
     "lookup_violation": (LookupViolationArgs, lookup_violation),
     "get_provision": (GetProvisionArgs, get_provision),
     "compute_total_fine": (ComputeTotalFineArgs, compute_total_fine),
     "finish": (FinishArgs, finish),
+}
+
+# what the MCP server exposes (SPEC §17.5): no `finish`, plus `verify_answer`
+PUBLIC_TOOLS: dict[str, Tool] = {
+    **{name: tool for name, tool in TOOLS.items() if name != "finish"},
+    "verify_answer": (VerifyAnswerArgs, verify_answer),
 }
 
 
@@ -403,11 +497,13 @@ def _hint(exc: ValidationError) -> str:
     return "; ".join(parts)
 
 
-def call(ctx: ToolContext, name: str, args: object) -> Envelope:
+def call(
+    ctx: ToolContext, name: str, args: object, tools: Mapping[str, Tool] = TOOLS
+) -> Envelope:
     """Run tool `name` on raw arguments; bad input → an error envelope."""
-    if name not in TOOLS:
-        return error(f"unknown tool {name!r}; tools: {', '.join(TOOLS)}")
-    model, fn = TOOLS[name]
+    if name not in tools:
+        return error(f"unknown tool {name!r}; tools: {', '.join(tools)}")
+    model, fn = tools[name]
     if isinstance(args, str):
         try:
             raw = json.loads(args)
