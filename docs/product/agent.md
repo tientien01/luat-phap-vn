@@ -63,13 +63,14 @@ Rules:
   (Art. 5(2)). Before 2025-01-01 there are no points (null). The step 2 legal
   check re-confirms these against Law 88/2025.
 - A vehicle type left unspecified keeps US-01 AC2: list every vehicle type.
-- Cross-period questions use `compare_periods`: one call returns every
-  period's candidates, so a comparison fits the 8-step budget (Q9 A,
-  2026-12-24: with `get_provision` plus `lookup_violation` per period, 60
-  of 81 dev C runs ended at 8 steps). Its `result_id`s count as
-  `lookup_violation` ones for `finish` rows, citations and
-  `compute_total_fine`. The agent without it (agent-v4) is the measured
-  baseline. A window partly outside the data is clamped to it; wholly
+- `compare_periods` is an MCP tool only (Q10 A, 2026-12-24). The agent
+  reads the timeline from `get_provision` and calls `lookup_violation` per
+  period (agent-v4). With the tool in its list, the gpt-4.1-mini agent fell
+  back less on dev C (6 vs 16 of 81 runs) but answered worse (C 0.77 vs
+  0.86, pass^3 0.63 vs 0.81, even with code-picked periods and
+  code-written dates), so the agent keeps the step-budget fallbacks, which
+  the fast path still answers. Its `result_id`s count as `lookup_violation`
+  ones for `verify_answer` and `compute_total_fine`. A window partly outside the data is clamped to it; wholly
   outside is `not_found`. At most 12 periods per call (the latest kept,
   `truncated: true`); on MCP it takes a busy slot like `lookup_violation`.
 

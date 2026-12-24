@@ -1265,7 +1265,7 @@ Tasks:
   `behavior_text` pick; ablations `prefill_date` on/off and forced
   `finish` on/off; 3 repeats per config; failure classes pre-labeled by an
   LLM, checked by the Lead on every wrong answer.
-- [ ] 6c-cp. `compare_periods` (Q9 A, SPEC v0.30, agent.md §17.3):
+- [x] 6c-cp. `compare_periods` (Q9 A, SPEC v0.30, agent.md §17.3):
   - `ComparePeriodsArgs(behavior: Behavior, vehicle_type: VehicleType |
     None = None, date_from: date | None = None, date_to: date | None =
     None, limit: int = Field(3, ge=1, le=5))`, extra forbidden;
@@ -1349,6 +1349,16 @@ Tasks:
       `T162908Z`); else the agent goes back to agent-v4 without
       `compare_periods` in its tool list (MCP keeps the tool), Q10 A.
       No further tuning on dev C rows.
+    - Built c39d4a7, e542bd3 (Test-author round, Reviewer: no
+      blockers). Result `AMINI-dev-20261224T175538Z`: C 0.74 / 0.78 /
+      0.78 (mean 0.765 vs 0.864), pass^3 0.63 vs 0.81, fallbacks 6/81
+      (all `rejected`) vs 16/81, 7 runs at 8 steps vs 60, 0.32 vs 0.42
+      USD. Stop rule not met → reverted: the agent's `TOOLS`, prompt,
+      `rows` description, guard text and `compute_total_fine` hint are
+      agent-v4's again; `compare_periods` stays in `PUBLIC_TOOLS`. Proof
+      of identity: dev C rerun answered 27/27 from the v4 cache (same
+      text, max latency 0.31 s, no billed call). Billed ≈ 4.1 USD in
+      all.
 - [ ] 6d. Freeze: prompt versions, budgets and configs recorded; selection
   rule above unchanged; dev report committed.
 - [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E11 and E12 on v3
@@ -1487,6 +1497,8 @@ User decisions from the spec interview, 2026-12-17:
 - 2026-12-24 (auto): agent off unless `AZURE_OPENAI_AGENT_DEPLOYMENT` is
   set; `LUATGT_AGENT=0` turns it off — routed questions then take the fast
   path with `fallback_reason` `disabled` (00acc3a).
+- 2026-12-24 (agreed stop rule, Q10 A): agent back to agent-v4 without
+  `compare_periods`; the tool stays on MCP (commit after e542bd3).
 - 2026-12-24 (auto): agent-v5 (per-period `lookup_violation` spelled
   out) not kept; agent-v4 stays — 3 repeats on dev C show no accuracy
   gain and a lower pass^3 (0.70 vs 0.81); reports committed as a negative
@@ -1600,6 +1612,8 @@ User decisions from the spec interview, 2026-12-17:
   C: keep tuning the v6 prompt on dev (two rounds failed; risk of
   fitting the 27 dev questions).
   The matrix and 6d wait on this answer.
+  Answered 2026-12-24 ("team làm như đề xuất đi": one v8 try, else A):
+  v8 missed the stop rule → A (SPEC v0.31).
 
 ## Validation
 
