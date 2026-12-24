@@ -287,6 +287,7 @@ def test_trials_and_summary(monkeypatch: pytest.MonkeyPatch) -> None:
         ["--groups", "F"],
         ["--no-force-finish"],
         ["--no-prefill-date"],
+        ["--steps", "15"],
     ],
 )
 def test_test_split_refuses_dev_only_options(extra: list[str]) -> None:

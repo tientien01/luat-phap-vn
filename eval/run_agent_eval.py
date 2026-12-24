@@ -1,7 +1,7 @@
 """Whole-system eval with the agent (plan m9a step 6; SPEC §11.6, §17.7).
 Usage: uv run --env-file .env python eval/run_agent_eval.py --config A41|AMINI|AHYB
   --split dev|test [--repeat N] [--ids ID ...] [--max-cost USD]
-  [--no-prefill-date] [--no-force-finish] [--allow-test-rerun] [--onnx int8]
+  [--no-prefill-date] [--no-force-finish] [--steps N] [--allow-test-rerun] [--onnx int8]
 Each question goes through the router (`qu-v2`) as `/api/ask` does: routed
 intents run the agent, the rest the E12 fast path with the same query. The
 run folder has the `run_eval` shape (`compare.py` pairs it with E12 / E11);
@@ -366,6 +366,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--max-cost", type=float, default=5.0)  # USD per run
     p.add_argument("--no-prefill-date", action="store_true")  # dev ablation
     p.add_argument("--no-force-finish", action="store_true")  # dev ablation
+    p.add_argument("--steps", type=int, default=None)  # dev ablation: step budget
     p.add_argument("--allow-test-rerun", action="store_true")
     p.add_argument("--onnx", choices=("fp32", "int8"), default="int8")  # as E12
     p.add_argument(
@@ -379,7 +380,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--current", type=date.fromisoformat, default=None)
     args = p.parse_args(argv)
     test = args.split == "test"
-    ablated = args.no_prefill_date or args.no_force_finish
+    ablated = args.no_prefill_date or args.no_force_finish or args.steps is not None
+    if args.steps is not None and args.steps < 1:
+        print("--steps: at least 1", file=sys.stderr)
+        return 1
     subset = args.ids is not None or args.groups is not None
     if test and (args.repeat != 1 or subset or ablated):
         print("--repeat, --ids, --groups, ablations: dev only (§11.4, Q6 A)",
@@ -423,7 +427,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     os.environ.pop("DATABASE_URL", None)  # the local corpus, as run_eval
     from luatgt.agent.backends import offline_history, pipeline_context
-    from luatgt.agent.loop import Agent
+    from luatgt.agent.loop import Agent, Budget
     from luatgt.agent.prompts import PROMPT_VERSION
     from luatgt.llm import AzureChat, CachedChat, CachedToolChat
     from luatgt.retrieval.query_understanding import PROMPT_VERSION as QU_VERSION
@@ -461,6 +465,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             writer=model(writer_role) if writer_role else None,
             prefill_date=not args.no_prefill_date,
             force_finish=not args.no_force_finish,
+            budget=Budget(steps=args.steps) if args.steps else Budget(),
         )
         system = AgentSystem(config, e12.pipeline, agent, roles)
         results = run(samples, system, corpus, current, args.max_cost)
@@ -482,6 +487,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "qu_prompt_version": QU_VERSION,
         "prefill_date": not args.no_prefill_date,
         "force_finish": not args.no_force_finish,
+        "budget_steps": args.steps or Budget().steps,
         "repeat": args.repeat,
         "dataset": args.dataset.as_posix(),
         "dataset_sha256": sha,
