@@ -1,0 +1,149 @@
+{
+ "created": "20261224T051426Z",
+ "driver": "draft-mini",
+ "prompt_version": "agent-v1",
+ "load_s": 22.8,
+ "billed": {
+  "calls": 13,
+  "prompt_tokens": 61029,
+  "completion_tokens": 3709
+ },
+ "questions": [
+  {
+   "id": "C003",
+   "category": "C",
+   "status": "fallback",
+   "fallback_reason": "rejected",
+   "tool_steps": 4,
+   "usage": {
+    "prompt_tokens": 10665,
+    "completion_tokens": 1335,
+    "cached_tokens": 10368,
+    "llm_calls": 3
+   },
+   "latency_s": 24.66,
+   "llm_calls": 3,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1078,
+    4377,
+    5210
+   ],
+   "llm_errors": [],
+   "rejected": 2,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok"
+   ],
+   "total": null,
+   "gold_total": null,
+   "total_matches": null,
+   "text": "Từ năm 2020 đến hết ngày 31/12/2024, không có quy định xử phạt hành vi dừng, đỗ xe đạp, xe đạp máy, xe thô sơ ngay phần đường xe chạy ngoài đô thị ở chỗ có lề đường.\n\nTừ ngày 01/01/2025 đến nay, hành vi này bị phạt tiền từ 100.000 đồng đến 200.000 đồng theo điểm đ khoản 1 Điều 9 Nghị định 168/2024/NĐ-CP.",
+   "rejections": [
+    "finish bị từ chối:\n- trích dẫn điểm đ khoản 1 Điều 8 Nghị định 100/2019/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm a khoản 2 Điều 6 Nghị định 100/2019/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm d khoản 2 Điều 7 Nghị định 100/2019/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm đ khoản 1 Điều 9 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm a khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm a khoản 2 Điều 8 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- 6 trích dẫn thiếu số hiệu văn bản (ví dụ 168/2024/NĐ-CP)\n- câu trả lời không có trích dẫn nào",
+    "finish bị từ chối:\n- result_id viol:100/2019/NĐ-CP#D8.K1.đ không do lookup_violation trả về\n- result_id viol:100/2019/NĐ-CP#D6.K2.a không do lookup_violation trả về\n- result_id viol:100/2019/NĐ-CP#D7.K2.d không do lookup_violation trả về\n- result_id viol:168/2024/NĐ-CP#D9.K1.đ không do lookup_violation trả về\n- result_id viol:168/2024/NĐ-CP#D7.K2.a không do lookup_violation trả về\n- result_id viol:168/2024/NĐ-CP#D8.K2.a không do lookup_violation trả về\n- trích dẫn điểm đ khoản 1 Điều 8 Nghị định 100/2019/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm a khoản 2 Điều 6 Nghị định 100/2019/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm d khoản 2 Điều 7 Nghị định 100/2019/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm đ khoản 1 Điều 9 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm a khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm a khoản 2 Điều 8 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- trích dẫn không có trong ngữ cảnh: 100/2019/NĐ-CP#D8.K1.đ\n- trích dẫn không có trong ngữ cảnh: 100/2019/NĐ-CP#D6.K2.a\n- trích dẫn không có trong ngữ cảnh: 100/2019/NĐ-CP#D7.K2.d\n- trích dẫn không có trong ngữ cảnh: 168/2024/NĐ-CP#D9.K1.đ\n- trích dẫn không có trong ngữ cảnh: 168/2024/NĐ-CP#D7.K2.a\n- trích dẫn không có trong ngữ cảnh: 168/2024/NĐ-CP#D8.K2.a\n- con số không có trong nguồn: 80,000 đồng\n- con số không có trong nguồn: 100,000 đồng\n- con số không có trong nguồn: 200,000 đồng\n- con số không có trong nguồn: 300,000 đồng\n- con số không có trong nguồn: 400,000 đồng\n- con số không có trong nguồn: 100,000 đồng\n- con số không có trong nguồn: 200,000 đồng\n- con số không có trong nguồn: 400,000 đồng\n- con số không có trong nguồn: 600,000 đồng\n- con số không có trong nguồn: 800,000 đồng"
+   ],
+   "finishes": [
+    "{\"type\":\"answer\",\"text\":\"Từ năm 2020 đến trước ngày 01/01/2025, theo Nghị định 100/2019/NĐ-CP, xe đạp dừng đỗ ngay phần đường xe chạy ngoài đô thị ở chỗ có lề đường bị phạt tiền từ 80.000 đồng đến 100.000 đồng (điểm đ khoản 1 Điều 8), xe đạp máy bị phạt từ 200.000 đồng đến 300.000 đồng (điểm a khoản 2 Điều 6), xe thô sơ (máy kéo) bị phạt từ 200.000 đồng đến 400.000 đồng (điểm d khoản 2 Điều 7). Từ ngày 01/01/2025 trở đi, theo Nghị định 168/2024/NĐ-CP, mức phạt tăng lên: xe đạp bị phạt từ 100.000 đồng đến 200.000 đồng (điểm đ khoản 1 Điều 9), xe đạp máy bị phạt từ 400.000 đồng đến 600.000 đồng (điểm a khoản 2 Điều 7), xe thô sơ bị phạt từ 600.000 đồng đến 800.000 đồng (điểm a khoản 2 Điều 8).\",\"rows\":[\"viol:100/2019/NĐ-CP#D8.K1.đ@2020-01-01:bicycle\",\"viol:100/2019/NĐ-CP#D6.K2.a@2020-01-01:motorbike\",\"viol:100/2019/NĐ-CP#D7.K2.d@2020-01-01:tractor\",\"viol:168/2024/NĐ-CP#D9.K1.đ@2025-01-01:bicycle\",\"viol:168/2024/NĐ-CP#D7.K2.a@2025-01-01:motorbike\",\"viol:168/2024/NĐ-CP#D8.K2.a@2025-01-01:tractor\"],\"citations\":[\"điểm đ khoản 1 Điều 8 Nghị định 100/2019/NĐ-CP\",\"điểm a khoản 2 Điều 6 Nghị định 100/2019/NĐ-CP\",\"điểm d khoản 2 Điều 7 Nghị định 100/2019/NĐ-CP\",\"điểm đ khoản 1 Điều 9 Nghị định 168/2024/NĐ-CP\",\"điểm a khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP\",\"điểm a khoản 2 Điều 8 Nghị định 168/2024/NĐ-CP\"]}",
+    "{\"type\":\"answer\",\"text\":\"Từ năm 2020 đến trước ngày 01/01/2025, theo Nghị định 100/2019/NĐ-CP, xe đạp dừng đỗ ngay phần đường xe chạy ngoài đô thị ở chỗ có lề đường bị phạt tiền từ 80.000 đồng đến 100.000 đồng (điểm đ khoản 1 Điều 8 Nghị định 100/2019/NĐ-CP), xe đạp máy bị phạt từ 200.000 đồng đến 300.000 đồng (điểm a khoản 2 Điều 6 Nghị định 100/2019/NĐ-CP), xe thô sơ bị phạt từ 200.000 đồng đến 400.000 đồng (điểm d khoản 2 Điều 7 Nghị định 100/2019/NĐ-CP). Từ ngày 01/01/2025 trở đi, theo Nghị định 168/2024/NĐ-CP, mức phạt tăng lên: xe đạp bị phạt từ 100.000 đồng đến 200.000 đồng (điểm đ khoản 1 Điều 9 Nghị định 168/2024/NĐ-CP), xe đạp máy bị phạt từ 400.000 đồng đến 600.000 đồng (điểm a khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP), xe thô sơ bị phạt từ 600.000 đồng đến 800.000 đồng (điểm a khoản 2 Điều 8 Nghị định 168/2024/NĐ-CP).\",\"rows\":[\"viol:100/2019/NĐ-CP#D8.K1.đ\",\"viol:100/2019/NĐ-CP#D6.K2.a\",\"viol:100/2019/NĐ-CP#D7.K2.d\",\"viol:168/2024/NĐ-CP#D9.K1.đ\",\"viol:168/2024/NĐ-CP#D7.K2.a\",\"viol:168/2024/NĐ-CP#D8.K2.a\"],\"citations\":[\"điểm đ khoản 1 Điều 8 Nghị định 100/2019/NĐ-CP\",\"điểm a khoản 2 Điều 6 Nghị định 100/2019/NĐ-CP\",\"điểm d khoản 2 Điều 7 Nghị định 100/2019/NĐ-CP\",\"điểm đ khoản 1 Điều 9 Nghị định 168/2024/NĐ-CP\",\"điểm a khoản 2 Điều 7 Nghị định 168/2024/NĐ-CP\",\"điểm a khoản 2 Điều 8 Nghị định 168/2024/NĐ-CP\"]}"
+   ]
+  },
+  {
+   "id": "F001",
+   "category": "F",
+   "status": "fallback",
+   "fallback_reason": "tokens",
+   "tool_steps": 6,
+   "usage": {
+    "prompt_tokens": 27521,
+    "completion_tokens": 575,
+    "cached_tokens": 20352,
+    "llm_calls": 5
+   },
+   "latency_s": 24.42,
+   "llm_calls": 5,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1041,
+    5933,
+    6523,
+    6891,
+    7133
+   ],
+   "llm_errors": [],
+   "rejected": 1,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "compute_total_fine:ok",
+    "get_provision:ok",
+    "get_provision:ok"
+   ],
+   "total": null,
+   "gold_total": {
+    "fine_min": 6000000,
+    "fine_max": 10000000,
+    "points": 2
+   },
+   "total_matches": null,
+   "text": "Người điều khiển xe ô tô vượt xe tại đoạn đường có biển báo hiệu cấm vượt bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng và bị trừ 2 điểm giấy phép lái xe (điểm a khoản 5, điểm a khoản 16 Điều 6 Nghị định 168/2024/NĐ-CP).\n\nChở đất đá không che đậy bị phạt tiền từ 2.000.000 đồng đến 4.000.000 đồng (điểm a khoản 2 Điều 17 Nghị định 168/2024/NĐ-CP).\n\nTổng cộng, mức phạt tiền từ 6.000.000 đồng đến 10.000.000 đồng và bị trừ 2 điểm giấy phép lái xe.",
+   "rejections": [
+    "finish bị từ chối:\n- trích dẫn điểm a khoản 5 Điều 6 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm a khoản 2 Điều 17 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ"
+   ],
+   "finishes": [
+    "{\"type\":\"answer\",\"text\":\"Vào ngày 23 tháng 12 năm 2026, xe ô tô vượt xe tại đoạn đường có biển báo hiệu cấm vượt sẽ bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng theo điểm a khoản 5 Điều 6 Nghị định 168/2024/NĐ-CP. Đồng thời, nếu chở vật liệu xây dựng, đất đá không che đậy sẽ bị phạt thêm từ 2.000.000 đồng đến 4.000.000 đồng theo điểm a khoản 2 Điều 17 Nghị định 168/2024/NĐ-CP. Tổng mức phạt tiền cho hai hành vi này là từ 6.000.000 đồng đến 10.000.000 đồng và bị trừ 2 điểm trên giấy phép lái xe.\",\"rows\":[\"viol:168/2024/NĐ-CP#D6.K5.a@2025-01-01:car\",\"viol:168/2024/NĐ-CP#D17.K2.a@2026-08-15:car\"],\"citations\":[\"điểm a khoản 5 Điều 6 Nghị định 168/2024/NĐ-CP\",\"điểm a khoản 2 Điều 17 Nghị định 168/2024/NĐ-CP\"]}"
+   ]
+  },
+  {
+   "id": "F004",
+   "category": "F",
+   "status": "fallback",
+   "fallback_reason": "rejected",
+   "tool_steps": 7,
+   "usage": {
+    "prompt_tokens": 22843,
+    "completion_tokens": 1799,
+    "cached_tokens": 18176,
+    "llm_calls": 5
+   },
+   "latency_s": 38.06,
+   "llm_calls": 5,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1089,
+    3807,
+    5421,
+    6015,
+    6511
+   ],
+   "llm_errors": [],
+   "rejected": 2,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "compute_total_fine:ok"
+   ],
+   "total": null,
+   "gold_total": {
+    "fine_min": 4800000,
+    "fine_max": 7000000,
+    "points": 2
+   },
+   "total_matches": null,
+   "text": "Tổng mức phạt là:\n\n- Không lắp thiết bị ghi nhận hình ảnh người lái xe: phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng (điểm b khoản 3 Điều 21 Nghị định 168/2024/NĐ-CP).\n- Đỗ xe trong phạm vi bảo vệ công trình đường sắt: phạt tiền từ 800.000 đồng đến 1.000.000 đồng (điểm d khoản 3 Điều 6 Nghị định 168/2024/NĐ-CP).\n- Dùng còi vượt quá âm lượng: phạt tiền từ 3.000.000 đồng đến 4.000.000 đồng (điểm d khoản 5 Điều 13 Nghị định 168/2024/NĐ-CP).\n\nTổng mức phạt tiền: từ 4.800.000 đồng đến 7.000.000 đồng.",
+   "rejections": [
+    "finish bị từ chối:\n- trích dẫn điểm g khoản 7 Điều 26 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm d khoản 3 Điều 6 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm d khoản 5 Điều 13 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ",
+    "finish bị từ chối:\n- trích dẫn điểm g khoản 7 Điều 26 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm d khoản 3 Điều 6 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ\n- trích dẫn điểm d khoản 5 Điều 13 Nghị định 168/2024/NĐ-CP không có trong kết quả công cụ"
+   ],
+   "finishes": [
+    "{\"type\":\"answer\",\"text\":\"Vào ngày 23 tháng 12 năm 2026, xe ô tô đầu kéo của bạn vi phạm các hành vi sau và bị xử phạt như sau: \\n1. Không lắp thiết bị ghi hình người lái xe theo quy định, bị phạt tiền từ 5.000.000 đồng đến 6.000.000 đồng (điểm g khoản 7 Điều 26 Nghị định 168/2024/NĐ-CP).\\n2. Đỗ xe trong phạm vi bảo vệ công trình đường sắt, bị phạt tiền từ 800.000 đồng đến 1.000.000 đồng (điểm d khoản 3 Điều 6 Nghị định 168/2024/NĐ-CP).\\n3. Dùng còi vượt quá âm lượng theo quy định, bị phạt tiền từ 3.000.000 đồng đến 4.000.000 đồng và bị trừ 2 điểm trên giấy phép lái xe (điểm d khoản 5 Điều 13 Nghị định 168/2024/NĐ-CP).\\n\\nTổng mức phạt tiền cho cả ba hành vi này là từ 8.800.000 đồng đến 11.000.000 đồng, bị trừ 2 điểm trên giấy phép lái xe. Ngoài ra, còn có các hình thức xử phạt bổ sung và biện pháp khắc phục hậu quả theo quy định tại các khoản liên quan trong Nghị định 168/2024/NĐ-CP.\",\"rows\":[\"viol:168/2024/NĐ-CP#D26.K7.g@2026-08-15:any\",\"viol:168/2024/NĐ-CP#D6.K3.d@2025-01-01:car\",\"viol:168/2024/NĐ-CP#D13.K5.d@2025-01-01:car\"],\"citations\":[\"điểm g khoản 7 Điều 26 Nghị định 168/2024/NĐ-CP\",\"điểm d khoản 3 Điều 6 Nghị định 168/2024/NĐ-CP\",\"điểm d khoản 5 Điều 13 Nghị định 168/2024/NĐ-CP\"]}",
+    "{\"type\":\"answer\",\"text\":\"Xe ô tô đầu kéo của bạn vi phạm các hành vi sau vào ngày 23/12/2026:\\n\\n1. Sử dụng xe ô tô kinh doanh vận tải không lắp thiết bị ghi nhận hình ảnh người lái xe theo quy định, bị phạt tiền từ 5.000.000 đồng đến 6.000.000 đồng (điểm g khoản 7 Điều 26 Nghị định 168/2024/NĐ-CP).\\n2. Đỗ xe trong phạm vi bảo vệ công trình đường sắt, bị phạt tiền từ 800.000 đồng đến 1.000.000 đồng (điểm d khoản 3 Điều 6 Nghị định 168/2024/NĐ-CP).\\n3. Điều khiển xe lắp đặt, sử dụng còi vượt quá âm lượng theo quy định, bị phạt tiền từ 3.000.000 đồng đến 4.000.000 đồng và bị trừ 2 điểm trên giấy phép lái xe (điểm d khoản 5 Điều 13 Nghị định 168/2024/NĐ-CP).\\n\\nTổng mức phạt tiền cho cả ba hành vi này là từ 8.800.000 đồng đến 11.000.000 đồng, bị trừ 2 điểm trên giấy phép lái xe. Ngoài ra, còn có các hình thức xử phạt bổ sung và biện pháp khắc phục hậu quả theo quy định tại các khoản liên quan trong Nghị định 168/2024/NĐ-CP.\",\"rows\":[\"viol:168/2024/NĐ-CP#D26.K7.g@2026-08-15:any\",\"viol:168/2024/NĐ-CP#D6.K3.d@2025-01-01:car\",\"viol:168/2024/NĐ-CP#D13.K5.d@2025-01-01:car\"],\"citations\":[\"điểm g khoản 7 Điều 26 Nghị định 168/2024/NĐ-CP\",\"điểm d khoản 3 Điều 6 Nghị định 168/2024/NĐ-CP\",\"điểm d khoản 5 Điều 13 Nghị định 168/2024/NĐ-CP\"]}"
+   ]
+  }
+ ]
+}

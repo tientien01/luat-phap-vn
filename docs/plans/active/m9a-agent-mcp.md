@@ -785,20 +785,57 @@ need it); a vLLM `ChatModel` (Serving Lab).
 Tasks:
 
 - [x] 4a. This section: design, interface, fault list.
-- [ ] 4b. Tests first: fault suite, guard, `AzureChat.chat_tools` with a
+- [x] 4b. Tests first: fault suite, guard, `AzureChat.chat_tools` with a
   patched `openai.AzureOpenAI`, `record_agent` with a fake Langfuse module.
-- [ ] 4c. `llm`: `ToolChatModel`, `AzureChat.chat_tools`, `FakeToolChat`.
-- [ ] 4d. `agent/guard.py`, `agent/prompts.py`, `agent/loop.py`.
-- [ ] 4e. `Tracer.record_agent`.
-- [ ] 4f. Azure smoke run: 10 dev questions (6 F, 4 C), gpt-4.1-mini
+- [x] 4c. `llm`: `ToolChatModel`, `AzureChat.chat_tools`, `FakeToolChat`.
+- [x] 4d. `agent/guard.py`, `agent/prompts.py`, `agent/loop.py`.
+- [x] 4e. `Tracer.record_agent`.
+- [x] 4f. Azure smoke run: 10 dev questions (6 F, 4 C), gpt-4.1-mini
   driver; steps, tokens, latency and fallbacks to
   `eval/reports/agent-smoke-<timestamp>.json`. Dev only, no result claim.
   It checks that 30k tokens and 45 s fit; if they do not, park a question
   (a SPEC change), never change the budget silently. Also records
   `cached_tokens` per call (does the cache hit from call 2?) and whether
   Azure accepts `strict: true` on this API version.
-- [ ] 4g. Review: Reviewer and `ecc:silent-failure-hunter`, fresh contexts.
-- [ ] 4h. Commits; check.sh.
+- [x] 4g. Review: Reviewer and `ecc:silent-failure-hunter`, fresh contexts.
+- [x] 4h. Commits; check.sh.
+
+Step 4 results (2026-12-24, team mode: Lead Opus builds, Test-author and
+Reviewer Sonnet, same vendor, not cross-vendor checked):
+
+- 4b: Test-author wrote 81 tests first (6836006), one test defect fixed on
+  the Lead's evidence (0beb60e: fault 13 picked the prefilled call); 90/90
+  pass on the first build (7e4c008). tt_guard ok on every Test-author run.
+- 4g: Reviewer and `ecc:silent-failure-hunter`. Accepted and fixed
+  (7a75f14, regression tests 566ba01): rows of different vehicle types
+  summed as one total (alternatives, now never totalled); empty assistant
+  content sent as null; a reply with no choices escaped `run()`
+  (`MalformedReply`); a cut batch while already forced looped until tokens
+  or time; writer skipped on a retried finish; `compact` dropped
+  `candidates: []`; missing usage counted as 0 tokens; failed fallback left
+  no step; retry detail; `model=` on generations. Dismissed with evidence:
+  "empty rows let an amount through" (probe: rejected); "guard ignores
+  provision text" (by design, §17.3; plan wording fixed); others without
+  evidence. Round 2 on the fix diff: no new high or medium.
+- 4f, first run (`eval/reports/agent-smoke-20261224T051159Z.json`): 0/10
+  answered, 7 `rejected`, 3 `tokens`. Cause found from the rejections
+  (`agent-smoke-20261224T051426Z.json`): the model put readable citations
+  in `finish.citations` and the guard took only provision ids (F001's
+  answer was correct); lookup results were ~11k chars for 3 behaviors.
+  Fixed (86266bc, regression tests 9293650): readable citations parsed to
+  ids, `finish` field descriptions, model view without provenance or
+  duplicate ids.
+- 4f, rerun (`agent-smoke-20261224T052044Z.json`, gpt-4.1-mini, 40 calls,
+  144k prompt / 8k completion tokens billed): 8/10 answered; F totals 4/6
+  equal gold (F004, F006 picked a wrong record: the step 0 ranking gap,
+  step 6 work); C005, C006 `rejected` because the model computed
+  differences itself (the guard did its job). Steps 4–8, tokens 6.6k–29.6k
+  (none over 30k), answers 11–19 s, fallbacks 26–39 s; prompt cache hit
+  from the second call (about 50–70% of prompt tokens); Azure accepted
+  `strict: true`. Budget kept as is: nothing to park.
+- Known, for step 6: the prompt must stop the model computing differences
+  and must pick by `behavior_text`; F002 used 29.6k tokens in 8 steps, so
+  the budget is tight on 4-behavior questions; dev only, no result claim.
 
 Decisions (auto, 2026-12-24, open to the user's change):
 
@@ -854,7 +891,7 @@ Carried to later steps (from the survey):
 - [x] Step 2: tool layer + step 0 sufficiency ≥ 95% (66/67, 98.5%).
 - [x] Step 3: MCP server + contract and security tests (106 + 11 tests,
   demo recorded).
-- [ ] Step 4: agent loop + fault-injection suite.
+- [x] Step 4: agent loop + fault-injection suite (90 + 20 tests, smoke 8/10).
 - [ ] Step 5: router, `/api/agent`, SSE events.
 - [ ] Step 6: eval runs and results.
 - [ ] Step 7: SPA agent view + e2e.

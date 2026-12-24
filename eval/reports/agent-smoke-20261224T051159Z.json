@@ -1,0 +1,388 @@
+{
+ "created": "20261224T051159Z",
+ "driver": "draft-mini",
+ "prompt_version": "agent-v1",
+ "load_s": 21.4,
+ "billed": {
+  "calls": 43,
+  "prompt_tokens": 211047,
+  "completion_tokens": 12748
+ },
+ "questions": [
+  {
+   "id": "F001",
+   "category": "F",
+   "status": "fallback",
+   "fallback_reason": "rejected",
+   "tool_steps": 6,
+   "usage": {
+    "prompt_tokens": 20699,
+    "completion_tokens": 853,
+    "cached_tokens": 12800,
+    "llm_calls": 4
+   },
+   "latency_s": 26.57,
+   "llm_calls": 4,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1041,
+    6034,
+    6624,
+    7000
+   ],
+   "llm_errors": [],
+   "rejected": 2,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "compute_total_fine:ok"
+   ],
+   "total": null,
+   "gold_total": {
+    "fine_min": 6000000,
+    "fine_max": 10000000,
+    "points": 2
+   },
+   "total_matches": null,
+   "text": "Người điều khiển xe ô tô vượt xe tại đoạn đường có biển báo hiệu cấm vượt bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng và bị trừ 2 điểm giấy phép lái xe (điểm a khoản 5, điểm a khoản 16 Điều 6 Nghị định 168/2024/NĐ-CP).\n\nChở đất đá không che đậy bị phạt tiền từ 2.000.000 đồng đến 4.000.000 đồng (điểm a khoản 2 Điều 17 Nghị định 168/2024/NĐ-CP).\n\nTổng cộng, mức phạt tiền từ 6.000.000 đồng đến 10.000.000 đồng (cộng hai mức phạt tiền theo quy định)."
+  },
+  {
+   "id": "F002",
+   "category": "F",
+   "status": "fallback",
+   "fallback_reason": "tokens",
+   "tool_steps": 6,
+   "usage": {
+    "prompt_tokens": 26147,
+    "completion_tokens": 1566,
+    "cached_tokens": 16384,
+    "llm_calls": 4
+   },
+   "latency_s": 29.4,
+   "llm_calls": 4,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1146,
+    7355,
+    8457,
+    9189
+   ],
+   "llm_errors": [],
+   "rejected": 1,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "compute_total_fine:ok"
+   ],
+   "total": null,
+   "gold_total": {
+    "fine_min": 12600000,
+    "fine_max": 17000000,
+    "points": 0
+   },
+   "total_matches": null,
+   "text": "KHÔNG TÌM THẤY QUY ĐỊNH"
+  },
+  {
+   "id": "F003",
+   "category": "F",
+   "status": "fallback",
+   "fallback_reason": "tokens",
+   "tool_steps": 6,
+   "usage": {
+    "prompt_tokens": 21270,
+    "completion_tokens": 1079,
+    "cached_tokens": 14336,
+    "llm_calls": 4
+   },
+   "latency_s": 31.72,
+   "llm_calls": 4,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1067,
+    5973,
+    6841,
+    7389
+   ],
+   "llm_errors": [],
+   "rejected": 1,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "compute_total_fine:ok"
+   ],
+   "total": null,
+   "gold_total": {
+    "fine_min": 22600000,
+    "fine_max": 30800000,
+    "points": 10
+   },
+   "total_matches": null,
+   "text": "Tổng mức phạt đối với các hành vi:\n\n1. Chở người trên buồng lái quá số lượng quy định: phạt tiền từ 600.000 đồng đến 800.000 đồng (điểm b khoản 2 Điều 6 Nghị định 168/2024/NĐ-CP).\n2. Chở đất đá không che đậy: phạt tiền từ 2.000.000 đồng đến 4.000.000 đồng (điểm a khoản 2 Điều 17 Nghị định 168/2024/NĐ-CP).\n3. Gắn biển số không đúng với giấy đăng ký xe: phạt tiền từ 20.000.000 đồng đến 26.000.000 đồng (điểm a khoản 8 Điều 13 Nghị định 168/2024/NĐ-CP).\n\nTổng phạt tiền: từ 20.000.000 đồng đến 26.000.000 đồng (điểm a khoản 8 Điều 13 Nghị định 168/2024/NĐ-CP) cộng với từ 2.000.000 đồng đến 4.000.000 đồng (điểm a khoản 2 Điều 17 Nghị định 168/2024/NĐ-CP) và từ 600.000 đồng đến 800.000 đồng (điểm b khoản 2 Điều 6 Nghị định 168/2024/NĐ-CP)."
+  },
+  {
+   "id": "F004",
+   "category": "F",
+   "status": "fallback",
+   "fallback_reason": "rejected",
+   "tool_steps": 5,
+   "usage": {
+    "prompt_tokens": 20385,
+    "completion_tokens": 1168,
+    "cached_tokens": 12288,
+    "llm_calls": 4
+   },
+   "latency_s": 28.77,
+   "llm_calls": 4,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1089,
+    5166,
+    6780,
+    7350
+   ],
+   "llm_errors": [],
+   "rejected": 2,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "compute_total_fine:ok"
+   ],
+   "total": null,
+   "gold_total": {
+    "fine_min": 4800000,
+    "fine_max": 7000000,
+    "points": 2
+   },
+   "total_matches": null,
+   "text": "Tổng mức phạt là:\n\n- Không lắp thiết bị ghi nhận hình ảnh người lái xe: phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng (điểm b khoản 3 Điều 21 Nghị định 168/2024/NĐ-CP).\n- Đỗ xe trong phạm vi bảo vệ công trình đường sắt: phạt tiền từ 800.000 đồng đến 1.000.000 đồng (điểm d khoản 3 Điều 6 Nghị định 168/2024/NĐ-CP).\n- Dùng còi vượt quá âm lượng: phạt tiền từ 3.000.000 đồng đến 4.000.000 đồng (điểm d khoản 5 Điều 13 Nghị định 168/2024/NĐ-CP).\n\nTổng mức phạt tiền: từ 4.800.000 đồng đến 7.000.000 đồng."
+  },
+  {
+   "id": "F005",
+   "category": "F",
+   "status": "fallback",
+   "fallback_reason": "rejected",
+   "tool_steps": 6,
+   "usage": {
+    "prompt_tokens": 23544,
+    "completion_tokens": 948,
+    "cached_tokens": 14720,
+    "llm_calls": 4
+   },
+   "latency_s": 25.47,
+   "llm_calls": 4,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1076,
+    6944,
+    7553,
+    7971
+   ],
+   "llm_errors": [],
+   "rejected": 2,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "search_provisions:ok",
+    "search_provisions:ok",
+    "compute_total_fine:ok"
+   ],
+   "total": null,
+   "gold_total": {
+    "fine_min": 5100000,
+    "fine_max": 6200000,
+    "points": null
+   },
+   "total_matches": null,
+   "text": "Ngày 13/09/2017, bạn lái xe ô tô gây tai nạn rồi bỏ trốn không trình báo sẽ bị phạt tiền từ 5.000.000 đồng đến 6.000.000 đồng (điểm b khoản 7 Điều 5 Nghị định 46/2016/NĐ-CP) và bị tước quyền sử dụng Giấy phép lái xe từ 02 tháng đến 04 tháng (điểm c khoản 12 Điều 5 Nghị định 46/2016/NĐ-CP). Hành vi chở người trên xe ô tô không thắt dây an toàn khi xe đang chạy bị phạt tiền từ 100.000 đồng đến 200.000 đồng (điểm l khoản 1 Điều 5 Nghị định 46/2016/NĐ-CP).\n\nTổng mức phạt tiền: từ 5.000.000 đồng đến 6.000.000 đồng và từ 100.000 đồng đến 200.000 đồng theo từng hành vi vi phạm."
+  },
+  {
+   "id": "F006",
+   "category": "F",
+   "status": "fallback",
+   "fallback_reason": "rejected",
+   "tool_steps": 5,
+   "usage": {
+    "prompt_tokens": 24704,
+    "completion_tokens": 985,
+    "cached_tokens": 16512,
+    "llm_calls": 4
+   },
+   "latency_s": 26.33,
+   "llm_calls": 4,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1039,
+    7218,
+    7992,
+    8455
+   ],
+   "llm_errors": [],
+   "rejected": 2,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "compute_total_fine:ok"
+   ],
+   "total": null,
+   "gold_total": {
+    "fine_min": 700000,
+    "fine_max": 1000000,
+    "points": 0
+   },
+   "total_matches": null,
+   "text": "Xe máy chở hàng che biển số bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng (điểm b khoản 3 Điều 14 Nghị định 168/2024/NĐ-CP).  \nLắp đèn chiếu sáng phía sau bị phạt tiền từ 400.000 đồng đến 600.000 đồng (điểm đ khoản 1 Điều 14 Nghị định 168/2024/NĐ-CP).\n\nTổng cộng, người điều khiển xe bị phạt tiền từ 4.000.000 đồng đến 6.600.000 đồng theo các mức phạt tại điểm b khoản 3 và điểm đ khoản 1 Điều 14 Nghị định 168/2024/NĐ-CP."
+  },
+  {
+   "id": "C003",
+   "category": "C",
+   "status": "fallback",
+   "fallback_reason": "rejected",
+   "tool_steps": 4,
+   "usage": {
+    "prompt_tokens": 10665,
+    "completion_tokens": 1391,
+    "cached_tokens": 4864,
+    "llm_calls": 3
+   },
+   "latency_s": 22.92,
+   "llm_calls": 3,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1078,
+    4377,
+    5210
+   ],
+   "llm_errors": [],
+   "rejected": 2,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok"
+   ],
+   "total": null,
+   "gold_total": null,
+   "total_matches": null,
+   "text": "Từ năm 2020 đến hết ngày 31/12/2024, không có quy định xử phạt hành vi này đối với xe đạp, xe đạp máy, xe thô sơ.  \nTừ ngày 01/01/2025 đến nay, phạt tiền từ 100.000 đồng đến 200.000 đồng theo điểm đ khoản 1 Điều 9 Nghị định 168/2024/NĐ-CP."
+  },
+  {
+   "id": "C004",
+   "category": "C",
+   "status": "fallback",
+   "fallback_reason": "rejected",
+   "tool_steps": 7,
+   "usage": {
+    "prompt_tokens": 21910,
+    "completion_tokens": 920,
+    "cached_tokens": 16000,
+    "llm_calls": 6
+   },
+   "latency_s": 26.38,
+   "llm_calls": 6,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1116,
+    3680,
+    3816,
+    4108,
+    4413,
+    4777
+   ],
+   "llm_errors": [],
+   "rejected": 2,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "compute_total_fine:error",
+    "compute_total_fine:ok",
+    "compute_total_fine:ok"
+   ],
+   "total": null,
+   "gold_total": null,
+   "total_matches": null,
+   "text": "Từ 01/01/2025 đến nay, tiền phạt đối với người đi xe mô tô không tuân thủ quy định nhường đường tại nơi giao nhau, ngoài trường hợp từ đường nhánh/không ưu tiên ra đường chính/ưu tiên hoặc nhường đường theo quy tắc vòng xuyến, là từ 200.000 đồng đến 400.000 đồng (điểm đ khoản 1 Điều 7 Nghị định 168/2024/NĐ-CP).\n\nKhông tìm thấy quy định về mức phạt cho hành vi này trước 01/01/2025 trong các điều khoản đã cho."
+  },
+  {
+   "id": "C005",
+   "category": "C",
+   "status": "fallback",
+   "fallback_reason": "rejected",
+   "tool_steps": 5,
+   "usage": {
+    "prompt_tokens": 16731,
+    "completion_tokens": 2395,
+    "cached_tokens": 12672,
+    "llm_calls": 5
+   },
+   "latency_s": 45.7,
+   "llm_calls": 5,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1070,
+    2964,
+    3631,
+    4140,
+    4926
+   ],
+   "llm_errors": [],
+   "rejected": 2,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "compute_total_fine:ok"
+   ],
+   "total": null,
+   "gold_total": null,
+   "total_matches": null,
+   "text": "Từ năm 2020 đến trước ngày 15/08/2026, hành vi điều khiển xe máy không có còi, đèn soi biển số, đèn báo hãm (đèn phanh), gương chiếu hậu bên trái hoặc có nhưng không có tác dụng bị phạt tiền từ 400.000 đồng đến 600.000 đồng (điểm a khoản 1 Điều 14 Nghị định 168/2024/NĐ-CP, hiệu lực từ 01/01/2025).\n\nTừ ngày 15/08/2026, mức phạt này vẫn giữ nguyên: phạt tiền từ 400.000 đồng đến 600.000 đồng, đồng thời buộc thay thế thiết bị đủ tiêu chuẩn an toàn kỹ thuật hoặc khôi phục tính năng kỹ thuật của thiết bị theo quy định (điểm a khoản 1, điểm a khoản 6 Điều 14 Nghị định 168/2024/NĐ-CP, hiệu lực từ 15/08/2026).\n\nTóm lại, từ 01/01/2025 đến nay (02/12/2026), mức phạt không thay đổi: 400.000–600.000 đồng. Trước 01/01/2025, áp dụng theo các nghị định cũ (không thuộc phạm vi câu hỏi)."
+  },
+  {
+   "id": "C006",
+   "category": "C",
+   "status": "fallback",
+   "fallback_reason": "tokens",
+   "tool_steps": 5,
+   "usage": {
+    "prompt_tokens": 24992,
+    "completion_tokens": 1443,
+    "cached_tokens": 17536,
+    "llm_calls": 5
+   },
+   "latency_s": 30.75,
+   "llm_calls": 5,
+   "forced_calls": 0,
+   "prompt_tokens_by_call": [
+    1058,
+    5258,
+    5752,
+    6210,
+    6714
+   ],
+   "llm_errors": [],
+   "rejected": 1,
+   "tools": [
+    "resolve_date:ok",
+    "lookup_violation:ok",
+    "lookup_violation:ok",
+    "compute_total_fine:ok",
+    "compute_total_fine:ok"
+   ],
+   "total": null,
+   "gold_total": null,
+   "total_matches": null,
+   "text": "Từ năm 2020 đến ngày 02/12/2026, mức phạt đối với hành vi dừng xe đột ngột hoặc chuyển hướng không báo hiệu trước khi điều khiển xe đạp, xe thô sơ là từ 100.000 đồng đến 200.000 đồng theo điểm b khoản 1 Điều 9 Nghị định 168/2024/NĐ-CP. Không có thông tin về thay đổi mức phạt trong các quy định đã trích dẫn."
+  }
+ ]
+}
