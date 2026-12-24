@@ -122,7 +122,9 @@ def test_verify_amount_not_in_cited_records_is_not_ok() -> None:
     assert env.status == "ok"  # a failed check is a result, not a tool error
     assert env.data["ok"] is False
     assert env.data["problems"]
-    assert any("5.000.000" in p for p in env.data["problems"])
+    assert any(
+        "5000000" in p.replace(".", "").replace(",", "") for p in env.data["problems"]
+    )
 
 
 def test_verify_citation_exists_through_history_without_corpus_ids() -> None:

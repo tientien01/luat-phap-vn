@@ -25,7 +25,7 @@ from mcp_support import (
 )
 
 from luatgt.agent.envelope import Envelope
-from luatgt.agent.tools import PUBLIC_TOOLS
+from luatgt.agent.tools import PUBLIC_TOOLS, call
 
 pytestmark = pytest.mark.anyio
 
@@ -280,13 +280,14 @@ async def test_invalid_arguments_are_an_error_result_with_a_hint(
     assert field in text
 
 
-async def test_deeply_nested_json_is_an_error_not_a_crash() -> None:
-    # Security (plan Tests): deep JSON.
-    deep: Any = "x"
-    for _ in range(2000):
-        deep = {"a": deep}
-    is_error, _, _ = await call_tool("lookup_violation", {**LOOKUP, "extra": deep})
-    assert is_error
+def test_deeply_nested_json_is_an_error_envelope() -> None:
+    # Security (plan Tests): deep JSON. The in-memory client cannot send it,
+    # so go through the call path the server uses.
+    depth = 100_000
+    deep = '{"a":' * depth + "1" + "}" * depth
+    env = call(make_context(), "lookup_violation", deep, tools=PUBLIC_TOOLS)
+    assert env.status == "error"
+    assert env.hint
 
 
 async def test_server_keeps_working_after_a_bad_call() -> None:
