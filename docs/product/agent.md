@@ -102,13 +102,19 @@ gate, fix the tools first. This is the ceiling of the agent.
   `get_provision`, `compute_total_fine`, and `verify_answer` (citation and
   verbatim-amount check that external clients call themselves). `finish` is
   not exposed.
+- `verify_answer` takes the answer text plus the `result_id`s and provision
+  ids it relied on and an `as_of`; the server rebuilds that context from the
+  ids (stateless, like `result_id`) and checks citations and amounts against
+  it. An id that does not resolve is reported as a problem, never guessed.
 - Every tool declares an `outputSchema` and returns `structuredContent`; the
   server `instructions` tell clients to cite only tool results and to call
   `verify_answer` before answering.
 - Protection (OWASP MCP cheat sheet): a read-only Postgres role; `Origin`
   check (invalid → 403, missing → allowed); per-IP rate limit (30 requests per
   minute); bounded arguments (`limit ≤ 20`, query length); rerank shares the
-  existing semaphore (503 when busy).
+  existing semaphore; when it is busy the tool returns an error result
+  (`isError`) with a retry hint, so the client's model can retry (an HTTP 503
+  reads as a server outage to most MCP clients).
 - Deploying `/mcp` publicly needs the user's OK at that step.
 
 ### 17.6. UI (agent path)

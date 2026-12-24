@@ -366,6 +366,158 @@ Tasks:
   1970-01-01, answers not_found).
 - [x] 2f. Commits: 4c89d48, 1b8b005, 0fd4b5b, 37e79e4, 20bfdea, 1fde5a8.
 
+### Step 3 detail: MCP server (planned 2026-12-24)
+
+Authority: SPEC §17.5 (transports, tools, `outputSchema`, `instructions`,
+protections), US-11 AC1–AC3 (contract tests, security tests, recorded demo),
+§17.3 (tools and envelope from step 2). Risk tier high (public endpoint,
+untrusted input): adds `cap:security-review`.
+
+Facts (read 2026-12-24):
+
+- SDK: `mcp` 2.4.1 on PyPI (not yet a dependency). Protocol 2026-07-28
+  requests are sessionless by construction; `stateless_http=True` makes the
+  legacy leg sessionless too. A mounted `streamable_http_app()` needs the host
+  app's lifespan to enter `session_manager.run()`, or every request fails.
+- SDK transport security: invalid `Origin` → 403, missing `Origin` → allowed
+  (exactly §17.5); it also checks `Host` against `allowed_hosts` (421), so the
+  Azure hostname must be configured.
+- Low-level `Server`: we give `input_schema`/`output_schema` and build
+  `CallToolResult(content, structured_content, is_error)`; an exception is a
+  protocol error, a tool error the model can read is `is_error=True`.
+  In-memory `Client(server)` serves contract tests without a transport.
+- Code: `agent.tools.TOOLS` holds five public tools plus `finish`;
+  `verify_answer` does not exist yet. `generation.verify.verify(answer,
+  context, corpus_ids, records)` checks citations and amounts against
+  passages. API: `RateLimiter` and `throttle` (`api/main.py:358,469`), the ask
+  semaphore `slots` is local to `create_app` (`main.py:467`); one Postgres pool
+  shared by dense search and `PgStore`. `eval/step0.py:291` `build_context`
+  builds an offline `ToolContext`.
+
+Design:
+
+- Package `src/luatgt/mcp/`: `server.py` (low-level `Server`, built from
+  `TOOLS` minus `finish` plus `verify_answer`; `instructions` per §17.5),
+  `http.py` (mount at `/mcp` in `create_app`, transport security, rate limit
+  middleware), `__main__.py` (stdio: `uv run python -m luatgt.mcp`).
+- One schema source: `input_schema` = the args model's `model_json_schema()`;
+  `output_schema` = `Envelope.model_json_schema()`. Calls go through
+  `agent.tools.call()`, so bounds, extra-field rejection and hints stay the
+  same as the agent's. `status="error"` → `is_error=True`; `ok` and
+  `not_found` → normal results (a miss is data, not a failure).
+- `content` carries the envelope as JSON text too, for clients that read
+  only text.
+- `verify_answer(answer ≤ 4000, result_ids ≤ 10, provision_ids ≤ 20, as_of)`:
+  stateless like `result_id`: rebuilds the context from the given ids
+  (records and provision text at as_of), runs `verify`, returns `{ok,
+  problems, checked_citations, checked_amounts}`. Ids that do not resolve are
+  listed as problems, never guessed. (Q1 below.)
+- `ToolContext` builder moves from `eval/step0.py` to
+  `agent/backends.py` (`offline_context`, `served_context(pipeline, store)`);
+  step 0 and stdio use offline, `/mcp` uses served.
+- Read-only role: `/mcp` tools read through a second pool from
+  `LUATGT_MCP_DATABASE_URL` (a role with SELECT only, plus
+  `default_transaction_read_only = on` on connect); dense search on that pool
+  shares the loaded embedder. Unset → `/mcp` is not mounted (the API keeps
+  working). The role's SQL goes in `src/luatgt/db/schema.py`; creating it on
+  Azure is step 8.
+- Rate limit: own `RateLimiter(30, …)` per IP on `/mcp` (each POST counts),
+  429 with `Retry-After`, client IP via the existing `_client_ip`.
+- Busy: the ask semaphore moves to `app.state`; `search_provisions`,
+  `lookup_violation` and `verify_answer` take a slot without blocking.
+  (Q2 below on how "busy" reaches the client.)
+- Config: `LUATGT_MCP_ALLOWED_HOSTS` (Host allowlist), allowed origins =
+  `LUATGT_CORS_ORIGINS`.
+- Dependency: `uv add mcp` (main group).
+
+Answers (2026-12-24, user: "verify_answer nhận id, bận thì trả isError"):
+Q1 A, Q2 A; SPEC v0.24 (§17.5).
+
+Interface (contract for 3b; tests target only this):
+
+- `luatgt.agent.tools`:
+  - `VerifyAnswerArgs(answer: 1–4000 chars, result_ids: ≤ 10 ids = [],
+    provision_ids: ≤ 20 ids = [], as_of: date)`, extra fields forbidden.
+  - `verify_answer(ctx, args) -> Envelope`: builds the context from the ids
+    only (a resolved `result_id` gives its record, valid at as_of; a resolved
+    provision id gives the text of its version valid at as_of from
+    `ctx.history`); runs `generation.verify.verify`; a citation exists when
+    it is in `ctx.corpus_ids` or `ctx.history(id)` is not None. Envelope
+    `status="ok"` with data `{ok: bool, problems: list[str], citations:
+    list[str], unresolved: list[str]}`; an id that does not resolve (unknown,
+    or no record/version at as_of) is in `unresolved`, named in a problem,
+    and makes `ok` false. Provenance: the resolved records and provisions.
+  - `ToolContext.corpus_ids: Collection[str]` (default empty).
+  - `PUBLIC_TOOLS`: the MCP registry, name → (args model, function):
+    `resolve_date`, `search_provisions`, `lookup_violation`,
+    `get_provision`, `compute_total_fine`, `verify_answer` (no `finish`).
+    `TOOLS` (the agent's six) is unchanged.
+  - `call(ctx, name, args, tools=TOOLS)`: the registry is a parameter.
+- `luatgt.mcp.server`:
+  - `INSTRUCTIONS: str`: cite only tool results; call `verify_answer`
+    before answering.
+  - `build_server(context: ToolContext | Callable[[], ToolContext], slots:
+    threading.Semaphore | None = None) -> mcp.server.Server` (low-level).
+    `tools/list`: the six `PUBLIC_TOOLS`, `input_schema` = the args model's
+    `model_json_schema()`, `output_schema` = `Envelope.model_json_schema()`,
+    description = the function docstring. `tools/call`: through `call(...,
+    PUBLIC_TOOLS)`; `structured_content` = `envelope.model_dump(mode="json")`,
+    `content` = one text block with the same JSON, `is_error` = status is
+    `"error"`. `search_provisions` and `lookup_violation` take a slot with
+    `acquire(blocking=False)` and release it after; none free → `is_error`,
+    an error envelope whose hint says "busy" and "retry". Unknown tool
+    (`finish` included) → `is_error` with a hint listing the tools.
+- `luatgt.api.main`:
+  - `create_app(..., mcp_context: ToolContext | Callable[[], ToolContext] |
+    None = None)`; `/mcp` is mounted when `mcp_context` is given or
+    `LUATGT_MCP_DATABASE_URL` is set; otherwise `/mcp` is 404 and nothing
+    else changes.
+  - `Settings.mcp_rate_per_minute = 30` (`LUATGT_MCP_RATE_PER_MINUTE`),
+    `Settings.mcp_allowed_hosts: tuple[str, ...] = ()`
+    (`LUATGT_MCP_ALLOWED_HOSTS`, comma list; empty → localhost only:
+    `127.0.0.1:*`, `localhost:*`, `[::1]:*`). Allowed origins =
+    `cors_origins`.
+  - `/mcp` (Streamable HTTP, JSON responses, no session needed): `Host` not
+    allowed → 421; `Origin` present and not allowed → 403; no `Origin` →
+    served. Each request to `/mcp` counts against a per-IP limit of
+    `mcp_rate_per_minute` per sliding minute → 429 with `Retry-After`;
+    separate from the `/api/ask` limits (neither spends the other's quota).
+  - `app.state.slots`: the semaphore `/api/ask` uses (size
+    `max_concurrent_asks`), shared with `/mcp`.
+- `luatgt.mcp.stdio.serve(ctx: ToolContext) -> None`: serves
+  `build_server(ctx)` over stdin/stdout until EOF; `python -m luatgt.mcp`
+  calls it with the offline context.
+- `luatgt.db.store.open_reader(url: str) -> ConnectionPool`: every
+  connection refuses writes (`default_transaction_read_only`).
+
+Tests (written first, `tests/test_mcp_*.py`):
+
+- Contract (in-memory `Client`): `list_tools` = exactly the six names, each
+  with input and output schema, `finish` absent; every tool's ok / not_found /
+  error shape; `structured_content` validates against `output_schema`;
+  invalid args → `is_error` with the hint; provenance present (US-11 AC2).
+- HTTP (ASGI client): `/mcp` reachable inside `create_app`; bad `Origin` →
+  403, no `Origin` → 200, foreign `Host` → 421; 31st request in a minute →
+  429; busy slot → Q2's behavior; `/api/ask` unchanged.
+- Security: oversize args, deep JSON, unknown tool, extra fields; the reader
+  pool refuses a write (Postgres test, skipped without
+  `LUATGT_TEST_DATABASE_URL`).
+- stdio: one subprocess round trip (`initialize`, `tools/list`, one call).
+
+Tasks:
+
+- [x] 3a. Q1 A, Q2 A (user, 2026-12-24); SPEC v0.24 §17.5.
+- [ ] 3b. Tests first (above), red.
+- [ ] 3c. Build `src/luatgt/mcp/`, `verify_answer`, context builders, reader
+  pool, middleware; green; `bash scripts/check.sh`.
+- [ ] 3d. Demo: `scripts/mcp_demo.py` (SDK client over stdio: list, lookup 2
+  behaviors, total, verify), transcript in `docs/results/mcp-demo.md`; a
+  Claude Desktop config snippet in the README draft (US-11 "recorded demo").
+- [ ] 3e. Review: `cap:security-review` (OWASP MCP list: Origin, Host, rate
+  limit, bounded args, read-only role, no stack traces to clients) and code
+  review; high risk → suggest a second-model review.
+- [ ] 3f. Commits per task; record results here.
+
 ## Risks And Recovery
 
 - Step 0 below 95% → fix tools (most likely gaps in violation extraction)
@@ -464,7 +616,17 @@ User decisions from the spec interview, 2026-12-17:
 
 ## Needs your input
 
-None open.
+- [x] Q1 (step 3, 2026-12-24): `verify_answer` arguments. A: answer text +
+  the result ids and provision ids it relied on; the server rebuilds the
+  context, stateless (recommended: same idea as `result_id`, checks amounts
+  against the cited records). B: answer text only, citations checked against
+  the whole corpus, amounts not checkable.
+- [x] Q2 (step 3, 2026-12-24): when rerank is busy, §17.5 says 503. A: tool
+  result `is_error=True`, "busy, retry in 5 s" (recommended: MCP reports tool
+  failures inside the result so the model can retry; an HTTP 503 means the
+  server is down to most clients); needs SPEC §17.5 wording changed. B: keep
+  503: middleware takes a slot for every `/mcp` POST, including `tools/list`.
+  Answered 2026-12-24: Q1 A, Q2 A (SPEC v0.24).
 
 ## Validation
 
