@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from luatgt.agent.loop import AgentResult, Step
 from luatgt.agent.tools import ToolContext
-from luatgt.api.answers import AskResponse, Citation, respond
+from luatgt.api.answers import AskResponse, Citation, is_refusal, respond
 from luatgt.generation.generate import Generated
 from luatgt.generation.prompts import cite
 from luatgt.ingest.index import doc_label
@@ -147,8 +147,10 @@ def fast_response(
     steps: Sequence[Step] = (),
 ) -> AgentResponse:
     """A fast-path answer in the agent shape: the agent was off, warming up
-    or fell back (`note`: the §17.4 line in front of the answer)."""
+    or fell back (`note`: the §17.4 line in front of the answer; not on a
+    refusal, which is complete as it is)."""
     base = respond(gen, today, trace_id, known)
+    note = note and not is_refusal(gen)
     answer = f"{FALLBACK_NOTE}\n\n{base.answer}" if note else base.answer
     return AgentResponse(
         **base.model_dump(exclude={"answer"}),

@@ -32,6 +32,7 @@ from pydantic import BaseModel, Field, field_validator
 from luatgt.agent.loop import Agent, AgentResult, Step
 from luatgt.agent.tools import ToolContext
 from luatgt.api.agent import (
+    FALLBACK_NOTE,
     AgentRequest,
     AgentResponse,
     agent_response,
@@ -627,7 +628,23 @@ def create_app(
             return out, got["details"], None
 
         def fallback(q: str, c: date, a: date | None) -> Generated:
-            result: Generated = app_pipeline.answer(q, c, as_of=a, **hooks)
+            noted = hooks
+            if on_token is not None:  # the §17.4 note leads the streamed text
+                fresh = [True]
+
+                def token(t: str) -> None:
+                    if fresh[0]:
+                        fresh[0] = False
+                        t = f"{FALLBACK_NOTE}\n\n{t}"
+                    on_token(t)
+
+                def retry() -> None:
+                    fresh[0] = True  # the client drops its draft on retry
+                    if on_retry is not None:
+                        on_retry()
+
+                noted = {**hooks, "on_token": token, "on_retry": retry}
+            result: Generated = app_pipeline.answer(q, c, as_of=a, **noted)
             return result
 
         result = found.run(

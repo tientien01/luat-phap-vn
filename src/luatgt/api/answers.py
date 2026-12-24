@@ -87,14 +87,19 @@ def citations(gen: Generated, known: Collection[str] | None = None) -> list[Cita
     return out
 
 
+def is_refusal(gen: Generated) -> bool:
+    """A pipeline refusal, or the model saying it found no basis."""
+    return gen.refusal is not None or gen.text.strip().upper().startswith(
+        "KHÔNG TÌM THẤY QUY ĐỊNH"
+    )
+
+
 def respond(
     gen: Generated, today: date, trace_id: str, known: Collection[str] | None = None
 ) -> AskResponse:
     as_of = gen.period[0] if gen.period else today
     until = gen.period[1] if gen.period and gen.period[1] != gen.period[0] else None
-    refused = gen.refusal is not None or gen.text.strip().upper().startswith(
-        "KHÔNG TÌM THẤY QUY ĐỊNH"
-    )
+    refused = is_refusal(gen)
     return AskResponse(
         answer=MESSAGES.get(gen.refusal, MESSAGES[None]) if refused else gen.text,
         as_of_used=as_of,
