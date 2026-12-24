@@ -402,16 +402,30 @@ def finish(ctx: ToolContext, args: FinishArgs) -> Envelope:
     )
 
 
+HISTORY_CHECKS = 30  # citations looked up in history per verify_answer call
+
+
 class _KnownIds(Collection[str]):
-    """Provision ids that exist: the context's set, else any with a history."""
+    """Provision ids that exist: the context's set, else any with a history,
+    looked up at most `HISTORY_CHECKS` times (each is a DB query when served);
+    ids past that are `skipped` and count as unknown."""
 
     def __init__(self, ctx: ToolContext) -> None:
         self.ctx = ctx
+        self.seen: dict[str, bool] = {}
+        self.skipped: list[str] = []
 
     def __contains__(self, pid: object) -> bool:
         if not isinstance(pid, str):
             return False
-        return pid in self.ctx.corpus_ids or self.ctx.history(pid) is not None
+        if pid in self.ctx.corpus_ids:
+            return True
+        if pid not in self.seen:
+            if len(self.seen) >= HISTORY_CHECKS:
+                self.skipped.append(pid)
+                return False
+            self.seen[pid] = self.ctx.history(pid) is not None
+        return self.seen[pid]
 
     def __iter__(self) -> Iterator[str]:
         return iter(self.ctx.corpus_ids)
@@ -444,7 +458,9 @@ def verify_answer(ctx: ToolContext, args: VerifyAnswerArgs) -> Envelope:
         prov.append(_record_provenance(ctx, r))
         version = text_at(r.provision_id)
         text = version.content if version and version.content else ""
-        context.append(Passage(text, r.document_id, (r.provision_id,)))
+        # its source provisions back its months and points in `verify`
+        ids = (r.provision_id, *r.source_ids)
+        context.append(Passage(text, r.document_id, ids))
     for pid in dict.fromkeys(args.provision_ids):
         version = text_at(pid)
         if version is None:
@@ -455,9 +471,15 @@ def verify_answer(ctx: ToolContext, args: VerifyAnswerArgs) -> Envelope:
         prov.append(
             _provenance(ctx, document_id, pid, version.valid_from, version.valid_to)
         )
-    check = verify(args.answer, context, _KnownIds(ctx), records)
+    known = _KnownIds(ctx)
+    check = verify(args.answer, context, known, records)
     problems = [f"không đối chiếu được id {i} tại {args.as_of}" for i in unresolved]
     problems += check.problems
+    if known.skipped:
+        problems.append(
+            f"{len(set(known.skipped))} trích dẫn không được kiểm tra "
+            f"(quá {HISTORY_CHECKS} trích dẫn ngoài danh mục)"
+        )
     citations = list(dict.fromkeys(parse_citations(args.answer) + raw_ids(args.answer)))
     data = {
         "ok": not problems,

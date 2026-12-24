@@ -450,6 +450,22 @@ def _sse(event: str, data: Any) -> str:
     )
 
 
+def _load_mcp_context(app: FastAPI, reader: Any) -> None:
+    """Build `/mcp`'s context in the background: matching encodes every
+    violation record (minutes on CPU without the vector cache), and `/api/*`
+    must not wait for it; `/mcp` answers "warming up" until it is set."""
+    from luatgt.agent.backends import served_context
+
+    def load() -> None:
+        try:
+            app.state.mcp_context = served_context(app.state.pipeline, reader)
+            log.info("/mcp context ready")
+        except Exception:
+            log.exception("/mcp context failed to load; /mcp stays warming up")
+
+    threading.Thread(target=load, name="mcp-context", daemon=True).start()
+
+
 def create_app(
     pipeline: Pipeline | None = None,
     today: Callable[[], date] = date.today,
@@ -486,11 +502,9 @@ def create_app(
     if mcp_context is not None or mcp_url:
         from luatgt.mcp.server import build_server
 
-        def served() -> ToolContext:
+        def served() -> ToolContext | None:
             base: ToolContext | None = getattr(app.state, "mcp_context", None)
-            if base is None:
-                raise RuntimeError("MCP context not loaded")
-            return replace(base, current=today())
+            return None if base is None else replace(base, current=today())
 
         mcp_server = build_server(
             mcp_context if mcp_context is not None else served, slots
@@ -513,20 +527,21 @@ def create_app(
 
             app.state.store = PgStore(db)
         app.state.tracer = tracer or make_tracer()
-        async with AsyncExitStack() as stack:
-            if mcp_manager is not None:
-                if mcp_context is None:  # served: tools read with the reader role
-                    from luatgt.agent.backends import served_context
-                    from luatgt.db.store import open_reader
+        try:
+            async with AsyncExitStack() as stack:
+                if mcp_manager is not None:
+                    if mcp_context is None:  # served: reads with the reader role
+                        from luatgt.db.store import open_reader
 
-                    reader = open_reader(mcp_url)
-                    stack.callback(reader.close)
-                    app.state.mcp_context = served_context(app.state.pipeline, reader)
-                await stack.enter_async_context(mcp_manager.run())
-            yield
-        close = getattr(db, "close", None)
-        if pipeline is None and close is not None:
-            close()  # the pool build_pipeline opened
+                        reader = open_reader(mcp_url)  # a bad URL fails startup
+                        stack.callback(reader.close)
+                        _load_mcp_context(app, reader)
+                    await stack.enter_async_context(mcp_manager.run())
+                yield
+        finally:
+            close = getattr(db, "close", None)
+            if pipeline is None and close is not None:
+                close()  # the pool build_pipeline opened
 
     mcp_manager = None
     mcp_routes = []
@@ -541,6 +556,11 @@ def create_app(
             lambda request: _client_ip(request, settings.trusted_proxy),
         )
         mcp_routes.append(route)
+        if not settings.mcp_allowed_hosts:
+            log.warning(
+                "/mcp serves localhost only: set LUATGT_MCP_ALLOWED_HOSTS to "
+                "the public host name"
+            )
 
     app = FastAPI(title="LuatGT-RAG", version="0.1.0", lifespan=lifespan)
     app.state.slots = slots  # shared by /api/ask and the /mcp rerank tools

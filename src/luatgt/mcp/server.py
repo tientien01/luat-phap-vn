@@ -10,6 +10,7 @@ import threading
 from collections.abc import Callable
 from typing import Any
 
+import anyio.to_thread
 from mcp.server import Server, ServerRequestContext
 from mcp.types import (
     CallToolRequestParams,
@@ -34,6 +35,7 @@ INSTRUCTIONS = (
 )
 HEAVY = frozenset({"search_provisions", "lookup_violation"})  # run the reranker
 BUSY = "busy: the server is answering other questions; retry in 5 seconds"
+WARMING = "warming up: the server is still loading its data; retry in 60 seconds"
 
 _OUTPUT = Envelope.model_json_schema()
 _TOOLS = [
@@ -56,14 +58,29 @@ def _result(envelope: Envelope) -> CallToolResult:
     )
 
 
+def _run(
+    ctx: ToolContext, name: str, args: dict[str, Any],
+    slots: threading.Semaphore | None,
+) -> Envelope:  # fmt: skip
+    """One tool call, in a worker thread: tools block on models and the DB."""
+    if name not in HEAVY or slots is None:
+        return call(ctx, name, args, PUBLIC_TOOLS)
+    if not slots.acquire(blocking=False):
+        return error(BUSY)
+    try:
+        return call(ctx, name, args, PUBLIC_TOOLS)
+    finally:
+        slots.release()
+
+
 def build_server(
-    context: ToolContext | Callable[[], ToolContext],
+    context: ToolContext | Callable[[], ToolContext | None],
     slots: threading.Semaphore | None = None,
 ) -> Server[Any]:
-    """`context` may be a callable, read per call (the served context exists
-    only after the app's startup); `slots` is shared with `/api/ask`."""
+    """`context` may be a callable, read per call: it returns None while the
+    served context is still loading; `slots` is shared with `/api/ask`."""
 
-    def ctx() -> ToolContext:
+    def ctx() -> ToolContext | None:
         return context if isinstance(context, ToolContext) else context()
 
     async def list_tools(
@@ -74,15 +91,14 @@ def build_server(
     async def call_tool(
         _: ServerRequestContext[Any], params: CallToolRequestParams
     ) -> CallToolResult:
-        name, args = params.name, params.arguments or {}
-        if name not in HEAVY or slots is None:
-            return _result(call(ctx(), name, args, PUBLIC_TOOLS))
-        if not slots.acquire(blocking=False):
-            return _result(error(BUSY))
-        try:
-            return _result(call(ctx(), name, args, PUBLIC_TOOLS))
-        finally:
-            slots.release()
+        current = ctx()
+        if current is None:
+            return _result(error(WARMING))
+        args = dict(params.arguments or {})
+        envelope = await anyio.to_thread.run_sync(
+            _run, current, params.name, args, slots
+        )
+        return _result(envelope)
 
     return Server(
         "luatgt",

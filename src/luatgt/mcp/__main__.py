@@ -6,6 +6,7 @@ from typing import Any
 
 from luatgt.agent.backends import offline_history, pipeline_context
 from luatgt.api.main import build_pipeline
+from luatgt.db.store import PgDense, PgStore
 from luatgt.mcp.stdio import serve
 
 
@@ -21,7 +22,9 @@ class _NoChat:
 
 def main() -> None:
     pipeline = build_pipeline(chat=_NoChat())  # type: ignore[arg-type]
-    serve(pipeline_context(pipeline, offline_history()))
+    db = pipeline.dense.db if isinstance(pipeline.dense, PgDense) else None
+    history = PgStore(db).history if db is not None else offline_history()
+    serve(pipeline_context(pipeline, history))
 
 
 if __name__ == "__main__":

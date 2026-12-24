@@ -207,16 +207,25 @@ def _read_only(conn: psycopg.Connection) -> None:
     conn.execute("SET statement_timeout = '15s'")
 
 
-def open_reader(url: str, max_size: int = 4) -> ConnectionPool:
+def open_reader(url: str, max_size: int = 4, timeout: float = 10.0) -> ConnectionPool:
     """A pool for public read paths (`/mcp`, SPEC §17.5): give it a role with
     SELECT only (`schema.READER_ROLE_SQL`); every session is also read-only,
-    so a write fails even under a wider role."""
-    return ConnectionPool(
+    so a write fails even under a wider role. Raises when no connection opens
+    within `timeout` (a wrong URL fails startup, not the first call); a call
+    waits at most `timeout` for a free connection."""
+    pool = ConnectionPool(
         url,
         min_size=1,
         max_size=max_size,
-        kwargs={"connect_timeout": 10},
+        timeout=timeout,
+        kwargs={"connect_timeout": max(1, int(timeout))},
         configure=_read_only,
         check=ConnectionPool.check_connection,
         open=True,
     )
+    try:
+        pool.wait(timeout=timeout)
+    except Exception:
+        pool.close()
+        raise
+    return pool
