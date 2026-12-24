@@ -1180,11 +1180,13 @@ Interface (the Test-author's contract; pure functions, no LLM, no network):
 
 Tasks:
 
-- [ ] 6a. Tests first: scorer (F exact match, int/float, null run = 0),
+- [x] 6a. Tests first (0a93f48: 70 tests by the Test-author, Sonnet,
+  own worktree, tt_guard ok; built in 5087ec5, 95/95 pass on the first
+  run; check.sh 1595 passed, 14 skipped). Tests first: scorer (F exact match, int/float, null run = 0),
   pass^k estimator and infra-error rule, repeat-aware cache key, stage
   split from `Step`, failure classes, selection rule on fixture numbers,
   (Q5) cluster bootstrap.
-- [ ] 6b. Build `eval/run_agent_eval.py` and the report additions; reuse
+- [ ] 6b. (Blocked on Q7.) Build `eval/run_agent_eval.py` and the report additions; reuse
   `run_eval.score`, `report`, `compare`.
 - [ ] 6c. Dev tuning (dev only): prompt fixes for C005/C006 and the
   `behavior_text` pick; ablations `prefill_date` on/off and forced
@@ -1192,7 +1194,9 @@ Tasks:
   LLM, checked by the Lead on every wrong answer.
 - [ ] 6d. Freeze: prompt versions, budgets and configs recorded; selection
   rule above unchanged; dev report committed.
-- [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E12 on v3 test;
+- [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E11 and E12 on v3
+  test (`compare.py` pairs only runs on the same dataset sha; E11 and E12
+  have not run on v3, so §11.4's once-per-milestone holds);
   comparisons; §17.7 table, negative results as measured.
 - [ ] 6f. `docs/results.md` (agent section, cost–accuracy table, latency
   per stage); SPEC §11.3/§17 rows; Q4 revisit with measured cost per ask
@@ -1372,6 +1376,18 @@ User decisions from the spec interview, 2026-12-17:
   tuning; consistency is measured on dev by pass^3). B: 3 runs on test and
   average per question (less noise, 3× test cost).
   Answered 2026-12-24 ("làm như bạn đề xuất đi"): Q5 A, Q6 A (SPEC v0.26).
+- [ ] Q7 (step 6b, 2026-12-24): how is "total fine correct" read from
+  each path? The agent returns a structured `total`; `/api/ask` (E12)
+  returns text only, and no eval code reads a total from text (`score`
+  grades fine accuracy for A–C only). A: one deterministic parser reads
+  the total (min, max, points) from the answer text of both paths, the
+  text the user sees; the agent's structured `total` is reported beside
+  as a diagnostic (recommended: same rule for both sides of the headline
+  comparison; a parser with its own unit tests, as §11.4 already asks for
+  fine amounts). B: agent by structured `total`, E12 by the text parser
+  (two rules on the two sides of one comparison). C: agent by structured
+  `total`, E12 scored 0 on F because it never states a total (the
+  difference is then decided by definition, not measured).
 
 ## Validation
 
