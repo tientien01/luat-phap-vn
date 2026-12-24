@@ -1022,6 +1022,184 @@ Not in step 5: SPA rendering of the new events and table (step 7); model
 choice and v2 rerun with `qu-v2` (step 6); shipping the match cache in the
 image (step 8).
 
+### Step 6 detail: eval runs and results (planned 2026-12-24)
+
+Authority: SPEC §11.6 (v3 metrics, comparisons), §17.7 (targets), §11.4
+(test once per milestone, paired bootstrap, non-inferiority margin fixed
+before the run), §17.4 (three model configurations, hybrid writer), §11.2
+(latency, cost). Size large; risk tier high (numbers reported in README and
+results) → profile route: `ecc:rag-pipeline-reviewer` plus Reviewer on the
+diff; second-model review of the final numbers suggested to the user.
+
+Facts (read 2026-12-24):
+
+- v3 (`eval/data/luatgt-temporalqa-v3.jsonl`, group = first letter of `id`):
+  dev A 71, B 57, C 27, D 35, E 21, F 40; test A 35, B 28, C 13, D 18,
+  E 11, F 40. Groups A–E are v2 unchanged.
+- `run_eval.py --config B0|B1|E1..E12`; the test guard `_tested_before` keys
+  on (config, split, dataset sha256), so E12 on v3 test is a new, allowed
+  run. Base test runs on v2: `E11-test-20261208T020430Z`,
+  `E12-test-20261208T081112Z` (latest).
+- `compare.py RUN BASE` pairs per-sample scores by id; `eval/metrics/ci.py`
+  `paired_bootstrap_diff` resamples single questions (no clusters).
+- `AgentResult.timings` holds only `total`; every `Step` has `kind`
+  (llm | tool | check | fallback), `started`, `ended` and tokens, so a
+  per-stage split needs no loop change.
+- `CachedChat` keys on (model, messages): a repeat run of the same question
+  hits the cache and measures one run three times (step 4 carry-over).
+- `eval/judge.py` already prices gpt-4.1-mini and stops at `--max-cost`.
+- Carried in: prompt must stop the model computing differences (C005,
+  C006) and must pick by `behavior_text` (F002, F004, F006: the ranking
+  gap); budget tight on 4-behavior questions (F002 29.6k tokens); router
+  dev 0.972 with `qu-v2`; Q4 (an agent ask counts once) is revisited here.
+
+Learned from open-source evals (survey 2026-12-24): τ²-bench
+(sierra-research/tau2-bench) grades outcome as a product of checks and
+counts infrastructure errors as failed trials in pass^k (`C(c,k)/C(n,k)`);
+an audit (arXiv 2507.02825) found a do-nothing agent scoring 38% on one
+τ-bench domain; a τ²-bench release fixed `25` vs `25.0` comparing unequal;
+HAL (arXiv 2510.11977) reports accuracy against cost as a Pareto table and
+reads logs with an LLM to find odd behavior; Miller (arXiv 2411.00640)
+pairs per question and clusters the standard error when questions share a
+source; small samples make CLT intervals too narrow (arXiv 2503.01747).
+Already matching: outcome-graded exact match, evidence recall as an
+agentevals-style `superset` match, paired bootstrap, failure classes that
+split retrieval from picking (LegalBench-RAG's point). Not taken: HAL's VM
+harness, LLM-judged trajectories, user simulation (M9b).
+
+Design:
+
+- `eval/run_agent_eval.py`: configs `A41` (gpt-4.1 drives and writes),
+  `AMINI` (gpt-4.1-mini), `AHYB` (mini drives, 4.1 writes `finish`). Each
+  runs the whole system over a v3 split: router (`qu-v2`) → agent for
+  routed intents, E12 for the rest, as `/api/ask` does; output in
+  `eval/reports/<config>-<split>-<ts>/` in the `run.json` shape
+  `compare.py` reads, plus a per-question trace (steps, route, fallback
+  reason, usage incl. cached tokens, stage times). Same test guard.
+- Scoring: group F total fine accuracy = exact (fine min, max, points),
+  numbers compared as integers; other groups by the existing `score`.
+  Evidence recall, steps, tool errors, budget hits, blocked numbers,
+  fallback rate, forced-`finish` share by reason, failure class per wrong
+  F/C answer (§11.6 list), p50/p95 per path and per stage (llm, tool,
+  check, fallback), tokens and USD per question.
+- Repeats (dev): `--repeat 3` adds the repeat index to the cache key; an
+  infra error (429, timeout after retries) is a failed trial; report
+  pass@1 and pass^1..pass^3.
+- Grader sanity (no LLM calls): a null run (empty answer, refusal, fallback
+  with no total, points null on a post-2025 question) scores 0 on F, and
+  `25` equals `25.0`.
+- Selection (§11.4), fixed here before any test run: reference `A41`;
+  metric group F total fine accuracy on v3 test; margin −5 points on the
+  one-sided 95% lower bound of the paired difference; among acceptable
+  configs the cheapest USD per question wins. Reported with a cost–accuracy
+  table (HAL style) over the three configs.
+- Comparisons on test (§11.6): chosen config vs E12 on F (new E12 v3 test
+  run, the `/api/ask` baseline); vs `E11-test` on C; whole system vs
+  `E12-test` on v2 groups A–E. Bootstrap unit: clusters of shared gold
+  provisions for F and C (Q5 A, §11.4), per-question CI beside it.
+- Latency: in-process on this machine, LLM on Azure, tools on local CPU;
+  labeled so; the served number is step 8.
+- Cost cap: `--max-cost` per run as in `judge.py`; estimate printed first.
+
+Interface (the Test-author's contract; pure functions, no LLM, no network):
+
+- `eval/metrics/agent.py`:
+  - `TOTAL_KEYS = ("fine_min", "fine_max", "points")`.
+  - `total_correct(got: Mapping[str, Any] | None, gold: GoldTotal) -> float`:
+    1.0 when every key matches, else 0.0. A number matches when equal as a
+    number and integral (`25 == 25.0`; `25.5`, `"25"` and `True` do not
+    match 25); `None` matches only `None` (gold points null before
+    2025-01-01). `got` None or missing a key → 0.0.
+  - `evidence_recall(gold_ids: Sequence[str], seen_ids: Iterable[str]) ->
+    float | None`: share of distinct gold ids in `seen_ids`; None when
+    `gold_ids` is empty.
+  - `stage_times(steps: Iterable[Any]) -> dict[str, float]`: sum of
+    `ended - started` per `kind`; keys `llm`, `tool`, `check`, `fallback`
+    always present (0.0 when absent), rounded to 3 places; an unknown kind
+    raises ValueError.
+  - `pass_at_k(n: int, c: int, k: int) -> float` = `1 - C(n-c,k)/C(n,k)`;
+    `pass_hat_k(n: int, c: int, k: int) -> float` = `C(c,k)/C(n,k)`
+    (τ-bench); both raise ValueError unless `1 <= k <= n` and `0 <= c <= n`.
+  - `consistency(trials: Mapping[str, Sequence[bool | None]], k: int) ->
+    float`: mean over questions of `pass_hat_k(n, c, k)`, `c` = count of
+    True; None (an infra error: 429 or timeout after retries) counts as a
+    failure; every question needs the same `n`, else ValueError; empty
+    mapping → ValueError.
+  - `FAILURE_CLASSES = ("gold_not_in_candidates", "not_picked",
+    "wrong_record_data", "wrong_total", "finish_rejected", "fallback")`.
+  - `failure_class(*, status: str, fallback_reason: str | None, gold_rows:
+    Sequence[GoldRow], candidate_ids: Collection[str], picked:
+    Sequence[Mapping[str, Any]], total_ok: bool) -> str | None`: None when
+    `total_ok`. Else the first that holds: status `fallback` with reason
+    `rejected` → `finish_rejected`; status `fallback` → `fallback`; a gold
+    provision not in `candidate_ids` → `gold_not_in_candidates`; a gold
+    provision not among `picked[*]["provision_id"]` → `not_picked`; a picked
+    row of a gold provision whose `fine_min`, `fine_max` or `points`
+    differs from its gold row (compared as in `total_correct`) →
+    `wrong_record_data`; else `wrong_total`. A refusal flows through the
+    provision checks (it picks nothing).
+  - `Candidate(lower: float | None, usd_per_question: float)` (frozen) and
+    `select_config(results: Mapping[str, Candidate], reference: str,
+    margin: float = -0.05) -> str`: the reference is always acceptable
+    (its `lower` is ignored); another is acceptable when `lower is not
+    None and lower > margin`; the cheapest acceptable wins; a cost tie
+    goes to the reference, then to the name in sorted order; a reference
+    missing from `results` → ValueError.
+- `eval/metrics/ci.py`:
+  - `provision_clusters(samples: Iterable[tuple[str, Sequence[str]]]) ->
+    dict[str, int]`: question id → cluster number, clusters = connected
+    components of "shares a gold provision" (transitive); a question with
+    no gold ids is its own cluster; numbers 0, 1, 2… by the first member
+    in sorted id order.
+  - `cluster_paired_bootstrap_diff(a: Sequence[float], b: Sequence[float],
+    clusters: Sequence[Hashable], n_resamples: int = 1000, seed: int = 0,
+    level: float = 0.95) -> tuple[float, float, float]`: point =
+    `mean(a) - mean(b)`; each resample draws whole clusters with
+    replacement (as many as there are clusters) and takes the mean
+    difference over all their items; percentile CI. Same seed → same
+    result; one cluster → low = high = point; unequal or empty lists or a
+    `clusters` length mismatch → ValueError.
+- `luatgt.llm.CachedToolChat(inner: ToolChatModel, path: Path, repeat:
+  int = 0)`: a `ToolChatModel`; key = sha256 of JSON `[name, repeat,
+  messages, tools, tool_choice]` (timeout not in the key); a hit returns an
+  equal `ToolReply` (content, tool calls, token counts) without calling
+  `inner` and counts `hits`; a miss calls `inner`, stores atomically (as
+  `CachedChat`) and returns its reply; an exception from `inner` is
+  raised and nothing is stored; two `repeat` values never share an entry;
+  `name` and `usage` are the inner model's.
+- `Agent(..., force_finish: bool = True)`: False never sends the forced
+  `finish` tool choice (the step budget then ends the run with reason
+  `steps`); True is today's behavior.
+- `eval/run_agent_eval.py`: `CONFIGS = {"A41": ("answer", None), "AMINI":
+  ("draft", None), "AHYB": ("draft", "answer")}` (driver, writer: the
+  deployments `AZURE_OPENAI_ANSWER_DEPLOYMENT` = gpt-4.1 and
+  `AZURE_OPENAI_DRAFT_DEPLOYMENT` = gpt-4.1-mini); CLI `--config`,
+  `--split`, `--repeat N` (dev only), `--ids` (dev only), `--max-cost`,
+  `--no-prefill-date`, `--no-force-finish` (dev only), `--allow-test-rerun`;
+  tested by the Builder with fakes, not by the acceptance suite.
+
+Tasks:
+
+- [ ] 6a. Tests first: scorer (F exact match, int/float, null run = 0),
+  pass^k estimator and infra-error rule, repeat-aware cache key, stage
+  split from `Step`, failure classes, selection rule on fixture numbers,
+  (Q5) cluster bootstrap.
+- [ ] 6b. Build `eval/run_agent_eval.py` and the report additions; reuse
+  `run_eval.score`, `report`, `compare`.
+- [ ] 6c. Dev tuning (dev only): prompt fixes for C005/C006 and the
+  `behavior_text` pick; ablations `prefill_date` on/off and forced
+  `finish` on/off; 3 repeats per config; failure classes pre-labeled by an
+  LLM, checked by the Lead on every wrong answer.
+- [ ] 6d. Freeze: prompt versions, budgets and configs recorded; selection
+  rule above unchanged; dev report committed.
+- [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E12 on v3 test;
+  comparisons; §17.7 table, negative results as measured.
+- [ ] 6f. `docs/results.md` (agent section, cost–accuracy table, latency
+  per stage); SPEC §11.3/§17 rows; Q4 revisit with measured cost per ask
+  (the user decides).
+- [ ] 6g. Review: `ecc:rag-pipeline-reviewer` and Reviewer, fresh
+  contexts; `bash scripts/check.sh`; commits.
+
 ## Risks And Recovery
 
 - Step 0 below 95% → fix tools (most likely gaps in violation extraction)
@@ -1183,6 +1361,17 @@ User decisions from the spec interview, 2026-12-17:
   the 20/day cap after 7 complex questions).
   Answered 2026-12-24 ("duyệt làm đi", the recommended options): Q3 A,
   Q4 A (SPEC v0.25).
+- [x] Q5 (step 6, 2026-12-24): group F questions share clauses, so
+  per-question resampling (§11.4 today) can make the CI too narrow. A:
+  resample clusters (questions grouped by shared gold provision) for the
+  F and C comparisons, report the per-question CI beside it (recommended:
+  Miller 2024; ~20 lines in `ci.py`; the verdict uses the cluster CI).
+  B: keep per-question resampling as §11.4 says.
+- [x] Q6 (step 6, 2026-12-24): §11.4 runs test once per configuration.
+  A: keep one run (recommended: repeats on test drift toward test
+  tuning; consistency is measured on dev by pass^3). B: 3 runs on test and
+  average per question (less noise, 3× test cost).
+  Answered 2026-12-24 ("làm như bạn đề xuất đi"): Q5 A, Q6 A (SPEC v0.26).
 
 ## Validation
 

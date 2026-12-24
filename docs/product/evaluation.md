@@ -66,6 +66,7 @@ Results are always reported **per group (A–E)**, never only as an overall aver
 | Answer number parsing | Fine Accuracy extracts numbers from answers with a deterministic parser (handles "800.000 đồng", "800 nghìn", "0,8 triệu"); parser has its own unit tests. |
 
 | Choosing among configurations (models, rerankers, serving setups; M9a onward) | **Non-inferiority margin fixed before the run.** A cheaper or faster configuration is acceptable when the one-sided 95% lower bound of its paired bootstrap difference in Fine Accuracy vs the reference is above **−5 points**; among acceptable configurations the cheapest wins. The margin and reference are written in the plan before the test run. |
+| Questions sharing a source (M9a onward) | When several questions share a gold provision (group F draws 2–4 violations from a clause pool), the paired bootstrap **resamples clusters**: questions linked by a shared gold provision, transitively. The verdict uses the cluster CI; the per-question CI is reported beside it. Test still runs once per configuration; consistency is measured on dev (pass^3). |
 
 Sample schema additions: `split: dev | test`, `style: legal | colloquial`.
 

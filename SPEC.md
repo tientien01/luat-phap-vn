@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.25 · Updated: 2026-12-24
+> Status: Draft v0.26 · Updated: 2026-12-24
+> Changelog v0.26: paired bootstrap comparisons resample clusters of questions that share a gold provision; the per-question CI is reported beside it; test still runs once per configuration (§11.4).
 > Changelog v0.25: the router adds one intent, `multi_violation`; cross-period questions keep the existing `compare_over_time` intent, which now also routes to the agent (§17.2, §9).
 > Changelog v0.24: MCP `verify_answer` takes the answer plus the result and provision ids it relied on and rebuilds that context statelessly; a busy rerank returns a tool error (`isError`) with a retry hint instead of HTTP 503 (§17.5).
 > Changelog v0.23: `lookup_violation` takes 1–4 behavior texts and a `response_format` (§17.3); step 0 runs on every C and F dev question with an oracle pick among candidates, ranking (Hit@1, Recall@5, MRR) and group E negatives reported beside it (§17.3); tool-call accuracy becomes evidence recall, plus steps and tool errors, pass^3 on dev and failure classes (§11.6); agent vs `/api/ask` judged by the paired bootstrap difference CI, not by non-overlapping CIs (§17.7).
