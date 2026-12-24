@@ -47,6 +47,7 @@ hit.
 | `lookup_violation` | 1–4 behavior texts, vehicle_type?, as_of, response_format? (`concise` \| `detailed`) | per behavior text: candidate violation records with match scores (fine min/max, suspension, points, readable citation) | `Store.violations` + dense/rerank match on behavior text |
 | `get_provision` | citation or provision_id, as_of | version text valid at as_of, plus its timeline (every version with validity interval) | `PgStore.history` |
 | `compute_total_fine` | list of `result_id`s from `lookup_violation` | total min, total max, total points, additional penalties (suspension, confiscation) | new; pure code, no LLM |
+| `compare_periods` | 1 behavior text, vehicle_type?, date_from?, date_to? (default: corpus start to today), limit ≤ 5 | the periods between the validity boundaries of the matching records, each with its candidate violation records (as `lookup_violation`, concise); adjacent periods with the same candidates merged | `Store.violations` + the same match; pure code, no LLM |
 | `finish` | `type: answer \| refusal`, text, per-violation rows, citations | ends the loop | new |
 
 Rules:
@@ -62,9 +63,15 @@ Rules:
   (Art. 5(2)). Before 2025-01-01 there are no points (null). The step 2 legal
   check re-confirms these against Law 88/2025.
 - A vehicle type left unspecified keeps US-01 AC2: list every vehicle type.
-- There is no `compare_periods` tool: the agent reads the timeline from
-  `get_provision` and calls `lookup_violation` per period. If group C shows
-  missed periods, a deterministic compare tool is added as an ablation.
+- Cross-period questions use `compare_periods`: one call returns every
+  period's candidates, so a comparison fits the 8-step budget (Q9 A,
+  2026-12-24: with `get_provision` plus `lookup_violation` per period, 60
+  of 81 dev C runs ended at 8 steps). Its `result_id`s count as
+  `lookup_violation` ones for `finish` rows, citations and
+  `compute_total_fine`. The agent without it (agent-v4) is the measured
+  baseline. A window partly outside the data is clamped to it; wholly
+  outside is `not_found`. At most 12 periods per call (the latest kept,
+  `truncated: true`); on MCP it takes a busy slot like `lookup_violation`.
 
 Mandatory verification after `finish` (not a tool the agent may skip), reusing
 `generation/verify.py`: every citation exists and is valid at its date, and
@@ -102,7 +109,7 @@ gate, fix the tools first. This is the ceiling of the agent.
   `/mcp` on the Azure API app, public, read-only, no auth (public legal data,
   as OpenCaseLaw does).
 - Tools: `resolve_date`, `search_provisions`, `lookup_violation`,
-  `get_provision`, `compute_total_fine`, and `verify_answer` (citation and
+  `compare_periods`, `get_provision`, `compute_total_fine`, and `verify_answer` (citation and
   verbatim-amount check that external clients call themselves). `finish` is
   not exposed.
 - `verify_answer` takes the answer text plus the `result_id`s and provision

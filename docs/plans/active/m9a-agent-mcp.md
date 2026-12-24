@@ -1257,12 +1257,49 @@ Tasks:
   steps); 57/81 and 60/81 runs end at 8 steps. v5 not kept (reports
   `AMINI-dev-20261224T160602Z`, `T161852Z`, `T162908Z`). Billed ≈ 2.5
   USD. The step budget is the limit on group C: Q9 (parked).
-  Next (after Q9): the matrix
+  Q9 A: `compare_periods` (6c-cp below), then dev C with 3 repeats
+  against the agent-v4 baseline `AMINI-dev-20261224T162908Z`.
+  Next: the matrix
   (3 configs × 3 repeats, whole dev) and the two ablations; E12 on dev F
   for the dev-side gap. Dev tuning (dev only): prompt fixes for C005/C006 and the
   `behavior_text` pick; ablations `prefill_date` on/off and forced
   `finish` on/off; 3 repeats per config; failure classes pre-labeled by an
   LLM, checked by the Lead on every wrong answer.
+- [ ] 6c-cp. `compare_periods` (Q9 A, SPEC v0.30, agent.md §17.3):
+  - `ComparePeriodsArgs(behavior: Behavior, vehicle_type: VehicleType |
+    None = None, date_from: date | None = None, date_to: date | None =
+    None, limit: int = Field(3, ge=1, le=5))`, extra forbidden;
+    `date_from > date_to` → validation error (an error envelope via
+    `call`).
+  - Window `lo = date_from or ctx.earliest`, `hi = date_to or
+    ctx.current`; a window wholly outside `[ctx.earliest, ctx.current]`
+    → `not_found` with a hint.
+  - Pool per day `d`: records valid at `d` (`valid_from <= d <
+    valid_to`) whose `vehicle_type` is the asked one or None (as
+    `lookup_violation`). Boundaries: `lo` plus every `valid_from` and
+    `valid_to` of the vehicle-filtered records with `lo < b <= hi`,
+    sorted. Period i runs from boundary i to the day before boundary
+    i+1 (the last one to `hi`). Each period: `ctx.match(behavior,
+    pool(start), limit)`.
+  - Adjacent periods with the same candidate `result_id` list (same
+    order) merge into one; `to` takes the later end.
+  - Data: `{"behavior": str, "results": [{"from": iso, "to": iso,
+    "status": "ok" | "not_found", "candidates": [concise candidate as
+    lookup_violation's]}]}`, oldest first; provenance: each distinct
+    record once. No candidate in any period → `not_found` (data kept).
+    `result_id` = `_call_id("compare_periods", args)`.
+  - In `TOOLS` and `PUBLIC_TOOLS` (MCP lists it, schema and docstring
+    as the others). `Evidence.add` takes `result_id`s from
+    `compare_periods` as from `lookup_violation`; the guard's "not
+    returned" problem names both tools.
+  - Prompt agent-v6 (v4 + rule 6: cross-period questions call
+    `compare_periods` once per behavior, pick the right candidate in
+    each period, rows = those `result_id`s, period dates from the
+    picked record's `valid_from`/`valid_to`). agent-v5 is not reused.
+  - Proof: unit tests (boundaries, merge, vehicle filter, window,
+    not_found, args errors, guard accepts its ids, MCP lists it); dev
+    C 3 repeats vs `T162908Z` (C fine accuracy per repeat, pass^3,
+    fallbacks, runs at 8 steps); dev F 1 run to check no regression.
 - [ ] 6d. Freeze: prompt versions, budgets and configs recorded; selection
   rule above unchanged; dev report committed.
 - [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E11 and E12 on v3
@@ -1499,6 +1536,7 @@ User decisions from the spec interview, 2026-12-17:
   model may still skip the per-period lookup). C: keep 8 and report
   group C's fallback rate as measured.
   The matrix, the ablations and 6d wait on this answer.
+  Answered 2026-12-24 ("làm như bạn đề xuất đi"): A (SPEC v0.30).
 
 ## Validation
 
