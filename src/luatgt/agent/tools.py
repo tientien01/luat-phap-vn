@@ -108,7 +108,12 @@ class ComparePeriodsArgs(_Args):
     vehicle_type: VehicleType | None = None
     date_from: date | None = None  # default: the corpus start
     date_to: date | None = None  # default: today
-    limit: int = Field(3, ge=1, le=5)
+    scope: Literal["all", "previous"] = Field(
+        "all",
+        description='"previous": only today\'s period and the one before it '
+        '(for "now versus before"); "all": every period from date_from',
+    )
+    limit: int = Field(2, ge=1, le=5)
 
     @model_validator(mode="after")
     def _ordered(self) -> "ComparePeriodsArgs":
@@ -299,6 +304,36 @@ def lookup_violation(ctx: ToolContext, args: LookupViolationArgs) -> Envelope:
     )  # fmt: skip
 
 
+def _period_text(ctx: ToolContext, r: Violation) -> str:
+    """The record's own validity in words, written by code (never the LLM)."""
+    start = f"từ {r.valid_from:%d/%m/%Y}"
+    if r.valid_to is None or r.valid_to > ctx.current:
+        return f"{start} đến nay"
+    return f"{start} đến {r.valid_to - timedelta(days=1):%d/%m/%Y}"
+
+
+def _first(period: Mapping[str, Any]) -> str | None:
+    cands = period["candidates"]
+    return cands[0]["result_id"] if cands else None
+
+
+def _previous(periods: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Today's period and the latest earlier `ok` one whose first candidate
+    differs: "now versus before" picked by code, not by the model."""
+    if not periods:
+        return periods
+    last = periods[-1]
+    earlier = next(
+        (
+            p
+            for p in reversed(periods[:-1])
+            if p["status"] == "ok" and _first(p) != _first(last)
+        ),
+        None,
+    )
+    return [last] if earlier is None else [earlier, last]
+
+
 def compare_periods(ctx: ToolContext, args: ComparePeriodsArgs) -> Envelope:
     """The fine records for one behavior in every period between the dates
     (default: all the data), oldest first: one candidate list per period,
@@ -328,6 +363,7 @@ def compare_periods(ctx: ToolContext, args: ComparePeriodsArgs) -> Envelope:
     periods: list[dict[str, Any]] = []
     prov: list[Provenance] = []
     seen: set[str] = set()
+    by_id: dict[str, Violation] = {}
     last_pool: list[Violation] | None = None
     ranked: list[tuple[Violation, float]] = []
     for i, start in enumerate(starts):
@@ -336,7 +372,10 @@ def compare_periods(ctx: ToolContext, args: ComparePeriodsArgs) -> Envelope:
         if pool != last_pool:  # an unchanged pool ranks the same: no new match
             ranked = ctx.match(args.behavior, pool, args.limit) if pool else []
             last_pool = pool
-        candidates = [_candidate(r, s, False) for r, s in ranked]
+        candidates = [
+            {**_candidate(r, s, False), "period_text": _period_text(ctx, r)}
+            for r, s in ranked
+        ]
         ids = [c["result_id"] for c in candidates]
         last = periods[-1] if periods else None
         if last is not None and [c["result_id"] for c in last["candidates"]] == ids:
@@ -348,9 +387,14 @@ def compare_periods(ctx: ToolContext, args: ComparePeriodsArgs) -> Envelope:
                 "candidates": candidates,
             })  # fmt: skip
         for r, _ in ranked:
-            if (key := violation_id(r)) not in seen:
+            by_id.setdefault(violation_id(r), r)
+    if args.scope == "previous":
+        periods = _previous(periods)
+    for p in periods:
+        for c in p["candidates"]:
+            if (key := c["result_id"]) not in seen:
                 seen.add(key)
-                prov.append(_record_provenance(ctx, r))
+                prov.append(_record_provenance(ctx, by_id[key]))
     data: dict[str, Any] = {"behavior": args.behavior, "results": periods}
     if truncated:
         data["truncated"] = True

@@ -117,14 +117,15 @@ def spans(env: Envelope) -> list[tuple[str, str, str, list[str]]]:
 
 def test_args_defaults_and_extra_field_forbidden() -> None:
     # 6c-cp: ComparePeriodsArgs(behavior, vehicle_type=None, date_from=None,
-    # date_to=None, limit=3), extra forbidden.
+    # date_to=None, limit=3), extra forbidden. v8: limit default 2, scope "all".
     args = ComparePeriodsArgs(behavior="x")
-    assert (args.vehicle_type, args.date_from, args.date_to, args.limit) == (
-        None,
-        None,
-        None,
-        3,
-    )
+    assert (
+        args.vehicle_type,
+        args.date_from,
+        args.date_to,
+        args.limit,
+        args.scope,
+    ) == (None, None, None, 2, "all")
     env = run({"unknown": 1})
     assert env.status == "error" and env.hint
 
@@ -341,8 +342,11 @@ def test_data_shape_and_candidates_match_lookup_violation() -> None:
         {"behaviors": [BEHAVIOR], "as_of": "2025-06-01", "vehicle_type": "car",
          "limit": 5},
     )  # fmt: skip
-    assert last == ref.data["results"][0]["candidates"]
-    assert set(last[0]) == set(
+    # v8: compare_periods candidates = lookup_violation's + `period_text`.
+    assert [{k: v for k, v in c.items() if k != "period_text"} for c in last] == (
+        ref.data["results"][0]["candidates"]
+    )
+    assert set(last[0]) == {"period_text"} | set(
         lookup_violation(
             ctx,
             LookupViolationArgs(behaviors=[BEHAVIOR], as_of=date(2025, 6, 1)),
@@ -532,3 +536,137 @@ def test_more_than_max_periods_keeps_the_latest_and_says_truncated() -> None:
 def test_few_periods_have_no_truncated_flag() -> None:
     env = run({"vehicle_type": "car"})
     assert "truncated" not in env.data
+
+
+# --- v8 (plan step 6c-cp, "v8 (2026-12-24"): scope, limit 2, period_text -------
+
+
+def _chain() -> tuple[Violation, ...]:
+    # periods (car; FakeMatch sorts by id, W < X): 2020-21 [X]; 2022 [W, X]; 2023 [X, Z]; 2024.. [X]
+    x = violation(f"{D}#X", behavior_text="đèn đỏ x", valid_from=date(2020, 1, 1))
+    y = violation(
+        f"{D}#W", behavior_text="đèn đỏ w", valid_from=date(2022, 1, 1),
+        valid_to=date(2023, 1, 1),
+    )  # fmt: skip
+    z = violation(
+        f"{D}#Z", behavior_text="đèn đỏ z", valid_from=date(2023, 1, 1),
+        valid_to=date(2024, 1, 1),
+    )  # fmt: skip
+    return (x, y, z)
+
+
+def test_v8_scope_default_all_and_invalid_scope_is_an_error() -> None:
+    # v8: scope: Literal["all", "previous"] = "all"; `all` = every period.
+    assert ComparePeriodsArgs(behavior="x").scope == "all"
+    env = run({"vehicle_type": "car", "limit": 5, "scope": "all"})
+    assert len(spans(env)) == 5
+    assert spans(run({"vehicle_type": "car", "limit": 5})) == spans(env)
+    bad = run({"scope": "latest"})
+    assert bad.status == "error" and bad.hint
+
+
+def test_v8_previous_returns_last_and_latest_earlier_differing_period() -> None:
+    # v8: previous = the last period + the latest earlier period whose first
+    # candidate differs from the last one's; oldest first.
+    env = run({"vehicle_type": "car", "scope": "previous"})
+    assert env.status == "ok"
+    assert spans(env) == [
+        ("2024-01-01", "2024-12-31", "ok", ["A"]),
+        ("2025-01-01", "2026-06-01", "ok", ["B"]),
+    ]
+
+
+def test_v8_previous_skips_earlier_periods_with_the_same_first_candidate() -> None:
+    # v8: earlier periods whose first candidate equals the last one's are
+    # skipped (2023 [X, Z] and 2024 share first X with the last period).
+    env = run({"vehicle_type": "car", "scope": "previous"}, ctx_for(_chain()))
+    assert spans(env) == [
+        ("2022-01-01", "2022-12-31", "ok", ["W", "X"]),
+        ("2024-01-01", "2026-06-01", "ok", ["X"]),
+    ]
+
+
+def test_v8_previous_skips_not_found_periods() -> None:
+    # v8: the earlier period must have status ok; a not_found gap is skipped.
+    u = violation(
+        f"{D}#U", behavior_text="đèn đỏ u", valid_from=date(2020, 1, 1),
+        valid_to=date(2021, 1, 1),
+    )  # fmt: skip
+    v = violation(f"{D}#V", behavior_text="đèn đỏ v", valid_from=date(2024, 1, 1))
+    env = run({"vehicle_type": "car", "scope": "previous"}, ctx_for((u, v)))
+    assert spans(env) == [
+        ("2020-01-01", "2020-12-31", "ok", ["U"]),
+        ("2024-01-01", "2026-06-01", "ok", ["V"]),
+    ]
+
+
+def test_v8_previous_returns_one_period_when_no_earlier_differs() -> None:
+    # v8: one period when there is no earlier differing period.
+    env = run({"vehicle_type": "car", "scope": "previous"}, ctx_for((B,)))
+    assert spans(env) == [("2025-01-01", "2026-06-01", "ok", ["B"])]
+    env = run({"vehicle_type": "car", "scope": "previous"}, ctx_for(_chain()[:1]))
+    assert spans(env) == [("2020-01-01", "2026-06-01", "ok", ["X"])]
+
+
+def test_v8_previous_works_with_date_from_and_date_to() -> None:
+    # v8: previous applies after merging, inside the requested window; the last
+    # period is the one ending at hi.
+    env = run(
+        {"vehicle_type": "car", "scope": "previous",
+         "date_from": "2022-01-01", "date_to": "2025-06-01"}
+    )  # fmt: skip
+    assert spans(env) == [
+        ("2024-01-01", "2024-12-31", "ok", ["A"]),
+        ("2025-01-01", "2025-06-01", "ok", ["B"]),
+    ]
+    env = run(
+        {"vehicle_type": "car", "scope": "previous",
+         "date_from": "2021-01-01", "date_to": "2024-06-30"}
+    )  # fmt: skip
+    assert spans(env) == [("2024-01-01", "2024-06-30", "ok", ["A"])]
+
+
+def test_v8_limit_default_2_caps_candidates() -> None:
+    # v8: limit default 2 (bounds 1..5 unchanged).
+    recs = tuple(
+        violation(f"{D}#R{i}", behavior_text="đèn đỏ", valid_from=date(2020, 1, 1))
+        for i in range(4)
+    )
+    env = run({"vehicle_type": "car"}, ctx_for(recs))
+    assert [len(p["candidates"]) for p in env.data["results"] if p["candidates"]] == [2]
+    env5 = run({"vehicle_type": "car", "limit": 5}, ctx_for(recs))
+    assert [len(p["candidates"]) for p in env5.data["results"] if p["candidates"]] == [
+        4
+    ]
+
+
+def test_v8_period_text_closed_open_and_after_current() -> None:
+    # v8: "từ dd/mm/yyyy đến dd/mm/yyyy" with end = valid_to - 1 day; "đến nay"
+    # when valid_to is None or after ctx.current.
+    future = violation(
+        f"{D}#F", behavior_text="đèn đỏ f", valid_from=date(2025, 1, 1),
+        valid_to=date(2027, 1, 1),
+    )  # fmt: skip
+    env = run({"vehicle_type": "car", "limit": 5})
+    texts = {
+        c["provision_id"].partition("#")[2]: c["period_text"]
+        for p in env.data["results"]
+        for c in p["candidates"]
+    }
+    assert texts["A"] == "từ 01/01/2020 đến 31/12/2024"
+    assert texts["N"] == "từ 01/01/2023 đến 31/12/2023"
+    assert texts["B"] == "từ 01/01/2025 đến nay"
+    env = run({"vehicle_type": "car"}, ctx_for((future,)))
+    got = [c for p in env.data["results"] for c in p["candidates"]]
+    assert got and all(c["period_text"] == "từ 01/01/2025 đến nay" for c in got)
+
+
+def test_v8_lookup_violation_candidates_have_no_period_text() -> None:
+    # v8: lookup_violation candidates are unchanged.
+    env = call(
+        ctx_for(),
+        "lookup_violation",
+        {"behaviors": [BEHAVIOR], "as_of": "2025-06-01", "vehicle_type": "car"},
+    )
+    cands = env.data["results"][0]["candidates"]
+    assert cands and all("period_text" not in c for c in cands)
