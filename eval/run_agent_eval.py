@@ -348,7 +348,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--no-prefill-date", action="store_true")  # dev ablation
     p.add_argument("--no-force-finish", action="store_true")  # dev ablation
     p.add_argument("--allow-test-rerun", action="store_true")
-    p.add_argument("--onnx", choices=("fp32", "int8"), default=None)
+    p.add_argument("--onnx", choices=("fp32", "int8"), default="int8")  # as E12
     p.add_argument(
         "--dataset", type=Path, default=Path("eval/data/luatgt-temporalqa-v3.jsonl")
     )
