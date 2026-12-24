@@ -345,6 +345,18 @@ def get_provision(ctx: ToolContext, args: GetProvisionArgs) -> Envelope:
     )  # fmt: skip
 
 
+def _total_points(records: Sequence[Violation], as_of: date) -> int | None:
+    if as_of < POINTS_FROM:
+        return None
+    if any((r.suspension_max_months or 0) > 0 for r in records):
+        return 0
+    return max(r.points_deducted or 0 for r in records)
+
+
+def _vnd(value: int) -> str:
+    return f"{value:,}".replace(",", ".")
+
+
 def compute_total_fine(ctx: ToolContext, args: ComputeTotalFineArgs) -> Envelope:
     """Total penalty for several violations punished together (SPEC §17.3):
     fines add up; points of the highest-point violation only, none when one
@@ -363,13 +375,7 @@ def compute_total_fine(ctx: ToolContext, args: ComputeTotalFineArgs) -> Envelope
     if stale:
         return error(f"not valid at {args.as_of}: " + ", ".join(stale))
     suspends = [r for r in records if (r.suspension_max_months or 0) > 0]
-    points: int | None
-    if args.as_of < POINTS_FROM:
-        points = None
-    elif suspends:
-        points = 0
-    else:
-        points = max(r.points_deducted or 0 for r in records)
+    points = _total_points(records, args.as_of)
     others = list(dict.fromkeys(p for r in records for p in r.other_penalties))
     data = {
         "fine_min": sum(r.fine_min or 0 for r in records),
@@ -437,7 +443,7 @@ class _KnownIds(Collection[str]):
 def verify_answer(ctx: ToolContext, args: VerifyAnswerArgs) -> Envelope:
     """Check an answer before giving it: every citation must exist and be among
     the given ids, every amount must appear in the cited records or provision
-    texts. Pass the result_ids and provision_ids the answer relied on, and
+    texts, or be the total compute_total_fine gives for the given result_ids. Pass the result_ids and provision_ids the answer relied on, and
     as_of; ids are resolved again here, so nothing is remembered between
     calls."""
     context: list[Passage] = []
@@ -471,6 +477,14 @@ def verify_answer(ctx: ToolContext, args: VerifyAnswerArgs) -> Envelope:
         prov.append(
             _provenance(ctx, document_id, pid, version.valid_from, version.valid_to)
         )
+    if len(records) > 1:  # the total compute_total_fine gives for these ids
+        fine_min = sum(r.fine_min or 0 for r in records)
+        fine_max = sum(r.fine_max or 0 for r in records)
+        total = f"Tổng: {_vnd(fine_min)} đồng đến {_vnd(fine_max)} đồng"
+        if (points := _total_points(records, args.as_of)) is not None:
+            total += f", trừ {points} điểm"
+        ids = tuple(dict.fromkeys(r.provision_id for r in records))
+        context.append(Passage(total + ".", ids[0].partition("#")[0], ids))
     known = _KnownIds(ctx)
     check = verify(args.answer, context, known, records)
     problems = [f"không đối chiếu được id {i} tại {args.as_of}" for i in unresolved]
