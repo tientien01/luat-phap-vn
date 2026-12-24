@@ -1,0 +1,136 @@
+"""The check every `finish` passes before the agent answers (SPEC §17.3).
+
+A number in the answer must come from a violation record the run looked up
+(`rows`) or from the total of those rows; a citation must be a provision some
+tool of this run returned. The check reads the run's evidence, never the
+message history, so trimming what the model sees cannot weaken it. Records
+are resolved at their own dates, so a comparison across periods checks too.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Any
+
+from luatgt.agent.envelope import Envelope
+from luatgt.agent.tools import (
+    FinishArgs,
+    ToolContext,
+    _resolve,
+    _total_points,
+    _vnd,
+    violation_id,
+)
+from luatgt.generation import Passage
+from luatgt.generation.citations import REFUSAL
+from luatgt.generation.prompts import cite
+from luatgt.generation.verify import Check, verify
+from luatgt.ingest.extract import Violation
+
+_NO_CITATION = "câu trả lời không có trích dẫn nào"
+
+
+@dataclass
+class Evidence:
+    """What the tools of one run returned."""
+
+    result_ids: set[str] = field(default_factory=set)  # from lookup_violation
+    provision_ids: set[str] = field(default_factory=set)  # from any tool
+
+    def add(self, name: str, env: Envelope) -> None:
+        self.provision_ids |= {p.provision_id for p in env.provenance}
+        data: Any = env.data
+        if not isinstance(data, dict):
+            return
+        for item in data.get("results") or []:
+            if not isinstance(item, dict):
+                continue
+            self.provision_ids |= set(item.get("provision_ids") or [])
+            for cand in item.get("candidates") or []:
+                if name == "lookup_violation" and cand.get("result_id"):
+                    self.result_ids.add(cand["result_id"])
+                if cand.get("provision_id"):
+                    self.provision_ids.add(cand["provision_id"])
+        if name == "get_provision" and data.get("provision_id"):
+            self.provision_ids.add(data["provision_id"])
+
+
+def shared_day(records: Sequence[Violation]) -> date | None:
+    """The first day every record is valid on, or None when their validity
+    intervals do not overlap (rows from different periods)."""
+    if not records:
+        return None
+    start = max(r.valid_from for r in records)
+    ends = [r.valid_to for r in records if r.valid_to is not None]
+    return start if not ends or start < min(ends) else None
+
+
+def _total_passage(records: Sequence[Violation]) -> Passage | None:
+    """The total compute_total_fine gives for these rows, as a source text."""
+    day = shared_day(records)
+    if len(records) < 2 or day is None:
+        return None
+    fine_min = sum(r.fine_min or 0 for r in records)
+    fine_max = sum(r.fine_max or 0 for r in records)
+    total = f"Tổng: {_vnd(fine_min)} đồng đến {_vnd(fine_max)} đồng"
+    if (points := _total_points(records, day)) is not None:
+        total += f", trừ {points} điểm"
+    ids = tuple(dict.fromkeys(r.provision_id for r in records))
+    return Passage(total + ".", ids[0].partition("#")[0], ids)
+
+
+def finish_records(ctx: ToolContext, args: FinishArgs) -> list[Violation]:
+    return [r for rid in dict.fromkeys(args.rows) if (r := _resolve(ctx, rid))]
+
+
+def check_finish(ctx: ToolContext, args: FinishArgs, seen: Evidence) -> Check:
+    problems: list[str] = []
+    records: list[Violation] = []
+    if len(set(args.rows)) != len(args.rows):
+        problems.append("một result_id xuất hiện hai lần trong rows")
+    for rid in dict.fromkeys(args.rows):
+        if rid not in seen.result_ids:
+            problems.append(f"result_id {rid} không do lookup_violation trả về")
+            continue
+        r = _resolve(ctx, rid)
+        if r is None:
+            problems.append(f"không đối chiếu được result_id {rid}")
+            continue
+        records.append(r)
+    for cid in dict.fromkeys(args.citations):
+        if cid not in seen.provision_ids:
+            problems.append(f"trích dẫn {cid} không có trong kết quả công cụ")
+    # amounts come from the records' own fields (verify's `records`) and the
+    # total; cited provisions get a place in context, not numbers
+    context = [
+        Passage("", r.document_id, (r.provision_id, *r.source_ids)) for r in records
+    ]
+    context += [
+        Passage("", pid.partition("#")[0], (pid,))
+        for pid in dict.fromkeys(args.citations)
+        if pid in seen.provision_ids
+    ]
+    if (total := _total_passage(records)) is not None:
+        context.append(total)
+    corpus = set(ctx.corpus_ids) | seen.provision_ids
+    found = list(verify(args.text, context, corpus, records).problems)
+    if args.type == "refusal" or REFUSAL.lower() in args.text.lower():
+        found = [p for p in found if p != _NO_CITATION]
+    problems += found
+    return Check(not problems, tuple(problems))
+
+
+def row_view(r: Violation) -> dict[str, Any]:
+    """One answer-table row, straight from the record (never from the LLM)."""
+    return {
+        "result_id": violation_id(r),
+        "provision_id": r.provision_id,
+        "citation": cite(r.provision_id),
+        "fine_min": r.fine_min,
+        "fine_max": r.fine_max,
+        "points": r.points_deducted,
+        "suspension_min_months": r.suspension_min_months,
+        "suspension_max_months": r.suspension_max_months,
+        "valid_from": r.valid_from.isoformat(),
+        "valid_to": r.valid_to.isoformat() if r.valid_to else None,
+    }

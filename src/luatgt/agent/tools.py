@@ -574,3 +574,73 @@ def openai_tools() -> list[dict[str, Any]]:
         }
         for name, (model, fn) in TOOLS.items()
     ]
+
+
+# kept for strict mode; bounds the model cannot be held to are still checked
+# by `call()` (Pydantic), so dropping them here loosens nothing
+_STRICT_KEYS = {
+    "type", "properties", "required", "additionalProperties", "items", "enum",
+    "anyOf", "$defs", "$ref", "description", "const", "format", "pattern",
+    "minimum", "maximum", "minItems", "maxItems",
+}  # fmt: skip
+
+
+def _nullable(schema: dict[str, Any]) -> dict[str, Any]:
+    if "$ref" in schema:
+        return {"anyOf": [schema, {"type": "null"}]}
+    if "anyOf" in schema:
+        options = schema["anyOf"]
+        if not any(o.get("type") == "null" for o in options):
+            options = [*options, {"type": "null"}]
+        return {**schema, "anyOf": options}
+    out = dict(schema)
+    kind = out.get("type")
+    if isinstance(kind, str):
+        out["type"] = [kind, "null"]
+    elif isinstance(kind, list) and "null" not in kind:
+        out["type"] = [*kind, "null"]
+    if "enum" in out and None not in out["enum"]:
+        out["enum"] = [*out["enum"], None]
+    return out
+
+
+def _strict(schema: Any) -> Any:
+    """OpenAI strict mode: every object closed, every property required, an
+    optional property as a `null` union (the loop reads null as the default)."""
+    if isinstance(schema, list):
+        return [_strict(s) for s in schema]
+    if not isinstance(schema, dict):
+        return schema
+    out = {k: _strict(v) for k, v in schema.items() if k in _STRICT_KEYS}
+    if "$defs" in out:
+        out["$defs"] = {k: _strict(v) for k, v in schema["$defs"].items()}
+    if "properties" in out:
+        props = {k: _strict(v) for k, v in schema["properties"].items()}
+        required = set(schema.get("required", []))
+        out["properties"] = {
+            k: v if k in required else _nullable(v) for k, v in props.items()
+        }
+        out["required"] = list(props)
+        out["additionalProperties"] = False
+    elif out.get("type") == "object":
+        out["additionalProperties"] = False
+    return out
+
+
+def agent_tools(strict: bool = True) -> list[dict[str, Any]]:
+    """The six agent tools for the loop; `strict` asks the server to keep
+    arguments to the schema (servers without strict mode get the plain one)."""
+    tools = openai_tools()
+    if not strict:
+        return tools
+    return [
+        {
+            "type": "function",
+            "function": {
+                **t["function"],
+                "parameters": _strict(t["function"]["parameters"]),
+                "strict": True,
+            },
+        }
+        for t in tools
+    ]
