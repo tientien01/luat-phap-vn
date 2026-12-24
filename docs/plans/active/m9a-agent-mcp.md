@@ -1322,6 +1322,33 @@ Tasks:
     fallback is answered by the fast path and scored (C028: rejected,
     1.0). Two prompt fixes failed on one assumption: stop tuning, Q10.
     Billed ≈ 3.6 USD in all.
+  - v8 (2026-12-24, user: "team làm như đề xuất đi", after an
+    open-source survey: FiscalQA Pro arXiv 2608.09393, German statutory
+    QA arXiv 2605.23497, SAT-Graph API arXiv 2510.06002, Anthropic
+    "Writing effective tools for agents": code picks the version by
+    date, the LLM only reads intent and writes; return only relevant
+    results). Changes, prompt otherwise as v6:
+    - `ComparePeriodsArgs.scope: Literal["all", "previous"] = "all"`.
+      `all`: every period in the window, as today. `previous`: after
+      merging, only the last period (the one ending at `hi`) and the
+      latest earlier period whose first candidate's `result_id`
+      differs from the last period's first candidate (status `ok`);
+      one period when there is none. Oldest first.
+    - `limit` default 2 (bounds 1..5 unchanged).
+    - Each `compare_periods` candidate gains `period_text`, written by
+      code from the record's own validity: "từ dd/mm/yyyy đến
+      dd/mm/yyyy" with the end = `valid_to` − 1 day, or "từ dd/mm/yyyy
+      đến nay" when `valid_to` is None or after `ctx.current`.
+      `lookup_violation` candidates are unchanged.
+    - Prompt agent-v8 rule 6: "hiện nay so với trước đây" without a
+      start date → `scope="previous"`; a start date → `scope="all"`
+      with `date_from`; write each period with the picked candidate's
+      `period_text`, copied as is.
+    - Stopping rule (agreed): dev C, AMINI, 3 repeats, once. Kept only
+      if C mean accuracy > 0.86 and pass^3 > 0.81 (agent-v4,
+      `T162908Z`); else the agent goes back to agent-v4 without
+      `compare_periods` in its tool list (MCP keeps the tool), Q10 A.
+      No further tuning on dev C rows.
 - [ ] 6d. Freeze: prompt versions, budgets and configs recorded; selection
   rule above unchanged; dev report committed.
 - [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E11 and E12 on v3

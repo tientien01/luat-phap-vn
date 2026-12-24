@@ -47,7 +47,7 @@ hit.
 | `lookup_violation` | 1–4 behavior texts, vehicle_type?, as_of, response_format? (`concise` \| `detailed`) | per behavior text: candidate violation records with match scores (fine min/max, suspension, points, readable citation) | `Store.violations` + dense/rerank match on behavior text |
 | `get_provision` | citation or provision_id, as_of | version text valid at as_of, plus its timeline (every version with validity interval) | `PgStore.history` |
 | `compute_total_fine` | list of `result_id`s from `lookup_violation` | total min, total max, total points, additional penalties (suspension, confiscation) | new; pure code, no LLM |
-| `compare_periods` | 1 behavior text, vehicle_type?, date_from?, date_to? (default: corpus start to today), limit ≤ 5 | the periods between the validity boundaries of the matching records, each with its candidate violation records (as `lookup_violation`, concise); adjacent periods with the same candidates merged | `Store.violations` + the same match; pure code, no LLM |
+| `compare_periods` | 1 behavior text, vehicle_type?, date_from?, date_to? (default: corpus start to today), scope? (`all` \| `previous`: today's period and the latest earlier one with a different first candidate), limit ≤ 5 (default 2) | the periods between the validity boundaries of the matching records, each with its candidate violation records (as `lookup_violation`, concise, plus a code-written `period_text`, e.g. "từ 01/01/2020 đến 31/12/2024"); adjacent periods with the same candidates merged | `Store.violations` + the same match; pure code, no LLM |
 | `finish` | `type: answer \| refusal`, text, per-violation rows, citations | ends the loop | new |
 
 Rules:
