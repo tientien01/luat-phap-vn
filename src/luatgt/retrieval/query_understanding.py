@@ -8,15 +8,27 @@ from typing import Any
 
 from luatgt.llm import ChatModel
 
-INTENTS = ("fine_lookup", "compare_over_time", "rule_question", "out_of_scope")
+INTENTS = (
+    "fine_lookup",
+    "multi_violation",
+    "compare_over_time",
+    "rule_question",
+    "out_of_scope",
+)
+ROUTED = frozenset({"multi_violation", "compare_over_time"})  # to the agent (§17.2)
 VEHICLE_TYPES = ("car", "motorbike", "tractor", "bicycle", "pedestrian")
-PROMPT_VERSION = "qu-v1"
+PROMPT_VERSION = "qu-v2"
 
 SYSTEM = (
     "Bạn phân tích câu hỏi về pháp luật giao thông đường bộ Việt Nam. "
     "Chỉ trả về một đối tượng JSON, không giải thích, với các khóa:\n"
-    '- "intent": "fine_lookup" (hỏi mức phạt, trừ điểm, tước bằng của một hành vi), '
-    '"compare_over_time" (so sánh mức phạt giữa các thời kỳ), '
+    '- "intent": "fine_lookup" (hỏi mức phạt, trừ điểm, tước bằng của một hành vi, '
+    "kể cả tại một ngày trong quá khứ), "
+    '"multi_violation" (người hỏi phạm từ hai hành vi vi phạm riêng biệt trở lên '
+    "cùng lúc và hỏi mức phạt hoặc tổng tiền phạt; một hành vi được mô tả bằng "
+    'nhiều vế nối bởi "hoặc" vẫn là một hành vi), '
+    '"compare_over_time" (hỏi mức phạt thay đổi thế nào, so sánh giữa các thời kỳ '
+    "hoặc các nghị định; chỉ nêu một ngày vi phạm thì không phải so sánh), "
     '"rule_question" (hỏi quy tắc, nghĩa vụ, điều kiện, giấy phép lái xe), '
     '"out_of_scope" (không thuộc giao thông đường bộ);\n'
     '- "vehicle_type": "car" (ô tô), "motorbike" (xe máy, mô tô, xe gắn máy), '

@@ -592,7 +592,14 @@ def test_fault_24_strict_off_sends_the_plain_schemas() -> None:
 
 def test_events_one_per_step_and_step_fields() -> None:
     rig, result = run_script([rate_limit(), look(), fin_light()])
-    assert rig.events == result.steps
+    # step 5: a tool step is announced as "running" before it ends (SSE)
+    assert [e for e in rig.events if e.status != "running"] == result.steps
+    running = [e for e in rig.events if e.status == "running"]
+    assert running and all(e.kind == "tool" for e in running)
+    for e in running:
+        ended = next(s for s in result.steps if s.index == e.index)
+        assert (ended.kind, ended.name) == ("tool", e.name)
+        assert rig.events.index(e) < rig.events.index(ended)
     kinds = {s.kind for s in result.steps}
     assert {"llm", "tool", "check"} <= kinds
     assert kinds <= {"llm", "tool", "check", "fallback"}
@@ -605,7 +612,7 @@ def test_events_one_per_step_and_step_fields() -> None:
 def test_fallback_is_a_step_and_an_event() -> None:
     rig, result = run_script([bad_request()])
     assert any(s.kind == "fallback" for s in result.steps)
-    assert rig.events == result.steps
+    assert [e for e in rig.events if e.status != "running"] == result.steps
 
 
 def test_usage_sums_every_llm_call() -> None:

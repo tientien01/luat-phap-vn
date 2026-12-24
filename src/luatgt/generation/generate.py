@@ -238,10 +238,12 @@ class Pipeline:
         as_of: date | None = None,
         on_token: Callable[[str], None] | None = None,
         on_retry: Callable[[], None] | None = None,
+        query: Query | None = None,
     ) -> Generated:
         """`as_of` (the API's date picker) overrides a date in the question.
         `on_token` streams the answer as written (SSE); `on_retry` says a
-        failed verification is about to rewrite it."""
+        failed verification is about to rewrite it. `query`: understanding
+        already done (the API's router), so it is not asked again."""
         timings: dict[str, float] = {}
         mark = time.perf_counter()
 
@@ -251,8 +253,7 @@ class Pipeline:
             timings[stage] = round(timings.get(stage, 0.0) + now - mark, 3)
             mark = now
 
-        query = None
-        if self.understand_chat:
+        if query is None and self.understand_chat:
             query = understand(self.understand_chat, question)
             lap("understand")
         period = self.period(question, current, as_of, query.intent if query else None)

@@ -16,7 +16,7 @@ import time
 import uuid
 import weakref
 from collections import deque
-from collections.abc import AsyncIterator, Callable, Collection, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import asdict, dataclass, replace
 from datetime import date
@@ -29,28 +29,26 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
+from luatgt.agent.loop import Agent, AgentResult, Step
 from luatgt.agent.tools import ToolContext
+from luatgt.api.agent import (
+    AgentRequest,
+    AgentResponse,
+    agent_response,
+    fast_response,
+    step_event,
+)
+from luatgt.api.answers import MESSAGES, AskResponse, Citation, citations, respond
 from luatgt.api.tracing import Tracer, make_tracer
-from luatgt.generation.citations import parse_citations
 from luatgt.generation.generate import Generated, Pipeline
-from luatgt.generation.prompts import cite
-from luatgt.generation.verify import raw_ids
 from luatgt.ingest.extract import VEHICLE_TYPES, Violation
-from luatgt.ingest.index import doc_label
 from luatgt.llm import ChatModel
+from luatgt.retrieval import query_understanding as qu
 
 log = logging.getLogger("luatgt.api")
 
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 REFUSE_BELOW = 0.5  # E7 threshold picked on dev (plan M5 Decisions)
-MESSAGES = {
-    "out_of_scope": (
-        "Câu hỏi nằm ngoài phạm vi hỗ trợ. Hệ thống chỉ trả lời về xử phạt vi phạm "
-        "hành chính và quy tắc giao thông đường bộ Việt Nam."
-    ),
-    "out_of_range": "Ngày được hỏi nằm ngoài phạm vi dữ liệu của hệ thống.",
-    None: "Không tìm thấy quy định phù hợp để trả lời câu hỏi này.",
-}
 
 
 class AskRequest(BaseModel):
@@ -79,90 +77,6 @@ class AskRequest(BaseModel):
         if not v.strip():
             raise ValueError("question is blank")
         return v.strip()
-
-
-class Citation(BaseModel):
-    provision_id: str
-    document_title: str
-    path: str
-    content: str
-    valid_from: date | None
-    valid_to: date | None
-
-
-class AskResponse(BaseModel):
-    answer: str
-    as_of_used: date
-    as_of_until: date | None = None  # last day when the period spans several
-    intent: str | None
-    citations: list[Citation]
-    structured: list[dict[str, Any]] | None
-    confidence: str
-    trace_id: str
-
-
-def _related(a: str, b: str) -> bool:
-    return a == b or a.startswith(b + ".") or b.startswith(a + ".")
-
-
-def citations(gen: Generated, known: Collection[str] | None = None) -> list[Citation]:
-    """Each id the answer cites, with the context text that backs it; an id
-    outside `known` (the corpus) gets no card, not its parent's text."""
-    out: list[Citation] = []
-    for pid in dict.fromkeys(parse_citations(gen.text) + raw_ids(gen.text)):
-        if known is not None and pid not in known:
-            continue
-        chunk = next(
-            (c for c in gen.context if any(_related(pid, p) for p in c.provision_ids)),
-            None,
-        )
-        if chunk is not None:
-            out.append(
-                Citation(
-                    provision_id=pid,
-                    document_title=doc_label(chunk.document_id),
-                    path=cite(pid),
-                    content=chunk.text,
-                    valid_from=chunk.valid_from,
-                    valid_to=chunk.valid_to,
-                )
-            )
-            continue
-        record = next((r for r in gen.records if _related(pid, r.provision_id)), None)
-        if record is not None:
-            out.append(
-                Citation(
-                    provision_id=pid,
-                    document_title=doc_label(record.document_id),
-                    path=cite(pid),
-                    content=record.behavior_text,
-                    valid_from=record.valid_from,
-                    valid_to=record.valid_to,
-                )
-            )
-    return out
-
-
-def respond(
-    gen: Generated, today: date, trace_id: str, known: Collection[str] | None = None
-) -> AskResponse:
-    as_of = gen.period[0] if gen.period else today
-    until = gen.period[1] if gen.period and gen.period[1] != gen.period[0] else None
-    refused = gen.refusal is not None or gen.text.strip().upper().startswith(
-        "KHÔNG TÌM THẤY QUY ĐỊNH"
-    )
-    return AskResponse(
-        answer=MESSAGES.get(gen.refusal, MESSAGES[None]) if refused else gen.text,
-        as_of_used=as_of,
-        as_of_until=until,
-        intent=gen.query.intent if gen.query else None,
-        citations=[] if refused else citations(gen, known),  # US-05 AC3
-        structured=(
-            None if refused or not gen.records else [asdict(r) for r in gen.records]
-        ),
-        confidence="low" if refused or gen.confidence == "low" else "high",
-        trace_id=trace_id,
-    )
 
 
 def trace_details(gen: Generated, latency_s: float) -> dict[str, Any]:
@@ -333,6 +247,7 @@ class Settings:
     ask_per_day_total: int = 100  # all clients together (A4; ~$0.6/day worst case)
     mcp_rate_per_minute: int = 30  # per IP on /mcp (SPEC §17.5)
     mcp_allowed_hosts: tuple[str, ...] = ()  # Host allowlist; empty: localhost
+    agent_enabled: bool = True  # kill switch for the agent path (§17.2)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> "Settings":
@@ -356,6 +271,7 @@ class Settings:
                 for h in env.get("LUATGT_MCP_ALLOWED_HOSTS", "").split(",")
                 if h.strip()
             ),
+            env.get("LUATGT_AGENT", "1") != "0",
         )
         if min(settings.rate_per_minute, settings.rate_per_day,
                settings.max_concurrent_asks, settings.ask_per_day_total,
@@ -450,20 +366,44 @@ def _sse(event: str, data: Any) -> str:
     )
 
 
-def _load_mcp_context(app: FastAPI, reader: Any) -> None:
-    """Build `/mcp`'s context in the background: matching encodes every
-    violation record (minutes on CPU without the vector cache), and `/api/*`
-    must not wait for it; `/mcp` answers "warming up" until it is set."""
-    from luatgt.agent.backends import served_context
+def _load_contexts(app: FastAPI, reader: Any, deployment: str) -> None:
+    """Build `/mcp`'s context and the agent in the background: matching
+    encodes every violation record (minutes on CPU without the vector cache),
+    and `/api/*` must not wait for it; until set, `/mcp` and the agent answer
+    "warming up". The matcher is built once and shared."""
+    from luatgt.agent.backends import (
+        offline_history,
+        pipeline_context,
+        pipeline_search,
+        served_context,
+    )
 
     def load() -> None:
+        pipeline = app.state.pipeline
         try:
-            app.state.mcp_context = served_context(app.state.pipeline, reader)
-            log.info("/mcp context ready")
-        except Exception:
-            log.exception("/mcp context failed to load; /mcp stays warming up")
+            mcp_ctx = None
+            if reader is not None:
+                mcp_ctx = served_context(pipeline, reader)
+                app.state.mcp_context = mcp_ctx
+                log.info("/mcp context ready")
+            if deployment:
+                from luatgt.llm import AzureChat
 
-    threading.Thread(target=load, name="mcp-context", daemon=True).start()
+                store = app.state.store
+                history = store.history if store is not None else offline_history()
+                ctx = (
+                    pipeline_context(pipeline, history)
+                    if mcp_ctx is None  # the API's own pool, not the reader role
+                    else replace(
+                        mcp_ctx, history=history, search=pipeline_search(pipeline)
+                    )
+                )
+                app.state.agent = Agent(ctx, AzureChat(deployment), pipeline.answer)
+                log.info("agent ready (%s)", deployment)
+        except Exception:
+            log.exception("agent or /mcp context failed to load; stays warming up")
+
+    threading.Thread(target=load, name="contexts", daemon=True).start()
 
 
 def create_app(
@@ -474,10 +414,18 @@ def create_app(
     settings: Settings | None = None,
     clock: Callable[[], float] = time.time,
     mcp_context: ToolContext | Callable[[], ToolContext] | None = None,
+    agent: Agent | Callable[[], Agent | None] | None = None,
 ) -> FastAPI:
     """`mcp_context` mounts `/mcp` over it; without one, `/mcp` is mounted only
-    when `LUATGT_MCP_DATABASE_URL` names the read-only role (SPEC §17.5)."""
+    when `LUATGT_MCP_DATABASE_URL` names the read-only role (SPEC §17.5).
+    `agent` serves the agent path (a callable returning None: warming up);
+    without one, `AZURE_OPENAI_AGENT_DEPLOYMENT` builds it in the background,
+    and with neither the agent is off: routed questions take the fast path."""
     settings = settings or Settings.from_env()
+    agent_deployment = os.environ.get("AZURE_OPENAI_AGENT_DEPLOYMENT", "")
+    agent_on = settings.agent_enabled and (agent is not None or bool(agent_deployment))
+    if not agent_on:
+        log.warning("agent path off: routed questions use the fast path")
     limiter = RateLimiter(settings.rate_per_minute, settings.rate_per_day, clock)
     # history, violations, feedback: no LLM cost, but DB rows and scans
     light = RateLimiter(60, 60 * 60 * 24, clock)
@@ -529,13 +477,16 @@ def create_app(
         app.state.tracer = tracer or make_tracer()
         try:
             async with AsyncExitStack() as stack:
-                if mcp_manager is not None:
-                    if mcp_context is None:  # served: reads with the reader role
-                        from luatgt.db.store import open_reader
+                reader = None
+                if mcp_manager is not None and mcp_context is None:
+                    from luatgt.db.store import open_reader  # served: reader role
 
-                        reader = open_reader(mcp_url)  # a bad URL fails startup
-                        stack.callback(reader.close)
-                        _load_mcp_context(app, reader)
+                    reader = open_reader(mcp_url)  # a bad URL fails startup
+                    stack.callback(reader.close)
+                build_agent = agent_on and agent is None
+                if reader is not None or build_agent:
+                    _load_contexts(app, reader, agent_deployment if build_agent else "")
+                if mcp_manager is not None:
                     await stack.enter_async_context(mcp_manager.run())
                 yield
         finally:
@@ -591,48 +542,146 @@ def create_app(
     def trace(
         request: Request,
         trace_id: str,
-        body: AskRequest,
+        question: str,
+        as_of: date | None,
         out: Any,
         details: Mapping[str, Any] | None = None,
+        result: AgentResult | None = None,
     ) -> None:
+        tracer = request.app.state.tracer
         try:
-            request.app.state.tracer.record(
+            tracer.record(
                 trace_id=trace_id,
-                question=body.question,
-                as_of=body.as_of,
+                question=question,
+                as_of=as_of,
                 response=out,
                 **(details or {}),
             )
+            if result is not None and hasattr(tracer, "record_agent"):
+                tracer.record_agent(trace_id=trace_id, question=question, result=result)
         except Exception:  # tracing must never fail an answer
             log.exception("tracing failed (trace %s)", trace_id)
+
+    def agent_state(request: Request) -> tuple[Agent | None, str | None]:
+        """(agent, None) when ready, else (None, "disabled" | "warming_up")."""
+        if not agent_on:
+            return None, "disabled"
+        if isinstance(agent, Agent):
+            found: Agent | None = agent
+        elif agent is not None:
+            found = agent()
+        else:
+            found = getattr(request.app.state, "agent", None)
+        return (found, None) if found is not None else (None, "warming_up")
 
     @app.get("/api/health")
     async def health() -> dict[str, str]:  # on the loop: asks hold the workers
         return {"status": "ok"}
 
-    # sync handler: FastAPI runs it in a worker thread, so CPU models do not
-    # block the event loop
-    @app.post("/api/ask", response_model=AskResponse)
-    def ask(body: AskRequest, request: Request) -> Any:
+    def solve(
+        request: Request,
+        question: str,
+        as_of: date | None,
+        direct: Agent | None,
+        current: date,
+        trace_id: str,
+        on_token: Callable[[str], None] | None = None,
+        on_retry: Callable[[], None] | None = None,
+        on_event: Callable[[Step], None] | None = None,
+    ) -> tuple[AskResponse, dict[str, Any], AgentResult | None]:
+        """One answer: `direct` runs that agent (`/api/agent`); otherwise the
+        router understands the question once and sends `ROUTED` intents to
+        the agent (§17.2), the rest to the fast path with that same query."""
+        app_pipeline = request.app.state.pipeline
+        known = getattr(app_pipeline, "corpus_ids", None)
+        started = time.perf_counter()
+        hooks: dict[str, Any] = {}
+        if on_token is not None:
+            hooks = {"on_token": on_token, "on_retry": on_retry}
+        query: qu.Query | None = None
+        chat = getattr(app_pipeline, "understand_chat", None)
+        understand_s = None
+        if direct is None and chat is not None:
+            query = qu.understand(chat, question)
+            understand_s = round(time.perf_counter() - started, 3)
+            hooks["query"] = query
+
+        def fast(note: dict[str, Any]) -> dict[str, Any]:
+            gen: Generated = app_pipeline.answer(
+                question, current, as_of=as_of, **hooks
+            )
+            d = trace_details(gen, time.perf_counter() - started)
+            if understand_s is not None:
+                d["timings"] = {"understand": understand_s, **d["timings"]}
+            return {"gen": gen, "details": {**d, **note}}
+
+        routed = direct is not None or (query is not None and query.intent in qu.ROUTED)
+        if not routed:
+            got = fast({})
+            return respond(got["gen"], current, trace_id, known), got["details"], None
+        found, reason = (direct, None) if direct is not None else agent_state(request)
+        if found is None:
+            assert reason is not None
+            got = fast({"route": "fallback", "fallback_reason": reason})
+            out = fast_response(got["gen"], current, trace_id, known, reason)
+            return out, got["details"], None
+
+        def fallback(q: str, c: date, a: date | None) -> Generated:
+            result: Generated = app_pipeline.answer(q, c, as_of=a, **hooks)
+            return result
+
+        result = found.run(
+            [{"role": "user", "content": question}], current, as_of,
+            on_event=on_event, fallback=fallback,
+        )  # fmt: skip
+        out = agent_response(
+            result, found.ctx, current, trace_id, known, query.intent if query else None
+        )
+        details: dict[str, Any] = {
+            "route": out.route,
+            "fallback_reason": result.fallback_reason,
+            "intent": query.intent if query else None,
+            "tool_steps": result.tool_steps,
+            "usage": result.usage,
+            "latency_s": round(time.perf_counter() - started, 3),
+        }
+        if result.fallback is not None:
+            details["fallback"] = trace_details(result.fallback, 0.0)
+        return out, details, result
+
+    def admit(request: Request) -> _Slot:
+        """A concurrency slot, then the per-IP and daily limits (§8.4)."""
         if not slots.acquire(blocking=False):  # before the quota: a 503 costs none
             raise HTTPException(
                 503, "busy, try again shortly", headers={"Retry-After": "5"}
             )
         slot = _Slot(slots)
-        streaming = False
         try:
             throttle(request, limiter)  # per IP first: its refusals spend no global ask
             if (wait := spend_ask(request)) is not None:
                 raise HTTPException(
                     429, "daily limit reached", headers={"Retry-After": str(wait)}
                 )
+        except BaseException:
+            slot.release()
+            raise
+        return slot
+
+    def serve(
+        request: Request,
+        question: str,
+        as_of: date | None,
+        streaming_asked: bool,
+        direct: Agent | None,
+    ) -> Any:
+        slot = admit(request)
+        streaming = False
+        try:
             trace_id = uuid.uuid4().hex
             current = today()
-            app_pipeline = request.app.state.pipeline
-            known = getattr(app_pipeline, "corpus_ids", None)
-            if body.stream:  # the stream owns the slot from here
+            if streaming_asked:  # the stream owns the slot from here
                 events = stream(
-                    request, body, app_pipeline, current, trace_id, known, slot
+                    request, question, as_of, direct, current, trace_id, slot
                 )
                 # a body Starlette never iterates (client gone before the
                 # headers) is collected without running: free the slot then
@@ -644,36 +693,48 @@ def create_app(
                     headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
                 )
             try:
-                started = time.perf_counter()
-                gen = app_pipeline.answer(body.question, current, as_of=body.as_of)
-                latency = time.perf_counter() - started
+                out, details, result = solve(
+                    request, question, as_of, direct, current, trace_id
+                )
             except Exception:  # LLM or model failure: no internals to the client
                 log.exception("ask failed (trace %s)", trace_id)
-                trace(request, trace_id, body, {"error": "upstream failure"})
+                trace(request, trace_id, question, as_of, {"error": "upstream failure"})
                 raise HTTPException(
                     502, f"upstream failure, trace_id {trace_id}"
                 ) from None
         finally:
             if not streaming:
                 slot.release()
-        out = respond(gen, current, trace_id, known)
-        trace(
-            request, trace_id, body, out.model_dump(mode="json"),
-            trace_details(gen, latency),
-        )  # fmt: skip
+        trace(request, trace_id, question, as_of, out.model_dump(mode="json"),
+              details, result)  # fmt: skip
         return out
+
+    # sync handlers: FastAPI runs them in a worker thread, so CPU models do
+    # not block the event loop
+    @app.post("/api/ask", response_model=AgentResponse | AskResponse)
+    def ask(body: AskRequest, request: Request) -> Any:
+        return serve(request, body.question, body.as_of, body.stream, None)
+
+    @app.post("/api/agent", response_model=AgentResponse)
+    def ask_agent(body: AgentRequest, request: Request) -> Any:
+        found, reason = agent_state(request)
+        if reason == "disabled":
+            raise HTTPException(404, "Not Found")
+        if found is None:  # checked before the limits: warming spends no ask
+            raise HTTPException(503, "agent warming up", headers={"Retry-After": "30"})
+        return serve(request, body.messages[0].content, None, body.stream, found)
 
     async def stream(
         request: Request,
-        body: AskRequest,
-        app_pipeline: Pipeline,
+        question: str,
+        as_of: date | None,
+        direct: Agent | None,
         current: date,
         trace_id: str,
-        known: Collection[str] | None,
         slot: _Slot,
     ) -> AsyncIterator[str]:
-        """Runs the pipeline in a thread; its callbacks feed this generator.
-        A client that disconnects stops the pipeline at its next token."""
+        """Runs `solve` in a thread; its callbacks feed this generator. A
+        client that disconnects stops the work at its next token or step."""
         loop = asyncio.get_running_loop()
         events: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
         gone = threading.Event()
@@ -681,34 +742,37 @@ def create_app(
 
         def put(event: str, data: Any) -> None:
             if gone.is_set():
-                if event in ("token", "retry"):
-                    raise _Disconnected  # unwinds the pipeline: no more LLM work
+                if event in ("token", "retry", "step_start", "step_end"):
+                    raise _Disconnected  # unwinds the work: no more LLM calls
                 return
             try:
                 loop.call_soon_threadsafe(events.put_nowait, (event, data))
             except RuntimeError:  # the loop closed (shutdown) under a finished client
                 pass
 
+        def on_event(step: Step) -> None:
+            if (ev := step_event(step)) is not None:
+                put(*ev)
+
         def run() -> None:
             worker_started.set()
-            started = time.perf_counter()
             try:
-                gen = app_pipeline.answer(
-                    body.question,
-                    current,
-                    as_of=body.as_of,
+                out, details, result = solve(
+                    request, question, as_of, direct, current, trace_id,
                     on_token=lambda t: put("token", {"text": t}),
                     on_retry=lambda: put("retry", {}),
-                )
-                latency = time.perf_counter() - started
-                out = respond(gen, current, trace_id, known).model_dump(mode="json")
-                trace(request, trace_id, body, out, trace_details(gen, latency))
-                put("done", out)
+                    on_event=on_event,
+                )  # fmt: skip
+                dumped = out.model_dump(mode="json")
+                trace(request, trace_id, question, as_of, dumped, details, result)
+                put("done", dumped)
             except _Disconnected:
-                trace(request, trace_id, body, {"error": "client disconnected"})
+                trace(
+                    request, trace_id, question, as_of, {"error": "client disconnected"}
+                )
             except Exception:
                 log.exception("ask failed (trace %s)", trace_id)
-                trace(request, trace_id, body, {"error": "upstream failure"})
+                trace(request, trace_id, question, as_of, {"error": "upstream failure"})
                 detail = f"upstream failure, trace_id {trace_id}"
                 put("error", {"detail": detail, "trace_id": trace_id})
             finally:
@@ -768,5 +832,20 @@ def create_app(
 
     return app
 
+
+__all__ = [  # answers.py's names stay importable from here (tests, eval)
+    "MESSAGES",
+    "AgentRequest",
+    "AgentResponse",
+    "AskRequest",
+    "AskResponse",
+    "Citation",
+    "Settings",
+    "build_pipeline",
+    "citations",
+    "create_app",
+    "respond",
+    "trace_details",
+]
 
 app = create_app()

@@ -13,7 +13,7 @@ import logging
 import time
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from enum import Enum
 from typing import Any
@@ -99,6 +99,7 @@ class AgentResult:
     fallback_reason: str | None
     fallback: Generated | None
     messages: list[dict[str, Any]]
+    period: tuple[date, date] | None = None  # the applied date or period
     prompt_version: str = prompts.PROMPT_VERSION
 
 
@@ -118,6 +119,9 @@ class _Run:
     on_event: OnEvent | None
     started: float
     messages: list[dict[str, Any]]
+    ctx: ToolContext
+    fallback: Fallback
+    period: tuple[date, date] | None = None
     steps: list[Step] = field(default_factory=list)
     evidence: Evidence = field(default_factory=Evidence)
     usage: dict[str, int] = field(
@@ -233,7 +237,11 @@ class Agent:
         current: date,
         as_of: date | None = None,
         on_event: OnEvent | None = None,
+        fallback: Fallback | None = None,
     ) -> AgentResult:
+        """`on_event` gets each step: a tool step first with status "running"
+        (not kept in the result), then ended. `fallback` replaces the agent's
+        own for this run (the API passes the query it already understood)."""
         question = next(
             (str(m.get("content") or "") for m in reversed(messages)
              if m.get("role") == "user"),
@@ -242,6 +250,8 @@ class Agent:
         run = _Run(
             question, current, as_of, on_event, self.clock(),
             self._opening(messages, current, as_of),
+            replace(self.ctx, current=current), fallback or self.fallback,
+            (as_of, as_of) if as_of is not None else None,
         )  # fmt: skip
         run.unsent_chars = sum(
             len(json.dumps(m, ensure_ascii=False)) for m in run.messages
@@ -292,6 +302,22 @@ class Agent:
         if run.on_event is not None:
             run.on_event(step)
 
+    def _announce(self, run: _Run, name: str, args: Any, started: float) -> None:
+        """A tool is about to run (SSE `step_start`); the ended step follows
+        with the same index."""
+        if run.on_event is not None:
+            run.on_event(Step(len(run.steps), "tool", name, args, "running",
+                              started, started))  # fmt: skip
+
+    def _tool(self, run: _Run, name: str, args: Any) -> Envelope:
+        env = call(run.ctx, name, args)
+        if name == "resolve_date" and env.status == "ok" and run.period is None:
+            run.period = (
+                date.fromisoformat(env.data["from"]),
+                date.fromisoformat(env.data["to"]),
+            )
+        return env
+
     # -- states ------------------------------------------------------------
 
     def _prefill(self, run: _Run) -> None:
@@ -299,7 +325,8 @@ class Agent:
         needs it, so it costs no model round trip and no step."""
         started = self._now(run)
         args = {"question": run.question[:2000] or "?"}
-        env = call(self.ctx, "resolve_date", args)
+        self._announce(run, "resolve_date", args, started)
+        env = self._tool(run, "resolve_date", args)
         run.evidence.add("resolve_date", env)
         reply = ToolReply(
             None,
@@ -436,7 +463,8 @@ class Agent:
                 self._tool_message(run, c.id, note + compact(env))
                 self._emit(run, "tool", c.name, parsed, "repeat", started)
                 continue
-            env = call(self.ctx, c.name, parsed if parsed is not None else c.arguments)
+            self._announce(run, c.name, parsed, started)
+            env = self._tool(run, c.name, parsed if parsed is not None else c.arguments)
             run.first_result.setdefault(f"{c.name}|{key}", env)
             run.evidence.add(c.name, env)
             self._tool_message(run, c.id, compact(env))
@@ -466,7 +494,7 @@ class Agent:
         if self.writer is not None:  # every finish, retries too (§17.4 hybrid)
             c, args = self._rewrite(run, c, args)
         started = self._now(run)
-        check = check_finish(self.ctx, args, run.evidence)
+        check = check_finish(run.ctx, args, run.evidence)
         if check.ok:
             self._tool_message(run, c.id, json.dumps({"status": "ok"}))
             self._emit(run, "check", "finish", args.model_dump(), "ok", started)
@@ -514,11 +542,11 @@ class Agent:
     def _result(self, run: _Run) -> AgentResult:
         assert run.finish is not None
         _, args = run.finish
-        records = finish_records(self.ctx, args)
+        records = finish_records(run.ctx, args)
         total = None
         day = total_day(records)
         if records and day is not None:
-            env = call(self.ctx, "compute_total_fine",
+            env = call(run.ctx, "compute_total_fine",
                        {"result_ids": list(dict.fromkeys(args.rows)), "as_of": day.isoformat()})  # fmt: skip
             if env.status == "ok":
                 total = {k: env.data[k] for k in ("fine_min", "fine_max", "points",
@@ -528,13 +556,13 @@ class Agent:
             total=total, citations=citation_ids(args.citations)[0], steps=run.steps,
             tool_steps=run.tool_steps, usage=dict(run.usage),
             timings=self._usage_timings(run), fallback_reason=None, fallback=None,
-            messages=run.messages,
+            messages=run.messages, period=run.period,
         )  # fmt: skip
 
     def _fall_back(self, run: _Run, reason: str) -> AgentResult:
         started = self._now(run)
         try:
-            gen = self.fallback(run.question, run.current, run.as_of)
+            gen = run.fallback(run.question, run.current, run.as_of)
         except Exception:  # traced, then propagated: never a made-up answer
             self._emit(run, "fallback", reason, None, "error", started)
             raise
@@ -543,7 +571,7 @@ class Agent:
             status="fallback", text=gen.text, rows=[], total=None, citations=[],
             steps=run.steps, tool_steps=run.tool_steps, usage=dict(run.usage),
             timings=self._usage_timings(run), fallback_reason=reason, fallback=gen,
-            messages=run.messages,
+            messages=run.messages, period=run.period,
         )  # fmt: skip
 
 
