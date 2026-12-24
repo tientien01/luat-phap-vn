@@ -199,3 +199,24 @@ class PgStore:
                 (trace_id, rating, comment),
             )
             conn.commit()
+
+
+def _read_only(conn: psycopg.Connection) -> None:
+    conn.autocommit = True  # reads only; no idle-in-transaction sessions
+    conn.execute("SET default_transaction_read_only = on")
+    conn.execute("SET statement_timeout = '15s'")
+
+
+def open_reader(url: str, max_size: int = 4) -> ConnectionPool:
+    """A pool for public read paths (`/mcp`, SPEC §17.5): give it a role with
+    SELECT only (`schema.READER_ROLE_SQL`); every session is also read-only,
+    so a write fails even under a wider role."""
+    return ConnectionPool(
+        url,
+        min_size=1,
+        max_size=max_size,
+        kwargs={"connect_timeout": 10},
+        configure=_read_only,
+        check=ConnectionPool.check_connection,
+        open=True,
+    )

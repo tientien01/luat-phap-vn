@@ -110,6 +110,16 @@ CONTENT = (
 )
 
 
+# The role `/mcp` reads with (SPEC §17.5), run once by an admin; the password
+# is set outside the repository (`ALTER ROLE luatgt_reader PASSWORD ...`).
+READER_ROLE_SQL = """
+CREATE ROLE luatgt_reader LOGIN;
+GRANT USAGE ON SCHEMA public TO luatgt_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO luatgt_reader;
+ALTER ROLE luatgt_reader SET default_transaction_read_only = on;
+"""
+
+
 def apply(conn: psycopg.Connection) -> None:
     """Create what is missing; never drops anything."""
     conn.execute(SCHEMA)
