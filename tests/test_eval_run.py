@@ -34,6 +34,7 @@ CORPUS = FIXTURES / "consolidated"
 CURRENT = date(2026, 12, 2)
 SCORE_KEYS = {
     "fine_accuracy",
+    "total_fine_accuracy",  # m9a step 6, Q7 A: None outside group F
     "citation_precision",
     "citation_recall",
     "refusal_correct",

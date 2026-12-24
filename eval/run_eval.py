@@ -30,6 +30,7 @@ from deepeval.metrics import BaseMetric
 from deepeval.test_case import LLMTestCase
 
 from eval.baselines import Answer, Answerer, Passage
+from eval.metrics.agent import score_total
 from eval.metrics.answer import (
     CitationPrecisionMetric,
     CitationRecallMetric,
@@ -106,6 +107,7 @@ def score(
     fine = PeriodFineAccuracyMetric() if group == "C" else FineAccuracyMetric()
     scores: dict[str, float | None] = {
         "fine_accuracy": measured(fine) if group in "ABC" else None,
+        "total_fine_accuracy": score_total(sample, text),  # group F (Q7 A)
         "citation_precision": (
             measured(CitationPrecisionMetric()) if group in "ABCD" else None
         ),

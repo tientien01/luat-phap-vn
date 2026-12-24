@@ -2,12 +2,17 @@
 accuracy, evidence recall, stage times, pass@k / pass^k, failure classes and
 the §11.4 configuration choice. Pure functions: no LLM, no network."""
 
+import re
+import unicodedata
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date
 from math import comb
 from typing import Any
 
 from eval.gold_total import GoldRow, GoldTotal
+from eval.schema import Sample
+from luatgt.generation.numbers import parse_amounts
 
 TOTAL_KEYS = ("fine_min", "fine_max", "points")
 STAGES = ("llm", "tool", "check", "fallback")
@@ -35,6 +40,42 @@ def total_correct(got: Mapping[str, Any] | None, gold: GoldTotal) -> float:
     if got is None or any(k not in got for k in TOTAL_KEYS):
         return 0.0
     return float(all(_same(got[k], getattr(gold, k)) for k in TOTAL_KEYS))
+
+
+POINTS_FROM = date(2025, 1, 1)  # licence points exist from this day (§17.3)
+_TOTAL = re.compile("tổng", re.IGNORECASE)
+_WINDOW_END = re.compile(r"\n|(?<!\d)\.|\.(?!\d)")  # "4.000.000" stays whole
+_NO_POINTS = re.compile(r"không (?:bị )?trừ điểm", re.IGNORECASE)
+
+
+def parse_total(text: str, as_of: date) -> dict[str, int | None] | None:
+    """The total an answer states (Q7 A): the last "tổng" sentence with an
+    amount; one rule for the agent and `/api/ask`."""
+    text = unicodedata.normalize("NFC", text)
+    found: dict[str, int | None] | None = None
+    for m in _TOTAL.finditer(text):
+        end = _WINDOW_END.search(text, m.end())
+        window = text[m.start() : end.start() if end else len(text)]
+        ordered = parse_amounts(window).ordered
+        vnd = [v for k, v in ordered if k == "vnd"]
+        if not vnd:
+            continue
+        points: int | None = next((v for k, v in ordered if k == "points"), None)
+        if points is None and (_NO_POINTS.search(window) or as_of >= POINTS_FROM):
+            points = 0
+        found = {
+            "fine_min": vnd[0],
+            "fine_max": vnd[1] if len(vnd) > 1 else vnd[0],
+            "points": points,
+        }
+    return found
+
+
+def score_total(sample: Sample, text: str) -> float | None:
+    if sample.category != "F":
+        return None
+    assert sample.gold_total is not None, f"{sample.id}: F sample without gold_total"
+    return total_correct(parse_total(text, sample.as_of), sample.gold_total)
 
 
 def evidence_recall(gold_ids: Sequence[str], seen_ids: Iterable[str]) -> float | None:
