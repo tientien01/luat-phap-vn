@@ -117,9 +117,7 @@ def check_finish(ctx: ToolContext, args: FinishArgs, seen: Evidence) -> Check:
         problems.append("một result_id xuất hiện hai lần trong rows")
     for rid in dict.fromkeys(args.rows):
         if rid not in seen.result_ids:
-            problems.append(
-                f"result_id {rid} không do lookup_violation hay compare_periods trả về"
-            )
+            problems.append(f"result_id {rid} không do lookup_violation trả về")
             continue
         r = _resolve(ctx, rid)
         if r is None:

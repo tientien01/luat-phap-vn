@@ -97,7 +97,10 @@ def ctx_for(
 
 
 def run(args: dict[str, Any], ctx: ToolContext | None = None) -> Envelope:
-    return call(ctx or ctx_for(), "compare_periods", {"behavior": BEHAVIOR, **args})
+    return call(
+        ctx or ctx_for(), "compare_periods", {"behavior": BEHAVIOR, **args},
+        tools=PUBLIC_TOOLS,
+    )  # fmt: skip
 
 
 def spans(env: Envelope) -> list[tuple[str, str, str, list[str]]]:
@@ -150,10 +153,16 @@ def test_date_from_after_date_to_is_an_error_envelope() -> None:
 
 def test_bad_behavior_or_vehicle_is_an_error() -> None:
     # 6c-cp: behavior: Behavior (1..500 chars), vehicle_type: VehicleType | None.
-    assert call(ctx_for(), "compare_periods", {"behavior": ""}).status == "error"
-    assert call(ctx_for(), "compare_periods", {"behavior": "x" * 501}).status == "error"
+    assert (
+        call(ctx_for(), "compare_periods", {"behavior": ""}, PUBLIC_TOOLS).status
+        == "error"
+    )
+    assert (
+        call(ctx_for(), "compare_periods", {"behavior": "x" * 501}, PUBLIC_TOOLS).status
+        == "error"
+    )
     assert run({"vehicle_type": "plane"}).status == "error"
-    assert call(ctx_for(), "compare_periods", {}).status == "error"
+    assert call(ctx_for(), "compare_periods", {}, PUBLIC_TOOLS).status == "error"
 
 
 # --- window and boundaries -----------------------------------------------------
@@ -401,8 +410,8 @@ def test_result_id_is_prefixed_and_stable() -> None:
 
 
 def test_registered_in_tools_and_public_tools() -> None:
-    # 6c-cp: in TOOLS and PUBLIC_TOOLS (model + function).
-    assert TOOLS["compare_periods"] == (ComparePeriodsArgs, compare_periods)
+    # Q10 A: MCP only (PUBLIC_TOOLS); the agent's TOOLS stay as agent-v4's.
+    assert "compare_periods" not in TOOLS
     assert PUBLIC_TOOLS["compare_periods"] == (ComparePeriodsArgs, compare_periods)
     assert compare_periods.__doc__
 
@@ -444,8 +453,9 @@ BEHAVIOR_REAL = "đèn tín hiệu giao thông"
 def _real_evidence() -> tuple[ToolContext, Evidence]:
     ctx = make_ctx()
     env = call(
-        ctx, "compare_periods", {"behavior": BEHAVIOR_REAL, "vehicle_type": "car"}
-    )
+        ctx, "compare_periods", {"behavior": BEHAVIOR_REAL, "vehicle_type": "car"},
+        PUBLIC_TOOLS,
+    )  # fmt: skip
     assert env.status == "ok"
     seen = Evidence()
     seen.add("compare_periods", env)
@@ -489,7 +499,7 @@ def test_finish_with_a_never_returned_id_is_still_rejected() -> None:
     check = check_finish(ctx, args, seen)
     assert not check.ok
     problem = next(p for p in check.problems if SPEED_ID in p)
-    assert "lookup_violation" in problem and "compare_periods" in problem
+    assert "lookup_violation" in problem
 
 
 # --- review fixes (6c-cp review): cost bounds ---------------------------------

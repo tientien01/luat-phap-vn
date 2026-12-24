@@ -1,4 +1,4 @@
-"""The seven agent tools of SPEC §17.3, plain code over loaded corpus data.
+"""The agent tools of SPEC §17.3 (`compare_periods` on MCP only), plain code over loaded corpus data.
 
 Each tool is a Pydantic args model plus a function returning an `Envelope`;
 `call` validates raw arguments (an LLM's or an MCP client's) and turns bad
@@ -142,7 +142,7 @@ class FinishArgs(_Args):
         default_factory=list,
         max_length=10,
         description="result_id of each violation the answer states, as "
-        "lookup_violation or compare_periods returned it (viol:...@...:...)",
+        "lookup_violation returned it (viol:...@...:...)",
     )
     citations: list[ShortId] = Field(
         default_factory=list,
@@ -503,7 +503,7 @@ def compute_total_fine(ctx: ToolContext, args: ComputeTotalFineArgs) -> Envelope
     if missing:
         return not_found(
             "unknown result_id: " + ", ".join(missing)
-            + "; use ids returned by lookup_violation or compare_periods"
+            + "; use ids returned by lookup_violation"
         )  # fmt: skip
     records = [r for _, r in rows if r is not None]
     stale = [violation_id(r) for r in records if not _valid_at(r, args.as_of)]
@@ -648,7 +648,6 @@ TOOLS: dict[str, Tool] = {
     "resolve_date": (ResolveDateArgs, resolve_date),
     "search_provisions": (SearchProvisionsArgs, search_provisions),
     "lookup_violation": (LookupViolationArgs, lookup_violation),
-    "compare_periods": (ComparePeriodsArgs, compare_periods),
     "get_provision": (GetProvisionArgs, get_provision),
     "compute_total_fine": (ComputeTotalFineArgs, compute_total_fine),
     "finish": (FinishArgs, finish),
@@ -657,6 +656,8 @@ TOOLS: dict[str, Tool] = {
 # what the MCP server exposes (SPEC §17.5): no `finish`, plus `verify_answer`
 PUBLIC_TOOLS: dict[str, Tool] = {
     **{name: tool for name, tool in TOOLS.items() if name != "finish"},
+    # MCP only (Q10 A): on dev C the mini agent answered worse with it
+    "compare_periods": (ComparePeriodsArgs, compare_periods),
     "verify_answer": (VerifyAnswerArgs, verify_answer),
 }
 
@@ -764,7 +765,7 @@ def _strict(schema: Any) -> Any:
 
 
 def agent_tools(strict: bool = True) -> list[dict[str, Any]]:
-    """The seven agent tools for the loop; `strict` asks the server to keep
+    """The six agent tools for the loop; `strict` asks the server to keep
     arguments to the schema (servers without strict mode get the plain one)."""
     tools = openai_tools()
     if not strict:

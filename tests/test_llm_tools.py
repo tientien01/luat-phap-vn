@@ -228,7 +228,6 @@ NAMES = {
     "resolve_date",
     "search_provisions",
     "lookup_violation",
-    "compare_periods",
     "get_provision",
     "compute_total_fine",
     "finish",
@@ -249,10 +248,10 @@ def walk_objects(node: Any) -> list[dict[str, Any]]:
     return found
 
 
-def test_agent_tools_are_the_seven_tools_in_openai_shape() -> None:
+def test_agent_tools_are_the_six_tools_in_openai_shape() -> None:
     tools = agent_tools()
     assert {t["function"]["name"] for t in tools} == NAMES
-    assert len(tools) == 7
+    assert len(tools) == 6
     for t in tools:
         assert t["type"] == "function"
         assert t["function"]["description"]
