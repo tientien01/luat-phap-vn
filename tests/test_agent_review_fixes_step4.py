@@ -22,7 +22,10 @@ from agent_support import (
     LOOK_LIGHT,
     QUESTION,
     RECORDS,
+    SPEED_ID,
+    SPEED_PID,
     TEXT_LIGHT,
+    TEXT_TOTAL,
     Rig,
     bad_request,
     fin,
@@ -40,7 +43,7 @@ from luatgt import llm
 from luatgt.agent import loop as agent_loop
 from luatgt.agent.guard import Evidence, check_finish
 from luatgt.agent.loop import Agent, Budget
-from luatgt.agent.tools import FinishArgs, call
+from luatgt.agent.tools import FinishArgs, agent_tools, call
 from luatgt.api import tracing
 from luatgt.llm import AzureChat, ToolReply
 
@@ -345,3 +348,72 @@ def test_a10_llm_children_carry_the_model_name(
     assert llm
     for child, step in llm:
         assert child.kw["model"] == step.name
+
+
+# A11-A13 (Azure smoke run, step 4f) ---------------------------------------------
+
+
+def _seen_light() -> tuple[Any, Evidence]:
+    ctx = make_ctx()
+    ev = Evidence()
+    ev.add("lookup_violation", call(ctx, "lookup_violation", LOOK_LIGHT))
+    return ctx, ev
+
+
+def _finish(citations: list[str]) -> FinishArgs:
+    return FinishArgs(
+        type="answer", text=TEXT_LIGHT, rows=[LIGHT_ID], citations=citations
+    )
+
+
+def test_a11_readable_citation_is_accepted_like_its_id() -> None:
+    ctx, ev = _seen_light()
+    by_id = check_finish(ctx, _finish([LIGHT_PID]), ev)
+    by_text = check_finish(ctx, _finish([C_LIGHT]), ev)
+    assert by_id.ok, by_id.problems
+    assert by_text.ok, by_text.problems
+    assert by_text.problems == by_id.problems
+
+
+def test_a11_readable_citation_of_an_unseen_provision_is_rejected() -> None:
+    ctx, ev = _seen_light()
+    c_speed = f"điểm b khoản 3 Điều 6 Nghị định {D168}"
+    assert not check_finish(ctx, _finish([C_LIGHT, c_speed]), ev).ok
+
+
+def test_a11_text_that_parses_to_no_id_is_rejected_with_a_problem() -> None:
+    ctx, ev = _seen_light()
+    check = check_finish(ctx, _finish([LIGHT_PID, "xem quy định về đèn đỏ"]), ev)
+    assert not check.ok
+    assert check.problems
+
+
+def test_a12_result_citations_are_normalized_ids_in_order_without_duplicates() -> None:
+    c_speed = f"điểm b khoản 3 Điều 6 Nghị định {D168}"
+    rig = Rig().start(
+        [
+            reply(
+                tcall("lookup_violation", LOOK_LIGHT),
+                tcall("lookup_violation", {**LOOK_LIGHT, "behaviors": ["quá tốc độ"]}),
+            ),
+            fin(
+                TEXT_TOTAL,
+                [LIGHT_ID, SPEED_ID],
+                [c_speed, LIGHT_PID, c_speed, C_LIGHT],
+            ),
+        ]
+    )
+    result = rig.run()
+    assert result.status == "answer"
+    assert result.citations == [SPEED_PID, LIGHT_PID]
+
+
+@pytest.mark.parametrize("strict", [True, False])
+def test_a13_finish_rows_and_citations_have_descriptions(strict: bool) -> None:
+    (finish_tool,) = [
+        t for t in agent_tools(strict=strict) if t["function"]["name"] == "finish"
+    ]
+    props = finish_tool["function"]["parameters"]["properties"]
+    for name in ("rows", "citations"):
+        assert isinstance(props[name].get("description"), str), name
+        assert props[name]["description"].strip(), name
