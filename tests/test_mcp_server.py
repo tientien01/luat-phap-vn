@@ -11,7 +11,6 @@ from typing import Any
 
 import jsonschema
 import pytest
-from luatgt.mcp.server import INSTRUCTIONS, build_server
 from mcp import Client
 from mcp_support import (
     ANSWER_OK,
@@ -26,6 +25,7 @@ from mcp_support import (
 
 from luatgt.agent.envelope import Envelope
 from luatgt.agent.tools import PUBLIC_TOOLS, call
+from luatgt.mcp.server import INSTRUCTIONS, build_server
 
 pytestmark = pytest.mark.anyio
 

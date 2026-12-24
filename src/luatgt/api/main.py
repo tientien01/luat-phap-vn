@@ -17,8 +17,8 @@ import uuid
 import weakref
 from collections import deque
 from collections.abc import AsyncIterator, Callable, Collection, Mapping, Sequence
-from contextlib import asynccontextmanager
-from dataclasses import asdict, dataclass
+from contextlib import AsyncExitStack, asynccontextmanager
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Any, Protocol
@@ -29,6 +29,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
+from luatgt.agent.tools import ToolContext
 from luatgt.api.tracing import Tracer, make_tracer
 from luatgt.generation.citations import parse_citations
 from luatgt.generation.generate import Generated, Pipeline
@@ -36,6 +37,7 @@ from luatgt.generation.prompts import cite
 from luatgt.generation.verify import raw_ids
 from luatgt.ingest.extract import VEHICLE_TYPES, Violation
 from luatgt.ingest.index import doc_label
+from luatgt.llm import ChatModel
 
 log = logging.getLogger("luatgt.api")
 
@@ -204,11 +206,12 @@ def _configure(conn: Any) -> None:
     conn.execute("SET statement_timeout = '15s'")  # a locked table fails, not hangs
 
 
-def build_pipeline() -> Pipeline:
+def build_pipeline(chat: ChatModel | None = None) -> Pipeline:
     """The E11 configuration over the local corpus, with the ONNX int8 models
-    (`models/export_onnx.py`; user choice, plan M6a step 2): no torch."""
+    (`models/export_onnx.py`; user choice, plan M6a step 2): no torch. `chat`
+    replaces the Azure model (the stdio MCP server needs no LLM)."""
     deployment = os.environ.get("AZURE_OPENAI_ANSWER_DEPLOYMENT", "")
-    if not deployment:  # checked before minutes of model loading
+    if chat is None and not deployment:  # checked before minutes of model loading
         raise RuntimeError("AZURE_OPENAI_ANSWER_DEPLOYMENT is not set")
     from luatgt.ingest.extract import load_violations
     from luatgt.ingest.index import load_chunks
@@ -219,7 +222,7 @@ def build_pipeline() -> Pipeline:
     from luatgt.retrieval.hybrid import Bm25, Dense
     from luatgt.retrieval.rerank import OnnxReranker
 
-    chat = AzureChat(deployment)
+    chat = chat or AzureChat(deployment)
     embedder = OnnxEmbedder(embed.SERVING_DIR, embed.SERVING_MAX)
     url = os.environ.get("DATABASE_URL")
     if url:  # Postgres + pgvector (plan M6a step 3)
@@ -328,6 +331,8 @@ class Settings:
     trusted_proxy: bool = False  # behind Azure ingress: client IP from X-Forwarded-For
     max_concurrent_asks: int = 4  # asks running at once; more get 503 (CPU, LLM budget)
     ask_per_day_total: int = 100  # all clients together (A4; ~$0.6/day worst case)
+    mcp_rate_per_minute: int = 30  # per IP on /mcp (SPEC §17.5)
+    mcp_allowed_hosts: tuple[str, ...] = ()  # Host allowlist; empty: localhost
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> "Settings":
@@ -345,12 +350,19 @@ class Settings:
             env.get("LUATGT_TRUSTED_PROXY", "") == "1",
             int(env.get("LUATGT_MAX_CONCURRENT_ASKS", cls.max_concurrent_asks)),
             int(env.get("LUATGT_ASK_PER_DAY_TOTAL", cls.ask_per_day_total)),
+            int(env.get("LUATGT_MCP_RATE_PER_MINUTE", cls.mcp_rate_per_minute)),
+            tuple(
+                h.strip()
+                for h in env.get("LUATGT_MCP_ALLOWED_HOSTS", "").split(",")
+                if h.strip()
+            ),
         )
         if min(settings.rate_per_minute, settings.rate_per_day,
-               settings.max_concurrent_asks, settings.ask_per_day_total) < 1:  # fmt: skip
+               settings.max_concurrent_asks, settings.ask_per_day_total,
+               settings.mcp_rate_per_minute) < 1:  # fmt: skip
             raise ValueError(
-                "LUATGT_RATE_*, LUATGT_MAX_CONCURRENT_ASKS and "
-                "LUATGT_ASK_PER_DAY_TOTAL must be >= 1"
+                "LUATGT_RATE_*, LUATGT_MAX_CONCURRENT_ASKS, "
+                "LUATGT_ASK_PER_DAY_TOTAL and LUATGT_MCP_RATE_PER_MINUTE must be >= 1"
             )
         return settings
 
@@ -445,7 +457,10 @@ def create_app(
     tracer: Tracer | None = None,
     settings: Settings | None = None,
     clock: Callable[[], float] = time.time,
+    mcp_context: ToolContext | Callable[[], ToolContext] | None = None,
 ) -> FastAPI:
+    """`mcp_context` mounts `/mcp` over it; without one, `/mcp` is mounted only
+    when `LUATGT_MCP_DATABASE_URL` names the read-only role (SPEC §17.5)."""
     settings = settings or Settings.from_env()
     limiter = RateLimiter(settings.rate_per_minute, settings.rate_per_day, clock)
     # history, violations, feedback: no LLM cost, but DB rows and scans
@@ -465,6 +480,21 @@ def create_app(
         return max(1, math.ceil((day + 1) * 86400 - now))
 
     slots = threading.BoundedSemaphore(settings.max_concurrent_asks)
+    mcp_url = os.environ.get("LUATGT_MCP_DATABASE_URL", "")
+    mcp_limiter = RateLimiter(settings.mcp_rate_per_minute, 10**9, clock)
+    mcp_server = None
+    if mcp_context is not None or mcp_url:
+        from luatgt.mcp.server import build_server
+
+        def served() -> ToolContext:
+            base: ToolContext | None = getattr(app.state, "mcp_context", None)
+            if base is None:
+                raise RuntimeError("MCP context not loaded")
+            return replace(base, current=today())
+
+        mcp_server = build_server(
+            mcp_context if mcp_context is not None else served, slots
+        )
 
     def throttle(request: Request, which: RateLimiter) -> None:
         wait = which.acquire(_client_ip(request, settings.trusted_proxy))
@@ -483,12 +513,38 @@ def create_app(
 
             app.state.store = PgStore(db)
         app.state.tracer = tracer or make_tracer()
-        yield
+        async with AsyncExitStack() as stack:
+            if mcp_manager is not None:
+                if mcp_context is None:  # served: tools read with the reader role
+                    from luatgt.agent.backends import served_context
+                    from luatgt.db.store import open_reader
+
+                    reader = open_reader(mcp_url)
+                    stack.callback(reader.close)
+                    app.state.mcp_context = served_context(app.state.pipeline, reader)
+                await stack.enter_async_context(mcp_manager.run())
+            yield
         close = getattr(db, "close", None)
         if pipeline is None and close is not None:
             close()  # the pool build_pipeline opened
 
+    mcp_manager = None
+    mcp_routes = []
+    if mcp_server is not None:
+        from luatgt.mcp.http import mcp_route
+
+        route, mcp_manager = mcp_route(
+            mcp_server,
+            settings.mcp_allowed_hosts,
+            settings.cors_origins,
+            lambda ip: mcp_limiter.acquire(ip),
+            lambda request: _client_ip(request, settings.trusted_proxy),
+        )
+        mcp_routes.append(route)
+
     app = FastAPI(title="LuatGT-RAG", version="0.1.0", lifespan=lifespan)
+    app.state.slots = slots  # shared by /api/ask and the /mcp rerank tools
+    app.router.routes.extend(mcp_routes)
     if settings.cors_origins:
         app.add_middleware(
             CORSMiddleware,

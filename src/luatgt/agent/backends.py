@@ -4,12 +4,14 @@ Served and offline runs share the tool code; only these callables differ
 (history from Postgres or from the consolidated JSON files).
 """
 
+import dataclasses
 import json
 from collections.abc import Callable, Sequence
+from datetime import date
 from pathlib import Path
 from typing import Any
 
-from luatgt.agent.tools import History, Match, Search, violation_id
+from luatgt.agent.tools import History, Match, Search, ToolContext, violation_id
 from luatgt.generation.generate import Pipeline
 from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import Chunk
@@ -85,3 +87,39 @@ def offline_history(folder: Path = Path("data/processed/consolidated")) -> Histo
         return versions.get(provision_id)
 
     return history
+
+
+MATCH_CACHE = Path("data/processed/e")  # cached record vectors, when present
+
+
+def pipeline_context(
+    pipeline: Pipeline, history: History, today: date | None = None
+) -> ToolContext:
+    """A `ToolContext` over a loaded pipeline: its records, corpus ids,
+    embedder and reranker; `history` gives provision versions."""
+    records = list(pipeline.records or [])
+    if not records or pipeline.earliest is None:
+        raise ValueError("the pipeline has no violation records or corpus dates")
+    cache = MATCH_CACHE if MATCH_CACHE.is_dir() else None
+    return ToolContext(
+        records=records,
+        history=history,
+        earliest=pipeline.earliest,
+        current=today or date.today(),
+        match=behavior_matcher(
+            records, pipeline.dense.embedder, pipeline.reranker, cache
+        ),
+        search=pipeline_search(pipeline),
+        corpus_ids=frozenset(pipeline.corpus_ids or ()),
+    )
+
+
+def served_context(pipeline: Pipeline, reader: Any) -> ToolContext:
+    """`/mcp`'s context: history and dense search read through `reader`, the
+    read-only pool (SPEC §17.5); the rest is the API's loaded pipeline."""
+    from luatgt.db.store import PgDense, PgStore
+
+    if isinstance(pipeline.dense, PgDense):
+        dense = PgDense(reader, pipeline.dense.embedder, pipeline.dense.chunks)
+        pipeline = dataclasses.replace(pipeline, dense=dense)
+    return pipeline_context(pipeline, PgStore(reader).history)
