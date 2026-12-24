@@ -1420,6 +1420,20 @@ User decisions from the spec interview, 2026-12-17:
   `total`, E12 scored 0 on F because it never states a total (the
   difference is then decided by definition, not measured).
   Answered 2026-12-24 ("làm như bạn đề xuất đi"): A (SPEC v0.27).
+- [ ] Q8 (step 6c, 2026-12-24): the 30k token budget (§17.4) sums the
+  prompt tokens of every call, and each call resends the whole history, so
+  5 calls of ~5k each spend it; 60–80% of those tokens are cached (a
+  quarter of the price). Dev C+F, AMINI, agent-v4
+  (`AMINI-dev-20261224T144433Z`): 10 of 67 fall back on `tokens`, fallback
+  rate 21% against the §17.7 target of 5%; C 0.89, F 0.775. Running the
+  matrix now buys a known ~20% of fallbacks. A: count the budget on
+  uncached prompt tokens plus completion tokens, same 30k (recommended:
+  the budget then tracks cost and latency, which is what it guards; when
+  the 10 stopped, none had used more than 10.2k uncached plus completion
+  tokens, though a run that goes on spends more; the 45 s time budget and
+  8 tool steps still cap a runaway loop). B: raise the
+  budget to 45k counted as today. C: keep 30k as today and report the
+  fallback rate as measured.
 
 ## Validation
 
