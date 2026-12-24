@@ -11,8 +11,8 @@ from typing import Any, ClassVar
 
 import pytest
 from agent_support import Rig, fin_light, look
-from luatgt.agent.loop import AgentResult
 
+from luatgt.agent.loop import AgentResult
 from luatgt.api import tracing
 
 ENV = {"LANGFUSE_PUBLIC_KEY": "pk", "LANGFUSE_SECRET_KEY": "sk"}

@@ -15,8 +15,8 @@ from typing import Any
 
 import httpx
 import openai
-from luatgt.agent.loop import Agent, AgentResult, Budget
 
+from luatgt.agent.loop import Agent, AgentResult, Budget
 from luatgt.agent.tools import ToolContext
 from luatgt.generation.citations import REFUSAL
 from luatgt.generation.generate import Generated

@@ -30,8 +30,8 @@ from agent_support import (
     TEXT_TWO_PERIODS_SUM,
     make_ctx,
 )
-from luatgt.agent.guard import Evidence, check_finish
 
+from luatgt.agent.guard import Evidence, check_finish
 from luatgt.agent.tools import FinishArgs, ToolContext, call
 from luatgt.ingest.index import Chunk
 
