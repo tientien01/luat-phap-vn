@@ -22,7 +22,7 @@ from luatgt.agent.tools import (
     violation_id,
 )
 from luatgt.generation import Passage
-from luatgt.generation.citations import REFUSAL
+from luatgt.generation.citations import REFUSAL, parse_citations
 from luatgt.generation.prompts import cite
 from luatgt.generation.verify import Check, verify
 from luatgt.ingest.extract import Violation
@@ -89,6 +89,20 @@ def _total_passage(records: Sequence[Violation]) -> Passage | None:
     return Passage(total + ".", ids[0].partition("#")[0], ids)
 
 
+def citation_ids(citations: Sequence[str]) -> tuple[list[str], list[str]]:
+    """Provision ids for `finish.citations`: an id as is, readable citation
+    text ("điểm c khoản 7 Điều 7 Nghị định 168/2024/NĐ-CP") parsed to its id;
+    text that names no provision is returned apart, to be rejected."""
+    ids: list[str] = []
+    unread: list[str] = []
+    for c in citations:
+        found = [c] if "#" in c else parse_citations(c)
+        if not found:
+            unread.append(c)
+        ids += found
+    return list(dict.fromkeys(ids)), unread
+
+
 def finish_records(ctx: ToolContext, args: FinishArgs) -> list[Violation]:
     return [r for rid in dict.fromkeys(args.rows) if (r := _resolve(ctx, rid))]
 
@@ -107,7 +121,9 @@ def check_finish(ctx: ToolContext, args: FinishArgs, seen: Evidence) -> Check:
             problems.append(f"không đối chiếu được result_id {rid}")
             continue
         records.append(r)
-    for cid in dict.fromkeys(args.citations):
+    cited, unread = citation_ids(args.citations)
+    problems += [f"trích dẫn không đọc được: {c}" for c in unread]
+    for cid in cited:
         if cid not in seen.provision_ids:
             problems.append(f"trích dẫn {cid} không có trong kết quả công cụ")
     # amounts come from the records' own fields (verify's `records`) and the
@@ -117,7 +133,7 @@ def check_finish(ctx: ToolContext, args: FinishArgs, seen: Evidence) -> Check:
     ]
     context += [
         Passage("", pid.partition("#")[0], (pid,))
-        for pid in dict.fromkeys(args.citations)
+        for pid in cited
         if pid in seen.provision_ids
     ]
     if (total := _total_passage(records)) is not None:

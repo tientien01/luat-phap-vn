@@ -114,9 +114,22 @@ class ComputeTotalFineArgs(_Args):
 
 class FinishArgs(_Args):
     type: Literal["answer", "refusal"]
-    text: str = Field(max_length=4000)
-    rows: list[ShortId] = Field(default_factory=list, max_length=10)
-    citations: list[ShortId] = Field(default_factory=list, max_length=20)
+    text: str = Field(
+        max_length=4000,
+        description="the answer in Vietnamese; every amount with its full citation",
+    )
+    rows: list[ShortId] = Field(
+        default_factory=list,
+        max_length=10,
+        description="result_id of each violation the answer states, as "
+        "lookup_violation returned it (viol:...@...:...)",
+    )
+    citations: list[ShortId] = Field(
+        default_factory=list,
+        max_length=20,
+        description="provision_id of each provision the answer cites "
+        "(e.g. 168/2024/NĐ-CP#D7.K7.c)",
+    )
 
 
 class VerifyAnswerArgs(_Args):

@@ -26,6 +26,7 @@ from luatgt.agent.envelope import Envelope, error
 from luatgt.agent.guard import (
     Evidence,
     check_finish,
+    citation_ids,
     finish_records,
     row_view,
     total_day,
@@ -141,29 +142,29 @@ class _Run:
     last_forced: bool = False
 
 
+_KEEP_EMPTY = {"candidates", "results"}  # an empty list here means "no match"
+_REDUNDANT = {"provision_id"}  # a candidate's result_id already names it
+
+
 def _strip(value: Any) -> Any:
     if isinstance(value, dict):
-        # an empty list stays: "candidates": [] says "no match" to the model
-        return {k: _strip(v) for k, v in value.items() if v is not None}
+        return {
+            k: _strip(v)
+            for k, v in value.items()
+            if v is not None
+            and (v != [] or k in _KEEP_EMPTY)
+            and not (k in _REDUNDANT and "result_id" in value)
+        }
     if isinstance(value, list):
         return [_strip(v) for v in value]
     return value
 
 
 def compact(env: Envelope) -> str:
-    """What the model sees of a tool result: no nulls, no indentation,
-    provenance cut to citation and dates (the full envelope stays in
-    `Evidence`)."""
-    body: dict[str, Any] = {"status": env.status, "data": env.data, "hint": env.hint}
-    if env.provenance:
-        body["provenance"] = [
-            {
-                "citation": p.citation,
-                "valid_from": p.valid_from.isoformat(),
-                "valid_to": p.valid_to.isoformat() if p.valid_to else None,
-            }
-            for p in env.provenance
-        ]
+    """What the model sees of a tool result (survey: high-signal fields only):
+    no nulls, no indentation, no provenance (each item carries its citation and
+    dates). The full envelope stays in `Evidence` for the guard."""
+    body = {"status": env.status, "data": env.data, "hint": env.hint}
     return json.dumps(_strip(body), ensure_ascii=False, separators=(",", ":"))
 
 
@@ -524,7 +525,7 @@ class Agent:
                                                   "suspensions", "other_penalties")}  # fmt: skip
         return AgentResult(
             status=args.type, text=args.text, rows=[row_view(r) for r in records],
-            total=total, citations=list(args.citations), steps=run.steps,
+            total=total, citations=citation_ids(args.citations)[0], steps=run.steps,
             tool_steps=run.tool_steps, usage=dict(run.usage),
             timings=self._usage_timings(run), fallback_reason=None, fallback=None,
             messages=run.messages,

@@ -41,6 +41,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--f", type=int, default=6)
     ap.add_argument("--c", type=int, default=4)
+    ap.add_argument("--ids", nargs="*", default=None, help="run only these ids")
     opts = ap.parse_args()
     os.environ.pop("DATABASE_URL", None)  # offline: the local corpus
 
@@ -54,7 +55,11 @@ def main() -> None:
     if not driver_name:
         raise SystemExit("missing environment variable AZURE_OPENAI_DRAFT_DEPLOYMENT")
     rows = [json.loads(line) for line in DATASET.open(encoding="utf-8")]
-    chosen = pick(rows, opts.f, opts.c)
+    chosen = (
+        [r for r in rows if r["id"] in set(opts.ids)]
+        if opts.ids
+        else pick(rows, opts.f, opts.c)
+    )
     t0 = time.perf_counter()
     pipeline = build_pipeline()
     ctx = pipeline_context(pipeline, offline_history())
@@ -99,6 +104,19 @@ def main() -> None:
                 if gold is None or got is None
                 else all(got.get(k) == gold.get(k) for k in keys),
                 "text": res.text[:800],
+                "rejections": [
+                    m["content"]
+                    for m in res.messages
+                    if m.get("role") == "tool"
+                    and str(m.get("content", "")).startswith("finish bị từ chối")
+                ],
+                "finishes": [
+                    c["function"]["arguments"][:1500]
+                    for m in res.messages
+                    if m.get("role") == "assistant"
+                    for c in m.get("tool_calls") or []
+                    if c["function"]["name"] == "finish"
+                ],
             }
         )
         q = out[-1]
