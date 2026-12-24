@@ -377,7 +377,7 @@ class Agent:
             written = len(reply.content or "") + sum(
                 len(c.arguments) for c in reply.tool_calls
             )
-            if reply.prompt_tokens == 0 and reply.completion_tokens == 0:
+            if reply.prompt_tokens == 0:
                 # a server that reports no usage still spends the budget
                 run.estimated += estimate + written // CHARS_PER_TOKEN
             run.last_prompt = reply.prompt_tokens or estimate
