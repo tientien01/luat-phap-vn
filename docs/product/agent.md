@@ -84,7 +84,10 @@ gate, fix the tools first. This is the ceiling of the agent.
   plan → call tool → observe → … → `finish` → verify → respond, or fallback.
 - `ChatModel` (`src/luatgt/llm`) gains tool calling in the OpenAI schema, so
   any OpenAI-compatible server (Azure, vLLM) can drive the loop.
-- Budget per question: **8 tool steps, 30k tokens, 45 s**.
+- Budget per question: **8 tool steps, 30k tokens, 45 s**. Tokens count what
+  is billed in full: uncached prompt tokens plus completion tokens; prompt
+  tokens served from the prompt cache are not counted (each call resends the
+  history, mostly cached; a cost-style budget as in SWE-agent and OpenHands).
 - Retries: the openai client retry plus backoff on 429 and timeout.
 - **Fallback:** budget exceeded, or the LLM still failing after retries →
   answer from the fast path, with a note that the question was complex and the

@@ -1191,6 +1191,18 @@ Interface (the Test-author's contract; pure functions, no LLM, no network):
   `CachedChat`) and returns its reply; an exception from `inner` is
   raised and nothing is stored; two `repeat` values never share an entry;
   `name` and `usage` are the inner model's.
+- Token budget (Q8 A, round 4 of the Test-author), `luatgt.agent.loop`:
+  `Budget.tokens` (30k) is compared with the tokens used so far = the sum
+  over model calls of `prompt_tokens - cached_tokens + completion_tokens`,
+  plus the estimate kept for calls whose server reported no usage (as
+  today). Before each call the loop stops with reason `tokens` when used +
+  the next call's estimate exceeds the budget; the estimate is the new text
+  since the last call (characters / `CHARS_PER_TOKEN`) when the last call
+  reported `cached_tokens > 0`, else the last prompt plus that new text (as
+  today). After each call it stops with `tokens` when used exceeds the
+  budget (as today). With `cached_tokens` 0 everywhere the behavior is
+  exactly today's. `AgentResult.usage` keeps its four sums unchanged
+  (`prompt_tokens`, `completion_tokens`, `cached_tokens`, `llm_calls`).
 - `Agent(..., force_finish: bool = True)`: False never sends the forced
   `finish` tool choice (the step budget then ends the run with reason
   `steps`); True is today's behavior.
@@ -1420,7 +1432,7 @@ User decisions from the spec interview, 2026-12-17:
   `total`, E12 scored 0 on F because it never states a total (the
   difference is then decided by definition, not measured).
   Answered 2026-12-24 ("làm như bạn đề xuất đi"): A (SPEC v0.27).
-- [ ] Q8 (step 6c, 2026-12-24): the 30k token budget (§17.4) sums the
+- [x] Q8 (step 6c, 2026-12-24): the 30k token budget (§17.4) sums the
   prompt tokens of every call, and each call resends the whole history, so
   5 calls of ~5k each spend it; 60–80% of those tokens are cached (a
   quarter of the price). Dev C+F, AMINI, agent-v4
@@ -1434,6 +1446,10 @@ User decisions from the spec interview, 2026-12-17:
   8 tool steps still cap a runaway loop). B: raise the
   budget to 45k counted as today. C: keep 30k as today and report the
   fallback rate as measured.
+  Answered 2026-12-24 ("làm theo đề xuất của bạn đi", after an open-source
+  survey: step and turn limits everywhere, cost budgets in SWE-agent,
+  OpenHands, mini-swe-agent, observation masking for long loops): A
+  (SPEC v0.29).
 
 ## Validation
 

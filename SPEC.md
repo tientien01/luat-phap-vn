@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.28 · Updated: 2026-12-24
+> Status: Draft v0.29 · Updated: 2026-12-24
+> Changelog v0.29: the agent's 30k token budget counts uncached prompt plus completion tokens, not cached prompt tokens (§17.4).
 > Changelog v0.28: the total is read from the sentence with the largest amount, not the last "tổng" sentence (that rule misread 4 of 40 correct dev answers); points may come from a sentence about points alone (§11.6).
 > Changelog v0.27: total fine accuracy reads the total from the answer text with one parser for the agent and `/api/ask`; the agent's structured total is a diagnostic (§11.6).
 > Changelog v0.26: paired bootstrap comparisons resample clusters of questions that share a gold provision; the per-question CI is reported beside it; test still runs once per configuration (§11.4).
