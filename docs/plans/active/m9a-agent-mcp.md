@@ -547,6 +547,286 @@ Tasks:
 - [x] 3f. Commits above; check.sh: 1317 passed, 14 skipped, ruff and mypy
   clean.
 
+### Step 4 detail: agent loop (planned 2026-12-24)
+
+Authority: SPEC §17.4 (own loop, tool calling in `ChatModel`, budgets,
+retries, fallback, spans, model configurations), §17.3 (numbers must
+reference a `result_id`; verify after `finish` is mandatory; unspecified
+vehicle lists every type), §17.1 (input is `messages`), §17.7 (fault-injection
+100%, fallback ≤ 5%, p95 ≤ 30 s), decision 0005. Size large; risk tier high
+(fines and points reach users).
+
+Facts (read 2026-12-24):
+
+- `ChatModel` (`llm/__init__.py:20`): `chat(messages: list[dict[str, str]])
+  -> str` only. `AzureChat`: timeout 60 s, `max_retries=1`, counts usage.
+  `CachedChat` keys on (model, messages); `FakeChat` replies by callback.
+- OpenAI SDK (Context7, openai-python): `chat.completions.create(tools=...,
+  tool_choice=...)`; the reply's `message.tool_calls` hold id, function name
+  and arguments as a JSON string; each result goes back as `{"role": "tool",
+  "tool_call_id", "content"}` after the assistant message that made the
+  calls; `with_options(timeout=..., max_retries=...)` per request; SDK
+  default is 2 retries.
+- Tools: `agent.tools.call()` never raises and returns an `Envelope`;
+  `openai_tools()` gives the six tools (with `finish`) in the OpenAI shape;
+  `FinishArgs(type, text ≤ 4000, rows ≤ 10 result ids, citations ≤ 20
+  provision ids)`; `verify_answer` rebuilds a context at one `as_of` and
+  accepts the computed total for ≥ 2 rows.
+- `verify(answer, context, corpus_ids, records)` (`generation/verify.py:85`):
+  each citation exists and is in context; each amount is backed by a source
+  its own sentence cites.
+- Fast path: `Pipeline.answer(question, current, as_of)` → `Generated`.
+- Tracing: `api/tracing.py` writes one Langfuse observation per ask; the v4
+  SDK (Context7) nests children with `parent.start_observation(name,
+  as_type="span" | "generation" | "tool")`.
+- Step 0 ranking: scripted arguments F Hit@1 0.841, Recall@5 0.991; whole
+  question as the behavior F Hit@1 0.103. The model has to split behaviors
+  and reword slang (the step 3 demo: "vượt đèn đỏ" ranks Đ33 first). No
+  low-score threshold was chosen (12 negatives).
+
+Survey of comparable loops (2026-12-24, docs read by a fetch agent; adopted
+items are marked in Design with "(survey)"):
+
+- Pydantic AI `UsageLimits`: the request limit is checked before each step,
+  `tool_calls_limit` before a batch runs (a batch that would cross it runs
+  none), token limits after each response; output validators raise
+  `ModelRetry`, default output retries 1; `FunctionModel` scripts tool calls
+  from the messages for tests.
+- LangGraph prebuilt agent: when `remaining_steps < 2` and the model still
+  asks for tools, it ends with a "need more steps" message instead of
+  raising; `ToolNode(handle_tool_errors)` turns tool exceptions into tool
+  results.
+- OpenAI Agents SDK: `max_turns` counts model invocations; overrun raises
+  `MaxTurnsExceeded` and loses partial results (forum reports).
+- smolagents: `max_steps` (default 20), `final_answer_checks` run before a
+  final answer is accepted, typed step records, step callbacks.
+- OpenHands stuck detector: 4 identical action–observation pairs or 3
+  identical failing actions count as stuck.
+- mini-swe-agent: a linear, append-only message history ~100 lines; in
+  published runs the step limit is hit often, the cost limit almost never.
+- OpenAI function calling: `strict: true` makes arguments follow the schema
+  (every property required, optional ones as `null` unions,
+  `additionalProperties: false`); `parallel_tool_calls: false` allows at
+  most one call; `tool_choice` can force one function; fewer than 20 tools.
+- Prompt caching (OpenAI, Azure): automatic from 1,024 prefix tokens, hits
+  in 128-token steps; the prefix includes tool definitions and history, so
+  keep system prompt and tools byte-stable and put dynamic text last;
+  `cached_tokens` is reported in usage.
+- Anthropic (writing tools, context engineering, building effective
+  agents): return only high-signal fields; actionable errors; the smallest
+  context that works; clear raw tool results once used; make predictable
+  steps a workflow and keep the agent for the open part; always a stopping
+  condition.
+- Vietnamese traffic-law agents (meowwkhoa, kelvin2250, LAURA, a SciTePress
+  router + MCP chatbot): none publishes a budget, number guard or
+  fault-injection suite; nothing to copy beyond the step 0 survey.
+
+Design:
+
+- `llm`: a new `ToolChatModel` Protocol, `chat_tools(messages, tools, *,
+  tool_choice="auto", timeout) -> ToolReply(content | None, tool_calls:
+  tuple[ToolCall(id, name, arguments: str), ...], prompt_tokens,
+  completion_tokens, cached_tokens)`. `AzureChat` implements it
+  (temperature 0, `with_options(timeout=..., max_retries=0)`); `FakeToolChat`
+  replays a script whose items are replies, exceptions, or functions of the
+  messages (survey: `FunctionModel`, so a reply can use the ids a fake tool
+  returned). `ChatModel` stays as is, so the fast path does not change. Loop
+  messages are `list[dict[str, Any]]`, append-only (survey: cache prefix).
+- Strict schemas (survey): `agent_tools()` gives the six tools with
+  `strict: true`, built from the args models (optional fields as `null`
+  unions, all required, no extra properties); the loop treats `null` as the
+  default. Azure gpt-4.1 support is checked in 4f; a server without strict
+  (vLLM) gets the plain schemas, and `call()` still validates.
+- Prompt layout for the cache (survey): system prompt, then tools, both
+  constant; today's date and the question go in the user message, never the
+  system prompt.
+- `agent/loop.py`: explicit states (an `Enum`, one function per state, so a
+  LangGraph port maps state → node, 0005 follow-up):
+  `PLAN` (LLM call) → `ACT` (run the reply's tool calls in order) → `PLAN` …;
+  a `finish` call → `CHECK` (guard + verify) → `DONE`, or back to `PLAN`
+  with the problems as the `finish` tool result; budget hit or LLM failure
+  after retries → `FALLBACK`.
+- Budget (§17.4): 8 tool steps = 8 tool calls, each `finish` attempt
+  counted; several calls in one reply count one each. Checked before acting
+  (survey: Pydantic AI): a batch that would cross 8 runs none. 30k tokens =
+  prompt + completion summed over every LLM call, checked after each reply
+  and before the next (last prompt size + new tool results, estimated at 3
+  chars per token, must fit). 45 s wall clock from the start; each LLM call
+  gets `timeout = min(30, remaining)`.
+- Last call is `finish` (survey: LangGraph `remaining_steps`): when one
+  step is left, or less than 10 s, the next LLM call has `tool_choice`
+  forced to `finish`, so the model answers from what it has instead of the
+  run ending empty; the guard still checks it. Aim: fewer fallbacks (§17.7
+  ≤ 5%) with no unchecked number.
+- Date in code first (survey: workflow for the predictable part): the loop
+  runs `resolve_date` on the question before the first LLM call and adds it
+  as an assistant tool call plus tool result, so the model starts with the
+  date and saves one LLM round trip. Not counted as a step. A flag turns it
+  off for the step 6 ablation.
+- Repeated calls (survey: OpenHands): a call with the same name and
+  canonical arguments as an earlier one in the run gets the earlier envelope
+  back with a note "đã gọi y hệt", still counts as a step; the third
+  identical call ends the run → `FALLBACK`, reason `stuck`.
+- Results for the model (survey: high-signal fields): the loop keeps the
+  full envelope in `Evidence` and sends the model a compact JSON (no nulls,
+  no indentation, provenance cut to citation and dates). If 4f shows the
+  token budget is tight, older `search_provisions` texts are replaced by
+  their citations (survey: tool result clearing); the guard reads
+  `Evidence`, not the messages, so clearing cannot weaken it.
+- Retries: in the loop, not the SDK: rate limit, timeout, connection error
+  and 5xx → backoff 1 s then 2 s (2 retries), never sleeping past the
+  deadline; any other error → `FALLBACK` at once.
+- A reply with no tool call: one nudge ("kết thúc bằng finish"), a second →
+  `FALLBACK`; it counts as an LLM call, not a tool step.
+- Guard and verify on `finish`, against the evidence this run saw:
+  - each id in `rows` came from a `lookup_violation` result of this run; each
+    id in `citations` came from a provenance or result of this run; otherwise
+    rejected;
+  - the `verify` context: the `rows` records, each at its own `valid_from`
+    (a comparison spans periods), the cited provisions' text from results
+    seen, and the computed total passage when all rows share one period
+    (same rule as `verify_answer`);
+  - `verify` must pass for `answer` and `refusal` alike;
+  - 2 rejected finishes → `FALLBACK`. A partial total is never returned.
+- Output built by code: `AgentResult(status: "answer" | "refusal" |
+  "fallback", text, rows, total, citations, steps, usage, timings,
+  fallback_reason, fallback)`. `rows` come from the records (fine, points,
+  suspension, citation) and `total` from `compute_total_fine` when the rows
+  share one period, else None. The step 7 table reads `rows` and `total`, so
+  every number on screen comes from a record.
+- Fallback: the injected fast path `(question, current, as_of) ->
+  Generated`, question = the last user message; `fallback_reason` is one of
+  `steps`, `tokens`, `time`, `llm_error`, `format`, `rejected`, `stuck`. The note text
+  is UI (step 5/7).
+- Hybrid (§17.4): with `writer` set, the driver's `finish` triggers one
+  writer call on the same transcript with `tool_choice` forced to `finish`;
+  the writer's `finish` is the one checked.
+- Prompt (`agent/prompts.py`, Vietnamese, versioned id in the result): get
+  the date first; one `lookup_violation` with every behavior split out in
+  decree wording; reword and look up again when the top candidate's
+  `behavior_text` does not match; unspecified vehicle → every vehicle type
+  (US-01 AC2); totals only through `compute_total_fine`; cite the readable
+  citation; refuse when out of range or nothing matches.
+- Events: `on_event(Step)` per LLM call, tool call, check and fallback:
+  `Step(index, kind: "llm" | "tool" | "check" | "fallback", name, args,
+  status, started, ended, prompt_tokens, completion_tokens)`. One stream
+  feeds tracing (here), SSE (step 5) and eval traces (step 6).
+- Tracing: `Tracer.record_agent(trace_id, question, result)`: a root
+  `agent` observation, one child per step (`generation` with usage for LLM
+  calls, `tool` for tools, `span` otherwise); `NoopTracer` does nothing.
+  The API wiring is step 5.
+
+Interface (contract for 4b; tests target only this):
+
+- `luatgt.llm`: `ToolCall(id, name, arguments: str)`, `ToolReply(content:
+  str | None, tool_calls: tuple[ToolCall, ...], prompt_tokens: int,
+  completion_tokens: int, cached_tokens: int = 0)`, `ToolChatModel` Protocol
+  (`name`, `chat_tools(messages, tools, *, tool_choice: str | dict = "auto",
+  timeout: float) -> ToolReply`), `AzureChat.chat_tools`,
+  `FakeToolChat(script: Sequence[ToolReply | Exception | Callable[[list],
+  ToolReply]], name="fake")` with `.calls` (each call's messages, tools,
+  tool_choice, timeout); past its script → `AssertionError`.
+- `luatgt.agent.tools`: `agent_tools(strict: bool = True)` (the six tools,
+  strict-mode schemas); `openai_tools()` unchanged.
+- `luatgt.agent.loop`: `Budget(steps=8, tokens=30_000, seconds=45.0,
+  finish_margin_s=10.0)`; `Agent(ctx, driver, fallback, *, writer=None,
+  budget=Budget(), prefill_date=True, strict=True, clock=time.monotonic,
+  sleep=time.sleep)`; `Agent.run(messages, current, as_of=None,
+  on_event=None) -> AgentResult`; `AgentResult` and `Step` fields as in
+  Design, plus `AgentResult.messages` (the transcript, for eval and
+  debugging); `State` enum.
+- `luatgt.agent.guard`: `check_finish(ctx, args: FinishArgs, seen: Evidence)
+  -> Check`; `Evidence` collects result ids, provision ids, records and
+  provision text from the run's envelopes.
+- `luatgt.api.tracing`: `Tracer.record_agent(*, trace_id, question, result)`.
+
+Fault-injection suite (`tests/test_agent_faults.py`, §17.7: 100% pass), all
+with `FakeToolChat` and a fake clock:
+
+1. 429, then success → answer, one retry in `steps`.
+2. Timeouts until the deadline → `fallback`, reason `llm_error`, by 45 s.
+3. A 400 error → `fallback` at once, no retry.
+4. Invalid JSON, unknown tool, extra field → error envelope to the model; it
+   corrects → answer.
+5. A tool backend raises → error envelope; the loop goes on.
+6. Never calls `finish` → reason `steps`, the 9th call not run.
+7. Usage over 30k → reason `tokens`.
+8. A slow model (clock) → reason `time`.
+9. An amount not backed by `rows` → rejected; a corrected finish → answer.
+10. A row id never returned, an invented citation → rejected.
+11. Two rejected finishes → reason `rejected`; no total in the result.
+12. Text with no tool call → nudge, then answer; twice → reason `format`.
+13. Several calls in one reply → all run in order, `tool_call_id`s match,
+    each counts.
+14. Rows from two periods → each checked at its own date, `total` None.
+15. Hybrid → the writer's finish is used and checked.
+16. `refusal` finish → status `refusal`; an amount in it is still checked.
+17. The fallback itself raises → the exception propagates (the API answers
+    500 as today), never a made-up answer.
+18. Seven steps used → the 8th LLM call has `tool_choice` forced to
+    `finish`; a good finish → answer, a bad one → reason `rejected`.
+19. Less than 10 s left → forced `finish` the same way.
+20. A batch of 3 calls with 2 steps left → none run → forced `finish`.
+21. The same call twice → the second gets the first envelope and the note;
+    a third → reason `stuck`.
+22. `prefill_date` → the first LLM call already holds a `resolve_date`
+    call and result; off → it does not.
+23. Next prompt estimated over the token budget → reason `tokens` before
+    the call is sent.
+24. Strict schemas: every tool schema has all properties required and
+    `additionalProperties: false`; a `null` optional becomes its default.
+
+Out of scope here: router, `/api/agent`, SSE (step 5); model choice and eval
+(step 6); UI (step 7); `CachedChat` for tool replies (step 6, when dev reruns
+need it); a vLLM `ChatModel` (Serving Lab).
+
+Tasks:
+
+- [x] 4a. This section: design, interface, fault list.
+- [ ] 4b. Tests first: fault suite, guard, `AzureChat.chat_tools` with a
+  patched `openai.AzureOpenAI`, `record_agent` with a fake Langfuse module.
+- [ ] 4c. `llm`: `ToolChatModel`, `AzureChat.chat_tools`, `FakeToolChat`.
+- [ ] 4d. `agent/guard.py`, `agent/prompts.py`, `agent/loop.py`.
+- [ ] 4e. `Tracer.record_agent`.
+- [ ] 4f. Azure smoke run: 10 dev questions (6 F, 4 C), gpt-4.1-mini
+  driver; steps, tokens, latency and fallbacks to
+  `eval/reports/agent-smoke-<timestamp>.json`. Dev only, no result claim.
+  It checks that 30k tokens and 45 s fit; if they do not, park a question
+  (a SPEC change), never change the budget silently. Also records
+  `cached_tokens` per call (does the cache hit from call 2?) and whether
+  Azure accepts `strict: true` on this API version.
+- [ ] 4g. Review: Reviewer and `ecc:silent-failure-hunter`, fresh contexts.
+- [ ] 4h. Commits; check.sh.
+
+Decisions (auto, 2026-12-24, open to the user's change):
+
+- A tool step is one tool call, not one LLM turn — the SPEC says "8 tool
+  steps" and sized `lookup_violation` (1–4 behaviors) to fit it; frameworks
+  count turns instead (OpenAI Agents SDK `max_turns`, smolagents
+  `max_steps`), which lets parallel calls slip past the budget.
+- Retries in the loop with `max_retries=0` on the SDK — an SDK retry can
+  honour a long `Retry-After` and sleep through the 45 s budget, and the
+  loop's own retry can be fault-injected.
+- The guard checks against the evidence of this run, not `verify_answer`'s
+  single `as_of` — a comparison cites rows from several periods.
+- After the survey: forced `finish` on the last step, `resolve_date` in
+  code first, repeated-call memo and stuck stop, compact results for the
+  model, strict schemas, cache-friendly prompt order, budgets checked
+  before acting. Not taken: a planning step every n steps (smolagents
+  `planning_interval`; 8 steps is too short), context compaction by an LLM
+  summary (one more call and a new place for numbers to drift), a framework.
+
+Carried to later steps (from the survey):
+
+- Step 5: SSE events are the `Step` stream as is; the forced-`finish` and
+  `stuck` reasons reach the client as event fields.
+- Step 6: `CachedChat` for tool replies must key on the repeat index, or
+  pass^3 on dev measures one run three times; report `cached_tokens` and
+  cost per question beside latency; ablations `prefill_date` on/off and
+  forced `finish` on/off on dev before the single test run.
+- Step 6: report the share of runs that end by forced `finish`, by reason,
+  so a high answer rate bought by forcing is visible.
+
 ## Risks And Recovery
 
 - Step 0 below 95% → fix tools (most likely gaps in violation extraction)
@@ -554,6 +834,10 @@ Tasks:
   M5 extraction inside M9a.
 - Agent does not beat `/api/ask` on group F → report the measured result;
   inspect traces before changing prompts; no test-set tuning.
+- 30k tokens too small: every LLM call resends the system prompt, the six
+  tool schemas and all earlier results, so 6–8 calls may pass 30k → the
+  step 4f smoke run measures it; a change of budget is the user's (SPEC
+  §17.4).
 - Router misroutes → tune the intent prompt on dev; fallback keeps answers
   available.
 - Public `/mcp` abused → disable the route by config; the API keeps working.
