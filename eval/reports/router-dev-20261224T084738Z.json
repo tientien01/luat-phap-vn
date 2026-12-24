@@ -1,0 +1,77 @@
+{
+  "split": "dev",
+  "model": "answer-main",
+  "prompt_version": "qu-v2",
+  "n": 251,
+  "accuracy": 0.9721,
+  "groups": {
+    "A": {
+      "n": 71,
+      "accuracy": 0.9577
+    },
+    "B": {
+      "n": 57,
+      "accuracy": 0.9298
+    },
+    "C": {
+      "n": 27,
+      "accuracy": 1.0
+    },
+    "D": {
+      "n": 35,
+      "accuracy": 1.0
+    },
+    "E": {
+      "n": 21,
+      "accuracy": 1.0
+    },
+    "F": {
+      "n": 40,
+      "accuracy": 1.0
+    }
+  },
+  "intents": {
+    "fine_lookup": 123,
+    "multi_violation": 47,
+    "compare_over_time": 27,
+    "rule_question": 44,
+    "out_of_scope": 10
+  },
+  "misses": [
+    {
+      "id": "B020",
+      "intent": "multi_violation",
+      "question": "Ngày 27/09/2022, nếu tôi điều khiển xe đạp buông cả hai tay hoặc chuyển hướng đột ngột trước đầu xe cơ giới đang chạy thì bị phạt bao nhiêu?"
+    },
+    {
+      "id": "B038",
+      "intent": "multi_violation",
+      "question": "Ngày 26/09/2016, nếu tôi điều khiển xe mô tô đi thành đoàn gây cản trở giao thông mà không có giấy phép thì bị phạt bao nhiêu tiền?"
+    },
+    {
+      "id": "A089",
+      "intent": "multi_violation",
+      "question": "Người điều khiển xe mô tô không chấp hành hiệu lệnh của đèn tín hiệu giao thông hoặc chở theo từ 03 người trở lên mà gây tai nạn giao thông thì bị phạt bao nhiêu?"
+    },
+    {
+      "id": "A099",
+      "intent": "multi_violation",
+      "question": "Mức phạt hiện nay đối với việc sử dụng còi, rú ga liên tục hoặc sử dụng đèn chiếu xa không đúng quy định khi lái xe ô tô là bao nhiêu?"
+    },
+    {
+      "id": "A106",
+      "intent": "multi_violation",
+      "question": "Khi điều khiển xe máy gây tai nạn giao thông mà không dừng ngay phương tiện, không giữ nguyên hiện trường, không trợ giúp người bị nạn và không đến trình báo ngay với cơ quan công an thì bị phạt tiền bao nhiêu?"
+    },
+    {
+      "id": "B052",
+      "intent": "multi_violation",
+      "question": "Ngày 17/08/2016, nếu tôi điều khiển xe đạp buông cả hai tay hoặc chuyển hướng đột ngột trước đầu xe cơ giới đang chạy thì bị phạt bao nhiêu?"
+    },
+    {
+      "id": "B069",
+      "intent": "multi_violation",
+      "question": "Ngày 08/12/2022, nếu tôi dừng xe ô tô không sát lề đường hoặc dừng xe ở nơi có biển cấm dừng xe thì sẽ bị phạt bao nhiêu?"
+    }
+  ]
+}

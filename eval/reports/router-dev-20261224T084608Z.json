@@ -1,0 +1,117 @@
+{
+  "split": "dev",
+  "model": "answer-main",
+  "prompt_version": "qu-v2",
+  "n": 251,
+  "accuracy": 0.9402,
+  "groups": {
+    "A": {
+      "n": 71,
+      "accuracy": 0.9859
+    },
+    "B": {
+      "n": 57,
+      "accuracy": 0.7544
+    },
+    "C": {
+      "n": 27,
+      "accuracy": 1.0
+    },
+    "D": {
+      "n": 35,
+      "accuracy": 1.0
+    },
+    "E": {
+      "n": 21,
+      "accuracy": 1.0
+    },
+    "F": {
+      "n": 40,
+      "accuracy": 1.0
+    }
+  },
+  "intents": {
+    "fine_lookup": 117,
+    "compare_over_time": 38,
+    "multi_violation": 44,
+    "rule_question": 42,
+    "out_of_scope": 10
+  },
+  "misses": [
+    {
+      "id": "B006",
+      "intent": "compare_over_time",
+      "question": "Hồi 13/12/2016 lái ô tô vượt tốc độ cho phép hơn 35 km/h thì phạt nhiêu?"
+    },
+    {
+      "id": "B011",
+      "intent": "compare_over_time",
+      "question": "Hồi 4/12/2016 chạy xe máy quá tốc độ cho phép hơn 20 km/h thì phạt bao nhiêu?"
+    },
+    {
+      "id": "B019",
+      "intent": "compare_over_time",
+      "question": "Ngày 05/02/2019, nếu tôi sử dụng còi không đúng quy chuẩn kỹ thuật khi điều khiển xe mô tô thì mức tiền phạt là bao nhiêu?"
+    },
+    {
+      "id": "B020",
+      "intent": "multi_violation",
+      "question": "Ngày 27/09/2022, nếu tôi điều khiển xe đạp buông cả hai tay hoặc chuyển hướng đột ngột trước đầu xe cơ giới đang chạy thì bị phạt bao nhiêu?"
+    },
+    {
+      "id": "B038",
+      "intent": "multi_violation",
+      "question": "Ngày 26/09/2016, nếu tôi điều khiển xe mô tô đi thành đoàn gây cản trở giao thông mà không có giấy phép thì bị phạt bao nhiêu tiền?"
+    },
+    {
+      "id": "B042",
+      "intent": "compare_over_time",
+      "question": "Ngày 01/09/2022, nếu tôi điều khiển xe ô tô mà không chấp hành hiệu lệnh hoặc hướng dẫn của người điều khiển giao thông thì bị phạt bao nhiêu?"
+    },
+    {
+      "id": "B043",
+      "intent": "compare_over_time",
+      "question": "Ngày 16/05/2019, nếu tôi điều khiển xe ô tô có hệ thống chuyển hướng không đúng tiêu chuẩn an toàn kỹ thuật thì mức tiền phạt là bao nhiêu?"
+    },
+    {
+      "id": "B044",
+      "intent": "compare_over_time",
+      "question": "Ngày 25/10/2018, nếu tôi điều khiển ô tô mà không chấp hành hiệu lệnh của đèn tín hiệu giao thông thì bị phạt bao nhiêu?"
+    },
+    {
+      "id": "A089",
+      "intent": "multi_violation",
+      "question": "Người điều khiển xe mô tô không chấp hành hiệu lệnh của đèn tín hiệu giao thông hoặc chở theo từ 03 người trở lên mà gây tai nạn giao thông thì bị phạt bao nhiêu?"
+    },
+    {
+      "id": "B064",
+      "intent": "compare_over_time",
+      "question": "Ngày 15/12/2018, nếu tôi lái xe ô tô mà không thắt dây an toàn khi xe đang chạy thì sẽ bị phạt bao nhiêu?"
+    },
+    {
+      "id": "B069",
+      "intent": "multi_violation",
+      "question": "Ngày 08/12/2022, nếu tôi dừng xe ô tô không sát lề đường hoặc dừng xe ở nơi có biển cấm dừng xe thì sẽ bị phạt bao nhiêu?"
+    },
+    {
+      "id": "B076",
+      "intent": "compare_over_time",
+      "question": "Ngày 29/01/2020, nếu tôi điều khiển xe ô tô không đủ hệ thống hãm hoặc hệ thống hãm không có tác dụng khi tham gia giao thông thì mức phạt sẽ như thế nào?"
+    },
+    {
+      "id": "B079",
+      "intent": "compare_over_time",
+      "question": "Ngày 18/09/2017, nếu người điều khiển xe ô tô không chấp hành hiệu lệnh, hướng dẫn của người điều khiển giao thông hoặc người kiểm soát giao thông thì bị phạt bao nhiêu?"
+    },
+    {
+      "id": "B085",
+      "intent": "compare_over_time",
+      "question": "Ngày 26/10/2016, nếu tôi điều khiển xe ô tô chạy quá tốc độ quy định từ trên 20 km/h đến 35 km/h thì mức phạt sẽ như thế nào?"
+    },
+    {
+      "id": "B086",
+      "intent": "compare_over_time",
+      "question": "Ngày 17/10/2017, nếu tôi điều khiển xe ô tô không có bộ phận giảm thanh hoặc giảm khói hoặc có nhưng không có tác dụng, không bảo đảm quy chuẩn môi trường về khí thải, tiếng ồn thì mức phạt sẽ như thế nào?"
+    }
+  ]
+}
