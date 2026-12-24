@@ -139,6 +139,7 @@ class _Run:
     rejected: int = 0
     nudges: int = 0
     last_prompt: int = 0
+    last_cached: int = 0  # cached prompt tokens of the last call
     unsent_chars: int = 0  # text added since the last model call
     seen_calls: Counter[str] = field(default_factory=Counter)
     first_result: dict[str, Envelope] = field(default_factory=dict)
@@ -370,8 +371,12 @@ class Agent:
                forced: bool) -> ToolReply:  # fmt: skip
         """One model call with retries on transient errors, inside the budget."""
         used = self._used(run)
-        estimate = run.last_prompt + run.unsent_chars // CHARS_PER_TOKEN
-        if used + estimate > self.budget.tokens:
+        new = run.unsent_chars // CHARS_PER_TOKEN
+        estimate = run.last_prompt + new  # the whole next prompt
+        # a cache that served the last prompt serves it again: only the new
+        # text is billed in full (§17.4, Q8 A)
+        billed = new if run.last_cached > 0 else estimate
+        if used + billed > self.budget.tokens:
             raise _Stop("tokens")
         for attempt in range(len(BACKOFF) + 1):
             left = self._left(run)
@@ -411,6 +416,7 @@ class Agent:
                 # a server that reports no usage still spends the budget
                 run.estimated += estimate + written // CHARS_PER_TOKEN
             run.last_prompt = reply.prompt_tokens or estimate
+            run.last_cached = reply.cached_tokens
             run.unsent_chars = written
             self._emit(run, "llm", model.name, None, "ok", started,
                        prompt_tokens=reply.prompt_tokens,
@@ -421,8 +427,11 @@ class Agent:
         raise _Stop("llm_error")  # unreachable: the last attempt raises
 
     def _used(self, run: _Run) -> int:
+        """Tokens billed in full so far: cached prompt tokens do not count
+        (§17.4, Q8 A); calls with no reported usage count their estimate."""
         u = run.usage
-        return u["prompt_tokens"] + u["completion_tokens"] + run.estimated
+        uncached = u["prompt_tokens"] - u["cached_tokens"]
+        return uncached + u["completion_tokens"] + run.estimated
 
     def _tool_message(self, run: _Run, call_id: str, content: str) -> None:
         run.messages.append(
