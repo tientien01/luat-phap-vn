@@ -945,7 +945,9 @@ Design:
 - SSE: the loop emits `Step(status="running")` before each tool runs
   (`ended == started`); the API maps it to `step_start {index, tool,
   args}` and the ended step to `step_end {index, tool, status, ms, forced,
-  reason}` (forced `finish` and `stuck` visible, step 4 carry-over). The
+  reason}` (forced `finish` and `stuck` visible, step 4 carry-over; as
+  built, `step_end` has no `reason`: `stuck` and forced stops are the
+  `fallback_reason` in `done`). The
   agent text arrives whole in `done` (no `token` events: `finish` text is a
   tool argument); a fallback streams the fast path's `token` events. A
   client gone raises `_Disconnected` from `on_event`, so the loop stops at
@@ -989,6 +991,33 @@ Tasks:
 Proof: 5b suite green; one-call understanding asserted; router report on
 dev ≥ 95% or a recorded gap; smoke transcript; check.sh green.
 
+Results (2026-12-24):
+
+- 5a: the SPA (`web/src/lib/api.ts:31-34`) acts on `token`, `retry`, `done`,
+  `error` and ignores other events, so `step_*` events break nothing before
+  step 7.
+- 5b: Test-author (fresh context) wrote 68 tests (dd762f5); all 68 passed
+  on the first run of the implementation (00acc3a). One step 4 test was
+  updated to the new event contract (running events before ended steps).
+- 5d (`eval/reports/router-dev-20261224T084738Z.json`, 251 dev questions,
+  the answer deployment): router accuracy 0.972 (A 0.958, B 0.930, C, D, E,
+  F 1.0); 0.940 with the first `qu-v2` wording, whose misses were past-date
+  questions read as `compare_over_time` (11) and one behavior written
+  "A hoặc B" read as `multi_violation` (4). The 7 left are all of the
+  second kind. Dev only; the test number is step 6.
+- 5e (`eval/reports/api-smoke-20261224T085109Z.json`, real app, Azure,
+  local corpus, driver gpt-4.1-mini): 5/5 status 200 on route `agent`
+  (3 F, 2 C; JSON and SSE; `/api/ask` and `/api/agent`), 9–22 s; F totals
+  2/3 equal gold (F002 picked a wrong record: the step 4 ranking gap, step 6).
+- 5f: Reviewer: no high or medium finding. Security review: no critical or
+  high; its medium (an agent ask counts once in the daily cap) is the
+  user's Q4 answer, revisited in step 6. Two lows fixed with regression
+  tests (ff96e95): the fallback note now leads the streamed tokens, and a
+  refused fallback gets no note. Lows left: a failed background load never
+  retries (agent and `/mcp` stay "warming up" until restart; step 8 health
+  check), a disconnect is seen at the next step only, duplicate `_related`.
+- `bash scripts/check.sh`: 1500 passed, 14 skipped; ruff, mypy clean.
+
 Not in step 5: SPA rendering of the new events and table (step 7); model
 choice and v2 rerun with `qu-v2` (step 6); shipping the match cache in the
 image (step 8).
@@ -1019,7 +1048,8 @@ image (step 8).
 - [x] Step 3: MCP server + contract and security tests (106 + 11 tests,
   demo recorded).
 - [x] Step 4: agent loop + fault-injection suite (90 + 20 tests, smoke 8/10).
-- [ ] Step 5: router, `/api/agent`, SSE events.
+- [x] Step 5: router, `/api/agent`, SSE events (68 acceptance tests,
+  router 97.2% on dev, API smoke 5/5).
 - [ ] Step 6: eval runs and results.
 - [ ] Step 7: SPA agent view + e2e.
 - [ ] Step 8: deploy, HF v3, README, PR.
@@ -1109,6 +1139,18 @@ User decisions from the spec interview, 2026-12-17:
   fine sums and total points `compute_total_fine` gives for exactly those
   ids — still stateless, and the amounts stay code-computed (§17.3 AC2);
   without it the documented flow always failed (956730a).
+- 2026-12-24 (auto): `/api/agent` takes exactly one user message in M9a —
+  client-written assistant turns could plant tool results; M9b widens it
+  (00acc3a).
+- 2026-12-24 (auto): answer schemas moved to `api/answers.py` and the
+  agent path to `api/agent.py`, re-exported from `main.py` — `main.py` was
+  772 lines (00acc3a).
+- 2026-12-24 (auto): agent off unless `AZURE_OPENAI_AGENT_DEPLOYMENT` is
+  set; `LUATGT_AGENT=0` turns it off — routed questions then take the fast
+  path with `fallback_reason` `disabled` (00acc3a).
+- 2026-12-24 (auto): router prompt tuned once on dev (0.940 → 0.972) and
+  stopped there; the 7 misses left are ambiguous "A hoặc B" wordings
+  (200d741).
 
 ## Needs your input
 
