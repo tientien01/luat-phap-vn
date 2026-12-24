@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.26 · Updated: 2026-12-24
+> Status: Draft v0.27 · Updated: 2026-12-24
+> Changelog v0.27: total fine accuracy reads the total from the answer text with one parser for the agent and `/api/ask`; the agent's structured total is a diagnostic (§11.6).
 > Changelog v0.26: paired bootstrap comparisons resample clusters of questions that share a gold provision; the per-question CI is reported beside it; test still runs once per configuration (§11.4).
 > Changelog v0.25: the router adds one intent, `multi_violation`; cross-period questions keep the existing `compare_over_time` intent, which now also routes to the agent (§17.2, §9).
 > Changelog v0.24: MCP `verify_answer` takes the answer plus the result and provision ids it relied on and rebuilds that context statelessly; a busy rerank returns a tool error (`isError`) with a retry hint instead of HTTP 503 (§17.5).

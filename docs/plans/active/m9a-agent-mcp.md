@@ -1159,6 +1159,25 @@ Interface (the Test-author's contract; pure functions, no LLM, no network):
     difference over all their items; percentile CI. Same seed → same
     result; one cluster → low = high = point; unequal or empty lists or a
     `clusters` length mismatch → ValueError.
+- Total from text (Q7 A, round 2 of the Test-author), in
+  `eval/metrics/agent.py`:
+  - `parse_total(text: str, as_of: date) -> dict[str, int | None] | None`
+    with keys `TOTAL_KEYS`. Text is NFC-normalized. Each case-insensitive
+    "tổng" opens a window that ends at the first newline or the first "."
+    not between two digits (so `4.000.000` stays whole), else at the end of
+    the text. The last window holding at least one VND amount (by
+    `luatgt.generation.numbers.parse_amounts`) is the total; none → None.
+    `fine_min` = its first VND amount, `fine_max` = its second, or
+    `fine_min` when there is one. `points` = its first points amount; else
+    0 when the window says "không bị trừ điểm" or "không trừ điểm"; else 0
+    when `as_of >= 2025-01-01`; else None.
+  - `score_total(sample: Sample, text: str) -> float | None`: None unless
+    `sample.category == "F"`; else `total_correct(parse_total(text,
+    sample.as_of), sample.gold_total)`.
+  - `eval.run_eval.score` adds `scores["total_fine_accuracy"]` =
+    `score_total(sample, answer.text)` (None outside F); `eval.report`
+    `METRICS` lists `total_fine_accuracy`, so summaries, `compare.py` and
+    `rescore.py` carry it; earlier metrics and their values unchanged.
 - `luatgt.llm.CachedToolChat(inner: ToolChatModel, path: Path, repeat:
   int = 0)`: a `ToolChatModel`; key = sha256 of JSON `[name, repeat,
   messages, tools, tool_choice]` (timeout not in the key); a hit returns an
@@ -1186,7 +1205,7 @@ Tasks:
   pass^k estimator and infra-error rule, repeat-aware cache key, stage
   split from `Step`, failure classes, selection rule on fixture numbers,
   (Q5) cluster bootstrap.
-- [ ] 6b. (Blocked on Q7.) Build `eval/run_agent_eval.py` and the report additions; reuse
+- [ ] 6b. Build `eval/run_agent_eval.py` and the report additions; reuse
   `run_eval.score`, `report`, `compare`.
 - [ ] 6c. Dev tuning (dev only): prompt fixes for C005/C006 and the
   `behavior_text` pick; ablations `prefill_date` on/off and forced
@@ -1376,7 +1395,7 @@ User decisions from the spec interview, 2026-12-17:
   tuning; consistency is measured on dev by pass^3). B: 3 runs on test and
   average per question (less noise, 3× test cost).
   Answered 2026-12-24 ("làm như bạn đề xuất đi"): Q5 A, Q6 A (SPEC v0.26).
-- [ ] Q7 (step 6b, 2026-12-24): how is "total fine correct" read from
+- [x] Q7 (step 6b, 2026-12-24): how is "total fine correct" read from
   each path? The agent returns a structured `total`; `/api/ask` (E12)
   returns text only, and no eval code reads a total from text (`score`
   grades fine accuracy for A–C only). A: one deterministic parser reads
@@ -1388,6 +1407,7 @@ User decisions from the spec interview, 2026-12-17:
   (two rules on the two sides of one comparison). C: agent by structured
   `total`, E12 scored 0 on F because it never states a total (the
   difference is then decided by definition, not measured).
+  Answered 2026-12-24 ("làm như bạn đề xuất đi"): A (SPEC v0.27).
 
 ## Validation
 
