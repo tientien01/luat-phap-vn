@@ -58,7 +58,14 @@ class ToolChatModel(Protocol):
     ) -> ToolReply: ...
 
 
+class MalformedReply(openai.OpenAIError):
+    """A response the loop cannot read (no choices); an OpenAIError, so the
+    agent loop handles it like any failed model call."""
+
+
 def _tool_reply(resp: Any) -> ToolReply:
+    if not getattr(resp, "choices", None):
+        raise MalformedReply("response has no choices")
     msg = resp.choices[0].message
     calls = tuple(
         ToolCall(c.id, c.function.name, c.function.arguments or "")

@@ -9,6 +9,7 @@ step or little time is left the model is made to call `finish`, and a bad
 records, not from the model."""
 
 import json
+import logging
 import time
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
@@ -27,12 +28,13 @@ from luatgt.agent.guard import (
     check_finish,
     finish_records,
     row_view,
-    shared_day,
+    total_day,
 )
 from luatgt.agent.tools import FinishArgs, ToolContext, _hint, agent_tools, call
 from luatgt.generation.generate import Generated
 from luatgt.llm import ToolCall, ToolChatModel, ToolReply
 
+log = logging.getLogger(__name__)
 FORCE_FINISH: dict[str, Any] = {"type": "function", "function": {"name": "finish"}}
 RETRYABLE = (
     openai.RateLimitError,
@@ -135,12 +137,14 @@ class _Run:
     unsent_chars: int = 0  # text added since the last model call
     seen_calls: Counter[str] = field(default_factory=Counter)
     first_result: dict[str, Envelope] = field(default_factory=dict)
-    writer_done: bool = False
+    estimated: int = 0  # tokens of replies whose server reported no usage
+    last_forced: bool = False
 
 
 def _strip(value: Any) -> Any:
     if isinstance(value, dict):
-        return {k: _strip(v) for k, v in value.items() if v is not None and v != []}
+        # an empty list stays: "candidates": [] says "no match" to the model
+        return {k: _strip(v) for k, v in value.items() if v is not None}
     if isinstance(value, list):
         return [_strip(v) for v in value]
     return value
@@ -163,6 +167,10 @@ def compact(env: Envelope) -> str:
     return json.dumps(_strip(body), ensure_ascii=False, separators=(",", ":"))
 
 
+def _detail(exc: BaseException) -> str:
+    return f"{type(exc).__name__}: {str(exc)[:200]}"
+
+
 def _args(raw: str) -> tuple[dict[str, Any] | None, str]:
     """Parsed arguments with strict-mode nulls dropped (null = the default),
     and a canonical key for spotting repeated calls."""
@@ -178,7 +186,9 @@ def _args(raw: str) -> tuple[dict[str, Any] | None, str]:
 
 def _assistant(reply: ToolReply) -> dict[str, Any]:
     msg: dict[str, Any] = {"role": "assistant", "content": reply.content}
-    if reply.tool_calls:
+    if not reply.tool_calls:  # the API refuses a null content without tool calls
+        msg["content"] = reply.content or "(không có nội dung)"
+    else:
         msg["tool_calls"] = [
             {
                 "id": c.id,
@@ -329,7 +339,7 @@ class Agent:
     def _model(self, run: _Run, model: ToolChatModel, tool_choice: Any,
                forced: bool) -> ToolReply:  # fmt: skip
         """One model call with retries on transient errors, inside the budget."""
-        used = run.usage["prompt_tokens"] + run.usage["completion_tokens"]
+        used = self._used(run)
         estimate = run.last_prompt + run.unsent_chars // CHARS_PER_TOKEN
         if used + estimate > self.budget.tokens:
             raise _Stop("tokens")
@@ -348,34 +358,41 @@ class Agent:
                 wait = 0.0 if last else BACKOFF[attempt]
                 if not last and self._left(run) - wait <= 0:
                     last = True
-                self._emit(run, "llm", model.name, type(exc).__name__,
+                self._emit(run, "llm", model.name, _detail(exc),
                            "error" if last else "retry", started, forced=forced)  # fmt: skip
                 if last:
                     raise _Stop("llm_error") from exc
                 self.sleep(wait)
                 continue
-            except openai.OpenAIError as exc:
-                self._emit(run, "llm", model.name, type(exc).__name__, "error",
+            except openai.OpenAIError as exc:  # MalformedReply included
+                log.warning("model call failed: %s", _detail(exc))
+                self._emit(run, "llm", model.name, _detail(exc), "error",
                            started, forced=forced)  # fmt: skip
                 raise _Stop("llm_error") from exc
             run.usage["prompt_tokens"] += reply.prompt_tokens
             run.usage["completion_tokens"] += reply.completion_tokens
             run.usage["cached_tokens"] += reply.cached_tokens
             run.usage["llm_calls"] += 1
-            run.last_prompt = reply.prompt_tokens
-            run.unsent_chars = len(reply.content or "") + sum(
+            run.last_forced = forced
+            written = len(reply.content or "") + sum(
                 len(c.arguments) for c in reply.tool_calls
             )
+            if reply.prompt_tokens == 0 and reply.completion_tokens == 0:
+                # a server that reports no usage still spends the budget
+                run.estimated += estimate + written // CHARS_PER_TOKEN
+            run.last_prompt = reply.prompt_tokens or estimate
+            run.unsent_chars = written
             self._emit(run, "llm", model.name, None, "ok", started,
                        prompt_tokens=reply.prompt_tokens,
                        completion_tokens=reply.completion_tokens, forced=forced)  # fmt: skip
-            if (
-                run.usage["prompt_tokens"] + run.usage["completion_tokens"]
-                > self.budget.tokens
-            ):
+            if self._used(run) > self.budget.tokens:
                 raise _Stop("tokens")
             return reply
         raise _Stop("llm_error")  # unreachable: the last attempt raises
+
+    def _used(self, run: _Run) -> int:
+        u = run.usage
+        return u["prompt_tokens"] + u["completion_tokens"] + run.estimated
 
     def _tool_message(self, run: _Run, call_id: str, content: str) -> None:
         run.messages.append(
@@ -393,7 +410,9 @@ class Agent:
                     c.id,
                     compact(error("không chạy: hết lượt công cụ; hãy gọi finish")),
                 )
-            if run.tool_steps >= self.budget.steps:
+            # already forced and still over: asking again would loop until the
+            # tokens or the time run out
+            if run.tool_steps >= self.budget.steps or run.last_forced:
                 raise _Stop("steps")
             run.force_next = True
             return State.PLAN
@@ -443,7 +462,7 @@ class Agent:
         assert run.finish is not None
         c, args = run.finish
         run.finish = None
-        if self.writer is not None and not run.writer_done:
+        if self.writer is not None:  # every finish, retries too (§17.4 hybrid)
             c, args = self._rewrite(run, c, args)
         started = self._now(run)
         check = check_finish(self.ctx, args, run.evidence)
@@ -465,7 +484,6 @@ class Agent:
     ) -> tuple[ToolCall, FinishArgs]:
         """Hybrid (§17.4): the writer model writes the final `finish` from the
         same transcript; the driver's draft is answered and set aside."""
-        run.writer_done = True
         assert self.writer is not None
         self._tool_message(
             run, c.id, json.dumps({"status": "ok", "note": "đang hoàn thiện"})
@@ -497,7 +515,7 @@ class Agent:
         _, args = run.finish
         records = finish_records(self.ctx, args)
         total = None
-        day = shared_day(records)
+        day = total_day(records)
         if records and day is not None:
             env = call(self.ctx, "compute_total_fine",
                        {"result_ids": list(dict.fromkeys(args.rows)), "as_of": day.isoformat()})  # fmt: skip
@@ -514,7 +532,11 @@ class Agent:
 
     def _fall_back(self, run: _Run, reason: str) -> AgentResult:
         started = self._now(run)
-        gen = self.fallback(run.question, run.current, run.as_of)  # errors propagate
+        try:
+            gen = self.fallback(run.question, run.current, run.as_of)
+        except Exception:  # traced, then propagated: never a made-up answer
+            self._emit(run, "fallback", reason, None, "error", started)
+            raise
         self._emit(run, "fallback", reason, None, "ok", started)
         return AgentResult(
             status="fallback", text=gen.text, rows=[], total=None, citations=[],

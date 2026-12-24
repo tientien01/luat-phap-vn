@@ -47,6 +47,8 @@ class Evidence:
                 continue
             self.provision_ids |= set(item.get("provision_ids") or [])
             for cand in item.get("candidates") or []:
+                if not isinstance(cand, dict):
+                    continue
                 if name == "lookup_violation" and cand.get("result_id"):
                     self.result_ids.add(cand["result_id"])
                 if cand.get("provision_id"):
@@ -65,9 +67,17 @@ def shared_day(records: Sequence[Violation]) -> date | None:
     return start if not ends or start < min(ends) else None
 
 
+def total_day(records: Sequence[Violation]) -> date | None:
+    """The day to total these rows at, or None when they are not one
+    offender's violations: different periods, or different vehicle types (rows
+    listed per vehicle are alternatives, not fines added together)."""
+    vehicles = {r.vehicle_type for r in records if r.vehicle_type is not None}
+    return shared_day(records) if len(vehicles) <= 1 else None
+
+
 def _total_passage(records: Sequence[Violation]) -> Passage | None:
     """The total compute_total_fine gives for these rows, as a source text."""
-    day = shared_day(records)
+    day = total_day(records)
     if len(records) < 2 or day is None:
         return None
     fine_min = sum(r.fine_min or 0 for r in records)

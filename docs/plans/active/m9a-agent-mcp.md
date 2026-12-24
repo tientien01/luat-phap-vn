@@ -683,9 +683,11 @@ Design:
     id in `citations` came from a provenance or result of this run; otherwise
     rejected;
   - the `verify` context: the `rows` records, each at its own `valid_from`
-    (a comparison spans periods), the cited provisions' text from results
-    seen, and the computed total passage when all rows share one period
-    (same rule as `verify_answer`);
+    (a comparison spans periods), the cited provisions as citations only
+    (their text backs no number: every number comes from a `result_id`,
+    §17.3), and the computed total passage when the rows are one offender's
+    violations: one period and one vehicle type (rows listed per vehicle are
+    alternatives, never summed; review round 1);
   - `verify` must pass for `answer` and `refusal` alike;
   - 2 rejected finishes → `FALLBACK`. A partial total is never returned.
 - Output built by code: `AgentResult(status: "answer" | "refusal" |

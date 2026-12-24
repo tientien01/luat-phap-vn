@@ -80,6 +80,7 @@ class LangfuseTracer:
         for step in result.steps:
             extra: dict[str, Any] = {}
             if step.kind == "llm":
+                extra["model"] = step.name
                 extra["usage_details"] = {
                     "input": step.prompt_tokens,
                     "output": step.completion_tokens,
