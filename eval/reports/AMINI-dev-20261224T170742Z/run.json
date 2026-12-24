@@ -1,0 +1,56 @@
+{
+ "run_id": "AMINI-dev-20261224T170742Z",
+ "config": "AMINI",
+ "split": "dev",
+ "commit": "68d03649e5f985989ce16f156ebef5c2751682df",
+ "dirty": true,
+ "driver": "draft-mini",
+ "writer": null,
+ "chat_model": "answer-main",
+ "agent_prompt_version": "agent-v6",
+ "qu_prompt_version": "qu-v2",
+ "prefill_date": true,
+ "force_finish": true,
+ "repeat": 3,
+ "dataset": "eval/data/luatgt-temporalqa-v3.jsonl",
+ "dataset_sha256": "39a3f80e669a0306c588ea290aee5ddb540eeb5279320bbb7da7c50ac21bf2a6",
+ "current": "2026-12-23",
+ "resamples": 1000,
+ "seed": 0,
+ "system": {
+  "router_accuracy": 1.0,
+  "agent_questions": 27,
+  "fallback_rate": 0.07407407407407407,
+  "fallback_reasons": {
+   "tokens": 1,
+   "steps": 1
+  },
+  "infra_errors": 0,
+  "forced_finish_share": 0.037037037037037035,
+  "blocked_numbers": 2,
+  "tool_steps_mean": 3.5925925925925926,
+  "tool_errors": 3,
+  "failure_classes": {},
+  "usd_total": 0.1126,
+  "usd_per_agent_question": 0.00417,
+  "latency": {
+   "fast": null,
+   "agent": {
+    "p50": 10.115,
+    "p95": 22.125,
+    "n": 27
+   }
+  },
+  "agent_stages_mean": {
+   "llm": 6.592,
+   "tool": 5.312,
+   "check": 0.002,
+   "fallback": 0.009
+  }
+ },
+ "consistency": {
+  "pass^1": 0.7778,
+  "pass^2": 0.716,
+  "pass^3": 0.6667
+ }
+}

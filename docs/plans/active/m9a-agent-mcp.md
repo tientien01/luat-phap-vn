@@ -1300,6 +1300,28 @@ Tasks:
     not_found, args errors, guard accepts its ids, MCP lists it); dev
     C 3 repeats vs `T162908Z` (C fine accuracy per repeat, pass^3,
     fallbacks, runs at 8 steps); dev F 1 run to check no regression.
+  - Built (488d999, 68d0364): 37 new tests, 7 pinned tool-set tests
+    updated; review (Reviewer, `ecc:security-reviewer`): the tool now
+    takes an MCP busy slot, at most 12 periods, one match per distinct
+    pool; check.sh 1700 passed.
+  - Dev C, AMINI, 3 repeats each (27 questions, 81 runs):
+
+    | prompt | C per repeat | pass^3 | fallbacks | at 8 steps | USD |
+    |---|---|---|---|---|---|
+    | v4, no tool (`T162908Z`) | 0.89 / 0.85 / 0.85 | 0.81 | 16 | 60 | 0.42 |
+    | v6, tool (`T170742Z`) | 0.81 / 0.78 / 0.74 | 0.67 | 5 | 6 | 0.32 |
+    | v7, tool (`T172842Z`) | 0.67 / 0.67 / 0.70 | 0.52 | 4 | 4 | 0.36 |
+
+    Dev F, v6 (`T172059Z`): total 0.88 [0.75, 0.97], fallback 0%
+    (v4 C+F run: F 0.85). v6's new wrong rows: C032 (picks the 2016
+    period for "trước đây", gold the one before today's), C022 (year
+    only, not dd/mm/yyyy), C009 (adds fines of a neighbour behavior).
+    v7 (one call per violation, "trước đây" = one period back, full
+    dates) made C worse; not kept (prompt back to v6). Premise tested:
+    fewer fallbacks do not mean higher accuracy here, since a v4
+    fallback is answered by the fast path and scored (C028: rejected,
+    1.0). Two prompt fixes failed on one assumption: stop tuning, Q10.
+    Billed ≈ 3.6 USD in all.
 - [ ] 6d. Freeze: prompt versions, budgets and configs recorded; selection
   rule above unchanged; dev report committed.
 - [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E11 and E12 on v3
@@ -1537,6 +1559,20 @@ User decisions from the spec interview, 2026-12-17:
   group C's fallback rate as measured.
   The matrix, the ablations and 6d wait on this answer.
   Answered 2026-12-24 ("làm như bạn đề xuất đi"): A (SPEC v0.30).
+- [ ] Q10 (step 6c-cp, 2026-12-24): with `compare_periods` the mini
+  driver falls back far less on group C (5 vs 16 of 81, 6 vs 60 runs at
+  8 steps, −24% cost) but answers worse (pass^3 0.67 vs 0.81; C mean
+  0.78 vs 0.86); a second prompt fix made it worse (table in 6c-cp).
+  A: the agent keeps agent-v4 and its tool list without
+  `compare_periods`; MCP keeps the tool for external clients; group C's
+  fallback rate (~20%) is reported as measured against the 5% target
+  (recommended: accuracy is what the user sees, and a fallback still
+  answers through the fast path; the tool's value for a stronger
+  driver can be tested in the matrix). B: the agent uses agent-v6 with
+  the tool (fallback target nearly met, cheaper, less accurate on C).
+  C: keep tuning the v6 prompt on dev (two rounds failed; risk of
+  fitting the 27 dev questions).
+  The matrix and 6d wait on this answer.
 
 ## Validation
 
