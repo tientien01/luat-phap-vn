@@ -9,6 +9,8 @@ from math import comb
 from typing import Any
 
 import pytest
+
+from eval.gold_total import GoldRow, GoldTotal
 from eval.metrics.agent import (
     FAILURE_CLASSES,
     TOTAL_KEYS,
@@ -22,8 +24,6 @@ from eval.metrics.agent import (
     stage_times,
     total_correct,
 )
-
-from eval.gold_total import GoldRow, GoldTotal
 from luatgt.agent.loop import Step
 
 GOLD = GoldTotal(fine_min=2_800_000, fine_max=4_000_000, points=4)

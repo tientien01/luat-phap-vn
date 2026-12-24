@@ -215,6 +215,7 @@ class Agent:
         writer: ToolChatModel | None = None,
         budget: Budget = Budget(),
         prefill_date: bool = True,
+        force_finish: bool = True,  # False: step 6 ablation, never force `finish`
         strict: bool = True,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
@@ -225,6 +226,7 @@ class Agent:
         self.fallback = fallback
         self.budget = budget
         self.prefill_date = prefill_date
+        self.force_finish = force_finish
         self.tools = agent_tools(strict)
         self.clock = clock
         self.sleep = sleep
@@ -345,7 +347,7 @@ class Agent:
             raise _Stop("steps")
         if self._left(run) <= 0:
             raise _Stop("time")
-        forced = (
+        forced = self.force_finish and (
             run.force_next
             or self.budget.steps - run.tool_steps <= 1
             or self._left(run) < self.budget.finish_margin_s

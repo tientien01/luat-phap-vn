@@ -197,6 +197,72 @@ class CachedChat:
         return reply
 
 
+class CachedToolChat:
+    """Tool-calling replies stored by (model, repeat, messages, tools, tool
+    choice): an eval rerun pays only for changed prompts, and each `repeat`
+    index has its own entries, so pass^3 measures three runs, not one (plan
+    m9a step 6). The timeout is not in the key. `usage` stays the inner
+    model's, so it counts billed calls only."""
+
+    def __init__(self, inner: ToolChatModel, path: Path, repeat: int = 0) -> None:
+        self.inner = inner
+        self.name = inner.name
+        self.usage = getattr(inner, "usage", None)
+        self.repeat = repeat
+        self.hits = 0
+        self.path = path
+        self._cache: dict[str, dict[str, Any]] = (
+            json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        )
+
+    def chat_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        *,
+        tool_choice: str | dict[str, Any] = "auto",
+        timeout: float,
+    ) -> ToolReply:
+        blob = json.dumps(
+            [self.name, self.repeat, messages, tools, tool_choice],
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+        key = hashlib.sha256(blob.encode("utf-8")).hexdigest()
+        if key in self._cache:
+            self.hits += 1
+            return _reply_from(self._cache[key])
+        reply = self.inner.chat_tools(
+            messages, tools, tool_choice=tool_choice, timeout=timeout
+        )
+        self._cache[key] = _reply_to(reply)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_name(f"{self.path.name}.{uuid.uuid4().hex}.tmp")
+        tmp.write_text(json.dumps(self._cache, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(self.path)  # atomic, as CachedChat
+        return reply
+
+
+def _reply_to(reply: ToolReply) -> dict[str, Any]:
+    return {
+        "content": reply.content,
+        "tool_calls": [[c.id, c.name, c.arguments] for c in reply.tool_calls],
+        "prompt_tokens": reply.prompt_tokens,
+        "completion_tokens": reply.completion_tokens,
+        "cached_tokens": reply.cached_tokens,
+    }
+
+
+def _reply_from(d: dict[str, Any]) -> ToolReply:
+    return ToolReply(
+        content=d["content"],
+        tool_calls=tuple(ToolCall(i, n, a) for i, n, a in d["tool_calls"]),
+        prompt_tokens=d["prompt_tokens"],
+        completion_tokens=d["completion_tokens"],
+        cached_tokens=d["cached_tokens"],
+    )
+
+
 class FakeChat:
     """Deterministic chat for tests: records each call, replies via `reply`."""
 
