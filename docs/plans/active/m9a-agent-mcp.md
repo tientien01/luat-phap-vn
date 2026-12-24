@@ -1244,7 +1244,20 @@ Tasks:
   `AMINI-dev-20261224T154324Z` C 0.89 [0.74, 1.0], F 0.85 [0.75, 0.95],
   0 `tokens`, fallback 9% (6 `rejected`: guard refusals), vs v1 C +0.37
   [0.19, 0.56], F +0.07 (inconclusive). Billed so far ≈ 1.9 USD.
-  Next: read the 6 rejected finishes (fallback target 5%), then the matrix
+  The 6 rejected finishes (all C, `compare_over_time`, 7–8 tool steps,
+  replayed from cache): the old period was read with `search_provisions`
+  and `get_provision` only, never `lookup_violation` at an old `as_of`,
+  so the finish cited invented `result_id`s and amounts the guard cannot
+  ground (C036: a citation without its document number). The guard is
+  right (agent.md: every amount from a `lookup_violation` `result_id`);
+  the step budget was spent, so no retry was left. agent-v5 (rule 6
+  spelled out: `lookup_violation` per period, no invented ids), group C,
+  3 repeats: C 0.78/0.85/0.89 vs v4 0.89/0.85/0.85, pass^3 0.70 vs
+  0.81, fallbacks 14/81 (8 rejected, 6 steps) vs 16/81 (14 rejected, 2
+  steps); 57/81 and 60/81 runs end at 8 steps. v5 not kept (reports
+  `AMINI-dev-20261224T160602Z`, `T161852Z`, `T162908Z`). Billed ≈ 2.5
+  USD. The step budget is the limit on group C: Q9 (parked).
+  Next (after Q9): the matrix
   (3 configs × 3 repeats, whole dev) and the two ablations; E12 on dev F
   for the dev-side gap. Dev tuning (dev only): prompt fixes for C005/C006 and the
   `behavior_text` pick; ablations `prefill_date` on/off and forced
@@ -1388,6 +1401,10 @@ User decisions from the spec interview, 2026-12-17:
 - 2026-12-24 (auto): agent off unless `AZURE_OPENAI_AGENT_DEPLOYMENT` is
   set; `LUATGT_AGENT=0` turns it off — routed questions then take the fast
   path with `fallback_reason` `disabled` (00acc3a).
+- 2026-12-24 (auto): agent-v5 (per-period `lookup_violation` spelled
+  out) not kept; agent-v4 stays — 3 repeats on dev C show no accuracy
+  gain and a lower pass^3 (0.70 vs 0.81); reports committed as a negative
+  result.
 - 2026-12-24 (auto): router prompt tuned once on dev (0.940 → 0.972) and
   stopped there; the 7 misses left are ambiguous "A hoặc B" wordings
   (200d741).
@@ -1465,6 +1482,23 @@ User decisions from the spec interview, 2026-12-17:
   survey: step and turn limits everywhere, cost budgets in SWE-agent,
   OpenHands, mini-swe-agent, observation masking for long loops): A
   (SPEC v0.29).
+- [ ] Q9 (step 6c, 2026-12-24): the 8-step budget (§17.4) is too small
+  for group C. Dev C, AMINI, agent-v4, 3 repeats: 60 of 81 runs end at 8
+  tool steps; 16 of 81 fall back (target 5%), 14 of them a rejected
+  finish with no step left to fix it. A compare question needs
+  `resolve_date`, `get_provision` per version and `lookup_violation` per
+  period, plus retries. A prompt fix (agent-v5) moved rejections to step
+  fallbacks and did not raise accuracy. Options:
+  A: a deterministic `compare_periods(behavior, vehicle_type)` tool that
+  returns one `lookup_violation` result per period of the provision's
+  timeline (recommended: agent.md already plans it as an ablation "if
+  group C shows missed periods"; one call replaces 3–5, cost and latency
+  go down, the guard stays as is; needs tests, MCP schema, SPEC §17.3
+  row). B: raise the step budget for `compare_over_time` to 12, SPEC
+  §17.4 (smallest change; more calls, higher cost and p95 latency; the
+  model may still skip the per-period lookup). C: keep 8 and report
+  group C's fallback rate as measured.
+  The matrix, the ablations and 6d wait on this answer.
 
 ## Validation
 
