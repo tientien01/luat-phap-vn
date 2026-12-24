@@ -866,6 +866,133 @@ Carried to later steps (from the survey):
 - Step 6: report the share of runs that end by forced `finish`, by reason,
   so a high answer rate bought by forcing is visible.
 
+### Step 5 detail: router, `/api/agent`, SSE (planned 2026-12-24)
+
+Authority: SPEC §17.2 (two intents route `/api/ask` to the agent, no extra
+LLM call; `POST /api/agent` for eval and debugging), §9 (request, response
+and SSE shape), §17.4 (budgets, fallback note, one span per step), §11.6
+(router accuracy: C and F to the agent, A, B, D, E to the fast path),
+§17.7 (router ≥ 95%, fallback ≤ 5%, p95 ≤ 30 s), §8.2/§8.4 (CORS, rate
+limits, budget). Size large; risk tier high (a new public endpoint that
+spends LLM budget; fines reach users) → `cap:security-review` on the diff.
+
+Facts (read 2026-12-24):
+
+- `query_understanding.py`: `INTENTS = (fine_lookup, compare_over_time,
+  rule_question, out_of_scope)`, `PROMPT_VERSION = "qu-v1"`; an unreadable
+  reply becomes `rule_question`. `compare_over_time` already drives E11's
+  compare period (`generate.py:196`, test `test_m7_e11.py`).
+- `Pipeline.answer(question, current, as_of, on_token, on_retry)` calls
+  `understand()` itself (`generate.py:256`); there is no way to pass a
+  query already understood, so routing in front of it would cost a second
+  understanding call.
+- `api/main.py` (772 lines): `/api/ask` is a sync handler; one
+  `BoundedSemaphore` slot (`max_concurrent_asks` 4, shared with `/mcp`
+  rerank tools), per-IP limiter (10/min, 20/day), global daily cap 100;
+  SSE runs the pipeline in a thread, events `token`, `retry`, `done`,
+  `error`; a client gone stops the pipeline at its next token by raising
+  `_Disconnected` from the callback.
+- Loop: `Agent(ctx, driver, fallback, writer=, budget=).run(messages,
+  current, as_of, on_event)` → `AgentResult(status answer | refusal |
+  fallback, text, rows, total, citations: provision ids, steps, tool_steps,
+  usage, timings, fallback_reason, fallback: Generated | None)`.
+  `on_event(Step)` fires once a step has ended; nothing fires when a tool
+  starts. An exception raised by `on_event` leaves `run()` unhandled (only
+  `_Stop` is caught), so it can stop the loop the way `_Disconnected` stops
+  the fast path. `AgentResult` has no applied period; the prefilled
+  `resolve_date` envelope holds it.
+- `tracing.py`: `record_agent(trace_id, question, result)` already writes
+  one root plus one child per step (step 4); `/api/ask` does not call it.
+- Agent context: `pipeline_context()` builds `behavior_matcher` over 2,303
+  records, ≈ 865 s on CPU without `data/processed/e`; the Dockerfile does
+  not copy that cache. `/mcp` already loads its context in a background
+  thread (`_load_mcp_context`).
+- Driver: `eval/agent_smoke.py` reads `AZURE_OPENAI_DRAFT_DEPLOYMENT`
+  (gpt-4.1-mini); the model choice itself is step 6.
+- SPA `web/src/lib/sse.ts` parses `token`, `retry`, `done`; handling of
+  unknown events is checked in 5a, not assumed.
+
+Design:
+
+- Router (`query_understanding.py`, prompt `qu-v2`): add `multi_violation`
+  ("hỏi tổng mức phạt khi có từ hai hành vi vi phạm"); `comparison` is the
+  existing `compare_over_time` (Q3). `ROUTED = {"multi_violation",
+  "compare_over_time"}`. `Pipeline.answer` gains `query: Query | None =
+  None`: given, it skips `understand()`; omitted, the code path is the same
+  as today, so v2 behaviour changes only through the prompt.
+- `/api/ask`: understand once in the handler thread; a routed intent, with
+  the agent enabled and its context ready, runs the agent and returns the
+  agent shape; any other intent calls `answer(..., query=q)`. The fallback
+  the loop calls is `answer` with the same `query`, so a fallback costs no
+  second understanding call either. Agent disabled or still warming → the
+  fast path, `route: "fallback"`, reason `warming_up` / `disabled`, logged
+  and traced.
+- `POST /api/agent` (`AgentRequest`): `messages` with exactly one item,
+  `role: "user"`, content 1–1000 chars, same blank and NUL rules as
+  `question`; `stream: bool`. Wider history (assistant turns) waits for
+  M9b: accepting client-written assistant turns now would let a caller
+  plant fake tool results. Not ready → 503 "warming up", `Retry-After: 30`;
+  disabled → 404.
+- Response (`AgentResponse(AskResponse)`): `route: "agent" | "fallback"`,
+  `rows`, `total`, `steps: [{tool, args, status, ms}]` (only `kind ==
+  "tool"` steps; model calls stay in the trace), `fallback_reason`.
+  `citations` built from the agent's provision ids with the records and
+  history of the run's evidence, same `Citation` model; `structured` null;
+  `as_of_used` / `as_of_until` from the prefilled `resolve_date`
+  (`AgentResult.period` added); `confidence` low for refusal. A fallback
+  returns `respond(gen)` plus `route: "fallback"` and the §17.4 note line
+  in front of the answer.
+- SSE: the loop emits `Step(status="running")` before each tool runs
+  (`ended == started`); the API maps it to `step_start {index, tool,
+  args}` and the ended step to `step_end {index, tool, status, ms, forced,
+  reason}` (forced `finish` and `stuck` visible, step 4 carry-over). The
+  agent text arrives whole in `done` (no `token` events: `finish` text is a
+  tool argument); a fallback streams the fast path's `token` events. A
+  client gone raises `_Disconnected` from `on_event`, so the loop stops at
+  its next step.
+- Module split: request/response models, `agent_response()` and the routed
+  runner move to `src/luatgt/api/agent.py`; `main.py` keeps routes and
+  limits (it is near the 1k-line mark).
+- Context: one background loader builds the matcher once; the agent context
+  uses the API pool's history, `/mcp` the reader role's, both from one
+  `ToolContext` via `dataclasses.replace`. `current` is set per request.
+- Limits: the agent holds one slot for its whole run (≤ 45 s + fallback);
+  per-IP and daily caps as `/api/ask`; an agent ask counts as one ask
+  (Q4). Kill switch `LUATGT_AGENT=0`; the driver deployment from
+  `AZURE_OPENAI_AGENT_DEPLOYMENT`, unset → agent disabled with a startup
+  warning (fast path unchanged).
+- Tracing: `record_agent` on the same `trace_id` as the ask record, with
+  `route` and `fallback_reason` in metadata.
+
+Tasks:
+
+- 5a: Pre-flight read of `web/src/lib/sse.ts` (unknown events dropped or
+  fatal?) and the v2 intent mix on dev; record in this section.
+- 5b: Test-author writes failing tests from §9, §17.2, §17.4 (FakeChat,
+  FakeToolChat, fake context; no Azure): routed vs not-routed intents, one
+  understanding call per ask (call count), agent shape fields, fallback
+  shape and note, `/api/agent` validation (two messages, assistant role,
+  blank, NUL, 1001 chars → 422), warming 503, disabled 404, SSE order
+  `step_start` < `step_end` < `done`, disconnect stops the loop, slot
+  released on every exit path, limits and daily cap spent once.
+- 5c: Implement: intent + prompt `qu-v2`; `answer(query=)`; loop `running`
+  event and `AgentResult.period`; `api/agent.py`; routes; shared context
+  loader; settings and kill switch; `.env.example` names only.
+- 5d: Router check on dev (intent call only, v2 dev + F dev): accuracy by
+  group against §11.6; below 95% → tune the prompt on dev only. Report in
+  `eval/reports/`; the test-split number is step 6.
+- 5e: Local smoke through the API (uvicorn, 3 F + 2 C dev questions, JSON
+  and SSE): shapes, step events, latency; FakeChat run of the same in CI.
+- 5f: Reviewer + `cap:security-review` (new public route, user text into
+  the loop, budget spend), then `bash scripts/check.sh`.
+
+Proof: 5b suite green; one-call understanding asserted; router report on
+dev ≥ 95% or a recorded gap; smoke transcript; check.sh green.
+
+Not in step 5: SPA rendering of the new events and table (step 7); model
+choice and v2 rerun with `qu-v2` (step 6); shipping the match cache in the
+image (step 8).
+
 ## Risks And Recovery
 
 - Step 0 below 95% → fix tools (most likely gaps in violation extraction)
@@ -996,6 +1123,24 @@ User decisions from the spec interview, 2026-12-17:
   server is down to most clients); needs SPEC §17.5 wording changed. B: keep
   503: middleware takes a slot for every `/mcp` POST, including `tools/list`.
   Answered 2026-12-24: Q1 A, Q2 A (SPEC v0.24).
+- [x] Q3 (step 5, 2026-12-24): SPEC §17.2 names two new intents,
+  `multi_violation` and `comparison`, but `compare_over_time` already
+  exists and means the same (group C, E11). A: route the existing
+  `compare_over_time`, add only `multi_violation`; SPEC §17.2 and §9 say
+  `compare_over_time` (recommended: one intent per meaning, E11's
+  fallback path keeps working, §17.7's group C target needs C on the
+  agent anyway). B: add `comparison` beside `compare_over_time` and let
+  the prompt tell them apart (two labels for one meaning; the router
+  number gets noisier).
+- [x] Q4 (step 5, 2026-12-24): an agent ask costs about 4–6 LLM calls
+  (smoke: ~14k prompt tokens a question on gpt-4.1-mini) against 1–2 on the
+  fast path. A: count it as one ask in the per-IP and daily caps, revisit
+  in step 6 once the model and cost per question are measured
+  (recommended: on mini the daily cap of 100 stays near today's cost).
+  B: count it as 3 asks now (safe if step 6 picks gpt-4.1, but a user hits
+  the 20/day cap after 7 complex questions).
+  Answered 2026-12-24 ("duyệt làm đi", the recommended options): Q3 A,
+  Q4 A (SPEC v0.25).
 
 ## Validation
 

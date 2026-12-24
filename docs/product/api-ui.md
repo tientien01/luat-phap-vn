@@ -26,7 +26,7 @@ POST /api/agent                                   (M9a, §17)
 /mcp                                              (M9a, §17.5) MCP Streamable HTTP, read-only
 ```
 
-`/api/ask` routes `multi_violation` and `comparison` intents to the agent and returns the agent response shape; other intents keep the fast path (§17.2).
+`/api/ask` routes `multi_violation` and `compare_over_time` intents to the agent and returns the agent response shape; other intents keep the fast path (§17.2).
 
 ## 10. UI
 - Question box only; no date picker (user decision 2026-12-05): the violation date comes from the question (default: today; a comparison question with no date covers the earliest corpus date to today, US-03 AC3), and each answer shows **"Applied as of dd/MM/yyyy"** (`as_of_used`), or **"Applied from dd/MM/yyyy to dd/MM/yyyy"** when the period spans several days (`as_of_until`, M7). To use another date, the user asks again with it.

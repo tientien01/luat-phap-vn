@@ -26,9 +26,9 @@ without rewriting the loop.
 
 ### 17.2. Routing
 
-- `/api/ask` stays the fast path. Query understanding (§7.2 step 1) gains two
-  intents, `multi_violation` and `comparison`; questions with either intent go
-  to the agent, all others stay on the fast path. No extra LLM call.
+- `/api/ask` stays the fast path. Query understanding (§7.2 step 1) gains the
+  intent `multi_violation`; questions with it or with the existing
+  `compare_over_time` intent go to the agent, all others stay on the fast path. No extra LLM call.
 - `POST /api/agent` runs the agent directly, for eval and debugging (§9).
 - Router accuracy is measured (§11.6).
 
