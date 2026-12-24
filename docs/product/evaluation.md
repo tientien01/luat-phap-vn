@@ -113,7 +113,7 @@ The calibration is in-sample (the prompt's rules came from the grading notes on 
 
 | Metric | Definition |
 |---|---|
-| Total fine accuracy | Exact match of total min, total max and total points (group F), read from the **answer text** by one deterministic parser for every path (agent and `/api/ask`): the last sentence with "tổng" that states an amount; points absent from it are 0 from 2025-01-01, null before. The agent's structured total is reported beside as a diagnostic |
+| Total fine accuracy | Exact match of total min, total max and total points (group F), read from the **answer text** by one deterministic parser for every path (agent and `/api/ask`): the sentence holding the largest stated amount (a total is never below a part), its amount just before as the minimum; points from that sentence, else "không trừ điểm", else a sentence about points alone, else 0 from 2025-01-01 and null before. The agent's structured total is reported beside as a diagnostic |
 | Router accuracy | Groups C and F should go to the agent, A, B, D, E to the fast path |
 | Evidence recall | Share of gold provisions that appear in some tool result of the agent's trace, in any order, extra calls allowed; plus vehicle type and date arguments matching the question. Diagnostic, no threshold: the outcome (total fine accuracy) is graded, not the path |
 | Steps and tool errors | Tool steps per question, share of tool calls rejected for invalid arguments, budget hits; reported per model configuration |

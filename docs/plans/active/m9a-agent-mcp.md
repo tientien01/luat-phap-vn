@@ -1162,15 +1162,20 @@ Interface (the Test-author's contract; pure functions, no LLM, no network):
 - Total from text (Q7 A, round 2 of the Test-author), in
   `eval/metrics/agent.py`:
   - `parse_total(text: str, as_of: date) -> dict[str, int | None] | None`
-    with keys `TOTAL_KEYS`. Text is NFC-normalized. Each case-insensitive
-    "tổng" opens a window that ends at the first newline or the first "."
-    not between two digits (so `4.000.000` stays whole), else at the end of
-    the text. The last window holding at least one VND amount (by
-    `luatgt.generation.numbers.parse_amounts`) is the total; none → None.
-    `fine_min` = its first VND amount, `fine_max` = its second, or
-    `fine_min` when there is one. `points` = its first points amount; else
-    0 when the window says "không bị trừ điểm" or "không trừ điểm"; else 0
-    when `as_of >= 2025-01-01`; else None.
+    with keys `TOTAL_KEYS` (rule v2, SPEC v0.28; v1, "the last 'tổng'
+    window", misread 4 of 40 correct dev answers: points in the next
+    sentence, or a total sentence without "tổng"). Text is NFC-normalized
+    and split into sentences at each newline and each "." not between two
+    digits (so `4.000.000` stays whole); empty sentences are dropped. VND
+    and points amounts come from `luatgt.generation.numbers.parse_amounts`
+    per sentence. The total sentence is the first sentence holding the
+    largest VND amount of the text; no VND amount anywhere → None.
+    `fine_max` = that amount; `fine_min` = the VND amount right before it in
+    that sentence when it is not larger, else `fine_max`. `points` = the
+    first points amount of the total sentence; else 0 when the text says
+    "không bị trừ điểm" or "không trừ điểm" (case-insensitive); else the
+    last points amount of a sentence with no VND amount; else 0 when
+    `as_of >= 2025-01-01`; else None.
   - `score_total(sample: Sample, text: str) -> float | None`: None unless
     `sample.category == "F"`; else `total_correct(parse_total(text,
     sample.as_of), sample.gold_total)`.
