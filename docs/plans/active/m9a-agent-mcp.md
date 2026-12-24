@@ -1231,7 +1231,22 @@ Tasks:
   1.0 in 11 s, F002 `finish_rejected` then fallback (the step 4 F002 gap),
   A001 fast 1.0; 0.035 USD. Build `eval/run_agent_eval.py` and the report additions; reuse
   `run_eval.score`, `report`, `compare`.
-- [ ] 6c. Dev tuning (dev only): prompt fixes for C005/C006 and the
+- [ ] 6c. In progress (2026-12-24). Waste checks first: cost cap now on
+  billed usage (8d76059), `--groups` (dev only), sequential runs only
+  (shared caches, 429s); parser rule v2 (Test-author round 3, ab04ec1:
+  v1 misread 4/40 correct answers; v2 agrees with the structured total on
+  36/36). Dev C+F, AMINI, 67 questions (Lead reviewed every wrong row):
+  v1 C 0.52 F 0.775 (4 `tokens`) → v2 (pick by behavior and vehicle, date
+  each period) C 0.81 F 0.825 but 14 `tokens` (96% `detailed` lookups) →
+  v3 (concise) C 0.81 F 0.70, 17 `tokens` (limit 10–20 in 21/55 calls) →
+  v4 (default limit) C 0.89 F 0.775, 10 `tokens` → Q8 A budget on
+  uncached tokens (Test-author round 4, 8599af7; a6202f8):
+  `AMINI-dev-20261224T154324Z` C 0.89 [0.74, 1.0], F 0.85 [0.75, 0.95],
+  0 `tokens`, fallback 9% (6 `rejected`: guard refusals), vs v1 C +0.37
+  [0.19, 0.56], F +0.07 (inconclusive). Billed so far ≈ 1.9 USD.
+  Next: read the 6 rejected finishes (fallback target 5%), then the matrix
+  (3 configs × 3 repeats, whole dev) and the two ablations; E12 on dev F
+  for the dev-side gap. Dev tuning (dev only): prompt fixes for C005/C006 and the
   `behavior_text` pick; ablations `prefill_date` on/off and forced
   `finish` on/off; 3 repeats per config; failure classes pre-labeled by an
   LLM, checked by the Lead on every wrong answer.
