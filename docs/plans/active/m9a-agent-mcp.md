@@ -1653,7 +1653,7 @@ Design, API:
   pages keep reading `answer`. One row adds no lines.
 - `total` is null unless every named violation has a row and the text states
   the computed total (the test `with_total_points` uses, Q11 A).
-- `scripts/export_openapi.py` writes `web/openapi.json`; a pytest fails when
+- `python -m luatgt.api.openapi` writes `web/openapi.json`; a pytest fails when
   the committed file is stale.
 
 Design, SPA:

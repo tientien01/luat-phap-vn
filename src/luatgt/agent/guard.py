@@ -26,7 +26,7 @@ from luatgt.agent.tools import (
 from luatgt.generation import Passage
 from luatgt.generation.citations import REFUSAL, parse_citations
 from luatgt.generation.numbers import parse_amounts
-from luatgt.generation.prompts import cite
+from luatgt.generation.prompts import VEHICLES, cite
 from luatgt.generation.verify import Check, verify
 from luatgt.ingest.extract import Violation
 
@@ -116,6 +116,45 @@ def with_total_points(text: str, fine_max: int, points: int | None) -> str:
     )
 
 
+def _row_line(r: Violation) -> str:
+    bits = [r.behavior_text.strip().rstrip(".;")]
+    if r.vehicle_type in VEHICLES:
+        bits[0] += f" ({VEHICLES[r.vehicle_type]})"
+    if r.fine_min is not None and r.fine_max is not None:
+        fine = f"phạt tiền từ {_vnd(r.fine_min)} đồng đến {_vnd(r.fine_max)} đồng"
+    else:
+        fine = "không có mức phạt tiền cho cá nhân"
+    if r.points_deducted:
+        fine += f", trừ {r.points_deducted} điểm giấy phép lái xe"
+    if r.suspension_min_months is not None:
+        fine += (
+            ", tước quyền sử dụng giấy phép lái xe từ "
+            f"{r.suspension_min_months} tháng đến {r.suspension_max_months} tháng"
+        )
+    until = f"đến trước {r.valid_to:%d/%m/%Y}" if r.valid_to else "đến nay"
+    return f"- {bits[0]}: {fine}; áp dụng từ {r.valid_from:%d/%m/%Y} {until}, theo {cite(r.provision_id)}."
+
+
+def with_row_lines(text: str, records: Sequence[Violation]) -> str:
+    """The full answer (§9): the prose plus one line per row whose fine the
+    prose leaves out. The UI shows those rows as a table or list instead; the
+    evaluation and other API clients read them here."""
+    if len(records) < 2:
+        return text
+    stated = parse_amounts(text).vnd
+    cited = parse_citations(text)
+    lines = [
+        _row_line(r)
+        for r in records
+        if not (
+            {r.fine_min, r.fine_max} <= stated
+            if r.fine_min is not None and r.fine_max is not None
+            else r.provision_id in cited
+        )
+    ]
+    return "\n".join([text.rstrip() + "\n", *lines]) if lines else text
+
+
 def citation_ids(citations: Sequence[str]) -> tuple[list[str], list[str]]:
     """Provision ids for `finish.citations`: an id as is, readable citation
     text ("điểm c khoản 7 Điều 7 Nghị định 168/2024/NĐ-CP") parsed to its id;
@@ -179,6 +218,8 @@ def row_view(r: Violation) -> dict[str, Any]:
         "result_id": violation_id(r),
         "provision_id": r.provision_id,
         "citation": cite(r.provision_id),
+        "behavior_text": r.behavior_text,
+        "vehicle_type": r.vehicle_type,
         "fine_min": r.fine_min,
         "fine_max": r.fine_max,
         "points": r.points_deducted,

@@ -30,6 +30,7 @@ from luatgt.agent.guard import (
     finish_records,
     row_view,
     total_day,
+    with_row_lines,
     with_total_points,
 )
 from luatgt.agent.tools import FinishArgs, ToolContext, _hint, agent_tools, call
@@ -102,6 +103,7 @@ class AgentResult:
     messages: list[dict[str, Any]]
     period: tuple[date, date] | None = None  # the applied date or period
     prompt_version: str = prompts.PROMPT_VERSION
+    summary: str = ""  # the prose alone; `text` adds the rows it leaves out
 
 
 class _Stop(Exception):
@@ -566,8 +568,9 @@ class Agent:
         text = args.text
         if args.type == "answer" and total is not None and len(records) > 1:
             text = with_total_points(text, total["fine_max"], total["points"])
+        full = with_row_lines(text, records) if args.type == "answer" else text
         return AgentResult(
-            status=args.type, text=text, rows=[row_view(r) for r in records],
+            status=args.type, text=full, summary=text, rows=[row_view(r) for r in records],
             total=total, citations=citation_ids(args.citations)[0], steps=run.steps,
             tool_steps=run.tool_steps, usage=dict(run.usage),
             timings=self._usage_timings(run), fallback_reason=None, fallback=None,

@@ -10,7 +10,8 @@ npm test                     # Vitest
 npm run lint && npm run build
 E2E_BASE_URL=http://localhost:5173 npx playwright test   # real API
 DEMO=1 E2E_BASE_URL=<site> npx playwright test demo     # records ../docs/media/demo.gif source video
-npm run gen:api              # after the FastAPI schema changes (openapi.json)
+(cd .. && uv run python -m luatgt.api.openapi)  # after the FastAPI schema changes
+npm run gen:api              # then the types from openapi.json
 ```
 
 `/playground` (dev only) shows every answer state from real API answers in

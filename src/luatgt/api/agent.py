@@ -13,6 +13,7 @@ from luatgt.agent.loop import AgentResult, Step
 from luatgt.agent.tools import ToolContext
 from luatgt.api.answers import AskResponse, Citation, is_refusal, respond
 from luatgt.generation.generate import Generated
+from luatgt.generation.numbers import parse_amounts
 from luatgt.generation.prompts import cite
 from luatgt.ingest.index import doc_label
 
@@ -61,6 +62,7 @@ class AgentStep(BaseModel):
 
 class AgentResponse(AskResponse):
     route: Literal["agent", "fallback"]
+    summary: str  # what the UI shows; `answer` adds the rows it leaves out
     rows: list[dict[str, Any]] = Field(default_factory=list)
     total: dict[str, Any] | None = None
     steps: list[AgentStep] = Field(default_factory=list)
@@ -155,10 +157,21 @@ def fast_response(
     return AgentResponse(
         **base.model_dump(exclude={"answer"}),
         answer=answer,
+        summary=answer,
         route="fallback",
         fallback_reason=reason,
         steps=tool_steps(steps),
     )
+
+
+def _stated_total(result: AgentResult) -> dict[str, Any] | None:
+    """The computed total, only when the prose gives it: with a violation
+    that has no match the rows found still have a sum, but it is not the
+    user's total (US-10 AC3)."""
+    if result.total is None or result.status != "answer":
+        return None
+    stated = parse_amounts(result.summary or result.text).vnd
+    return result.total if result.total["fine_max"] in stated else None
 
 
 def agent_response(
@@ -179,6 +192,7 @@ def agent_response(
     refused = result.status == "refusal"
     return AgentResponse(
         answer=result.text,
+        summary=result.summary or result.text,
         as_of_used=period[0] if period else today,
         as_of_until=period[1] if period and period[1] != period[0] else None,
         intent=intent,
@@ -188,6 +202,6 @@ def agent_response(
         trace_id=trace_id,
         route="agent",
         rows=result.rows,
-        total=result.total,
+        total=_stated_total(result),
         steps=tool_steps(result.steps),
     )

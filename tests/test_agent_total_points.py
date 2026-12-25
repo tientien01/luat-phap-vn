@@ -69,7 +69,7 @@ def two(text: str, rig: Rig | None = None) -> AgentResult:
 )
 def test_missing_total_points_are_added(text: str) -> None:
     result = two(text)
-    assert result.text == f"{text}\n\n{ADDED}"
+    assert result.summary == f"{text}\n\n{ADDED}"
     assert result.total is not None and result.total["points"] == 4
 
 
@@ -82,17 +82,17 @@ def test_added_sentence_is_read_as_the_total() -> None:
 
 
 def test_stated_total_points_are_not_repeated() -> None:
-    assert two(TEXT_TOTAL).text == TEXT_TOTAL
+    assert two(TEXT_TOTAL).summary == TEXT_TOTAL
 
 
 def test_stated_total_with_other_points_gets_the_computed_one() -> None:
     text = FINES.replace(" theo", ", trừ 2 điểm, theo")  # 2: the other record's
-    assert two(text).text == f"{text}\n\n{ADDED}"
+    assert two(text).summary == f"{text}\n\n{ADDED}"
 
 
 def test_points_of_each_violation_beside_the_total_are_not_the_total() -> None:
     text = FINES.replace(" theo", " (đèn đỏ trừ 4 điểm, quá tốc độ trừ 2 điểm) theo")
-    assert two(text).text == f"{text}\n\n{ADDED}"
+    assert two(text).summary == f"{text}\n\n{ADDED}"
 
 
 @pytest.mark.parametrize(
@@ -111,7 +111,7 @@ def test_points_of_each_violation_beside_the_total_are_not_the_total() -> None:
     ids=["violation-without-match", "alternatives"],
 )
 def test_no_total_points_without_a_total_fine(text: str) -> None:
-    assert two(text).text == text  # US-10 AC3: no partial total
+    assert two(text).summary == text  # US-10 AC3: no partial total
 
 
 def test_one_violation_and_two_periods_have_no_total_sentence() -> None:
@@ -135,4 +135,4 @@ def test_no_sentence_when_no_points_are_deducted(change: dict[str, Any]) -> None
     records = (rebuilt(CAR_LIGHT), rebuilt(CAR_SPEED))
     result = two(FINES, Rig(make_ctx(records=records)))
     assert result.total is not None and result.total["points"] == 0
-    assert result.text == FINES
+    assert result.summary == FINES
