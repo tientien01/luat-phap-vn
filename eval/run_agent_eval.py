@@ -32,6 +32,7 @@ from eval.metrics.agent import (
     consistency,
     evidence_recall,
     failure_class,
+    period_gaps,
     stage_times,
     total_correct,
 )
@@ -142,7 +143,10 @@ class AgentSystem:
 
         message = [{"role": "user", "content": sample.question}]
         try:
-            res = self.agent.run(message, current, None, fallback=fallback)
+            res = self.agent.run(
+                message, current, None, fallback=fallback,
+                comparison=query.intent == qu.COMPARE,
+            )  # fmt: skip
         except Exception as exc:  # noqa: BLE001 - an infra error is a failed trial
             info |= {"route": "agent", "infra_error": f"{type(exc).__name__}: {exc}"}
             return Answer("", (), info)
@@ -192,6 +196,7 @@ def agent_info(
         "evidence_recall": evidence_recall(sample.gold_provision_ids, seen),
         "structured_total": total,
         "picked": [r["provision_id"] for r in res.rows],
+        "period_gaps": period_gaps(res.rows, res.period),
     }
     if sample.category == "F" and sample.gold_total is not None:
         ok = total_correct(total, sample.gold_total) == 1.0

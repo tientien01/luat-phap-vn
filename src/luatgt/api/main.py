@@ -671,6 +671,7 @@ def create_app(
         result = found.run(
             [{"role": "user", "content": question}], current, as_of,
             on_event=on_event, fallback=fallback,
+            comparison=query is not None and query.intent == qu.COMPARE,
         )  # fmt: skip
         out = agent_response(
             result, found.ctx, current, trace_id, known, query.intent if query else None

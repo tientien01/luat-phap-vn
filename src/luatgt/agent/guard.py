@@ -11,7 +11,7 @@ import re
 import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from luatgt.agent.envelope import Envelope
@@ -79,6 +79,7 @@ class Evidence:
 
     result_ids: set[str] = field(default_factory=set)  # from RECORD_TOOLS
     provision_ids: set[str] = field(default_factory=set)  # from any tool
+    scores: dict[str, float] = field(default_factory=dict)  # best match per record
 
     def add(self, name: str, env: Envelope) -> None:
         self.provision_ids |= {p.provision_id for p in env.provenance}
@@ -93,7 +94,10 @@ class Evidence:
                 if not isinstance(cand, dict):
                     continue
                 if name in RECORD_TOOLS and cand.get("result_id"):
-                    self.result_ids.add(cand["result_id"])
+                    rid = cand["result_id"]
+                    self.result_ids.add(rid)
+                    best = max(self.scores.get(rid, 0.0), cand.get("score") or 0.0)
+                    self.scores[rid] = best
                 if cand.get("provision_id"):
                     self.provision_ids.add(cand["provision_id"])
         if name == "get_provision" and data.get("provision_id"):
@@ -225,6 +229,89 @@ def _range_problems(text: str, records: Sequence[Violation]) -> list[str]:
         for pair in dict.fromkeys(found)
         if len(pair) == 2 and pair not in ranges
     ]
+
+
+# On the 27 dev comparisons every right row scored 0.94 or more and the one
+# wrong row 0.46; 0.5 is also the fast path's refusal threshold.
+UNLIKE_BELOW = 0.5
+
+
+def unlike_rows(args: FinishArgs, seen: Evidence) -> list[str]:
+    """Rows of a comparison that match no behavior looked up: with "one row per
+    period" to fill, the model put a railway offence where the decree had no
+    rule for the act asked about."""
+    return [
+        f"{rid} không phải hành vi được hỏi: bỏ khỏi rows, và nói rõ trong text là "
+        "dữ liệu không ghi mức phạt cho hành vi này ở thời kỳ đó"
+        for rid in dict.fromkeys(args.rows)
+        if seen.scores.get(rid, 1.0) < UNLIKE_BELOW
+    ]
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", unicodedata.normalize("NFC", text).lower())
+
+
+def with_versions(
+    ctx: ToolContext, args: FinishArgs, first: date, last: date
+) -> FinishArgs:
+    """Accepted `args` with the other versions of each row's provision that were
+    valid in first..last: an amendment often changes only the fine, and one
+    lookup shows one version. Only when the act is worded the same; a reworded
+    point may name another act, so that is left to the model
+    (`missing_periods`). Call it after `check_finish`: a number the model never
+    saw must not be backed by a row it never saw. The limit on `rows` is for the
+    model's own."""
+    records = finish_records(ctx, args)
+    names = args.names if len(args.names) == len(args.rows) else []
+    rows, more = list(args.rows), list(names)
+    for r in records:
+        for v in ctx.records:
+            if (
+                (v.provision_id, v.vehicle_type) == (r.provision_id, r.vehicle_type)
+                and v.valid_from <= last
+                and (v.valid_to is None or v.valid_to > first)
+                and (rid := violation_id(v)) not in rows
+                and _words(v.behavior_text) == _words(r.behavior_text)
+            ):
+                rows.append(rid)
+                if names:
+                    more.append(names[args.rows.index(violation_id(r))])
+    return args.model_copy(update={"rows": rows, "names": more or args.names})
+
+
+def version_problems(text: str, records: Sequence[Violation]) -> list[str]:
+    """What the prose, written before `with_versions` added rows, gets wrong
+    about them: a change they do not show, or "no change" when they differ."""
+    problems = _change_problems(text, records)
+    text = unicodedata.normalize("NFC", text)
+    if _SAME.search(text) and not (_UP.search(text) or _DOWN.search(text)):
+        fines: dict[str | None, set[tuple[int | None, int | None]]] = {}
+        for r in records:
+            fines.setdefault(r.vehicle_type, set()).add((r.fine_min, r.fine_max))
+        if any(len(f) > 1 for f in fines.values()):
+            problems.append("text nói mức phạt không đổi nhưng rows có mức khác nhau")
+    return problems
+
+
+def missing_periods(
+    records: Sequence[Violation], first: date, last: date
+) -> list[tuple[date, date]]:
+    """The parts of first..last (inclusive) that no record covers, per vehicle
+    type (US-03 AC1, "no gaps"); a record for any vehicle covers them all."""
+    day = timedelta(days=1)
+    gaps: dict[tuple[date, date], None] = {}
+    named = dict.fromkeys(r.vehicle_type for r in records if r.vehicle_type)
+    for vehicle in named or [None]:
+        at = first
+        own = [r for r in records if r.vehicle_type in (vehicle, None)]
+        for r in sorted(own, key=lambda r: r.valid_from):
+            if at < r.valid_from and at <= last:
+                gaps[at, min(r.valid_from - day, last)] = None
+            at = max(at, r.valid_to or last + day)
+        if at <= last:
+            gaps[at, last] = None
+    return list(gaps)
 
 
 def _change_problems(text: str, records: Sequence[Violation]) -> list[str]:

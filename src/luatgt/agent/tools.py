@@ -249,6 +249,34 @@ def resolve_date(ctx: ToolContext, args: ResolveDateArgs) -> Envelope:
     return Envelope(result_id=_call_id("resolve_date", args), status="ok", data=data)
 
 
+def whole_corpus(ctx: ToolContext, env: Envelope) -> Envelope:
+    """`resolve_date`'s result for a comparison over time: without a date in
+    the question it covers the whole corpus (US-03 AC3), with the first day of
+    each decree. Amendments inside a decree are left to `missing_periods`: a
+    lookup on every amendment day would use up the step budget."""
+    if env.status != "ok" or env.data["source"] != "default_today":
+        return env
+    first: dict[str, date] = {}
+    for r in ctx.records:
+        first[r.document_id] = min(first.get(r.document_id, r.valid_from), r.valid_from)
+    starts = {d for d in first.values() if d <= ctx.current}
+    data = {
+        "from": ctx.earliest.isoformat(),
+        "to": ctx.current.isoformat(),
+        "source": "default_corpus_range",
+        "in_corpus_range": True,
+        "period_starts": [d.isoformat() for d in sorted(starts)],
+    }
+    hint = (
+        "so sánh không nêu ngày: tra lookup_violation một lần ở mỗi ngày trong "
+        "period_starts rồi finish, không cần get_provision. Mỗi thời kỳ chỉ lấy đúng "
+        "hành vi được hỏi. Thời kỳ không có ứng viên nào đúng hành vi đó thì không đưa "
+        "vào rows, không thay bằng hành vi khác, và nói rõ trong text là dữ liệu không "
+        "ghi mức phạt cho hành vi này ở thời kỳ đó"
+    )
+    return env.model_copy(update={"data": data, "hint": hint})
+
+
 def search_provisions(ctx: ToolContext, args: SearchProvisionsArgs) -> Envelope:
     """Search provision text valid in a date or period, ranked by relevance."""
     hits = ctx.search(args.query, args.period(), args.vehicle_type, args.limit)

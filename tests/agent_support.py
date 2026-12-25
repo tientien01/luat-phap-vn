@@ -336,13 +336,16 @@ class Rig:
         )
         return self
 
-    def run(self, as_of: date | None = None, question: str = QUESTION) -> AgentResult:
+    def run(
+        self, as_of: date | None = None, question: str = QUESTION, **kw: Any
+    ) -> AgentResult:
         self.events = []
         return self.agent.run(
             [{"role": "user", "content": question}],
             CURRENT,
             as_of,
             on_event=self.events.append,
+            **kw,
         )
 
 

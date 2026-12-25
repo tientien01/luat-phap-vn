@@ -6,7 +6,7 @@ import re
 import unicodedata
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from math import comb
 from typing import Any
 
@@ -40,6 +40,41 @@ def total_correct(got: Mapping[str, Any] | None, gold: GoldTotal) -> float:
     if got is None or any(k not in got for k in TOTAL_KEYS):
         return 0.0
     return float(all(_same(got[k], getattr(gold, k)) for k in TOTAL_KEYS))
+
+
+RECORDS_FROM = date(2016, 8, 1)  # Decree 46/2016: the first violation records
+
+
+def period_gaps(
+    rows: Sequence[Mapping[str, Any]], period: tuple[date, date] | None
+) -> list[str] | None:
+    """The parts of `period` that no row covers ("no gaps", US-03 AC1), per
+    vehicle type, as "from..to" (inclusive); None when the rows compare
+    nothing. A gap is a lead, not an error: the act may not have been fined
+    then, which only the corpus can tell."""
+    if period is None or period[0] == period[1] or len(rows) < 2:
+        return None
+    # day by day, on purpose not the guard's own arithmetic, which it measures
+    first, last = max(period[0], RECORDS_FROM), period[1]
+    days = [first + timedelta(days=n) for n in range((last - first).days + 1)]
+    gaps: list[str] = []
+    named = dict.fromkeys(r["vehicle_type"] for r in rows if r["vehicle_type"])
+    for vehicle in named or [None]:  # a row for any vehicle covers them all
+        own = [r for r in rows if r["vehicle_type"] in (vehicle, None)]
+        bare = [
+            d
+            for d in days
+            if not any(
+                r["valid_from"] <= d.isoformat() < (r["valid_to"] or "9999")
+                for r in own
+            )
+        ]
+        for i, d in enumerate(bare):
+            if i == 0 or bare[i - 1] != d - timedelta(days=1):
+                gaps.append(f"{d}..{d}")
+            else:
+                gaps[-1] = f"{gaps[-1].split('..')[0]}..{d}"
+    return gaps
 
 
 POINTS_FROM = date(2025, 1, 1)  # licence points exist from this day (§17.3)

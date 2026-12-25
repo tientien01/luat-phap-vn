@@ -28,11 +28,15 @@ from luatgt.agent.guard import (
     check_finish,
     citation_ids,
     finish_records,
+    missing_periods,
     row_names,
     row_view,
     total_day,
+    unlike_rows,
+    version_problems,
     with_row_lines,
     with_total_points,
+    with_versions,
 )
 from luatgt.agent.tools import (
     FinishArgs,
@@ -41,9 +45,12 @@ from luatgt.agent.tools import (
     agent_tools,
     call,
     violation_id,
+    whole_corpus,
 )
 from luatgt.generation.generate import Generated
+from luatgt.generation.verify import Check
 from luatgt.llm import ToolCall, ToolChatModel, ToolReply
+from luatgt.retrieval.temporal import has_date
 
 log = logging.getLogger(__name__)
 FORCE_FINISH: dict[str, Any] = {"type": "function", "function": {"name": "finish"}}
@@ -133,6 +140,7 @@ class _Run:
     ctx: ToolContext
     fallback: Fallback
     period: tuple[date, date] | None = None
+    comparison: bool = False
     steps: list[Step] = field(default_factory=list)
     evidence: Evidence = field(default_factory=Evidence)
     usage: dict[str, int] = field(
@@ -148,6 +156,8 @@ class _Run:
     finish: tuple[ToolCall, FinishArgs] | None = None
     force_next: bool = False
     rejected: int = 0
+    gaps_told: bool = False
+    kept: tuple[ToolCall, FinishArgs] | None = None  # accepted, then a reminder
     nudges: int = 0
     last_prompt: int = 0
     last_cached: int = 0  # cached prompt tokens of the last call
@@ -252,10 +262,12 @@ class Agent:
         as_of: date | None = None,
         on_event: OnEvent | None = None,
         fallback: Fallback | None = None,
+        comparison: bool = False,
     ) -> AgentResult:
         """`on_event` gets each step: a tool step first with status "running"
         (not kept in the result), then ended. `fallback` replaces the agent's
-        own for this run (the API passes the query it already understood)."""
+        own for this run (the API passes the query it already understood).
+        `comparison`: the router read a comparison over time (US-03)."""
         question = next(
             (str(m.get("content") or "") for m in reversed(messages)
              if m.get("role") == "user"),
@@ -266,6 +278,7 @@ class Agent:
             self._opening(messages, current, as_of),
             replace(self.ctx, current=current), fallback or self.fallback,
             (as_of, as_of) if as_of is not None else None,
+            comparison and as_of is None,
         )  # fmt: skip
         run.unsent_chars = sum(
             len(json.dumps(m, ensure_ascii=False)) for m in run.messages
@@ -282,6 +295,9 @@ class Agent:
                     State.CHECK: self._check,
                 }[state](run)
         except _Stop as stop:
+            if run.kept is not None:  # it had passed every check already
+                run.finish = run.kept
+                return self._result(run)
             return self._fall_back(run, stop.reason)
         return self._result(run)
 
@@ -325,6 +341,8 @@ class Agent:
 
     def _tool(self, run: _Run, name: str, args: Any) -> Envelope:
         env = call(run.ctx, name, args)
+        if name == "resolve_date" and run.comparison and not has_date(run.question):
+            env = whole_corpus(run.ctx, env)
         if name == "resolve_date" and env.status == "ok" and run.period is None:
             run.period = (
                 date.fromisoformat(env.data["from"]),
@@ -516,7 +534,26 @@ class Agent:
         if self.writer is not None:  # every finish, retries too (§17.4 hybrid)
             c, args = self._rewrite(run, c, args)
         started = self._now(run)
+        span = self._span(run) if args.type == "answer" else None
         check = check_finish(run.ctx, args, run.evidence)
+        if span is not None and (unlike := unlike_rows(args, run.evidence)):
+            check = Check(False, (*check.problems, *unlike))
+            run.gaps_told = True  # it says what to do about that period
+        if check.ok and span is not None:
+            full = with_versions(run.ctx, args, *span)
+            records = finish_records(run.ctx, full)
+            if len(full.rows) == len(args.rows):
+                pass
+            elif wrong := version_problems(args.text, records):
+                check = Check(False, (*wrong, self._shown(run, args, full)))
+            else:
+                args = full
+        if check.ok and (gaps := self._gaps(run, args)):
+            run.gaps_told = True
+            run.kept = (c, args)
+            self._tool_message(run, c.id, gaps)
+            self._emit(run, "check", "finish", args.model_dump(), "gaps", started)
+            return State.PLAN
         if check.ok:
             self._tool_message(run, c.id, json.dumps({"status": "ok"}))
             self._emit(run, "check", "finish", args.model_dump(), "ok", started)
@@ -529,6 +566,52 @@ class Agent:
         if run.rejected >= MAX_REJECTED or run.tool_steps >= self.budget.steps:
             raise _Stop("rejected")
         return State.PLAN
+
+    def _span(self, run: _Run) -> tuple[date, date] | None:
+        """The days a comparison over time must cover, inside the records."""
+        if not run.comparison or run.period is None or not run.ctx.records:
+            return None
+        first = max(run.period[0], min(r.valid_from for r in run.ctx.records))
+        last = min(run.period[1], run.current)
+        return (first, last) if first < last else None
+
+    def _shown(self, run: _Run, args: FinishArgs, full: FinishArgs) -> str:
+        """The versions the model did not look up, now shown to it: from here on
+        it may use them as a tool result."""
+        new = [
+            r for r in finish_records(run.ctx, full) if violation_id(r) not in args.rows
+        ]
+        run.evidence.result_ids |= {violation_id(r) for r in new}
+        return "cùng quy định đó còn các thời kỳ khác, thêm vào rows và sửa text: " + (
+            "; ".join(
+                f"{violation_id(r)} phạt {r.fine_min} đến {r.fine_max} đồng, áp dụng từ "
+                f"{r.valid_from} đến {r.valid_to or 'nay'}"
+                for r in new
+            )
+        )
+
+    def _gaps(self, run: _Run, args: FinishArgs) -> str:
+        """What to look up when the rows of a comparison leave a period out
+        (US-03 AC1), or "". Said once: the act may not have been fined then,
+        and there must be steps left for a lookup and a new `finish`."""
+        span = self._span(run)
+        if (
+            span is None or run.gaps_told or args.type != "answer"
+            or run.tool_steps + 2 > self.budget.steps
+        ):  # fmt: skip
+            return ""
+        gaps = missing_periods(finish_records(run.ctx, args), *span)
+        if not gaps:
+            return ""
+        spans = "; ".join(
+            f"{a} đến {b} (tra lookup_violation với as_of {a})" for a, b in gaps
+        )
+        return (
+            f"chưa xong: rows còn thiếu thời kỳ {spans}. Có quy định cho đúng hành "
+            "vi này thì thêm result_id vào rows rồi finish lại; không có thì finish như "
+            "cũ, không thay bằng hành vi khác, và nói rõ là dữ liệu không ghi mức phạt "
+            "cho hành vi này ở thời kỳ đó."
+        )
 
     def _rewrite(
         self, run: _Run, c: ToolCall, args: FinishArgs

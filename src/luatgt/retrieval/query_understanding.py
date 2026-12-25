@@ -15,7 +15,8 @@ INTENTS = (
     "rule_question",
     "out_of_scope",
 )
-ROUTED = frozenset({"multi_violation", "compare_over_time"})  # to the agent (§17.2)
+COMPARE = "compare_over_time"
+ROUTED = frozenset({"multi_violation", COMPARE})  # to the agent (§17.2)
 VEHICLE_TYPES = ("car", "motorbike", "tractor", "bicycle", "pedestrian")
 PROMPT_VERSION = "qu-v2"
 
