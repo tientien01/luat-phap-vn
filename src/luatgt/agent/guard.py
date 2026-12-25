@@ -366,6 +366,7 @@ def row_view(r: Violation, name: str | None = None) -> dict[str, Any]:
         "points": r.points_deducted,
         "suspension_min_months": r.suspension_min_months,
         "suspension_max_months": r.suspension_max_months,
+        "other_penalties": list(r.other_penalties),  # verbatim sentences
         "valid_from": r.valid_from.isoformat(),
         "valid_to": r.valid_to.isoformat() if r.valid_to else None,
     }

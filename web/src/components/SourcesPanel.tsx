@@ -5,11 +5,13 @@ import { t } from "../strings";
 
 export function SourcesPanel({
   citations,
+  others,
   n,
   onSelect,
   onClose,
 }: {
   citations: Citation[];
+  others: string[]; // other sanctions for the same violation, verbatim
   n: number;
   onSelect: (n: number) => void;
   onClose: () => void;
@@ -51,6 +53,14 @@ export function SourcesPanel({
         </span>
       )}
       <blockquote className="font-serif text-[0.9375rem] leading-[1.75] whitespace-pre-wrap">{c.content}</blockquote>
+      {others.length > 0 && (
+        <section className="mt-5">
+          <h4 className="mb-1 text-[0.8125rem] font-semibold">{t.otherPenaltiesHeading}</h4>
+          {others.map((text) => (
+            <blockquote key={text} className="mb-3 font-serif text-[0.9375rem] leading-[1.75]">{text}</blockquote>
+          ))}
+        </section>
+      )}
       {citations.length > 1 && (
         <div className="mt-6 border-t border-line pt-3">
           {citations.map(

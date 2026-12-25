@@ -36,6 +36,9 @@ export const t = {
   total: "Tổng",
   noTotal: "Không tính tổng",
   none: "–",
+  // "có thể": many of them hold only under a condition (a repeat, a damaged road)
+  otherPenalties: "Có thể kèm hình thức phạt hoặc biện pháp khắc phục khác, xem nguồn",
+  otherPenaltiesHeading: "Hình thức phạt, biện pháp khắc phục khác",
   answerTable: "Mức phạt từng lỗi",
   periods: "Mức phạt qua các thời kỳ",
   period: (from: string, to: string | null) => (to ? `từ ${from} đến trước ${to}` : `từ ${from} đến nay`),

@@ -99,6 +99,25 @@ describe("several violations: a table (US-10 AC1, AC2)", () => {
     expect(within(table).getByText("Hành vi trong nghị định")).toBeInTheDocument();
   });
 
+  it("other sanctions: a line under the table names the source, which shows them verbatim (US-10 AC1)", async () => {
+    const taken = "Thực hiện hành vi quy định tại điểm b khoản 9 Điều này bị tịch thu phương tiện.";
+    const user = await answer(agent("x", [rows[0], row(D168, "D7.K9.b", { other_penalties: [taken, taken] })]));
+    const line = await screen.findByText(t.otherPenalties);
+    expect(texts(within(line).getAllByRole("button"))).toEqual(["2"]);
+    await user.click(within(line).getByRole("button", { name: t.citation(2) }));
+    const panel = screen.getByRole("complementary", { name: t.sources });
+    expect(within(panel).getByRole("heading", { name: t.otherPenaltiesHeading })).toBeInTheDocument();
+    expect(within(panel).getAllByText(taken)).toHaveLength(1);
+    await user.click(within(panel).getByRole("button", { name: /D7\.K7\.c/ }));
+    expect(panel).not.toHaveTextContent(taken);
+  });
+
+  it("no other sanction, or an answer saved without the field: no line", async () => {
+    await answer(agent("x", [rows[0], row(D168, "D7.K2.h", { other_penalties: [] })]));
+    await screen.findByRole("table");
+    expect(screen.queryByText(t.otherPenalties)).not.toBeInTheDocument();
+  });
+
   it("one violation is prose only", async () => {
     await answer(agent("Bạn bị phạt từ 4.000.000 đồng đến 6.000.000 đồng.", [rows[0]]));
     expect(await screen.findByRole("button", { name: t.citation(1) })).toBeInTheDocument();

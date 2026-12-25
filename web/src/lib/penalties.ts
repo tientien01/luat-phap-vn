@@ -10,6 +10,7 @@ export type ViolationRecord = {
   suspension_max_months: number | null;
   points_deducted: number | null;
   source_ids?: string[];
+  other_penalties?: string[]; // verbatim; absent in answers saved before 2026-12-26
   valid_from: string;
   valid_to: string | null;
 };

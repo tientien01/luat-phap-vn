@@ -9,7 +9,7 @@ import past from "./fixtures/ask-past.json";
 import refusal from "./fixtures/ask-refusal.json";
 import tl from "./fixtures/ask-timeline.json";
 import { fromResponse } from "./lib/agent";
-import type { AgentResponse } from "./lib/answer";
+import { type AgentResponse, otherPenalties } from "./lib/answer";
 import type { AskResponse } from "./lib/citations";
 
 const done = (id: number, question: string, response: unknown): TurnState => ({
@@ -67,6 +67,7 @@ export default function Playground() {
           <div className="lg:sticky lg:top-0 lg:h-screen">
             <SourcesPanel
               citations={turn.response.citations}
+              others={otherPenalties(turn.response, open.n)}
               n={open.n}
               onSelect={(n) => setOpen({ ...open, n })}
               onClose={() => setOpen(null)}

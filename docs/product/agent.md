@@ -147,7 +147,8 @@ gate, fix the tools first. This is the ceiling of the agent.
   stays in the question box; each answer has a heading.
 - Answer: the layout of §10. Several violations: a table with one row each
   (behavior, fine, points, citation) plus a total row; no total when one
-  violation has no match. A comparison: one list line per period.
+  violation has no match, and a line under it when a row has other sanctions
+  (§10). A comparison: one list line per period.
 - Each row carries its citation number, which opens the citation panel.
 - Fallback answers show the fast-path answer with a one-line note.
 - No "agent" badge and no verification badge: an answer that fails

@@ -14,6 +14,7 @@ from agent_support import (
     C_SPEED,
     CAR_LIGHT,
     CURRENT,
+    D168,
     LIGHT_ID,
     LIGHT_PID,
     LOOK_LIGHT,
@@ -30,10 +31,11 @@ from agent_support import (
     look,
     make_ctx,
     rid,
+    violation,
 )
 
 from eval.metrics.agent import parse_total
-from luatgt.agent.guard import _change_problems
+from luatgt.agent.guard import _change_problems, row_view
 from luatgt.agent.loop import AgentResult
 from luatgt.api.agent import AgentResponse, agent_citations, agent_response
 from luatgt.generation.numbers import parse_amounts
@@ -342,3 +344,11 @@ def test_the_day_of_a_change_is_the_day_the_fine_changed(text: str, ok: bool) ->
 )
 def test_no_change_or_a_condition_is_not_a_claim_of_change(text: str) -> None:
     assert _change_problems(text, [CAR_LIGHT]) == []
+
+
+def test_a_row_carries_the_other_sanctions_verbatim() -> None:
+    # US-10 AC1: confiscation and the like reach the UI, word for word
+    taken = "Thực hiện hành vi quy định tại điểm a khoản 2 Điều này bị tịch thu xe."
+    r = violation(f"{D168}#D6.K2.a", other_penalties=(taken,))
+    assert row_view(r)["other_penalties"] == [taken]
+    assert row_view(CAR_LIGHT)["other_penalties"] == []

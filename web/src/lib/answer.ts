@@ -95,17 +95,30 @@ function fastTable(r: AskResponse): { prose: string; rows: Row[] } | null {
   };
 }
 
+const agentRows = (r: AgentResponse) =>
+  ((r.rows ?? []) as unknown as AgentRow[]).map(({ points, ...x }) => ({
+    ...x,
+    points_deducted: points,
+    document_id: x.provision_id.split("#")[0],
+  }));
+
+/** The other sanctions (confiscation, a forced repair…) of the rows whose
+ * source is [n]: they stand in other clauses than the cited one, so the
+ * source panel shows them beside it (US-10 AC1). */
+export function otherPenalties(r: AskResponse, n: number): string[] {
+  const records: ViolationRecord[] = isAgent(r) ? agentRows(r) : viewOf(r).rows.map((x) => x.record);
+  return [
+    ...new Set(records.filter((x) => citationNumber(x, r.citations) === n).flatMap((x) => x.other_penalties ?? [])),
+  ];
+}
+
 export function viewOf(r: AskResponse): View {
   const plain: View = { prose: r.answer, layout: "prose", rows: [], total: null, noTotal: false };
   if (!isAgent(r)) {
     const table = fastTable(r);
     return table ? { ...plain, ...table, layout: "table" } : plain;
   }
-  const rows = ((r.rows ?? []) as unknown as AgentRow[]).map(({ points, ...x }) => ({
-    ...x,
-    points_deducted: points,
-    document_id: x.provision_id.split("#")[0],
-  }));
+  const rows = agentRows(r);
   if (rows.length < 2) return { ...plain, prose: r.summary };
   const periods = arePeriods(rows);
   // one timeline per vehicle type, each oldest first (US-03 AC1)

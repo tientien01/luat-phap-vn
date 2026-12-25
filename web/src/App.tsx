@@ -5,7 +5,7 @@ import { Sidebar } from "./components/Sidebar";
 import { SourcesPanel } from "./components/SourcesPanel";
 import { Turn, type TurnState } from "./components/Turn";
 import { fromResponse, reduceSteps, stepAnnouncement } from "./lib/agent";
-import type { AgentResponse } from "./lib/answer";
+import { type AgentResponse, otherPenalties } from "./lib/answer";
 import { ApiError, askStream, health } from "./lib/api";
 import { localDay } from "./lib/format";
 import { type Conversation, HISTORY_KEY, loadHistory, nameOf, saveHistory, upsert } from "./lib/history";
@@ -278,6 +278,7 @@ function Shell() {
       {open && openTurn?.response && (
         <SourcesPanel
           citations={openTurn.response.citations}
+          others={otherPenalties(openTurn.response, open.n)}
           n={open.n}
           onSelect={(n) => setOpen({ turnId: open.turnId, n })}
           onClose={close}

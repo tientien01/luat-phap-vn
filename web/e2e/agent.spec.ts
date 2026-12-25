@@ -198,3 +198,47 @@ for (const [name, width, height] of [["desktop", 1280, 800], ["phone", 390, 844]
     await shot("source");
   });
 }
+
+// the real record of điểm a khoản 9 Điều 7 Nghị định 168/2024, in place of the last row
+const SWERVING = {
+  "result_id": "viol:168/2024/NĐ-CP#D7.K9.a@2025-01-01:motorbike",
+  "provision_id": "168/2024/NĐ-CP#D7.K9.a",
+  "citation": "điểm a khoản 9 Điều 7 Nghị định 168/2024/NĐ-CP",
+  "name": "Lạng lách, đánh võng",
+  "behavior_text": "Điều khiển xe lạng lách, đánh võng trên đường bộ; sử dụng chân chống hoặc vật khác quệt xuống đường khi xe đang chạy;",
+  "vehicle_type": "motorbike",
+  "fine_min": 8000000,
+  "fine_max": 10000000,
+  "points": null,
+  "suspension_min_months": 10,
+  "suspension_max_months": 12,
+  "other_penalties": [
+    "Tịch thu phương tiện đối với người điều khiển xe thực hiện một trong các hành vi vi phạm sau đây: Tái phạm hành vi điều khiển xe lạng lách, đánh võng quy định tại điểm a khoản 9 Điều này."
+  ],
+  "valid_from": "2025-01-01",
+  "valid_to": null
+};
+for (const [name, width, height] of [["desktop", 1280, 800], ["phone", 390, 844]] as const) {
+  test(`other sanctions: a line under the table opens them word for word (${name}, edited copy)`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height });
+    const response = done(SEVERAL);
+    const old = response.rows.at(-1) as { provision_id: string };
+    const citations = (response.citations as { provision_id: string }[]).map((c) =>
+      c.provision_id === old.provision_id
+        ? { ...c, provision_id: SWERVING.provision_id, path: SWERVING.citation, content: SWERVING.behavior_text }
+        : c,
+    );
+    const rows = [...response.rows.slice(0, -1), SWERVING];
+    await answered(page, SEVERAL, edited(SEVERAL, { rows, citations, total: null }));
+    const line = page.getByText(t.otherPenalties);
+    await expect(line.getByRole("button")).toHaveCount(1);
+    await line.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath(`${name}-line.png`) });
+    await line.getByRole("button").click();
+    const panel = page.getByRole("complementary", { name: t.sources });
+    for (const text of SWERVING.other_penalties) await expect(panel).toContainText(text);
+    expect(await serious(page)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: info.outputPath(`${name}-panel.png`) });
+  });
+}

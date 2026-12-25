@@ -66,56 +66,64 @@ function AnswerTable({ rows, total, noTotal }: { rows: Row[]; total: Total | nul
   const num = `${cell} text-right whitespace-nowrap tabular-nums`;
   const vehicleOf = (x: Row) => t.vehicle[x.record.vehicle_type ?? "other"];
   const chip = (x: Row) => x.n > 0 && <Chip n={x.n} />;
+  const others = [...new Set(rows.filter((x) => x.n > 0 && x.record.other_penalties?.length).map((x) => x.n))];
   return (
-    // focusable: a keyboard user must be able to scroll it on a phone
-    <div tabIndex={0} role="region" aria-label={t.answerTable} className="mt-4 overflow-x-auto">
-      <table className="w-full border-collapse text-table">
-        <thead>
-          <tr className="text-muted">
-            <th scope="col" className={`${cell} text-left font-medium`}>{named ? t.behavior : t.vehicleCol}</th>
-            {named && vehicle && <th scope="col" className={`${cell} text-left font-medium`}>{t.vehicleCol}</th>}
-            <th scope="col" className={`${num} font-medium`}>{t.fine}</th>
-            <th scope="col" className={`${num} font-medium`}>{t.points}</th>
-            {suspended && <th scope="col" className={`${num} font-medium`}>{t.suspension}</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((x, i) => (
-            <tr key={i}>
-              <th scope="row" className={`${cell} min-w-40 text-left font-normal`}>
-                {named ? x.name : vehicleOf(x)} {chip(x)}
-              </th>
-              {named && vehicle && <td className={cell}>{vehicleOf(x)}</td>}
-              <td className={num}>{fineRange(x.record.fine_min, x.record.fine_max)}</td>
-              <td className={num}>{x.record.points_deducted || t.none}</td>
-              {suspended && (
-                <td className={num}>{monthRange(x.record.suspension_min_months, x.record.suspension_max_months)}</td>
-              )}
+    <>
+      {/* focusable: a keyboard user must be able to scroll it on a phone */}
+      <div tabIndex={0} role="region" aria-label={t.answerTable} className="mt-4 overflow-x-auto">
+        <table className="w-full border-collapse text-table">
+          <thead>
+            <tr className="text-muted">
+              <th scope="col" className={`${cell} text-left font-medium`}>{named ? t.behavior : t.vehicleCol}</th>
+              {named && vehicle && <th scope="col" className={`${cell} text-left font-medium`}>{t.vehicleCol}</th>}
+              <th scope="col" className={`${num} font-medium`}>{t.fine}</th>
+              <th scope="col" className={`${num} font-medium`}>{t.points}</th>
+              {suspended && <th scope="col" className={`${num} font-medium`}>{t.suspension}</th>}
             </tr>
-          ))}
-        </tbody>
-        {(total || noTotal) && (
-          <tfoot className="font-semibold">
-            <tr>
-              <th scope="row" colSpan={named && vehicle ? 2 : 1} className="px-2.5 py-2 pl-0 text-left">
-                {t.total}
-              </th>
-              {total ? (
-                <>
-                  <td className="px-2.5 py-2 text-right whitespace-nowrap tabular-nums">
-                    {fineRange(total.fine_min, total.fine_max)}
-                  </td>
-                  <td className="px-2.5 py-2 text-right tabular-nums last:pr-0">{total.points || t.none}</td>
-                  {suspended && <td />}
-                </>
-              ) : (
-                <td colSpan={suspended ? 3 : 2} className="py-2 text-right">{t.noTotal}</td>
-              )}
-            </tr>
-          </tfoot>
-        )}
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map((x, i) => (
+              <tr key={i}>
+                <th scope="row" className={`${cell} min-w-40 text-left font-normal`}>
+                  {named ? x.name : vehicleOf(x)} {chip(x)}
+                </th>
+                {named && vehicle && <td className={cell}>{vehicleOf(x)}</td>}
+                <td className={num}>{fineRange(x.record.fine_min, x.record.fine_max)}</td>
+                <td className={num}>{x.record.points_deducted || t.none}</td>
+                {suspended && (
+                  <td className={num}>{monthRange(x.record.suspension_min_months, x.record.suspension_max_months)}</td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+          {(total || noTotal) && (
+            <tfoot className="font-semibold">
+              <tr>
+                <th scope="row" colSpan={named && vehicle ? 2 : 1} className="px-2.5 py-2 pl-0 text-left">
+                  {t.total}
+                </th>
+                {total ? (
+                  <>
+                    <td className="px-2.5 py-2 text-right whitespace-nowrap tabular-nums">
+                      {fineRange(total.fine_min, total.fine_max)}
+                    </td>
+                    <td className="px-2.5 py-2 text-right tabular-nums last:pr-0">{total.points || t.none}</td>
+                    {suspended && <td />}
+                  </>
+                ) : (
+                  <td colSpan={suspended ? 3 : 2} className="py-2 text-right">{t.noTotal}</td>
+                )}
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
+      {others.length > 0 && (
+        <p className="mt-2 text-table text-muted">
+          {t.otherPenalties} {others.map((n) => <Chip key={n} n={n} />)}
+        </p>
+      )}
+    </>
   );
 }
 

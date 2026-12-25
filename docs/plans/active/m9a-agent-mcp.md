@@ -1876,8 +1876,8 @@ draft prompt, dirty tree); it is not evidence for the gate.
 - [x] Step 5: router, `/api/agent`, SSE events (68 acceptance tests,
   router 97.2% on dev, API smoke 5/5).
 - [x] Step 6: eval runs and results (A41 chosen; fallback target missed).
-- [x] Step 7: UI redesign, agent view, e2e (7a–7i done 2026-12-25; Q13, Q14
-  and Q15 wait for the user before the PR).
+- [x] Step 7: UI redesign, agent view, e2e (7a–7i done 2026-12-25; Q13,
+  Q14 and Q15 answered and applied 2026-12-26, SPEC v0.36).
 - [ ] Step 8: daily units (8a done 2026-12-25; its Postgres test has not run on
   this machine), the no-date comparison gap (7c result), deploy, HF v3, README,
   PR.
@@ -2118,7 +2118,7 @@ User decisions from the spec interview, 2026-12-17:
   per agent ask), against the selection rule.
   Needed before step 8 (deploy); step 7 does not wait.
   Answered 2026-12-25 ("Q12 làm như bạn đề xuất"): A (SPEC v0.34, step 8a).
-- [ ] Q13 (step 7c, 2026-12-25): SPEC §9 / §10 do not say where a row's short
+- [x] Q13 (step 7c, 2026-12-25): SPEC §9 / §10 do not say where a row's short
   name comes from. Real behavior texts run to five lines, so the approved
   table needs short names, and the code already sends a model-written
   `rows[].name` (label only: dropped when it holds an amount or a year, or when
@@ -2127,14 +2127,16 @@ User decisions from the spec interview, 2026-12-17:
   verbatim text is one click away on the row's source. A: add this to §9 and
   §10 (recommended). B: no names, always the full `behavior_text`.
   Needed before the PR; nothing else waits.
-- [ ] Q14 (step 7c, 2026-12-25): SPEC §10 asks every answer to follow the
+  **Answered 2026-12-26: A.** In SPEC §9 and §10.
+- [x] Q14 (step 7c, 2026-12-25): SPEC §10 asks every answer to follow the
   user's tone, but the fast path keeps `answer-v2`, which has no tone rule:
   three drafts of `answer-v3` missed the dev gate (7c result). Its answers are
   neutral and polite; they do not turn casual. A: accept it and say so in §10
   (recommended: accuracy and refusals matter more than tone; the agent path
   follows the tone). B: tune further, e.g. a separate rewrite call, which adds
   cost and latency to every ask. Needed before the PR; nothing else waits.
-- [ ] Q15 (step 7i, 2026-12-25): US-10 AC1 asks each row for its additional
+  **Answered 2026-12-26: A.** In SPEC §10.
+- [x] Q15 (step 7i, 2026-12-25): US-10 AC1 asks each row for its additional
   penalties; the approved table has fine, points and licence suspension only,
   so confiscation or a forced repair shows only when the prose says it. The
   records hold these as whole legal sentences (922 of 2,303 records), too long
@@ -2142,6 +2144,12 @@ User decisions from the spec interview, 2026-12-17:
   xem nguồn [n]", for rows that have them (recommended: nothing is hidden and
   the table stays short; needs one row field). B: narrow AC1 to fine, points
   and suspension. Needed before the PR.
+  **Answered 2026-12-26: A**, with two changes found while building it.
+  (1) The cited provision's text does not hold these sentences (they stand in
+  other clauses), so the source panel now shows them verbatim under it. (2)
+  The field also holds remedial measures (423 records have only those) and
+  conditional ones, so the line reads "Có thể kèm hình thức phạt hoặc biện
+  pháp khắc phục khác, xem nguồn [n]".
 
 ## Validation
 
