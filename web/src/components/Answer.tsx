@@ -120,11 +120,18 @@ function AnswerTable({ rows, total, noTotal }: { rows: Row[]; total: Total | nul
 }
 
 function PeriodList({ rows }: { rows: Row[] }) {
+  const byVehicle = vehiclesDiffer(rows.map((x) => x.record));
+  // several violations compared at once: name each. Without a short name the
+  // decrees word one violation differently, so the text is no sign of two
+  const byName = new Set(rows.map((x) => x.name)).size > 1 && rows.every((x) => x.named);
   return (
     <ul aria-label={t.periods} className="mt-4 list-disc space-y-2 pl-5">
-      {rows.map(({ record: r, n }, i) => {
+      {rows.map(({ record: r, name, n }, i) => {
         const fine = fineRange(r.fine_min, r.fine_max);
-        const before = rows[i - 1]?.record;
+        const prev = rows[i - 1];
+        const same = prev?.record.vehicle_type === r.vehicle_type && (!byName || prev.name === name);
+        const before = same ? prev.record : undefined;
+        const who = [byName ? name : "", byVehicle ? t.vehicle[r.vehicle_type ?? "other"] : ""].filter(Boolean);
         const extra = [
           r.points_deducted ? t.minusPoints(r.points_deducted) : "",
           r.suspension_min_months !== null
@@ -134,6 +141,7 @@ function PeriodList({ rows }: { rows: Row[] }) {
         ].filter(Boolean);
         return (
           <li key={i} className="pl-1">
+            {who.length > 0 && `${who.join(", ")}: `}
             <span className="text-muted">
               {docLabel(r.document_id)}, {t.period(formatDate(r.valid_from), r.valid_to && formatDate(r.valid_to))}:
             </span>{" "}

@@ -3,6 +3,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { HISTORY_KEY } from "./lib/history";
 import { t } from "./strings";
 
 const enc = new TextEncoder();
@@ -130,6 +131,20 @@ it("periods of one provision: each opens the source of its own period (US-10 AC2
   expect(screen.getByText(t.validUntil("01/01/2022", "01/01/2025"))).toBeInTheDocument();
 });
 
+it("periods of two vehicle types: one timeline each, named, compared within itself", async () => {
+  const old = { valid_from: "2020-01-01", valid_to: "2025-01-01" };
+  await answer(agent("Mức phạt đã tăng từ ngày 01/01/2025.", [
+    row(D100, "D5.K1.a", { ...old, vehicle_type: "car", fine_min: 800_000 }),
+    row(D100, "D6.K1.a", { ...old, fine_min: 400_000 }),
+    row(D168, "D6.K1.a", { vehicle_type: "car", fine_min: 900_000 }),
+    row(D168, "D7.K1.a", { fine_min: 400_000 }),
+  ]));
+  const items = texts(within(await screen.findByRole("list", { name: t.periods })).getAllByRole("listitem"));
+  const [car, bike] = [t.vehicle.car, t.vehicle.motorbike];
+  expect(items.map((x) => x!.split(":")[0])).toEqual([car, car, bike, bike]);
+  expect(items.map((x) => x!.includes(t.unchanged))).toEqual([false, false, false, true]);
+});
+
 describe("steps (SPEC §17.6)", () => {
   it("one changing line while it runs, then a closed list that opens", async () => {
     const user = await ask();
@@ -179,6 +194,17 @@ describe("steps (SPEC §17.6)", () => {
   });
 });
 
+it("another tab's conversations are taken over, not overwritten (SPEC §10)", async () => {
+  await answer(agent("Câu trả lời của tab này.", []));
+  await screen.findByText("Câu trả lời của tab này.");
+  const mine = JSON.parse(localStorage.getItem(HISTORY_KEY)!);
+  const both = JSON.stringify([{ ...mine[0], id: "khac", name: "Từ tab khác" }, ...mine]);
+  localStorage.setItem(HISTORY_KEY, both);
+  act(() => void window.dispatchEvent(new StorageEvent("storage", { key: HISTORY_KEY })));
+  expect(screen.getByRole("button", { name: "Từ tab khác" })).toBeInTheDocument();
+  expect(localStorage.getItem(HISTORY_KEY)).toBe(both);
+});
+
 describe("fast answers with one fine per vehicle type", () => {
   const car = { ...row(D168, "D6.K9.b"), vehicle_type: "car", fine_min: 18_000_000, fine_max: 20_000_000, points_deducted: 4 };
   const bike = { ...row(D168, "D7.K7.c"), fine_min: 4_000_000, fine_max: 6_000_000, points_deducted: 4 };
@@ -197,6 +223,16 @@ describe("fast answers with one fine per vehicle type", () => {
       `${t.vehicle.motorbike} 2`,
     ]);
     expect(screen.queryByText(/Xe máy: từ/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    "Xe máy không đội mũ: từ 4.000.000 đồng đến 6.000.000 đồng",
+    "Xe máy: từ 4.000.000 đồng đến 6.000.000 đồng, trừ 10 điểm nếu gây tai nạn",
+    "Xe máy: từ 4.000.000 đồng đến 6.000.000 đồng\n  và bị tịch thu phương tiện",
+  ])("a behavior or a condition is never lost in a table: %s", async (last) => {
+    await answer(fast(text(last)));
+    await screen.findByText(/Mức phạt tùy loại xe/);
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
   it("bullets that say something else stay", async () => {

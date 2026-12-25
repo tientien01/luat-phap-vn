@@ -1756,7 +1756,24 @@ Dev, one repeat, against `eval/reports/A41-dev-20261225T065810Z` (3 repeats):
 - Tone read by hand on 22 casual C and F answers: "bạn", the result first, no
   jokes, no swearing.
 
-#### Handoff, 2026-12-25 (resume here)
+#### 7d–7i result, 2026-12-25
+
+- Fixtures: three real answers with their events (`web/src/fixtures/`:
+  `agent-several`, `agent-comparison`, `fast-vehicles`), recorded in-process
+  through the app; edited copies are made in the tests and say so.
+- Screenshots against the mock-ups found four defects no test saw: a second
+  ring inside the question box, chips of a shortened citation list on the wrong
+  bullet, half-bold ranges, a new answer hidden below the fold. Fixed.
+- A second tt-reviewer pass (nine findings, no blocker left): fixed the period
+  list without vehicle names, a fast table that dropped conditions, change
+  claims on a day the fine did not change, true "no change" answers rejected,
+  two tabs overwriting the history, two smaller ones on focus and a running
+  ask; parked Q15. The 251 dev questions replayed on the final guard: no answer
+  changed.
+- Not caught by the guard: a change claim over two different behaviors of one
+  vehicle type, and a model name that swaps two rows.
+
+#### Handoff, 2026-12-25 (done, kept for reference)
 
 Done: 7a (e9fde8b), 7b (5234a1b). **7c is in progress and uncommitted**:
 `agent/{guard,loop,prompts,tools}.py`, `generation/prompts.py` and their tests.
@@ -1859,8 +1876,8 @@ draft prompt, dirty tree); it is not evidence for the gate.
 - [x] Step 5: router, `/api/agent`, SSE events (68 acceptance tests,
   router 97.2% on dev, API smoke 5/5).
 - [x] Step 6: eval runs and results (A41 chosen; fallback target missed).
-- [ ] Step 7: UI redesign, agent view, e2e (approved 2026-12-25;
-  7a, 7b done, 7c in progress: see the handoff above).
+- [x] Step 7: UI redesign, agent view, e2e (7a–7i done 2026-12-25; Q13, Q14
+  and Q15 wait for the user before the PR).
 - [ ] Step 8: daily units (8a), deploy, HF v3, README, PR.
 
 ## Decisions
@@ -2115,6 +2132,14 @@ User decisions from the spec interview, 2026-12-17:
   (recommended: accuracy and refusals matter more than tone; the agent path
   follows the tone). B: tune further, e.g. a separate rewrite call, which adds
   cost and latency to every ask. Needed before the PR; nothing else waits.
+- [ ] Q15 (step 7i, 2026-12-25): US-10 AC1 asks each row for its additional
+  penalties; the approved table has fine, points and licence suspension only,
+  so confiscation or a forced repair shows only when the prose says it. The
+  records hold these as whole legal sentences (922 of 2,303 records), too long
+  for a column. A: a line under the table, "Có hình thức phạt bổ sung khác,
+  xem nguồn [n]", for rows that have them (recommended: nothing is hidden and
+  the table stays short; needs one row field). B: narrow AC1 to fine, points
+  and suspension. Needed before the PR.
 
 ## Validation
 

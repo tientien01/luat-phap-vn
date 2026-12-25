@@ -47,18 +47,25 @@ _RANGE = re.compile(
 # "mức phạt (lỗi này) đã tăng từ ...", "cao hơn mức áp dụng trước năm 2025": a
 # claim on two periods. "mức áp dụng trước ngày ..." alone only names a period
 _IN = r"(?:[^.\n]|\.(?=\d))*?"  # the same sentence, over the dots of an amount
+_NOT = r"(?<!không )(?<!không hề )(?<!chưa )"
 _UP = re.compile(
-    rf"mức phạt{_IN}\b(?<!không )(?:đã tăng|tăng (?:từ|lên|so|dần|mạnh))\b"
-    r"|\bcao hơn (?:so với )?(?:mức )?(?:phạt )?(?:áp dụng )?trước\b",
+    rf"mức phạt{_IN}\b{_NOT}(?:đã tăng|tăng (?:từ|lên|so|dần|mạnh))\b(?! (?:nếu|khi)\b)"
+    rf"|\b{_NOT}cao hơn (?:so với )?(?:mức )?(?:phạt )?(?:áp dụng )?trước\b",
     re.IGNORECASE,
 )
 _DOWN = re.compile(
-    rf"mức phạt{_IN}\b(?<!không )(?:đã giảm|giảm (?:từ|xuống|so|dần|mạnh))\b"
-    r"|\bthấp hơn (?:so với )?(?:mức )?(?:phạt )?(?:áp dụng )?trước\b",
+    rf"mức phạt{_IN}\b{_NOT}(?:đã giảm|giảm (?:từ|xuống|so|dần|mạnh))\b(?! (?:nếu|khi)\b)"
+    rf"|\b{_NOT}thấp hơn (?:so với )?(?:mức )?(?:phạt )?(?:áp dụng )?trước\b",
     re.IGNORECASE,
 )
 _SO_VOI = re.compile(r"\bso với trước\b", re.IGNORECASE)
-_SINCE = re.compile(r"\btừ (?:ngày )?(\d{1,2})/(\d{1,2})/(\d{4})\b", re.IGNORECASE)
+_SAME = re.compile(
+    r"\bkhông (?:hề )?(?:thay đổi|đổi|tăng|giảm)\b|\bgiữ nguyên\b", re.IGNORECASE
+)
+# the day a change starts; "từ ngày ... đến nay" names the span compared instead
+_SINCE = re.compile(
+    r"\btừ (?:ngày )?(\d{1,2})/(\d{1,2})/(\d{4})\b(?!\s+(?:đến|tới))", re.IGNORECASE
+)
 _NAME_MAX = 60
 _YEAR = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
 
@@ -222,10 +229,10 @@ def _range_problems(text: str, records: Sequence[Violation]) -> list[str]:
 
 def _change_problems(text: str, records: Sequence[Violation]) -> list[str]:
     """A claim that the fine rose or fell needs rows of two periods that show
-    it: the direction, and the day it names must start one of the periods."""
+    it: the direction, and on the day it names the fine must have changed so."""
     text = unicodedata.normalize("NFC", text)
     up, down = _UP.search(text), _DOWN.search(text)
-    if not (up or down or _SO_VOI.search(text)):
+    if not (up or down or (_SO_VOI.search(text) and not _SAME.search(text))):
         return []
     if not records or shared_day(records) is not None:
         return [
@@ -234,27 +241,38 @@ def _change_problems(text: str, records: Sequence[Violation]) -> list[str]:
                 "đưa result_id của từng thời kỳ vào rows"
             )
         ]
-    steps = [
-        ((b.fine_min or 0) - (a.fine_min or 0), (b.fine_max or 0) - (a.fine_max or 0))
-        for a in records
-        for b in records
-        if a.vehicle_type == b.vehicle_type
-        and a.valid_to is not None
-        and a.valid_to <= b.valid_from
-    ]
+    rose, fell = set(), set()  # the days a fine rose or fell against the one before
+    for b in records:
+        before = [
+            a
+            for a in records
+            if a.vehicle_type == b.vehicle_type
+            and a.valid_to is not None
+            and a.valid_to <= b.valid_from
+        ]
+        if not before:
+            continue
+        a = max(before, key=lambda r: r.valid_from)
+        diffs = (
+            (b.fine_min or 0) - (a.fine_min or 0),
+            (b.fine_max or 0) - (a.fine_max or 0),
+        )
+        if max(diffs) > 0:
+            rose.add(b.valid_from)
+        if min(diffs) < 0:
+            fell.add(b.valid_from)
     problems = []
-    if up and not any(max(s) > 0 for s in steps):
+    if up and not rose:
         problems.append("text nói mức phạt tăng nhưng rows không cho thấy điều đó")
-    if down and not any(min(s) < 0 for s in steps):
+    if down and not fell:
         problems.append("text nói mức phạt giảm nhưng rows không cho thấy điều đó")
-    starts = {
-        (r.valid_from.day, r.valid_from.month, r.valid_from.year) for r in records
-    }
     for s in _SENTENCE_END.split(text):
+        days = (rose if _UP.search(s) else set()) | (fell if _DOWN.search(s) else set())
         if not (_UP.search(s) or _DOWN.search(s)):
             continue
+        starts = {(day.day, day.month, day.year) for day in days}
         problems += [
-            f"ngày {d}/{m}/{y} không phải ngày bắt đầu áp dụng của mức nào trong rows"
+            f"mức phạt trong rows không thay đổi như vậy từ ngày {d}/{m}/{y}"
             for d, m, y in _SINCE.findall(s)
             if (int(d), int(m), int(y)) not in starts
         ]

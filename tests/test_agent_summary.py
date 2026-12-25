@@ -33,6 +33,7 @@ from agent_support import (
 )
 
 from eval.metrics.agent import parse_total
+from luatgt.agent.guard import _change_problems
 from luatgt.agent.loop import AgentResult
 from luatgt.api.agent import AgentResponse, agent_citations, agent_response
 from luatgt.generation.numbers import parse_amounts
@@ -305,3 +306,39 @@ def test_two_versions_of_one_provision_have_a_source_card_each() -> None:
     cards = agent_citations(ctx, [LIGHT_PID], None, {rid(old), LIGHT_ID})
     assert [c.valid_from for c in cards] == [date(2020, 1, 1), date(2025, 1, 1)]
     assert len(agent_citations(ctx, [LIGHT_PID], None, {rid(old)})) == 1
+
+
+STEPS = [  # flat at the last step: 100-200k, 600k-1tr, 600k-1tr
+    replace(CAR_LIGHT, fine_min=100_000, fine_max=200_000,
+            valid_from=date(2016, 8, 1), valid_to=date(2020, 1, 1)),
+    replace(CAR_LIGHT, fine_min=600_000, fine_max=1_000_000,
+            valid_from=date(2020, 1, 1), valid_to=date(2025, 1, 1)),
+    replace(CAR_LIGHT, fine_min=600_000, fine_max=1_000_000),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("text", "ok"),
+    [
+        ("Mức phạt đã tăng từ ngày 01/01/2020.", True),
+        ("Từ ngày 01/08/2016 đến nay, mức phạt đã tăng.", True),
+        ("Mức phạt đã tăng từ ngày 01/01/2025.", False),  # unchanged then
+        ("Mức phạt đã tăng từ ngày 01/08/2016.", False),  # nothing before it
+        ("Mức phạt đã giảm từ ngày 01/01/2020.", False),
+    ],
+)
+def test_the_day_of_a_change_is_the_day_the_fine_changed(text: str, ok: bool) -> None:
+    assert (not _change_problems(text, STEPS)) is ok
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Mức phạt không thay đổi so với trước.",
+        "Mức phạt hiện nay không cao hơn trước.",
+        "Mức phạt không hề tăng so với trước đây.",
+        "Mức phạt tăng lên nếu gây tai nạn.",
+    ],
+)
+def test_no_change_or_a_condition_is_not_a_claim_of_change(text: str) -> None:
+    assert _change_problems(text, [CAR_LIGHT]) == []

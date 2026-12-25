@@ -8,7 +8,7 @@ import { fromResponse, reduceSteps, stepAnnouncement } from "./lib/agent";
 import type { AgentResponse } from "./lib/answer";
 import { ApiError, askStream, health } from "./lib/api";
 import { localDay } from "./lib/format";
-import { type Conversation, loadHistory, nameOf, saveHistory, upsert } from "./lib/history";
+import { type Conversation, HISTORY_KEY, loadHistory, nameOf, saveHistory, upsert } from "./lib/history";
 import { t } from "./strings";
 
 const RAIL_KEY = "ranhluat.rail";
@@ -128,6 +128,12 @@ function Shell() {
   };
 
   useEffect(() => saveHistory(history), [history]);
+  // another tab changed the list: take it over, or this tab's next save undoes it
+  useEffect(() => {
+    const other = (e: StorageEvent) => e.key === HISTORY_KEY && setHistory(loadHistory());
+    window.addEventListener("storage", other);
+    return () => window.removeEventListener("storage", other);
+  }, []);
   useEffect(() => {
     try {
       localStorage.setItem(RAIL_KEY, rail ? "1" : "0");
@@ -150,6 +156,7 @@ function Shell() {
 
   /** Leaves the current conversation for `c`, or for a new one. */
   const goTo = (c?: Conversation) => {
+    if (c?.id === chatId) return setMenu(false); // already here: keep a running ask
     inflight.current.forEach((x) => x.abort()); // frees the server slot
     setChatId(c?.id ?? newId());
     setTurns(

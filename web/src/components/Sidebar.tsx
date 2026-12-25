@@ -62,7 +62,14 @@ function Item({ c, current, onOpen, onRename, onDelete }: { c: Conversation; cur
     return (
       <li className="rounded-lg bg-white px-3 py-2 text-table">
         <p className="mb-1.5">{t.removeAsk}</p>
-        <button type="button" autoFocus onClick={() => onDelete(c.id)} className={`${act} bg-danger text-white`}>
+        <button
+          type="button"
+          autoFocus
+          onClick={() => {
+            onDelete(c.id);
+            document.getElementById("new-chat")?.focus(); // this button is gone
+          }}
+          className={`${act} bg-danger text-white`}>
           {t.removeYes}
         </button>{" "}
         <button type="button" onClick={back} className={`${act} hover:bg-chip`}>
@@ -132,6 +139,7 @@ export function Sidebar({ rail, history, currentId, onRail, onNew, onOpen, onRen
         <span className="hidden lg:block">{button(t.collapse, <SidebarIcon />, () => onRail(true))}</span>
       </div>
       <button
+        id="new-chat"
         type="button"
         onClick={onNew}
         className="ease h-11 flex-none rounded-lg bg-primary text-table font-medium text-white hover:bg-primary-hover"

@@ -41,7 +41,9 @@ export function linkCitations(answer: string, citations: Citation[], trailing = 
     );
     for (const m of answer.matchAll(re)) {
       const end = m.index + m[0].length;
-      if (!spans.some((x) => m.index < x.end && x.at < end)) spans.push({ at: m.index, end, ns: [i + 1] });
+      // one provision amended in place has a source per period: show them all
+      const ns = citations.flatMap((o, k) => (o.path === c.path ? [k + 1] : []));
+      if (!spans.some((x) => m.index < x.end && x.at < end)) spans.push({ at: m.index, end, ns: ns.length ? ns : [i + 1] });
     }
   });
   const replaced = new Set(spans.flatMap((x) => x.ns));
