@@ -4,6 +4,7 @@ Fakes only: no LLM, no models, no corpus."""
 
 import json
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -300,3 +301,38 @@ def test_configs_match_the_plan() -> None:
         "AMINI": ("draft", None),
         "AHYB": ("draft", "answer"),
     }
+
+
+def test_fast_path_refuses_like_the_served_pipeline(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The E12 inside the system had no refusal threshold while `/api/ask`
+    and every E12 run use 0.5, so the two sides of a comparison differed."""
+    from eval.baselines import e
+    from luatgt.api import main as api
+    from luatgt.ingest import extract, index
+    from luatgt.retrieval import embed, expand, rerank
+
+    seen: dict[str, Any] = {}
+
+    class Encoder:
+        def __init__(self, *_: Any) -> None: ...
+        def count_tokens(self, _: str) -> int:
+            return 1
+
+    def build(name: str, *_: Any, **kwargs: Any) -> str:
+        seen.update(kwargs, name=name)
+        return "e12"
+
+    monkeypatch.setattr(e, "E", build)
+    monkeypatch.setattr(embed, "OnnxEmbedder", Encoder)
+    monkeypatch.setattr(rerank, "OnnxReranker", Encoder)
+    monkeypatch.setattr(rerank, "CachedReranker", lambda *_: None)
+    monkeypatch.setattr(extract, "load_violations", lambda _: ["record"])
+    monkeypatch.setattr(index, "load_chunks", lambda *_: [])
+    monkeypatch.setattr(expand, "load_graph", lambda _: {})
+    monkeypatch.setattr(rae, "load_corpus", lambda _: {})
+
+    assert rae.build_e12(None, tmp_path, tmp_path / "v.jsonl", "int8") == "e12"
+    assert seen["name"] == "E12"
+    assert seen["refuse_below"] == api.REFUSE_BELOW == 0.5

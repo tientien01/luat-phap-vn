@@ -316,6 +316,7 @@ def build_e12(chat: Any, corpus: Path, violations: Path, onnx: str | None) -> An
     fast path inside the system is the baseline it is compared with."""
     from eval.baselines.b1 import BgeM3Embedder
     from eval.baselines.e import E10_RERANK_WITH, MAX_SEQ_LENGTH, E
+    from luatgt.api.main import REFUSE_BELOW
     from luatgt.ingest.extract import load_violations
     from luatgt.ingest.index import load_chunks
     from luatgt.retrieval.embed import OnnxEmbedder
@@ -348,7 +349,7 @@ def build_e12(chat: Any, corpus: Path, violations: Path, onnx: str | None) -> An
         records=records,
         lookup="context",
         corpus_ids=set(load_corpus(corpus)),
-        refuse_below=None,
+        refuse_below=REFUSE_BELOW,  # as `/api/ask` and every E12 run
         retrieve_with="both",
         rerank_with=E10_RERANK_WITH,
         rerank_pool=None,
@@ -487,6 +488,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "qu_prompt_version": QU_VERSION,
         "prefill_date": not args.no_prefill_date,
         "force_finish": not args.no_force_finish,
+        "refuse_below": e12.pipeline.refuse_below,
+        "rerank_pool": e12.pipeline.rerank_pool,
         "budget_steps": args.steps or Budget().steps,
         "repeat": args.repeat,
         "dataset": args.dataset.as_posix(),
