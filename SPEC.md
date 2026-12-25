@@ -1,7 +1,9 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.33 · Updated: 2026-12-25
+> Status: Draft v0.35 · Updated: 2026-12-25
+> Changelog v0.35: UI redesign from the user interview: the app is shown as "Rành Luật"; answers are prose plus a table or list instead of penalty cards and a timeline, in the user's tone; the applied date shows only for another time than today; the disclaimer drops the data date; Recent keeps whole conversations in the browser; one status line instead of an open steps list; no verification badge and no highlighted amounts, each row cites instead (§9, §10, §17.6, US-01 AC2, US-02 AC2, US-06 AC3, US-10 AC2).
+> Changelog v0.34: an agent ask takes 4 of the 100 daily units shared by all clients, and still 1 of the per-IP asks (§8.4).
 > Changelog v0.33: the agent runs on gpt-4.1, chosen on v3 test by the §11.4 rule (§17.4).
 > Changelog v0.32: an agent answer that states the total fine of several violations also states the total points deducted; code adds the sentence when the model leaves it out (§17.3).
 > Changelog v0.31: `compare_periods` is MCP-only; the agent keeps agent-v4 without it, since it answered group C worse with the tool (§17.3).

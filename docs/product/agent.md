@@ -138,18 +138,20 @@ gate, fix the tools first. This is the ceiling of the agent.
 
 ### 17.6. UI (agent path)
 
-- One steps block: open while the agent runs (each tool call as a line), then
-  collapses to "n bước · t s"; the user can reopen it.
+- While the agent runs, one line that changes in place with the current tool
+  call ("Đang tra lỗi …"). After it, a small line "Đã tra cứu n bước trong t
+  giây" that opens the list of steps; the list ends with "Đối chiếu câu trả
+  lời với n căn cứ" for an accepted agent answer with citations.
 - A visually hidden `role="status"` region, present from first render,
   announces events only ("Đang tra 3 vi phạm", "Đã có câu trả lời"); focus
   stays in the question box; each answer has a heading.
-- Answer: applied date line, a badge "✓ n/n căn cứ đã đối chiếu" (icon and
-  text, not color alone), and a table with one row per violation (fine, points,
-  citation) plus a total row; a comparison uses one column per period.
-- Each amount links to its citation; the citation panel highlights the span
-  that verification matched.
+- Answer: the layout of §10. Several violations: a table with one row each
+  (behavior, fine, points, citation) plus a total row; no total when one
+  violation has no match. A comparison: one list line per period.
+- Each row carries its citation number, which opens the citation panel.
 - Fallback answers show the fast-path answer with a one-line note.
-- No "agent" badge.
+- No "agent" badge and no verification badge: an answer that fails
+  verification is never shown, so a badge would say nothing.
 
 ### 17.7. Targets and done criteria
 

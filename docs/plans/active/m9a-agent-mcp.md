@@ -1494,6 +1494,245 @@ Tasks:
   Review: `ecc:rag-pipeline-reviewer` and Reviewer, fresh
   contexts; `bash scripts/check.sh`; commits.
 
+### Step 7 redesign: user interview (finished 2026-12-25)
+
+The user reviewed the UI and was interviewed one question at a time, in
+Vietnamese, each with options and a recommendation. No
+SPEC, DESIGN.md or code change for the redesign has been made. Mock-ups
+(private to the user): https://claude.ai/artifact/9F4w8JPWrWc9RGjsRGjqYd
+(slug `42bff22b-f5da-4fc0-97b4-a651f68c4bea`; pages "1. Cách trả lời"
+and "5. Logo" to "10. Màn hình đầu"; the logo SVG sources are in `project/LogoA..D.dc.html` there).
+
+Asked for by the user in the first feedback:
+
+- The header bar shows the chat session's name, not "Trợ lý pháp luật giao
+  thông".
+- The sidebar can be collapsed and stays in place while a long chat scrolls
+  (today the whole page scrolls).
+- Less empty margin around the chat and easier-to-read text.
+- No blue frame when the question box is focused; a shorter placeholder.
+- The app is not called "LuatGT" (a working name from SPEC.md that the agent
+  put on the UI without asking).
+- Answers feel like a chat. Amounts are not clickable.
+
+Answered:
+
+1. Answer layout: prose first (result and what to note), then the details as
+   a table or a list. User: "nói các câu bằng đoạn văn như A, và thể hiện
+   thông tin bằng bảng như C hoặc gạch đầu dòng như B". Rule chosen by the
+   agent, told to the user: one violation → prose only; several → prose +
+   table; periods → prose + bullets. The prose does not repeat the rows;
+   table numbers come from code, not the model.
+2. Tone: follows the user's. Polite and clear by default, friendly when the
+   user writes casually; no swearing, no jokes when an accident or injury is
+   involved; the legal content is the same in every tone. Needs a change in
+   both answer prompts (fast path and agent), then a dev rerun; if accuracy
+   drops, the old prompt stays. About 2 USD and 10–25 minutes per agent dev
+   run (C+F, 67 questions; estimate). Never tuned on test.
+3. History: option B. Whole conversations are kept in the browser
+   (localStorage), the 30 latest, with rename and delete, reopened without a
+   new ask; an old session shows the date it was asked. No accounts. This is
+   not follow-up understanding, which stays in M9b.
+   Session name (agent's choice, told to the user): code shortens the first
+   question ("Xe máy vượt đèn đỏ bị phạt bao nhiêu?" → "Xe máy vượt đèn đỏ");
+   no LLM call.
+4. App name: **Rành Luật**. It must suit all Vietnamese law later, not only
+   traffic. TLaw was dropped: a law firm uses tlaw.vn. A quick web search
+   found no product called Rành Luật; domain and trademark are not checked.
+   Only the displayed name changes (UI, tab title, README); code, Azure
+   resources and the LuatGT-TemporalQA dataset keep theirs. The first screen
+   says that only road traffic law is covered for now.
+5. Logo: **D, the open law book** (text lines on the left page, a check mark
+   on the right). Stroke details can still change; a simpler version is
+   needed for the 16 px tab icon.
+6. Colors: **keep navy** (`#1f3a5f`, the current tokens). Green, bright blue
+   and burgundy were shown on the mock-up page "6. Màu sắc" and not chosen.
+7. Layout: **collapsed sidebar is a narrow icon rail** (64 px: logo, open, new
+   question, history), not fully hidden; mock-up page "7. Bố cục", board A.
+   The user saw the 768 px column and 17 px text there and raised nothing.
+   The placeholder must be as general as possible, with no "giao thông", so
+   it still fits when other laws are added: "Bạn muốn hỏi gì về luật?"
+   (wording by the agent). The first screen still states the current scope.
+8. Agent steps: option B (mock-up page "8. Các bước tra cứu"). While it runs,
+   one line that changes in place ("Đang tra lỗi cầm điện thoại khi lái…");
+   after, a small line "Đã tra cứu n bước trong t giây" that opens the list.
+   SPEC §17.6 now asks for an open list while running: needs a SPEC change.
+9. Badge "✓ n/n căn cứ đã đối chiếu": **dropped** (option B, mock-up page
+   "9. Nhãn đối chiếu"). It is always n/n, because a failed check never
+   reaches the user, and it can read as "surely correct". Instead the opened
+   steps list ends with "Đối chiếu câu trả lời với n căn cứ". That check is
+   not an SSE step today (`step_event` sends tool steps only), so the web adds
+   the line for an accepted agent answer. Needs a SPEC §17.6 change.
+10. First screen (mock-up page "10. Màn hình đầu"): the heading is "Chào bạn,
+   bạn cần tra luật gì?" (user: general, for the future too), with one small
+   note under it on what the app covers now: "Hiện Rành Luật mới trả lời về
+   luật giao thông đường bộ." The note is temporary: its own string, removed
+   when other laws are added. **No example questions** (user: "bỏ luôn gợi ý
+   các câu hỏi"); today's three buttons and their tests go. The
+   question box is in the middle, under the note (option A), and moves to the
+   bottom on the first ask.
+
+11. Applied date: **not on every answer** (user, 2026-12-25). Agent's rule:
+   nothing when the question is about today; when it is about another time,
+   the prose names that time ("Vào tháng 3/2021, …"), so a misread date is
+   still visible and US-02 AC2 (vague dates) holds.
+12. Feedback buttons: redesign asked for ("nhìn nó hơi lạc quẻ"). Mock-up page
+   "11. Thích và chi tiết nhỏ": A thin line icons without a border
+   (recommended), B a short text question with Có / Không. **A chosen.**
+   "Thích" sends at once and says thanks; "không thích" opens an optional
+   comment box.
+
+Proposed by the agent, in the summary the user saw, no objection:
+
+- Column 768 px (now 720), text 17 px (now 16), text edge aligned with the
+  question box.
+- Focus: the box's own border darkens instead of the outer frame; other
+  controls keep the focus ring (WCAG 2.4.7).
+- The disclaimer (US-06 AC3) moves under the question box. The user then
+  dropped the data date and "Mỗi câu hỏi được trả lời độc lập" (they will work
+  on keeping the data current). Known effect: until M9b nothing tells the user
+  that a follow-up question is read alone.
+- Small citation numbers `[1]` stay and open the source panel (US-06).
+- A sidebar footer line: "Dự án cá nhân, không thuộc công ty luật nào".
+
+The interview is finished. The user approved "Step 7 detail" below and its SPEC
+edits on 2026-12-25 ("okk thấy ổn đó"); SPEC v0.35.
+
+### Step 7 detail: UI redesign + agent view + e2e (approved 2026-12-25)
+
+Authority: the interview answers above, then SPEC §17.6, §10, §9, US-02, US-03,
+US-06, US-10 with the edits drafted below, and `DESIGN.md`. Look: the mock-up
+pages 1 and 5–10. Size large, risk medium; 7b is high (it can move answer
+accuracy). No new dependency.
+
+Facts (read or measured 2026-12-25):
+
+- Baseline: 56 Vitest tests pass, oxlint clean. `web/src/lib/api.ts` drops
+  `step_start` / `step_end`. `structured` is null on agent answers.
+- `web/openapi.json` and `web/src/api/schema.d.ts` predate `AgentResponse`;
+  no script exports the schema.
+- `row_view` (`agent/guard.py:176`) has no `behavior_text` or `vehicle_type`,
+  so a table has no name to show.
+- `AgentResult.total` holds a partial sum when one violation has no match; a
+  total row drawn from it would break US-10 AC3.
+- **The evaluation reads amounts from the answer text** (§11.6 total, §11.2
+  Fine Accuracy per period), and `verify` wants a citation in that text. If
+  the model writes short prose only, the per-period amounts leave the text and
+  group C would score wrong although the user sees them.
+- `Turn.tsx` wraps the whole answer in `aria-live="polite"`; §17.6 wants
+  events only.
+- `e2e/mockApi.ts` sends the whole SSE body at once, so a test cannot see the
+  running state.
+
+SPEC edits, approved and applied (7a):
+
+| Where | Now | Proposed |
+|---|---|---|
+| §9 | `/api/agent` response | adds `summary` (the prose) and, per row, `behavior_text`, `vehicle_type`; `answer` stays the full text |
+| §10 | "Recent" lists past questions | Recent keeps the 30 latest conversations with their answers, in the browser only; rename, delete, reopen without a new ask |
+| §10 | Penalty card; timeline view | One record: prose only. Several records: prose + table. Periods: prose + list. Prose never repeats the rows |
+| §10 | Persistent banner | A line under the question box, always visible, without the data date (US-06 AC3) |
+| §10 | (none) | Answers follow the user's tone, polite by default; legal content does not change with tone; no jokes about accidents or injuries |
+| §10 | Each answer shows the applied date or period | Only when the question is about another time, inside the prose |
+| §17.6 | Applied date line | Same rule as §10 |
+| §17.6 | Steps block open while running | One changing line while running; then "Đã tra cứu n bước trong t giây", which opens the list |
+| §17.6 | Badge "✓ n/n căn cứ đã đối chiếu" | No badge; the opened list ends with "Đối chiếu câu trả lời với n căn cứ" |
+| §17.6 | Each amount links to its citation, matched span highlighted | Each row carries its citation number; amounts are plain text; no highlight |
+| US-10 AC2 | Every amount "links to its citation" | Every row links to its citation; amounts still come from code only |
+| `DESIGN.md` | LuatGT, 720 px, 16 px, example questions, input always at the bottom, penalty card, timeline | Rành Luật and logo D, 768 px, 17 px, no examples, input in the middle on the first screen, 64 px rail, answer table and list |
+
+Kept because the SPEC asks for them, though the mock-ups do not draw them:
+the feedback buttons (US-07) and the low-confidence warning (US-06 AC2). Both
+are drawn on mock-up page 11.
+
+Design, API:
+
+- `finish.text` becomes the prose. The API returns it as `summary`; `answer` =
+  `summary` plus one line per row written by code from the records (name,
+  fine, points, dates, citation). The evaluation, MCP-style clients and old
+  pages keep reading `answer`. One row adds no lines.
+- `total` is null unless every named violation has a row and the text states
+  the computed total (the test `with_total_points` uses, Q11 A).
+- `scripts/export_openapi.py` writes `web/openapi.json`; a pytest fails when
+  the committed file is stale.
+
+Design, SPA:
+
+- Shell: only the thread scrolls. Sidebar 260 px, or a 64 px rail (logo, open,
+  new question, history); the choice is kept in the browser. Below 1024 px the
+  menu button stays as today. Header: the conversation name.
+- First screen: greeting, temporary scope note, question box in the middle; it
+  moves to the bottom on the first ask (no motion with
+  `prefers-reduced-motion`).
+- Question box: border darkens on focus, at least 3:1 against the resting
+  border; every other control keeps the focus ring.
+- Answer: `summary`, then the table (real `<table>`; behavior, vehicle when it
+  differs, fine, points, licence suspension when any, citation number; total
+  row, or "Không tính tổng" when `total` is null) or the period list. On a
+  phone the table scrolls inside its own box. Fast answers use the same view,
+  from `structured`.
+- Steps: pure reducer in `lib/agent.ts` (`step_start`, `step_end` by `index`);
+  a failed or empty lookup says so in the opened list.
+- One hidden `role="status"` region announces events only; focus stays in the
+  question box; each answer has a hidden heading.
+- History: `lib/history.ts`, one versioned localStorage key, 30 newest; a full
+  or blocked storage drops the oldest and never breaks an ask; old
+  `luatgt.recent` entries are removed. Names come from the first question by
+  code.
+- Fallback answers keep the §17.4 note that leads the text.
+
+Tasks, each its own commit; tests come first from this section:
+
+- 7a: SPEC, US and `DESIGN.md` edits as approved.
+- 7b: API: row fields, `summary` / `answer`, `total` rule, schema export.
+- 7c: Prompts: `agent-v5+` and `answer-v3` (tone, prose without row details).
+  Gate, fixed now, against the current prompts on dev: group F total correct
+  at most 2 questions lower of 40, group C Fine Accuracy at most 1 question
+  lower of 27, no invalid citation, fallback rate not higher; fast path no
+  metric more than 2 points lower. Missed → the old prompt stays and the prose
+  repeats some rows. A small set of casual and polite questions is read by
+  hand for tone. Agent run about 2 USD; the fast-path cost is measured on 5
+  questions before the full run. **Test is not rerun**: `docs/results.md`
+  must say that its test numbers belong to `agent-v4` / `answer-v2` and that
+  the served prompts were checked on dev only.
+- 7d: Record real answers with their events as fixtures: one F, one C, one
+  fast; fallback, missing violation and refusal are edited copies, marked so.
+- 7e: Shell: name, logo, tab icon, sidebar and rail, header, question box,
+  first screen.
+- 7f: Answers: steps line, table, list, status region; penalty card and
+  timeline components removed; `/playground` states.
+- 7g: History.
+- 7h: Playwright with an SSE mock that pauses between events: running line then
+  the opened list, focus stays, citation → panel, period list, missing
+  violation without a total, fallback note, reload and reopen a conversation
+  without a request, rename and delete, sidebar stays while the thread
+  scrolls, keyboard-only path, axe clean at 1280 and 390 px.
+- 7i: Screenshots compared with the mock-ups by eye; Reviewer in a fresh
+  context; `bash scripts/check.sh` plus `npm run lint`, `npm test`,
+  `npm run build`, `npm run e2e`; a last local run with one F question.
+
+7a → 7b → 7c → 7d; 7e can run beside 7b–7d; then 7f, 7g, 7h, 7i.
+
+Proof: US-10 AC1–AC4 each have a passing test; the 7c gate table; the commands
+of 7i green; screenshots of the first screen, running, table, list, fallback
+and a reopened conversation.
+
+Not in step 7: deploy and served latency (step 8), daily units (8a),
+follow-up questions (M9b).
+
+### Step 8a: agent asks in the daily cap (Q12 A, SPEC v0.34)
+
+- `admit` runs before the intent is known, so every ask takes 1 unit there;
+  when the agent starts, 3 more are taken. `take_ask` gains a `units`
+  argument.
+- An ask already admitted is never refused for the 3 extra units. The day can
+  end at most 3 units over the cap per agent ask running at once (4 slots:
+  12 units, about 0.08 USD).
+- An ask sent to the fast path because the agent is off or warming up takes
+  1 unit. An agent run that falls back has spent its tokens and takes 4.
+- Tests: units per route on `/api/ask` and `/api/agent`, per-IP count still 1,
+  Postgres and in-memory counters.
+
 ## Risks And Recovery
 
 - Step 0 below 95% → fix tools (most likely gaps in violation extraction)
@@ -1523,8 +1762,9 @@ Tasks:
 - [x] Step 5: router, `/api/agent`, SSE events (68 acceptance tests,
   router 97.2% on dev, API smoke 5/5).
 - [x] Step 6: eval runs and results (A41 chosen; fallback target missed).
-- [ ] Step 7: SPA agent view + e2e.
-- [ ] Step 8: deploy, HF v3, README, PR.
+- [ ] Step 7: UI redesign, agent view, e2e (approved 2026-12-25;
+  7a done).
+- [ ] Step 8: daily units (8a), deploy, HF v3, README, PR.
 
 ## Decisions
 
@@ -1751,7 +1991,7 @@ User decisions from the spec interview, 2026-12-17:
   6d and 6e wait on this answer.
   Answered 2026-12-25 ("đồng ý, thêm câu tổng điểm trừ rồi chạy lại nhóm
   F"): A (SPEC v0.32).
-- [ ] Q12 (step 6f, 2026-12-25; revisits Q4): an A41 agent ask costs 0.0254 USD
+- [x] Q12 (step 6f, 2026-12-25; revisits Q4): an A41 agent ask costs 0.0254 USD
   on test against 0.0057 for a fast one, about 4.4 times. The daily cap of
   100 asks for all clients was set for about 0.6 USD a day; with agent asks
   counted once the worst case is about 2.5 USD a day (76 USD a month; the
@@ -1761,6 +2001,7 @@ User decisions from the spec interview, 2026-12-17:
   counting once and rely on the budget alerts. C: serve AMINI instead (0.0066
   per agent ask), against the selection rule.
   Needed before step 8 (deploy); step 7 does not wait.
+  Answered 2026-12-25 ("Q12 làm như bạn đề xuất"): A (SPEC v0.34, step 8a).
 
 ## Validation
 
