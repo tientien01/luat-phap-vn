@@ -8,6 +8,8 @@ import fine from "./fixtures/ask-fine.json";
 import past from "./fixtures/ask-past.json";
 import refusal from "./fixtures/ask-refusal.json";
 import tl from "./fixtures/ask-timeline.json";
+import { fromResponse } from "./lib/agent";
+import type { AgentResponse } from "./lib/answer";
 import type { AskResponse } from "./lib/citations";
 
 const done = (id: number, question: string, response: unknown): TurnState => ({
@@ -15,14 +17,16 @@ const done = (id: number, question: string, response: unknown): TurnState => ({
   question,
   status: "done",
   draft: "",
+  steps: fromResponse((response as Partial<AgentResponse>).steps),
+  seconds: 12,
   response: response as AskResponse,
 });
 
 const states: [string, TurnState][] = [
-  ["loading", { id: 1, question: "Xe máy vượt đèn đỏ bị phạt bao nhiêu?", status: "loading", draft: "" }],
-  ["streaming", { id: 2, question: "Xe máy vượt đèn đỏ bị phạt bao nhiêu?", status: "streaming", draft: fine.answer.slice(0, 60) }],
+  ["loading", { id: 1, question: "Xe máy vượt đèn đỏ bị phạt bao nhiêu?", status: "loading", draft: "", steps: [] }],
+  ["streaming", { id: 2, question: "Xe máy vượt đèn đỏ bị phạt bao nhiêu?", status: "streaming", draft: fine.answer.slice(0, 60), steps: [] }],
   ["success", done(3, "Xe máy vượt đèn đỏ bị phạt bao nhiêu?", fine)],
-  ["past date + timeline", done(4, "Ô tô vượt đèn đỏ tháng 3/2021 bị phạt bao nhiêu?", past)],
+  ["past date", done(4, "Ô tô vượt đèn đỏ tháng 3/2021 bị phạt bao nhiêu?", past)],
   ["compare over time", done(5, "Mức phạt vượt đèn đỏ xe máy thay đổi thế nào từ 2016?", tl)],
   ["low confidence", done(6, "Xe máy vượt đèn đỏ bị phạt bao nhiêu?", { ...fine, confidence: "low" })],
   ["refusal", done(7, "Thủ tục ly hôn thế nào?", refusal)],
@@ -35,8 +39,8 @@ const states: [string, TurnState][] = [
       answer: "Ngày được hỏi nằm ngoài phạm vi dữ liệu của hệ thống.",
     }),
   ],
-  ["error", { id: 9, question: "Xe máy vượt đèn đỏ bị phạt bao nhiêu?", status: "error", draft: "" }],
-  ["rate limited", { id: 10, question: "Xe máy vượt đèn đỏ bị phạt bao nhiêu?", status: "error", draft: "", retryAfter: 42 }],
+  ["error", { id: 9, question: "Xe máy vượt đèn đỏ bị phạt bao nhiêu?", status: "error", draft: "", steps: [] }],
+  ["rate limited", { id: 10, question: "Xe máy vượt đèn đỏ bị phạt bao nhiêu?", status: "error", draft: "", steps: [], retryAfter: 42 }],
 ];
 
 export default function Playground() {
@@ -45,7 +49,7 @@ export default function Playground() {
   return (
     <QueryClientProvider client={new QueryClient()}>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_auto]">
-        <main className="mx-auto w-full max-w-[720px] px-6 py-8">
+        <main className="mx-auto w-full max-w-[816px] px-6 py-8">
           <h1 className="mb-8 text-xl font-semibold">Playground</h1>
           {states.map(([name, s]) => (
             <section key={name} className="mb-6 border-t border-dashed border-line pt-4">

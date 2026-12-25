@@ -1,5 +1,4 @@
 import type { Citation } from "./citations";
-import { fineRange } from "./format";
 
 export type ViolationRecord = {
   provision_id: string;
@@ -30,47 +29,4 @@ export function backedRecords(
         (r.source_ids ?? []).includes(c.provision_id),
     ),
   );
-}
-
-/** One penalty card per vehicle type (DESIGN.md). */
-export function citedRecords(
-  structured: Record<string, unknown>[] | null | undefined,
-  citations: Citation[],
-): ViolationRecord[] {
-  const seen = new Set<string>();
-  return backedRecords(structured, citations).filter((r) => {
-    const key = r.vehicle_type ?? "other";
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-export type TimelineRow = {
-  document_id: string;
-  valid_from: string;
-  valid_to: string | null;
-  fine: string;
-  unchanged: boolean;
-};
-
-export function timeline(records: ViolationRecord[]): TimelineRow[] {
-  const rows = [...records]
-    .sort((a, b) => a.valid_from.localeCompare(b.valid_from))
-    .map((r) => ({
-      document_id: r.document_id,
-      valid_from: r.valid_from,
-      valid_to: r.valid_to,
-      fine: fineRange(r.fine_min, r.fine_max),
-      unchanged: false,
-    }))
-    // several records can back one period with the same fine: show it once
-    .filter(
-      (r, i, all) =>
-        all.findIndex(
-          (o) => o.document_id === r.document_id && o.valid_from === r.valid_from && o.fine === r.fine,
-        ) === i,
-    );
-  rows.forEach((r, i) => (r.unchanged = i > 0 && r.fine === rows[i - 1].fine));
-  return rows;
 }

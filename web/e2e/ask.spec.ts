@@ -2,9 +2,10 @@
 import { expect, test } from "./mockApi";
 import { t } from "../src/strings";
 
-test("ask an example, open a citation, see verbatim source", async ({ page }) => {
+test("ask, open a citation, see verbatim source", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: t.examples[0] }).click();
+  await page.getByRole("textbox", { name: t.questionLabel }).fill("Xe máy vượt đèn đỏ bị phạt bao nhiêu?");
+  await page.keyboard.press("Enter");
 
   const chip = page.getByRole("button", { name: /^Nguồn \d+$/ }).first();
   await expect(chip).toBeVisible({ timeout: 90_000 });

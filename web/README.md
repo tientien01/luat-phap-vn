@@ -1,4 +1,4 @@
-# LuatGT web
+# Rành Luật web
 
 Vite + React + TypeScript SPA (SPEC §8.2, §10; look: `../DESIGN.md`).
 
@@ -15,5 +15,4 @@ npm run gen:api              # then the types from openapi.json
 ```
 
 `/playground` (dev only) shows every answer state from real API answers in
-`src/fixtures`. Production builds read `VITE_API_BASE` (the API origin) and
-`VITE_DATA_DATE`.
+`src/fixtures`. Production builds read `VITE_API_BASE` (the API origin).

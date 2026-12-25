@@ -1,3 +1,4 @@
+import type { StepEvent } from "./agent";
 import type { AskResponse } from "./citations";
 import { readSSE } from "./sse";
 
@@ -15,7 +16,7 @@ export class ApiError extends Error {
 
 export async function askStream(
   question: string,
-  on: { token: (text: string) => void; retry: () => void },
+  on: { token: (text: string) => void; retry: () => void; step?: (e: StepEvent) => void },
   signal?: AbortSignal,
 ): Promise<AskResponse> {
   const res = await fetch(`${API_BASE}/api/ask`, {
@@ -30,6 +31,7 @@ export async function askStream(
   for await (const { event, data } of readSSE(res.body)) {
     if (event === "token") on.token((data as { text: string }).text);
     else if (event === "retry") on.retry(); // the server regenerates: drop the draft
+    else if (event === "step_start" || event === "step_end") on.step?.({ event, data } as StepEvent);
     else if (event === "done") return data as AskResponse;
     else if (event === "error") throw new ApiError(502);
   }

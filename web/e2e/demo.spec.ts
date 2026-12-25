@@ -15,7 +15,6 @@ test("demo: a comparison question, its period and a source", async ({ page }) =>
 
   const chip = page.getByRole("button", { name: /^Nguồn \d+$/ }).first();
   await expect(chip).toBeVisible({ timeout: 90_000 });
-  await expect(page.getByText(/^Áp dụng từ ngày/)).toBeVisible();
   await page.waitForTimeout(2500); // let the viewer read the answer
   await chip.click();
   await expect(page.getByRole("complementary", { name: t.sources })).toBeVisible();

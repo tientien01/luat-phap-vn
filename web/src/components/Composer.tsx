@@ -10,13 +10,14 @@ export function Composer({ onAsk }: { onAsk: (q: string) => void }) {
   };
   return (
     <form
-      className="sticky bottom-0 bg-white px-6 pt-4 pb-3"
+      className="flex-none bg-white px-4 pt-3 pb-3 sm:px-6"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
       }}
     >
-      <div className="mx-auto flex max-w-[720px] items-end gap-2 rounded-lg border border-input bg-white py-2 pr-2 pl-3.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
+      {/* focus darkens this border instead of drawing the ring (DESIGN.md, Page 5) */}
+      <div className="ease mx-auto flex max-w-[768px] items-end gap-2 rounded-[28px] border border-input bg-white py-1.5 pr-1.5 pl-5 focus-within:border-primary focus-within:shadow-[inset_0_0_0_1px_var(--color-primary)]">
         <textarea
           aria-label={t.questionLabel}
           placeholder={t.placeholder}
@@ -30,18 +31,18 @@ export function Composer({ onAsk }: { onAsk: (q: string) => void }) {
               submit();
             }
           }}
-          className="max-h-40 flex-1 resize-none border-0 py-0.5 [field-sizing:content] focus:outline-none"
+          className="max-h-40 min-w-0 flex-1 resize-none self-center border-0 bg-transparent py-1.5 [field-sizing:content] outline-none placeholder:text-muted"
         />
         <button
           type="submit"
           aria-label={t.send}
           disabled={!q.trim()}
-          className="ease size-9 rounded-md bg-primary text-lg text-white hover:bg-primary-hover disabled:opacity-50"
+          className="ease size-11 flex-none rounded-full bg-primary text-lg text-white hover:bg-primary-hover disabled:opacity-50"
         >
           ↑
         </button>
       </div>
-      <p className="mx-auto mt-1.5 max-w-[720px] text-center text-xs text-muted">{t.hint}</p>
+      <p className="mx-auto mt-2 max-w-[768px] text-center text-[0.8125rem] text-muted">{t.disclaimer}</p>
     </form>
   );
 }

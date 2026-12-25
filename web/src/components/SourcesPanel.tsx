@@ -29,7 +29,7 @@ export function SourcesPanel({
       ref={panel}
       tabIndex={-1}
       aria-label={t.sources}
-      className="fixed inset-x-0 bottom-0 z-20 max-h-[70vh] overflow-auto rounded-t-xl border-t border-line bg-white px-6 py-5 shadow-[0_-4px_16px_rgb(0_0_0/0.08)] lg:static lg:max-h-none lg:w-[400px] lg:rounded-none lg:border-t-0 lg:border-l lg:shadow-none"
+      className="fixed inset-x-0 bottom-0 z-20 max-h-[70vh] overflow-auto rounded-t-xl border-t border-line bg-white px-6 py-5 shadow-[0_-4px_16px_rgb(0_0_0/0.08)] lg:static lg:max-h-none lg:w-[400px] lg:flex-none lg:rounded-none lg:border-t-0 lg:border-l lg:shadow-none"
     >
       <header className="mb-4 flex items-center justify-between">
         <h2 className="text-base font-semibold">{t.sources}</h2>
@@ -57,7 +57,7 @@ export function SourcesPanel({
             (o, i) =>
               i + 1 !== n && (
                 <button
-                  key={o.provision_id}
+                  key={i}
                   type="button"
                   onClick={() => onSelect(i + 1)}
                   className="block w-full py-2 text-left text-sm"

@@ -4,19 +4,24 @@ import { Composer } from "./components/Composer";
 import { Sidebar } from "./components/Sidebar";
 import { SourcesPanel } from "./components/SourcesPanel";
 import { Turn, type TurnState } from "./components/Turn";
+import { fromResponse, reduceSteps, stepAnnouncement } from "./lib/agent";
+import type { AgentResponse } from "./lib/answer";
 import { ApiError, askStream, health } from "./lib/api";
+import { localDay } from "./lib/format";
+import { type Conversation, loadHistory, nameOf, saveHistory, upsert } from "./lib/history";
 import { t } from "./strings";
 
-const RECENT_KEY = "luatgt.recent";
+const RAIL_KEY = "ranhluat.rail";
 const WAKE_AFTER_MS = 3_000; // US-08
 const GIVE_UP_MS = 60_000;
 
-function loadRecent(): string[] {
+const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+function loadRail(): boolean {
   try {
-    const v: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 10) : [];
+    return localStorage.getItem(RAIL_KEY) === "1";
   } catch {
-    return [];
+    return false;
   }
 }
 
@@ -66,19 +71,26 @@ function useServer() {
 
 function Shell() {
   const [turns, setTurns] = useState<TurnState[]>([]);
-  const [recent, setRecent] = useState(loadRecent);
+  const [chatId, setChatId] = useState(newId);
+  const [history, setHistory] = useState(loadHistory);
   const [open, setOpen] = useState<{ turnId: number; n: number } | null>(null);
+  const [rail, setRail] = useState(loadRail);
   const [menu, setMenu] = useState(false); // sidebar below 1024 px (DESIGN.md)
+  const [said, setSaid] = useState(""); // the status region: events only
   const nextId = useRef(1);
+  const thread = useRef<HTMLDivElement>(null);
+  const opener = useRef<Element | null>(null);
+  const inflight = useRef(new Set<AbortController>());
   const server = useServer();
 
   const update = (id: number, patch: (t: TurnState) => Partial<TurnState>) =>
     setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, ...patch(x) } : x)));
 
-  const inflight = useRef(new Set<AbortController>());
-
-  const run = async (id: number, question: string) => {
-    update(id, () => ({ status: "loading", draft: "", retryAfter: undefined }));
+  const run = async (id: number, question: string, chat: string) => {
+    const started = Date.now();
+    const askedAt = new Date(started).toISOString();
+    update(id, () => ({ status: "loading", draft: "", steps: [], retryAfter: undefined }));
+    setSaid(t.announce.asked);
     const ctl = new AbortController();
     inflight.current.add(ctl);
     try {
@@ -87,87 +99,138 @@ function Shell() {
         {
           token: (text) => update(id, (x) => ({ status: "streaming", draft: x.draft + text })),
           retry: () => update(id, () => ({ draft: "" })),
+          step: (e) => {
+            update(id, (x) => ({ steps: reduceSteps(x.steps, e) }));
+            const say = e.event === "step_start" && stepAnnouncement({ ...e.data, status: "running" });
+            if (say) setSaid(say);
+          },
         },
         ctl.signal,
       );
-      update(id, () => ({ status: "done", response }));
+      const seconds = Math.max(1, Math.round((Date.now() - started) / 1000));
+      const steps = fromResponse((response as Partial<AgentResponse>).steps);
+      update(id, () => ({ status: "done", response, seconds, steps }));
+      setSaid(t.announce.done);
+      setHistory((h) => {
+        const before = h.find((c) => c.id === chat)?.turns ?? [];
+        const turn = { question, askedAt, seconds, response };
+        return upsert(h, { id: chat, name: nameOf(before[0]?.question ?? question), turns: [...before, turn] });
+      });
     } catch (e) {
-      if (ctl.signal.aborted) return; // "new chat" dropped this turn
+      if (ctl.signal.aborted) return; // the conversation was left
       // 503 "busy" also sends Retry-After: only a 429 is "asking too fast"
       const limited = e instanceof ApiError && e.status === 429;
       update(id, () => ({ status: "error", retryAfter: limited ? (e.retryAfter ?? 60) : undefined }));
+      setSaid(""); // the error box is an alert itself
     } finally {
       inflight.current.delete(ctl);
     }
   };
 
+  useEffect(() => saveHistory(history), [history]);
   useEffect(() => {
     try {
-      localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+      localStorage.setItem(RAIL_KEY, rail ? "1" : "0");
     } catch {
-      // private mode or full quota: "Gần đây" just lasts for this tab
+      // blocked storage: the choice lasts for this tab
     }
-  }, [recent]);
+  }, [rail]);
+
+  // a new question, or a reopened conversation: show its end
+  const last = turns.at(-1)?.id;
+  useEffect(() => {
+    if (last !== undefined && thread.current) thread.current.scrollTop = thread.current.scrollHeight;
+  }, [last]);
 
   const ask = (question: string) => {
     const id = nextId.current++;
-    setTurns((ts) => [...ts, { id, question, status: "loading", draft: "" }]);
-    setRecent((r) => [question, ...r.filter((x) => x !== question)].slice(0, 10));
-    void run(id, question);
+    setTurns((ts) => [...ts, { id, question, status: "loading", draft: "", steps: [] }]);
+    void run(id, question, chatId);
   };
 
+  /** Leaves the current conversation for `c`, or for a new one. */
+  const goTo = (c?: Conversation) => {
+    inflight.current.forEach((x) => x.abort()); // frees the server slot
+    setChatId(c?.id ?? newId());
+    setTurns(
+      (c?.turns ?? []).map((x) => ({
+        question: x.question,
+        response: x.response,
+        seconds: x.seconds,
+        oldDay: localDay(x.askedAt) === localDay(new Date()) ? undefined : localDay(x.askedAt),
+        id: nextId.current++,
+        status: "done",
+        draft: "",
+        steps: fromResponse((x.response as Partial<AgentResponse>).steps),
+      })),
+    );
+    setOpen(null);
+    setMenu(false);
+    setSaid("");
+  };
+
+  const show = (turnId: number, n: number) => {
+    opener.current = document.activeElement;
+    setOpen({ turnId, n });
+  };
   const close = useCallback(() => {
-    setOpen((o) => {
-      if (o) document.getElementById(`cite-${o.turnId}-${o.n}`)?.focus();
-      return null;
-    });
+    setOpen(null);
+    if (opener.current instanceof HTMLElement) opener.current.focus();
   }, []);
 
+  useEffect(() => {
+    if (!menu) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [menu]);
+
   const openTurn = open && turns.find((x) => x.id === open.turnId);
+  const empty = turns.length === 0;
+  const name = history.find((c) => c.id === chatId)?.name ?? (empty ? "" : nameOf(turns[0].question));
 
   return (
-    <div className="grid h-full lg:grid-cols-[240px_minmax(0,1fr)_auto]">
+    <div className="flex h-dvh overflow-hidden">
+      <p role="status" className="sr-only">{said}</p>
+      {menu && <div aria-hidden="true" onClick={() => setMenu(false)} className="fixed inset-0 z-20 bg-ink/40 lg:hidden" />}
       <div
         id="sidebar"
-        className={`${menu ? "fixed inset-y-0 left-0 z-30 w-[240px] shadow-lg" : "hidden"} lg:static lg:block lg:shadow-none`}
+        className={`${menu ? "fixed inset-y-0 left-0 z-30 shadow-lg" : "hidden"} flex-none lg:static lg:block lg:shadow-none`}
       >
         <Sidebar
-          recent={recent}
-          onNew={() => {
-            inflight.current.forEach((c) => c.abort()); // frees the server slot
-            setTurns([]);
-            setOpen(null);
-            setMenu(false);
-          }}
-          onAsk={(q) => {
-            setMenu(false);
-            ask(q);
+          rail={rail && !menu}
+          history={history}
+          currentId={chatId}
+          onRail={setRail}
+          onNew={() => goTo()}
+          onOpen={goTo}
+          onRename={(id, to) => setHistory((h) => h.map((c) => (c.id === id ? { ...c, name: to } : c)))}
+          onDelete={(id) => {
+            setHistory((h) => h.filter((c) => c.id !== id));
+            if (id === chatId) goTo();
           }}
         />
       </div>
-      <main className="flex min-h-full flex-col">
-        {/* sticky: the disclaimer stays visible on a long thread (US-06 AC3) */}
-        <header className="sticky top-0 z-10 flex items-start gap-3 border-b border-line bg-white px-6 pt-5 pb-3 lg:px-8">
+      <main className="flex min-w-0 flex-1 flex-col">
+        <header className={`flex min-h-14 flex-none items-center gap-2 px-4 sm:px-6 ${empty ? "lg:hidden" : ""}`}>
           <button
             type="button"
-            aria-label={t.menu}
+            aria-label={menu ? t.closeMenu : t.menu}
             aria-expanded={menu}
             aria-controls="sidebar"
             onClick={() => setMenu((m) => !m)}
-            className="-ml-1 rounded-md px-2 py-0.5 text-xl leading-none text-primary lg:hidden"
+            className="-ml-2 size-11 flex-none rounded-lg text-xl leading-none text-primary lg:hidden"
           >
             ☰
           </button>
-          <div>
-          <h1 className="text-base font-semibold">
-            <span className="mr-2 text-primary lg:hidden">{t.brand}</span>
-            {t.title}
-          </h1>
-          <p className="mt-0.5 text-[0.8125rem] text-muted">{t.disclaimer}</p>
-          </div>
+          {empty ? (
+            <span className="font-semibold text-primary">{t.brand}</span>
+          ) : (
+            <h1 className="truncate font-medium">{name}</h1>
+          )}
         </header>
         {(server.state === "waking" || server.state === "failed") && (
-          <div role="status" className="border-b border-line bg-warn-bg px-8 py-2 text-sm text-warn">
+          <div role="status" className="flex-none border-y border-line bg-warn-bg px-6 py-2 text-table text-warn">
             {server.state === "waking" ? (
               t.waking
             ) : (
@@ -180,36 +243,30 @@ function Shell() {
             )}
           </div>
         )}
-        <div className="mx-auto w-full max-w-[720px] flex-1 px-6 py-8">
-          {turns.length === 0 ? (
-            <div className="mt-[12vh]">
-              <p className="mb-4 text-muted">{t.intro}</p>
-              <div className="flex flex-col items-start gap-2">
-                {t.examples.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => ask(q)}
-                    className="ease rounded-md border border-line px-3 py-1.5 text-left text-sm hover:border-primary hover:text-primary"
-                  >
-                    {q}
-                  </button>
+        {/* the box keeps its place in the tree, so moving it down keeps its focus */}
+        <div className={`flex min-h-0 flex-1 flex-col ${empty ? "justify-center pb-[12vh]" : ""}`}>
+          <div ref={thread} className={empty ? "" : "min-h-0 flex-1 overflow-y-auto [container-type:size]"}>
+            {empty ? (
+              <div className="px-4 pb-4 text-center">
+                <h1 className="text-[1.75rem] leading-[1.3] font-semibold text-primary">{t.greeting}</h1>
+                <p className="mt-2 text-table text-muted">{t.scopeNote}</p>
+              </div>
+            ) : (
+              <div className="mx-auto max-w-[816px] px-4 pt-4 sm:px-6">
+                {turns.map((turn) => (
+                  <Turn
+                    key={turn.id}
+                    turn={turn}
+                    active={open?.turnId === turn.id ? open.n : undefined}
+                    onOpen={show}
+                    onRetry={(x) => void run(x.id, x.question, chatId)}
+                  />
                 ))}
               </div>
-            </div>
-          ) : (
-            turns.map((turn) => (
-              <Turn
-                key={turn.id}
-                turn={turn}
-                active={open?.turnId === turn.id ? open.n : undefined}
-                onOpen={(turnId, n) => setOpen({ turnId, n })}
-                onRetry={(x) => void run(x.id, x.question)}
-              />
-            ))
-          )}
+            )}
+          </div>
+          <Composer onAsk={ask} />
         </div>
-        <Composer onAsk={ask} />
       </main>
       {open && openTurn?.response && (
         <SourcesPanel

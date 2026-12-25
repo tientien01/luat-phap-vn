@@ -70,8 +70,8 @@ it("finding 3: localStorage.setItem throwing does not break asking or the recent
   render(<App />);
   await ask("câu hỏi lưu");
   expect(await screen.findByRole("button", { name: t.citation(1) })).toBeInTheDocument();
-  const nav = screen.getByRole("navigation", { name: t.nav });
-  expect(within(nav).getByText(/câu hỏi lưu/)).toBeInTheDocument();
+  const nav = screen.getByRole("navigation", { name: t.recent });
+  expect(within(nav).getByRole("button", { name: "Câu hỏi lưu" })).toBeInTheDocument();
 });
 
 it("finding 4: opening a chip moves focus into the sources panel; Escape returns it to the chip", async () => {
