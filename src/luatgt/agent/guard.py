@@ -324,6 +324,36 @@ def missing_periods(
     return list(gaps)
 
 
+def with_uncovered(
+    text: str, records: Sequence[Violation], first: date, last: date, today: date
+) -> str:
+    """A comparison that still leaves a period out says so (§17.3): the model
+    may have had no step left to look it up. It says the answer does not cover
+    the period, not that no fine existed. Without rows nothing shows what is
+    left out (a comparison of rules, not fines)."""
+    if not records:
+        return text
+    vehicles: list[str | None] = [
+        *dict.fromkeys(r.vehicle_type for r in records if r.vehicle_type)
+    ]
+    owners: dict[tuple[date, date], list[str | None]] = {}
+    for v in vehicles or [None]:
+        own = [r for r in records if r.vehicle_type in (v, None)]
+        for gap in missing_periods(own, first, last):
+            owners.setdefault(gap, []).append(v)
+    if not owners:
+        return text
+    spans = []
+    for (a, b), who in sorted(owners.items(), key=lambda item: item[0]):
+        span = f"từ {a:%d/%m/%Y} đến " + ("nay" if b == today else f"{b:%d/%m/%Y}")
+        if len(who) < len(vehicles):
+            span += f" ({' và '.join(VEHICLES.get(v or '', v or '') for v in who)})"
+        spans.append(span)
+    return (
+        f"{text.rstrip()}\n\nCâu trả lời này chưa bao gồm giai đoạn {'; '.join(spans)}."
+    )
+
+
 def _change_problems(text: str, records: Sequence[Violation]) -> list[str]:
     """A claim that the fine rose or fell needs rows of two periods that show
     it: the direction, and on the day it names the fine must have changed so."""

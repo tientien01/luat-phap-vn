@@ -25,7 +25,7 @@ from agent_support import (
 )
 
 from eval.metrics.agent import period_gaps
-from luatgt.agent.guard import missing_periods
+from luatgt.agent.guard import missing_periods, with_uncovered
 from luatgt.agent.tools import call, whole_corpus
 
 UNDATED = "Mức phạt vượt đèn đỏ hiện nay và trước đây thay đổi thế nào?"
@@ -114,6 +114,7 @@ MID = violation(
 )  # fmt: skip
 NOW = violation(f"{D168}#D6.K2.a", behavior_text=ACT, fine_min=800_000)
 ROSE = "Mức phạt lỗi này đã tăng từ ngày 01/01/2025."
+UNCOVERED = "Câu trả lời này chưa bao gồm giai đoạn từ 01/01/2022 đến 31/12/2024."
 
 
 def at(day: str) -> Any:
@@ -275,7 +276,7 @@ def test_an_accepted_answer_survives_a_failed_follow_up(trouble: str) -> None:
     rig.start([at("2020-01-01"), at("2025-01-01"), *last])
     result = rig.run(question=UNDATED, comparison=True)
     assert result.status == "answer"
-    assert result.summary == ROSE
+    assert result.summary == f"{ROSE}\n\n{UNCOVERED}"
 
 
 def test_the_question_not_the_model_decides_what_is_undated() -> None:
@@ -293,3 +294,51 @@ def test_a_count_of_changes_is_sent_back() -> None:
     _, result = compare(script, [OLD, MID, NOW])
     assert result.status == "answer"
     assert result.summary == ROSE
+
+
+# --- a period still left out is said (§17.3, Q16) --------------------------------
+
+
+def test_an_answer_out_of_steps_says_which_period_it_leaves_out() -> None:
+    # dev C041: no step left for the reminder, 2022-2024 missing and not said
+    from luatgt.agent.loop import Budget
+
+    rig = Rig(make_ctx(records=[OLD, NOW], corpus_ids=set()))
+    script = [at("2020-01-01"), at("2025-01-01"), fin(ROSE, [rid(OLD), rid(NOW)])]
+    rig.start(script, budget=Budget(steps=4))
+    result = rig.run(question=UNDATED, comparison=True)
+    assert result.summary == f"{ROSE}\n\n{UNCOVERED}"
+    assert result.text.endswith(UNCOVERED)
+    assert result.text.count(UNCOVERED) == 1
+
+
+@pytest.mark.parametrize("comparison", [True, False])
+def test_nothing_is_said_without_a_gap_or_a_comparison(comparison: bool) -> None:
+    records = [OLD, MID, NOW] if comparison else [OLD, NOW]
+    done = fin(ROSE, [rid(OLD), rid(NOW)])
+    script = [at("2020-01-01"), at("2025-01-01"), done]
+    _, result = compare(script, records, comparison=comparison)
+    assert result.summary == ROSE
+    assert "chưa bao gồm" not in result.text
+
+
+def test_uncovered_names_the_vehicle_only_when_others_are_covered() -> None:
+    first = OLD.valid_from
+    bikes = [replace(r, vehicle_type="motorbike") for r in (OLD, NOW)]
+    some = with_uncovered("A.", [OLD, MID, NOW, *bikes], first, CURRENT, CURRENT)
+    assert some == f"A.\n\n{UNCOVERED[:-1]} (xe mô tô, xe gắn máy)."
+    every = with_uncovered("A.", [OLD, NOW, *bikes], first, CURRENT, CURRENT)
+    assert every == f"A.\n\n{UNCOVERED}"
+
+
+def test_uncovered_up_to_today_and_several_gaps() -> None:
+    first = date(2018, 1, 1)
+    assert with_uncovered("A.", [MID], first, CURRENT, CURRENT) == (
+        "A.\n\nCâu trả lời này chưa bao gồm giai đoạn từ 01/01/2018 đến 31/12/2021; "
+        "từ 01/01/2025 đến nay."
+    )
+
+
+def test_uncovered_needs_rows() -> None:
+    # a comparison of rules has no fine rows: nothing shows what it leaves out
+    assert with_uncovered("A.", [], OLD.valid_from, CURRENT, CURRENT) == "A."

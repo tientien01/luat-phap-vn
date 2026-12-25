@@ -1901,7 +1901,7 @@ draft prompt, dirty tree); it is not evidence for the gate.
 - [x] Step 7: UI redesign, agent view, e2e (7a–7i done 2026-12-25; Q13,
   Q14 and Q15 answered and applied 2026-12-26, SPEC v0.36).
 - [ ] Step 8: daily units (8a done 2026-12-25; its Postgres test has not run on
-  this machine), the no-date comparison gap (8b done 2026-12-26, below; Q16),
+  this machine), the no-date comparison gap (8b done 2026-12-26, below; Q16 answered),
   deploy, HF v3, README, PR.
 
 ## Decisions
@@ -2010,7 +2010,7 @@ User decisions from the spec interview, 2026-12-17:
 
 ## Needs your input
 
-- [ ] Q16 (step 8b, 2026-12-26): SPEC §17.3 says each fine in `finish` references
+- [x] Q16 (step 8b, 2026-12-26): SPEC §17.3 says each fine in `finish` references
   a `result_id` from an earlier tool call, and lists `question` and
   `default_today` as the sources of `resolve_date`. For a comparison over time
   the code now also (1) returns `default_corpus_range` with `period_starts` when
@@ -2021,6 +2021,34 @@ User decisions from the spec interview, 2026-12-17:
   §17.3 (recommended). B: remove (2) and let the model look each version up,
   which costs steps and brought missing periods back in dev. Needed before the
   PR; nothing else waits.
+  Open-source survey (2026-12-26, code read at the commit given; none of them
+  measures these choices, so this shows practice, not proof):
+  - (1) and (2), history from code: `openfisca-core` 294e986
+    (`openfisca_web_api/loader/parameters.py`) returns every dated value of a
+    parameter; `korean-law-mcp` 71afbf6 (`src/tools/article-history.ts`) reads
+    all versions of an article, up to 500 law versions, and warns that after a
+    full rewrite the same article number may be another article. Our
+    same-provision, same-wording condition covers that risk.
+  - (2) after `finish`: `guardrails` 06d0ff2 names this pattern `fix_reask`
+    (`types/on_fail.py`): code fixes, the check runs again, the model is asked
+    only if it still fails. `with_versions` then `version_problems` is the same.
+  - (3) score floor: `graphiti` 6a2a9da has `reranker_min_score`, default 0, set
+    by the caller; `kl3inIT/traffic-law-chatbot` 7b6e2d0 (Vietnamese traffic
+    law) defaults to 0.7 on embedding similarity, another scale. No value to
+    copy; our 0.5 rests on 27 dev comparisons with one wrong row.
+  - (4) one more round: `legal-rag-agent` (1040942669) 9944030 (`adaptive.py`)
+    checks the evidence by rule and allows one follow-up retrieval.
+  - Missing in ours: `korean-law-mcp` (`src/tools/chain-deadline.ts`) marks each
+    part it had no time for, and `uk-legislation-mcp-server` e0106f8 returns a
+    notice when the version differs from the date asked. Our agent can end with
+    a gap and say nothing (C041).
+  Option C (recommended now): A, plus (5): when an accepted comparison still has
+  a gap, code appends one sentence naming the period the answer does not cover.
+  It says "not covered by this answer", not "no fine existed".
+  Answered 2026-12-26: C (SPEC v0.37). `with_uncovered` adds the sentence; on
+  the saved dev group C answers it is added to 2 of 27 (C028, C041) and changes
+  no score. Review: no false sentence found; a question on two far-apart years
+  may name the years between; two acts in one question are not told apart.
 
 - [x] Q1 (step 3, 2026-12-24): `verify_answer` arguments. A: answer text +
   the result ids and provision ids it relied on; the server rebuilds the

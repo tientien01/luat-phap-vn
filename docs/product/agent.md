@@ -42,7 +42,7 @@ hit.
 
 | Tool | Input | Output | Built on |
 |---|---|---|---|
-| `resolve_date` | question text | date or period, source (`question` or `default_today`), `in_corpus_range` | `retrieval/temporal.py` |
+| `resolve_date` | question text | date or period, source (`question`, `default_today`, or `default_corpus_range` with `period_starts`, see Comparisons over time), `in_corpus_range` | `retrieval/temporal.py` |
 | `search_provisions` | query, as_of or period, vehicle_type?, limit ≤ 20 | ranked provisions with rerank scores | hybrid + temporal filter + rerank |
 | `lookup_violation` | 1–4 behavior texts, vehicle_type?, as_of, response_format? (`concise` \| `detailed`) | per behavior text: candidate violation records with match scores (fine min/max, suspension, points, readable citation) | `Store.violations` + dense/rerank match on behavior text |
 | `get_provision` | citation or provision_id, as_of | version text valid at as_of, plus its timeline (every version with validity interval) | `PgStore.history` |
@@ -79,6 +79,30 @@ Rules:
   ones for `verify_answer` and `compute_total_fine`. A window partly outside the data is clamped to it; wholly
   outside is `not_found`. At most 12 periods per call (the latest kept,
   `truncated: true`); on MCP it takes a busy slot like `lookup_violation`.
+
+Comparisons over time (US-03), when the router reads that intent and the user
+picked no date (Q16, 2026-12-26). Agent path only; the MCP tools do not change.
+All but the first rule need a range longer than one day:
+- **Range.** A question without a date gets the whole corpus (US-03 AC3):
+  `resolve_date` returns source `default_corpus_range` and `period_starts`, the
+  first day of each decree.
+- **Versions added by code.** After `finish` passes its checks, code adds the
+  other versions of each row's provision in the range, only when the act is
+  worded the same and the vehicle type is the same. These rows come from the
+  structured records, never from the model, so they need no earlier tool call.
+  When the answer's text contradicts them, `finish` is sent back with the rows
+  shown.
+- **Rows that are not the act.** A row whose `lookup_violation` match score is
+  below 0.5 is sent back. The value rests on 27 dev comparisons: right rows
+  scored 0.94 or more, the one wrong row 0.46. The message also says what to
+  do about that period, so it replaces the reminder below.
+- **Periods left out.** When the rows leave part of the range uncovered, the
+  agent is asked once to look it up, if two steps are left. If a period is
+  still uncovered in the final answer, code appends one sentence that names it
+  (and the vehicle type, when only some are affected). It says the answer does
+  not cover the period, not that no fine existed. An answer without fine rows
+  gets no such sentence. Coverage is checked per vehicle type, not per act:
+  with two acts in one question, a period only one of them covers is not seen.
 
 Mandatory verification after `finish` (not a tool the agent may skip), reusing
 `generation/verify.py`: every citation exists and is valid at its date, and

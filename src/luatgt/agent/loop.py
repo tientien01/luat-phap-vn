@@ -37,6 +37,7 @@ from luatgt.agent.guard import (
     version_problems,
     with_row_lines,
     with_total_points,
+    with_uncovered,
     with_versions,
 )
 from luatgt.agent.tools import (
@@ -664,6 +665,10 @@ class Agent:
         if args.type == "answer" and total is not None and len(records) > 1:
             text = with_total_points(text, total["fine_max"], total["points"])
         full = with_row_lines(text, records, names) if args.type == "answer" else text
+        if args.type == "answer" and (span := self._span(run)) is not None:
+            text, full = (
+                with_uncovered(t, records, *span, run.current) for t in (text, full)
+            )
         return AgentResult(
             status=args.type, text=full, summary=text, rows=[row_view(r, names.get(violation_id(r))) for r in records],
             total=total, citations=citation_ids(args.citations)[0], steps=run.steps,

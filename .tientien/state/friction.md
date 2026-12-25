@@ -62,3 +62,4 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-25 | time overrun | six eval parts side by side starved the CPU (agent runs over the 45 s budget) and hit Azure's token limit (429), so that run was thrown away; two parts, run twice over the cache, work | eval runbook: at most 2 agent parts at once
 - 2026-12-25 | failed gate | `answer-v3` missed the dev gate in three drafts; extra citation rules lowered citation precision and refusals | change one thing per prompt draft and measure group E first
 - 2026-12-25 | failed gate (hook) | Fact-Forcing Gate denies `git checkout --` again when the retried command differs from the denied one; the exact same command passes | references/windows.md or adapters: say "retry byte for byte"
+2026-12-26 | failed gate | fine accuracy read 27/27 while 10 of 12 undated comparisons left a period out | read the answers by hand when a metric is perfect; period_gaps now measures it
