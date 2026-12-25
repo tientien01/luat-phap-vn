@@ -1434,8 +1434,15 @@ Tasks:
     below the -0.05 margin, so dev points to A41, the reference.
   - `parse_total` still misreads A41's F042 (total points in a later total
     sentence). The scorer is unchanged.
-- [ ] 6d. Freeze: prompt versions, budgets and configs recorded; selection
-  rule above unchanged; dev report committed.
+- [x] 6d. Frozen (user, 2026-12-25), before any v3 test run: agent-v4, qu-v2,
+  answer-v2, records-v1; 8 steps, 30k tokens, 45 s; `prefill_date` and forced
+  `finish` on; fast path E12 with refusal below 0.5 and rerank pool 10;
+  agent code as in 9c2a3c8. The analysis is fixed too, in
+  `eval/agent_report.py`: reference A41, group F total read from the text,
+  margin -0.05 on the one-sided 95% lower bound, cheapest acceptable config
+  wins; then the winner vs E12 on F, vs E11 on C, vs E12 on A to E, with
+  cluster intervals. One run per config; no prompt, agent or scorer change
+  after the runs.
 - [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E11 and E12 on v3
   test (`compare.py` pairs only runs on the same dataset sha; E11 and E12
   have not run on v3, so §11.4's once-per-milestone holds);
