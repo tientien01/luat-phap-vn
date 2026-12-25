@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.31 · Updated: 2026-12-24
+> Status: Draft v0.32 · Updated: 2026-12-25
+> Changelog v0.32: the agent's answer always states the total points deducted for several violations; code adds the sentence when the model leaves it out (§17.3).
 > Changelog v0.31: `compare_periods` is MCP-only; the agent keeps agent-v4 without it, since it answered group C worse with the tool (§17.3).
 > Changelog v0.30: new agent and MCP tool `compare_periods`: one call returns each period's candidate violation records for a behavior, so cross-period questions fit the 8-step budget (§17.3, §17.5).
 > Changelog v0.29: the agent's 30k token budget counts uncached prompt plus completion tokens, not cached prompt tokens (§17.4).

@@ -30,6 +30,7 @@ from luatgt.agent.guard import (
     finish_records,
     row_view,
     total_day,
+    with_total_points,
 )
 from luatgt.agent.tools import FinishArgs, ToolContext, _hint, agent_tools, call
 from luatgt.generation.generate import Generated
@@ -562,8 +563,11 @@ class Agent:
             if env.status == "ok":
                 total = {k: env.data[k] for k in ("fine_min", "fine_max", "points",
                                                   "suspensions", "other_penalties")}  # fmt: skip
+        text = args.text
+        if args.type == "answer" and total is not None and len(records) > 1:
+            text = with_total_points(text, total["points"])
         return AgentResult(
-            status=args.type, text=args.text, rows=[row_view(r) for r in records],
+            status=args.type, text=text, rows=[row_view(r) for r in records],
             total=total, citations=citation_ids(args.citations)[0], steps=run.steps,
             tool_steps=run.tool_steps, usage=dict(run.usage),
             timings=self._usage_timings(run), fallback_reason=None, fallback=None,

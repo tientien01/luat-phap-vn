@@ -1663,7 +1663,7 @@ User decisions from the spec interview, 2026-12-17:
   The matrix and 6d wait on this answer.
   Answered 2026-12-24 ("team làm như đề xuất đi": one v8 try, else A):
   v8 missed the stop rule → A (SPEC v0.31).
-- [ ] Q11 (step 6c, 2026-12-25): answers to multi-violation questions often
+- [x] Q11 (step 6c, 2026-12-25): answers to multi-violation questions often
   leave out the total points deducted, although the tool computed them (A41:
   43 of 51 wrong F answers have the right structured total). Fix it before
   6d? A: when a total exists, code adds a sentence with the total points
@@ -1675,6 +1675,8 @@ User decisions from the spec interview, 2026-12-17:
   report it (AMINI is then likely chosen, partly because gpt-4.1 leaves the
   points out). A and B change user-visible answers (SPEC §17).
   6d and 6e wait on this answer.
+  Answered 2026-12-25 ("đồng ý, thêm câu tổng điểm trừ rồi chạy lại nhóm
+  F"): A (SPEC v0.32).
 
 ## Validation
 

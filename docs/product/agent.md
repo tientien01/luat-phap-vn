@@ -62,6 +62,10 @@ Rules:
   violation also suspends the licence, since only the suspension applies
   (Art. 5(2)). Before 2025-01-01 there are no points (null). The step 2 legal
   check re-confirms these against Law 88/2025.
+- The answer text states the total points whenever `compute_total_fine` gives
+  more than 0 for two or more violations. When no sentence about the total
+  states them, code appends one from the computed value, after `finish` has
+  passed its checks (Q11 A, 2026-12-25).
 - A vehicle type left unspecified keeps US-01 AC2: list every vehicle type.
 - `compare_periods` is an MCP tool only (Q10 A, 2026-12-24). The agent
   reads the timeline from `get_provision` and calls `lookup_violation` per

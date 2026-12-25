@@ -7,6 +7,8 @@ message history, so trimming what the model sees cannot weaken it. Records
 are resolved at their own dates, so a comparison across periods checks too.
 """
 
+import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
@@ -23,11 +25,16 @@ from luatgt.agent.tools import (
 )
 from luatgt.generation import Passage
 from luatgt.generation.citations import REFUSAL, parse_citations
+from luatgt.generation.numbers import parse_amounts
 from luatgt.generation.prompts import cite
 from luatgt.generation.verify import Check, verify
 from luatgt.ingest.extract import Violation
 
 _NO_CITATION = "câu trả lời không có trích dẫn nào"
+# a sentence ends at a newline or a "." outside a number ("4.000.000")
+_SENTENCE_END = re.compile(r"\n|(?<!\d)\.|\.(?!\d)")
+# "tổng trọng lượng/tải/khối lượng" is a vehicle's gross weight, not a total
+_TOTAL_WORD = re.compile(r"\btổng\b(?!\s+(?:trọng|tải|khối))", re.IGNORECASE)
 
 
 RECORD_TOOLS = ("lookup_violation", "compare_periods")  # tools that give result_ids
@@ -90,6 +97,21 @@ def _total_passage(records: Sequence[Violation]) -> Passage | None:
         total += f", trừ {points} điểm"
     ids = tuple(dict.fromkeys(r.provision_id for r in records))
     return Passage(total + ".", ids[0].partition("#")[0], ids)
+
+
+def with_total_points(text: str, points: int | None) -> str:
+    """The answer with the computed total points stated (§17.3): models often
+    give the total fine and leave the points out. Nothing is added when no
+    points are deducted or a sentence about the total already gives them."""
+    if not points:
+        return text
+    for s in _SENTENCE_END.split(unicodedata.normalize("NFC", text)):
+        if _TOTAL_WORD.search(s) and points in parse_amounts(s).points:
+            return text
+    return (
+        f"{text.rstrip()}\n\nTổng điểm giấy phép lái xe bị trừ: {points} điểm "
+        "(chỉ trừ theo vi phạm có mức trừ điểm cao nhất)."
+    )
 
 
 def citation_ids(citations: Sequence[str]) -> tuple[list[str], list[str]]:
