@@ -1368,7 +1368,46 @@ Tasks:
     vs 16/81, mean tool steps 9.5 vs 7.5, prompt tokens per question 37k
     vs 24k (80% cached), 0.64 vs 0.42 USD (+54%), p95 17.1 s vs 15.2 s.
     Inconclusive on accuracy, more costly; fallback still above 5%. The
-    §17.4 budget stays 8 unless the user decides otherwise.
+    §17.4 budget stays 8 (user, 2026-12-25).
+- [x] 6c-matrix. Dev runs done (2026-12-25), agent-v4, 8 steps, v3 dev,
+  3 repeats, clean tree at 81e5424; 6c stays open for Q11.
+  - Fixed first (94770b1): `build_e12` ran the fast path with
+    `refuse_below=None`; `/api/ask` and every E12 run use 0.5. The rerun
+    gives the same group C score per question and repeat as `T162908Z`.
+    The 15-step and v5 to v8 runs were not rerun with the fix.
+  - Mean of 3 repeats (E12: one run, `E12-dev-20261225T035753Z`). F is the
+    total read from the text; "F tool" is the agent's structured total.
+    USD per agent question is priced from tokens, not the Azure bill:
+
+    | config | A | B | C | F | F tool | fallback | USD/question |
+    |---|---|---|---|---|---|---|---|
+    | E12 | 0.986 | 0.965 | 0.926 | 0.150 | - | - | - |
+    | AMINI `T042334Z` | 0.972 | 0.930 | 0.864 | 0.833 | 0.858 | 22/225 | 0.0044 |
+    | AHYB `T051216Z` | 0.972 | 0.930 | 0.864 | 0.833 | 0.858 | 22/225 | 0.0136 |
+    | A41 `T053708Z` | 0.972 | 0.953 | 0.963 | 0.575 | 0.933 | 14/225 | 0.0191 |
+
+  - Paired differences, 95% cluster bootstrap CI. F vs E12: AMINI +0.683
+    [0.511, 0.798], AHYB +0.683 [0.524, 0.803], A41 +0.425 [0.268, 0.611].
+    C vs E12: AMINI and AHYB -0.062 [-0.148, 0.000], A41 +0.037 [-0.025,
+    0.136]; 27 questions, inconclusive.
+  - A41 on F: 43 of its 51 wrong answers have the right structured total.
+    Most of the 19 wrong rows read in `repeat-1` leave the total points out
+    of the text; F042 states them in a later total sentence that
+    `parse_total` misses (a scorer error).
+  - This matters for the selection rule. On the text total AMINI beats A41
+    by 0.258 (lower bound 0.098, one-sided 95%); on the structured total it
+    trails by 0.075 (lower bound -0.136, below the -0.05 margin). Fixing the
+    omission may change which config is chosen.
+  - A and B: every question E12 gets right and an agent config gets wrong
+    (A089, B038, B069) was routed to the agent as `multi_violation`. Router
+    0.968 on dev; 8 questions misrouted.
+  - Ablations (AMINI, C+F): no `prefill_date`: C 0.877, F 0.800, fallback
+    40/201 (5 of them `llm_error`); no forced `finish`: C 0.901, F 0.833,
+    fallback 50/201; with both on: 22/201. All accuracy CIs contain or
+    touch 0. Both stay on, for the lower fallback rate.
+  - Latency: use A41 only (no cached answers): p50 15.1 s, p95 22.7 s.
+    AMINI and AHYB mix in cache hits. Fallback is above 5% everywhere.
+  - Cost of the five agent runs: at most about 10 USD at list prices.
 - [ ] 6d. Freeze: prompt versions, budgets and configs recorded; selection
   rule above unchanged; dev report committed.
 - [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E11 and E12 on v3
@@ -1590,7 +1629,7 @@ User decisions from the spec interview, 2026-12-17:
   survey: step and turn limits everywhere, cost budgets in SWE-agent,
   OpenHands, mini-swe-agent, observation masking for long loops): A
   (SPEC v0.29).
-- [ ] Q9 (step 6c, 2026-12-24): the 8-step budget (§17.4) is too small
+- [x] Q9 (step 6c, 2026-12-24): the 8-step budget (§17.4) is too small
   for group C. Dev C, AMINI, agent-v4, 3 repeats: 60 of 81 runs end at 8
   tool steps; 16 of 81 fall back (target 5%), 14 of them a rejected
   finish with no step left to fix it. A compare question needs
@@ -1608,7 +1647,7 @@ User decisions from the spec interview, 2026-12-17:
   group C's fallback rate as measured.
   The matrix, the ablations and 6d wait on this answer.
   Answered 2026-12-24 ("làm như bạn đề xuất đi"): A (SPEC v0.30).
-- [ ] Q10 (step 6c-cp, 2026-12-24): with `compare_periods` the mini
+- [x] Q10 (step 6c-cp, 2026-12-24): with `compare_periods` the mini
   driver falls back far less on group C (5 vs 16 of 81, 6 vs 60 runs at
   8 steps, −24% cost) but answers worse (pass^3 0.67 vs 0.81; C mean
   0.78 vs 0.86); a second prompt fix made it worse (table in 6c-cp).
@@ -1624,6 +1663,18 @@ User decisions from the spec interview, 2026-12-17:
   The matrix and 6d wait on this answer.
   Answered 2026-12-24 ("team làm như đề xuất đi": one v8 try, else A):
   v8 missed the stop rule → A (SPEC v0.31).
+- [ ] Q11 (step 6c, 2026-12-25): answers to multi-violation questions often
+  leave out the total points deducted, although the tool computed them (A41:
+  43 of 51 wrong F answers have the right structured total). Fix it before
+  6d? A: when a total exists, code adds a sentence with the total points
+  from the structured total (recommended: no extra model call and no new
+  rejections; the number comes from code, as §17.3 wants; then rerun dev
+  group F for the three configs). B: the guard rejects a `finish` that
+  omits the total points (the model writes it, but `rejected` is already the
+  main fallback reason for AMINI and AHYB). C: leave it, freeze as is and
+  report it (AMINI is then likely chosen, partly because gpt-4.1 leaves the
+  points out). A and B change user-visible answers (SPEC §17).
+  6d and 6e wait on this answer.
 
 ## Validation
 
