@@ -1443,10 +1443,42 @@ Tasks:
   wins; then the winner vs E12 on F, vs E11 on C, vs E12 on A to E, with
   cluster intervals. One run per config; no prompt, agent or scorer change
   after the runs.
-- [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E11 and E12 on v3
-  test (`compare.py` pairs only runs on the same dataset sha; E11 and E12
-  have not run on v3, so §11.4's once-per-milestone holds);
-  comparisons; §17.7 table, negative results as measured.
+- [x] 6e. Test, once each on v3 test (145 questions), 2026-12-25, clean tree at
+  6c1a120. `eval/agent_report.py` output: `m9a-comparisons.json` in
+  `A41-test-20261225T070430Z`. **Chosen: A41** (gpt-4.1 drives and writes).
+
+  | | E12 | E11 | A41 | AMINI | AHYB |
+  |---|---|---|---|---|---|
+  | F total (40) | 0.075 | - | 0.850 | 0.800 | 0.875 |
+  | C fine (13) | 0.923 | 0.923 | 0.846 | 0.769 | 0.846 |
+  | A fine (35) | 0.971 | - | 0.943 | 0.971 | 0.943 |
+  | B fine (28) | 1.000 | - | 1.000 | 1.000 | 1.000 |
+  | fallback (of 53) | - | - | 3 | 3 | 6 |
+  | agent p95, s | - | - | 29.7 | 31.9 | 35.3 |
+  | USD per question, whole system | - | - | 0.0129 | 0.0061 | 0.0098 |
+
+  - Rule: F minus A41, one-sided 95% lower bound: AMINI -0.050, -0.143;
+    AHYB +0.025, -0.077. Neither clears -0.05, so the reference stays. With
+    40 questions this shows no proof of non-inferiority, not that A41 is
+    more accurate.
+  - §17.7 for A41 (95% cluster CI):
+
+    | target | measured | result |
+    |---|---|---|
+    | F above `/api/ask` | +0.775 [0.636, 0.872] | met |
+    | C not worse than E11 | -0.077 [-0.308, 0.154], n = 13 | met by the rule (CI contains 0), weak evidence |
+    | invalid citations 0 | 0 of 131 on 50 agent answers (id in the corpus) | met |
+    | no regression vs E12, A to E | no CI wholly below 0; A -0.029 [-0.086, 0.000] | met by the CI; test questions only |
+    | router at least 95% | 100% | met |
+    | fallback at most 5% | 5.7% (3 of 53) | missed |
+    | agent p95 at most 30 s | 29.7 s, this machine | met, no headroom |
+
+  - A41's 6 wrong F rows: 3 gold clause not among the candidates, 1 not
+    picked, 2 fell back. A088 (A) is a fast-path question in every config,
+    so its loss vs E12 is run-to-run variation, not the agent.
+  - F text totals include points written by code (6c-points).
+  - AHYB had one `llm_error`, counted as a failed trial. Cost of the five
+    runs: about 6.7 USD at list prices.
 - [ ] 6f. `docs/results.md` (agent section, cost–accuracy table, latency
   per stage); SPEC §11.3/§17 rows; Q4 revisit with measured cost per ask
   (the user decides).
