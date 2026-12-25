@@ -119,7 +119,7 @@ def test_one_violation_and_two_periods_have_no_total_sentence() -> None:
     periods = fin(TEXT_TWO_PERIODS, [OLD_ID, LIGHT_ID], [OLD_PID, LIGHT_PID])
     result = run_script([look(LOOK_OLD), look(), periods])[1]
     assert result.status == "answer"
-    assert result.text == TEXT_TWO_PERIODS
+    assert result.summary == TEXT_TWO_PERIODS
 
 
 @pytest.mark.parametrize(

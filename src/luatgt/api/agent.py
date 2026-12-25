@@ -10,7 +10,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator
 
 from luatgt.agent.loop import AgentResult, Step
-from luatgt.agent.tools import ToolContext
+from luatgt.agent.tools import ToolContext, violation_id
 from luatgt.api.answers import AskResponse, Citation, is_refusal, respond
 from luatgt.generation.generate import Generated
 from luatgt.generation.numbers import parse_amounts
@@ -108,11 +108,15 @@ def _overlaps(
 
 
 def agent_citations(
-    ctx: ToolContext, ids: Sequence[str], period: tuple[date, date] | None
+    ctx: ToolContext,
+    ids: Sequence[str],
+    period: tuple[date, date] | None,
+    rows: Collection[str] = (),
 ) -> list[Citation]:
-    """A card for each cited id backed by a violation record (one valid in
-    the period first), else by the provision's latest version; none for an
-    id outside the corpus or with neither."""
+    """A card for each cited id backed by a violation record (the ones the
+    answer shows as rows, by result_id: one card per version of the provision;
+    else one valid in the period), else by the provision's latest version; none
+    for an id outside the corpus or with neither."""
     out: list[Citation] = []
     for pid in dict.fromkeys(ids):
         if ctx.corpus_ids and pid not in ctx.corpus_ids:
@@ -120,13 +124,17 @@ def agent_citations(
         found = [r for r in ctx.records if _related(pid, r.provision_id)]
         if period is not None:
             found.sort(key=lambda r: not _overlaps(r.valid_from, r.valid_to, period))
+        found.sort(key=lambda r: violation_id(r) not in rows)
         if found:
-            r = found[0]
-            out.append(Citation(
+            own = [
+                r for r in found if r.provision_id == pid and violation_id(r) in rows
+            ]
+            versions_shown = {r.valid_from: r for r in own or found[:1]}
+            out += [Citation(
                 provision_id=pid, document_title=doc_label(r.document_id),
                 path=cite(pid), content=r.behavior_text,
                 valid_from=r.valid_from, valid_to=r.valid_to,
-            ))  # fmt: skip
+            ) for _, r in sorted(versions_shown.items())]  # fmt: skip
             continue
         versions = ctx.history(pid) or []
         if versions and (m := _DOC_ID.match(pid)):
@@ -190,13 +198,16 @@ def agent_response(
         )  # fmt: skip
     period = result.period
     refused = result.status == "refusal"
+    shown = {row["result_id"] for row in result.rows}
+    # every row opens its source (US-10 AC2), also one the model did not cite
+    cited = [*result.citations, *(row["provision_id"] for row in result.rows)]
     return AgentResponse(
         answer=result.text,
         summary=result.summary or result.text,
         as_of_used=period[0] if period else today,
         as_of_until=period[1] if period and period[1] != period[0] else None,
         intent=intent,
-        citations=[] if refused else agent_citations(ctx, result.citations, period),
+        citations=[] if refused else agent_citations(ctx, cited, period, shown),
         structured=None,
         confidence="low" if refused else "high",
         trace_id=trace_id,

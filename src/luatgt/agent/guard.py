@@ -9,7 +9,7 @@ are resolved at their own dates, so a comparison across periods checks too.
 
 import re
 import unicodedata
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -35,6 +35,32 @@ _NO_CITATION = "câu trả lời không có trích dẫn nào"
 _SENTENCE_END = re.compile(r"\n|(?<!\d)\.|\.(?!\d)")
 # "tổng trọng lượng/tải/khối lượng" is a vehicle's gross weight, not a total
 _TOTAL_WORD = re.compile(r"\btổng\b(?!\s+(?:trọng|tải|khối))", re.IGNORECASE)
+
+
+# "3.000.000 (đồng) đến 6.000.000 đồng", "3 - 6 triệu đồng": one range of fines
+_MONEY = r"(?:nghìn|ngàn|triệu)(?:\s+đồng)?|đồng|vnđ|vnd|đ"
+_RANGE = re.compile(
+    rf"(?<![\d.,/])\d[\d.,]*\s*(?:(?:{_MONEY})\s*)?(?:đến|tới|[-–])\s*"
+    rf"\d[\d.,]*\s*(?:{_MONEY})(?!\w)",
+    re.IGNORECASE,
+)
+# "mức phạt (lỗi này) đã tăng từ ...", "cao hơn mức áp dụng trước năm 2025": a
+# claim on two periods. "mức áp dụng trước ngày ..." alone only names a period
+_IN = r"(?:[^.\n]|\.(?=\d))*?"  # the same sentence, over the dots of an amount
+_UP = re.compile(
+    rf"mức phạt{_IN}\b(?<!không )(?:đã tăng|tăng (?:từ|lên|so|dần|mạnh))\b"
+    r"|\bcao hơn (?:so với )?(?:mức )?(?:phạt )?(?:áp dụng )?trước\b",
+    re.IGNORECASE,
+)
+_DOWN = re.compile(
+    rf"mức phạt{_IN}\b(?<!không )(?:đã giảm|giảm (?:từ|xuống|so|dần|mạnh))\b"
+    r"|\bthấp hơn (?:so với )?(?:mức )?(?:phạt )?(?:áp dụng )?trước\b",
+    re.IGNORECASE,
+)
+_SO_VOI = re.compile(r"\bso với trước\b", re.IGNORECASE)
+_SINCE = re.compile(r"\btừ (?:ngày )?(\d{1,2})/(\d{1,2})/(\d{4})\b", re.IGNORECASE)
+_NAME_MAX = 60
+_YEAR = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
 
 
 RECORD_TOOLS = ("lookup_violation", "compare_periods")  # tools that give result_ids
@@ -116,10 +142,10 @@ def with_total_points(text: str, fine_max: int, points: int | None) -> str:
     )
 
 
-def _row_line(r: Violation) -> str:
-    bits = [r.behavior_text.strip().rstrip(".;")]
+def _row_line(r: Violation, name: str | None) -> str:
+    title = name or r.behavior_text.strip().rstrip(".;")
     if r.vehicle_type in VEHICLES:
-        bits[0] += f" ({VEHICLES[r.vehicle_type]})"
+        title += f" ({VEHICLES[r.vehicle_type]})"
     if r.fine_min is not None and r.fine_max is not None:
         fine = f"phạt tiền từ {_vnd(r.fine_min)} đồng đến {_vnd(r.fine_max)} đồng"
     else:
@@ -132,25 +158,29 @@ def _row_line(r: Violation) -> str:
             f"{r.suspension_min_months} tháng đến {r.suspension_max_months} tháng"
         )
     until = f"đến trước {r.valid_to:%d/%m/%Y}" if r.valid_to else "đến nay"
-    return f"- {bits[0]}: {fine}; áp dụng từ {r.valid_from:%d/%m/%Y} {until}, theo {cite(r.provision_id)}."
+    return f"- {title}: {fine}; áp dụng từ {r.valid_from:%d/%m/%Y} {until}, theo {cite(r.provision_id)}."
 
 
-def with_row_lines(text: str, records: Sequence[Violation]) -> str:
-    """The full answer (§9): the prose plus one line per row whose fine the
-    prose leaves out. The UI shows those rows as a table or list instead; the
-    evaluation and other API clients read them here."""
+def with_row_lines(
+    text: str, records: Sequence[Violation], names: Mapping[str, str]
+) -> str:
+    """The full answer (§9): the prose plus one line per row whose fine or
+    citation the prose leaves out; rows of different periods are always listed,
+    since the prose may leave their dates out. The UI shows the rows as a table
+    or list instead; the evaluation and other API clients read them here."""
     if len(records) < 2:
         return text
     stated = parse_amounts(text).vnd
     cited = parse_citations(text)
+    periods = shared_day(records) is None
+    if periods:  # oldest first (US-03 AC1)
+        records = sorted(records, key=lambda r: r.valid_from)
     lines = [
-        _row_line(r)
+        _row_line(r, names.get(violation_id(r)))
         for r in records
-        if not (
-            {r.fine_min, r.fine_max} <= stated
-            if r.fine_min is not None and r.fine_max is not None
-            else r.provision_id in cited
-        )
+        if periods
+        or r.provision_id not in cited
+        or not {r.fine_min, r.fine_max} - {None} <= stated
     ]
     return "\n".join([text.rstrip() + "\n", *lines]) if lines else text
 
@@ -167,6 +197,85 @@ def citation_ids(citations: Sequence[str]) -> tuple[list[str], list[str]]:
             unread.append(c)
         ids += found
     return list(dict.fromkeys(ids)), unread
+
+
+def _range_problems(text: str, records: Sequence[Violation]) -> list[str]:
+    """Fine ranges that are no row's and not the total's: each number may be
+    backed while the pair joins two rows ("3.000.000 đến 6.000.000" out of
+    3-5 and 4-6 million)."""
+    ranges = {(r.fine_min, r.fine_max) for r in records}
+    ranges |= {(r.org_fine_min, r.org_fine_max) for r in records}
+    if len(records) > 1 and total_day(records) is not None:
+        low = sum(r.fine_min or 0 for r in records)
+        ranges.add((low, sum(r.fine_max or 0 for r in records)))
+    found = [
+        tuple(v for kind, v in parse_amounts(m[0]).ordered if kind == "vnd")
+        for m in _RANGE.finditer(unicodedata.normalize("NFC", text))
+    ]
+    return [
+        f"khoảng tiền từ {_vnd(pair[0])} đến {_vnd(pair[1])} đồng không phải mức "
+        "phạt của một vi phạm trong rows hay tổng của rows; không gộp các mức khác nhau"
+        for pair in dict.fromkeys(found)
+        if len(pair) == 2 and pair not in ranges
+    ]
+
+
+def _change_problems(text: str, records: Sequence[Violation]) -> list[str]:
+    """A claim that the fine rose or fell needs rows of two periods that show
+    it: the direction, and the day it names must start one of the periods."""
+    text = unicodedata.normalize("NFC", text)
+    up, down = _UP.search(text), _DOWN.search(text)
+    if not (up or down or _SO_VOI.search(text)):
+        return []
+    if not records or shared_day(records) is not None:
+        return [
+            (
+                "text so sánh mức phạt giữa các thời kỳ nhưng rows chỉ có một thời kỳ; "
+                "đưa result_id của từng thời kỳ vào rows"
+            )
+        ]
+    steps = [
+        ((b.fine_min or 0) - (a.fine_min or 0), (b.fine_max or 0) - (a.fine_max or 0))
+        for a in records
+        for b in records
+        if a.vehicle_type == b.vehicle_type
+        and a.valid_to is not None
+        and a.valid_to <= b.valid_from
+    ]
+    problems = []
+    if up and not any(max(s) > 0 for s in steps):
+        problems.append("text nói mức phạt tăng nhưng rows không cho thấy điều đó")
+    if down and not any(min(s) < 0 for s in steps):
+        problems.append("text nói mức phạt giảm nhưng rows không cho thấy điều đó")
+    starts = {
+        (r.valid_from.day, r.valid_from.month, r.valid_from.year) for r in records
+    }
+    for s in _SENTENCE_END.split(text):
+        if not (_UP.search(s) or _DOWN.search(s)):
+            continue
+        problems += [
+            f"ngày {d}/{m}/{y} không phải ngày bắt đầu áp dụng của mức nào trong rows"
+            for d, m, y in _SINCE.findall(s)
+            if (int(d), int(m), int(y)) not in starts
+        ]
+    return problems
+
+
+def row_names(args: FinishArgs) -> dict[str, str]:
+    """result_id → the short name `finish` gave it. A name is a label only, so
+    a blank or long one, or one with an amount or a year (dates come from the
+    record), is dropped, not rejected. Fewer or more names than rows: nobody
+    knows which row lacks one, so all are dropped."""
+    out: dict[str, str] = {}
+    if len(args.names) != len(args.rows):
+        return out
+    for rid, name in zip(args.rows, args.names, strict=False):
+        name = " ".join(name.split())
+        if not name or len(name) > _NAME_MAX:
+            continue
+        if not parse_amounts(name).ordered and not _YEAR.search(name):
+            out.setdefault(rid, name)
+    return out
 
 
 def finish_records(ctx: ToolContext, args: FinishArgs) -> list[Violation]:
@@ -205,19 +314,33 @@ def check_finish(ctx: ToolContext, args: FinishArgs, seen: Evidence) -> Check:
     if (total := _total_passage(records)) is not None:
         context.append(total)
     corpus = set(ctx.corpus_ids) | seen.provision_ids
-    found = list(verify(args.text, context, corpus, records).problems)
+    text = args.text
+    if len(records) > 1:
+        # every row is shown with its own citation, so the prose may leave some
+        # out: a sentence that cites nothing is checked against all the rows
+        named = parse_citations(text)
+        left_out = [
+            cite(r.provision_id) for r in records if r.provision_id not in named
+        ]
+        text = "\n\n".join([text, *left_out])
+    found = list(verify(text, context, corpus, records).problems)
+    if len(records) > 1:
+        found += _range_problems(args.text, records)
+    found += _change_problems(args.text, records)
     if args.type == "refusal" or REFUSAL.lower() in args.text.lower():
         found = [p for p in found if p != _NO_CITATION]
     problems += found
     return Check(not problems, tuple(problems))
 
 
-def row_view(r: Violation) -> dict[str, Any]:
-    """One answer-table row, straight from the record (never from the LLM)."""
+def row_view(r: Violation, name: str | None = None) -> dict[str, Any]:
+    """One answer-table row, straight from the record; only `name`, a short
+    label, is the model's."""
     return {
         "result_id": violation_id(r),
         "provision_id": r.provision_id,
         "citation": cite(r.provision_id),
+        "name": name,
         "behavior_text": r.behavior_text,
         "vehicle_type": r.vehicle_type,
         "fine_min": r.fine_min,

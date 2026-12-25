@@ -1685,7 +1685,7 @@ Tasks, each its own commit; tests come first from this section:
 
 - 7a: SPEC, US and `DESIGN.md` edits as approved.
 - 7b: API: row fields, `summary` / `answer`, `total` rule, schema export.
-- 7c: Prompts: `agent-v5+` and `answer-v3` (tone, prose without row details).
+- 7c: Prompts: `agent-v9` (v5–v8 were tried in step 6) and `answer-v3` (tone, prose without row details).
   Gate, fixed now, against the current prompts on dev: group F total correct
   at most 2 questions lower of 40, group C Fine Accuracy at most 1 question
   lower of 27, no invalid citation, fallback rate not higher; fast path no
@@ -1719,6 +1719,96 @@ and a reopened conversation.
 
 Not in step 7: deploy and served latency (step 8), daily units (8a),
 follow-up questions (M9b).
+
+#### 7c result, 2026-12-25
+
+Dev, one repeat, against `eval/reports/A41-dev-20261225T065810Z` (3 repeats):
+
+| Set (limit) | New | Baseline | Gate |
+|---|---|---|---|
+| Agent, F total correct (at most 2 lower) | 38/40 | 38, 36, 37 | pass |
+| Agent, C fine accuracy (at most 1 lower) | 27/27 | 25, 27, 26 | pass |
+| Agent, fallbacks C + F (not higher) | 1 + 0 | 2, 4, 5 | pass |
+| `answer-v3` draft 1: E refusals; recall A, B, D | 17/21; 65/71, 49/57, 30/35 | 21; 70, 55, 31 | miss |
+| draft 2: E; citation precision A, B, D | 20/21; 52.7, 41.8, 28.2 | 21; 55.4, 43.0, 30.2 | miss |
+| draft 3 (`answer-v2` + tone only): the same | 19/21; 53.0, 42.8, 27.4 | the same | miss |
+
+- `agent-v9` is served; the fast path keeps `answer-v2` (the rule fixed above),
+  so §10's tone holds on the agent path only (Q14).
+- Why the drafts missed: a friendlier model volunteers points and suspension
+  with extra clauses, and says "bạn không bị phạt" where no provision says so.
+- Causes found and fixed on the way: `finish.text`'s description asked for
+  every amount with its citation, against the prompt; model-written years in
+  names; an old amount rejected although its row was given.
+- An independent review of the diff (tt-reviewer, another model) found five
+  defects, each confirmed and fixed with a test: names shifted onto wrong rows;
+  "mức áp dụng trước ngày …" rejected; a change claim with the wrong direction,
+  the wrong date or no rows accepted; joined ranges in "nghìn" / "triệu"
+  accepted; two periods of one provision sharing a source card. C and F were
+  measured again after the fixes: same numbers.
+- Tone read by hand on 22 casual C and F answers: "bạn", the result first, no
+  jokes, no swearing.
+
+#### Handoff, 2026-12-25 (resume here)
+
+Done: 7a (e9fde8b), 7b (5234a1b). **7c is in progress and uncommitted**:
+`agent/{guard,loop,prompts,tools}.py`, `generation/prompts.py` and their tests.
+Nothing is pushed. No web component has changed yet; the web types are current.
+
+What 7c holds now:
+
+- Prompts `agent-v9` and `answer-v3` with a shared `TONE`. v5–v8 are taken.
+- `finish.names`: a short name per row from the model (label only; dropped when
+  blank, over 60 characters or holding an amount) → `rows[].name`, else null
+  and the UI falls back to `behavior_text`. Reason: real behavior texts run to
+  five lines, so the approved table needs short names. SPEC §9 / §10 must
+  still say this ("name" is the model's, every value is the record's).
+- With two or more rows the prose carries no legal citation. `check_finish`
+  checks it against all rows, `with_row_lines` writes the cited lines into
+  `answer`. Reason: v9's first draft wrote shared citations ("điểm d khoản 9
+  và điểm k khoản 1 Điều 7") the parser cannot read → rejected → fallback
+  (F002, F027).
+- `_range_problems`: "từ X đến Y đồng" must be one row's range or the total.
+  Reason: C035 joined 3–5 and 4–6 million of two periods into "3 to 6".
+
+Last full check, before the final one-line test fix: ruff and mypy clean, 1,748
+tests passed, 1 failed (`test_finish_returns_args_as_data`, expected `names`);
+that file was rerun alone after the fix. Rerun everything before the commit.
+
+Next, in order:
+
+1. The second smoke run finished (12 dev questions, 0.20 USD for the agent
+   part): F 5/5 as the baseline and no fallback (F002, F027 fixed); C035 is
+   right; A 3/3 on fines. To fix before the full run:
+   - C028 0.0 (baseline 1.0). The prose gives the current period first and the
+     older one as "trước đây" without dates; suspected cause, not checked:
+     the scorer wants reverse-order older periods dated (SPEC v0.16).
+   - All four C answers still state every period with its citation in the
+     prose, so the list would repeat it and no row line is added to `answer`.
+     The "only the current amount" rule of the prompt is not followed.
+   - A081 has citation precision and recall 0.0 (repeat 0 of the baseline: see
+     `show.py`); it cites the right fine. Look at how the text was parsed.
+   Compare again with `PYTHONUTF8=1 python .../scratchpad/show.py s <ids>`. Reports, logs and
+   caches are in the session scratchpad
+   `C:/Users/Lenovo/AppData/Local/Temp/claude/s/038972307416/scratchpad/`
+   (may be cleared; then run it again, under 0.5 USD). Scripts are kept in
+   `.tientien/state/step7/` (not committed): `part.py` runs a set of ids with
+   its own cache copy, so parts can run side by side; `show.py` compares them
+   with the baseline; `replay.py` prints why a finish was rejected; `par.sh`
+   runs the checks of `check.sh` in parallel. `part.py` and `show.py` read and
+   write beside themselves.
+2. Full dev gate: all 251 v3 dev questions, in 3 parts, against
+   `eval/reports/A41-dev-20261225T065810Z` (agent-v4 / answer-v2, 3 repeats;
+   it covers the agent and the fast path). Limits are in 7c above. Never test.
+3. Read casual and polite questions by hand for tone, then commit 7c and write
+   the note in `docs/results.md`.
+4. 7d onward. Decided for 7f: replace the citation words that equal
+   `citations[].path` in the prose with the `[n]` chip; in fast answers show a
+   table only when the backed records differ in vehicle type, else the bullets
+   of the text as a list.
+
+`eval/reports/A41-dev-20261225T150705Z` is the first smoke run (11 questions,
+draft prompt, dirty tree); it is not evidence for the gate.
 
 ### Step 8a: agent asks in the daily cap (Q12 A, SPEC v0.34)
 
@@ -1763,7 +1853,7 @@ follow-up questions (M9b).
   router 97.2% on dev, API smoke 5/5).
 - [x] Step 6: eval runs and results (A41 chosen; fallback target missed).
 - [ ] Step 7: UI redesign, agent view, e2e (approved 2026-12-25;
-  7a done).
+  7a, 7b done, 7c in progress: see the handoff above).
 - [ ] Step 8: daily units (8a), deploy, HF v3, README, PR.
 
 ## Decisions
@@ -2002,6 +2092,22 @@ User decisions from the spec interview, 2026-12-17:
   per agent ask), against the selection rule.
   Needed before step 8 (deploy); step 7 does not wait.
   Answered 2026-12-25 ("Q12 làm như bạn đề xuất"): A (SPEC v0.34, step 8a).
+- [ ] Q13 (step 7c, 2026-12-25): SPEC §9 / §10 do not say where a row's short
+  name comes from. Real behavior texts run to five lines, so the approved
+  table needs short names, and the code already sends a model-written
+  `rows[].name` (label only: dropped when it holds an amount or a year, or when
+  names and rows differ in number; null → the UI shows `behavior_text`). Every
+  value stays the record's. A name that swaps two rows is not caught; the
+  verbatim text is one click away on the row's source. A: add this to §9 and
+  §10 (recommended). B: no names, always the full `behavior_text`.
+  Needed before the PR; nothing else waits.
+- [ ] Q14 (step 7c, 2026-12-25): SPEC §10 asks every answer to follow the
+  user's tone, but the fast path keeps `answer-v2`, which has no tone rule:
+  three drafts of `answer-v3` missed the dev gate (7c result). Its answers are
+  neutral and polite; they do not turn casual. A: accept it and say so in §10
+  (recommended: accuracy and refusals matter more than tone; the agent path
+  follows the tone). B: tune further, e.g. a separate rewrite call, which adds
+  cost and latency to every ask. Needed before the PR; nothing else waits.
 
 ## Validation
 

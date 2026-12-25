@@ -210,9 +210,11 @@ def fin(
     rows: Sequence[str] = (),
     citations: Sequence[str] = (),
     type: str = "answer",
+    names: Sequence[str] = (),
     **kw: Any,
 ) -> ToolReply:
     args = {
+        "names": list(names),
         "type": type,
         "text": text,
         "rows": list(rows),

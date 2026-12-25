@@ -136,13 +136,23 @@ class FinishArgs(_Args):
     type: Literal["answer", "refusal"]
     text: str = Field(
         max_length=4000,
-        description="the answer in Vietnamese; every amount with its full citation",
+        description="the answer in Vietnamese, 1-3 sentences. One row: its amounts "
+        "with the full citation. Several violations: the total only. Several "
+        "periods: how the fine changed, no amounts. With two or more rows no "
+        "citation: the rows are shown under the text",
     )
     rows: list[ShortId] = Field(
         default_factory=list,
         max_length=10,
         description="result_id of each violation the answer states, as "
         "lookup_violation returned it (viol:...@...:...)",
+    )
+    names: list[str] = Field(
+        default_factory=list,
+        max_length=10,
+        description="a short everyday name (2-6 words) for each entry of rows, "
+        "same order, in the user's words, no amounts, years or periods "
+        '(e.g. "Vượt đèn đỏ")',
     )
     citations: list[ShortId] = Field(
         default_factory=list,

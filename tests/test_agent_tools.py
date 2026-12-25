@@ -679,6 +679,7 @@ def test_finish_returns_args_as_data(ctx: ToolContext) -> None:
         "type": "answer",
         "text": "Phạt 800.000 đồng.",
         "rows": [rid(CAR_LIGHT)],
+        "names": ["Vượt đèn đỏ"],
         "citations": [CAR_LIGHT.provision_id],
     }
     env = call(ctx, "finish", args)
