@@ -565,7 +565,7 @@ class Agent:
                                                   "suspensions", "other_penalties")}  # fmt: skip
         text = args.text
         if args.type == "answer" and total is not None and len(records) > 1:
-            text = with_total_points(text, total["points"])
+            text = with_total_points(text, total["fine_max"], total["points"])
         return AgentResult(
             status=args.type, text=text, rows=[row_view(r) for r in records],
             total=total, citations=citation_ids(args.citations)[0], steps=run.steps,

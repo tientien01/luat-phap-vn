@@ -99,14 +99,16 @@ def _total_passage(records: Sequence[Violation]) -> Passage | None:
     return Passage(total + ".", ids[0].partition("#")[0], ids)
 
 
-def with_total_points(text: str, points: int | None) -> str:
+def with_total_points(text: str, fine_max: int, points: int | None) -> str:
     """The answer with the computed total points stated (§17.3): models often
     give the total fine and leave the points out. Nothing is added when no
-    points are deducted or a sentence about the total already gives them."""
-    if not points:
+    points are deducted, when the text gives no total fine (a violation without
+    a match, or alternatives: US-10 AC3), or when a sentence about the total
+    already gives these points and no others."""
+    if not points or fine_max not in parse_amounts(text).vnd:
         return text
     for s in _SENTENCE_END.split(unicodedata.normalize("NFC", text)):
-        if _TOTAL_WORD.search(s) and points in parse_amounts(s).points:
+        if _TOTAL_WORD.search(s) and parse_amounts(s).points == {points}:
             return text
     return (
         f"{text.rstrip()}\n\nTổng điểm giấy phép lái xe bị trừ: {points} điểm "

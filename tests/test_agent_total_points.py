@@ -90,6 +90,30 @@ def test_stated_total_with_other_points_gets_the_computed_one() -> None:
     assert two(text).text == f"{text}\n\n{ADDED}"
 
 
+def test_points_of_each_violation_beside_the_total_are_not_the_total() -> None:
+    text = FINES.replace(" theo", " (đèn đỏ trừ 4 điểm, quá tốc độ trừ 2 điểm) theo")
+    assert two(text).text == f"{text}\n\n{ADDED}"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        (
+            f"Vượt đèn đỏ theo {C_LIGHT} và quá tốc độ theo {C_SPEED}. Không tìm thấy "
+            "quy định về lỗi không mang giấy tờ nên chưa thể tính tổng."
+        ),
+        (
+            "Nếu vượt đèn đỏ thì phạt từ 800.000 đồng đến 1.000.000 đồng, trừ 4 điểm "
+            f"theo {C_LIGHT}; hoặc nếu quá tốc độ thì phạt từ 2.000.000 đồng đến "
+            f"3.000.000 đồng, trừ 2 điểm theo {C_SPEED}."
+        ),
+    ],
+    ids=["violation-without-match", "alternatives"],
+)
+def test_no_total_points_without_a_total_fine(text: str) -> None:
+    assert two(text).text == text  # US-10 AC3: no partial total
+
+
 def test_one_violation_and_two_periods_have_no_total_sentence() -> None:
     assert run_script([look(), fin_light()])[1].text == TEXT_LIGHT
     periods = fin(TEXT_TWO_PERIODS, [OLD_ID, LIGHT_ID], [OLD_PID, LIGHT_PID])
