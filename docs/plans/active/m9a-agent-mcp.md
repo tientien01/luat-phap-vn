@@ -1231,7 +1231,7 @@ Tasks:
   1.0 in 11 s, F002 `finish_rejected` then fallback (the step 4 F002 gap),
   A001 fast 1.0; 0.035 USD. Build `eval/run_agent_eval.py` and the report additions; reuse
   `run_eval.score`, `report`, `compare`.
-- [ ] 6c. In progress (2026-12-24). Waste checks first: cost cap now on
+- [x] 6c. Done (2026-12-25; results in 6c-matrix and 6c-points). Waste checks first: cost cap now on
   billed usage (8d76059), `--groups` (dev only), sequential runs only
   (shared caches, 429s); parser rule v2 (Test-author round 3, ab04ec1:
   v1 misread 4/40 correct answers; v2 agrees with the structured total on
@@ -1370,7 +1370,7 @@ Tasks:
     Inconclusive on accuracy, more costly; fallback still above 5%. The
     §17.4 budget stays 8 (user, 2026-12-25).
 - [x] 6c-matrix. Dev runs done (2026-12-25), agent-v4, 8 steps, v3 dev,
-  3 repeats, clean tree at 81e5424; 6c stays open for Q11.
+  3 repeats, clean tree at 81e5424.
   - Fixed first (94770b1): `build_e12` ran the fast path with
     `refuse_below=None`; `/api/ask` and every E12 run use 0.5. The rerun
     gives the same group C score per question and repeat as `T162908Z`.
@@ -1408,6 +1408,32 @@ Tasks:
   - Latency: use A41 only (no cached answers): p50 15.1 s, p95 22.7 s.
     AMINI and AHYB mix in cache hits. Fallback is above 5% everywhere.
   - Cost of the five agent runs: at most about 10 USD at list prices.
+- [x] 6c-points. Q11 A built (9bbe049, 9c2a3c8; SPEC v0.32): code appends the
+  computed total points when the text states the total fine without them.
+  - Review (Reviewer, Sonnet, fresh context): four accepted findings on
+    9bbe049. Fixed: a partial answer, alternatives, and points listed per
+    violation. Left: a wrong total written by the model stays beside the
+    appended line. None of these occurs in the dev answers checked. The
+    review found nothing in 94770b1. 9c2a3c8 was not re-reviewed.
+  - Dev replay, 3 repeats, clean tree at 9c2a3c8, mostly from the cache. F
+    mean, before and after; the after number includes points written by code:
+
+    | config | F before | F after | A, B, C | fallback |
+    |---|---|---|---|---|
+    | AMINI `T065243Z` | 0.833 | 0.858 | unchanged | 22/225 |
+    | AHYB `T065403Z` | 0.833 | 0.858 | unchanged | 22/225 |
+    | A41 `T065810Z` | 0.575 | 0.925 | unchanged | 14/225 |
+
+  - No score got worse for AMINI and A41. About 15 AHYB runs missed the cache
+    and called the models again, so a few of its answers changed for that
+    reason (F002 1 to 0 in one repeat); cause not established.
+  - F vs E12, 95% cluster CI: AMINI +0.708 [0.531, 0.826], AHYB +0.708
+    [0.545, 0.833], A41 +0.775 [0.605, 0.889].
+  - Selection rule on dev (the decision is made on test): AMINI vs A41 on F
+    -0.067, one-sided 95% lower bound -0.127; AHYB -0.067, -0.129. Both are
+    below the -0.05 margin, so dev points to A41, the reference.
+  - `parse_total` still misreads A41's F042 (total points in a later total
+    sentence). The scorer is unchanged.
 - [ ] 6d. Freeze: prompt versions, budgets and configs recorded; selection
   rule above unchanged; dev report committed.
 - [ ] 6e. Test (once each): `A41`, `AMINI`, `AHYB`, E11 and E12 on v3
