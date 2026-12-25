@@ -39,6 +39,7 @@ from agent_support import (
     search,
 )
 from fastapi.testclient import TestClient
+from test_m6a_step4 import FakeStore
 
 from luatgt.agent.loop import Agent, AgentResult, Step
 from luatgt.generation.generate import Generated
@@ -661,19 +662,65 @@ def test_a_streamed_agent_ask_releases_its_slot_at_the_end(route: str) -> None:
     assert again.status_code == 200
 
 
-@pytest.mark.parametrize("total", [1, 2])
-def test_an_agent_ask_spends_the_daily_cap_once(total: int) -> None:
-    # Source: step 5 design, Limits ("an agent ask counts as one ask (Q4)").
+@pytest.mark.parametrize("route", ["/api/ask", "/api/agent"])
+@pytest.mark.parametrize(
+    ("total", "statuses"),
+    # admitted with one unit left and not refused for the other three
+    [(1, [200, 429, 429]), (4, [200, 429, 429]), (5, [200, 200, 429])],
+)
+def test_an_agent_ask_takes_four_daily_units(
+    route: str, total: int, statuses: list[int]
+) -> None:
+    # Source: §8.4 (Q12 A): a fast ask takes 1 of the daily units, an agent ask 4.
     rig = Rig().start(OK_SCRIPT * 3)
+    body = ASK if route == "/api/ask" else AGENT_BODY
     with client_for(rig.agent, Pipe(), ask_per_day_total=total) as client:
-        statuses = [
-            client.post(
-                "/api/ask" if i % 2 == 0 else "/api/agent", json=body
-            ).status_code
-            for i, body in enumerate([ASK, AGENT_BODY, ASK])
-        ]
+        assert [client.post(route, json=body).status_code for _ in range(3)] == statuses
 
-    assert statuses == ([200, 429, 429] if total == 1 else [200, 200, 429])
+
+def test_an_agent_run_that_falls_back_takes_four_units_too() -> None:
+    rig = Rig().start(FALLBACK_SCRIPTS["rejected"])
+    with client_for(rig.agent, Pipe(), ask_per_day_total=4) as client:
+        assert client.post("/api/ask", json=ASK).json()["route"] == "fallback"
+        assert client.post("/api/ask", json=ASK).status_code == 429
+
+
+def test_a_routed_ask_takes_one_unit_when_the_agent_is_off() -> None:
+    rig = Rig().start(OK_SCRIPT)
+    with client_for(
+        rig.agent, Pipe(), ask_per_day_total=2, agent_enabled=False
+    ) as client:
+        codes = [client.post("/api/ask", json=ASK).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
+def test_an_agent_ask_counts_once_per_ip() -> None:
+    rig = Rig().start(OK_SCRIPT * 3)
+    with client_for(rig.agent, Pipe(), rate_per_day=2) as client:
+        codes = [client.post("/api/ask", json=ASK).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
+def test_the_store_counts_the_agents_other_three_units() -> None:
+    calls: list[tuple[int | None, int]] = []
+
+    class Counting(FakeStore):
+        def take_ask(self, day: date, cap: int | None, units: int = 1) -> bool:
+            calls.append((cap, units))
+            if cap is None:
+                raise RuntimeError("database down")  # must not fail the ask
+            return True
+
+    from luatgt.api.main import Settings, create_app
+
+    rig = Rig().start(OK_SCRIPT)
+    app = create_app(
+        pipeline=Pipe(), today=lambda: CURRENT, settings=Settings(), agent=rig.agent,
+        store=Counting(),
+    )  # fmt: skip
+    with TestClient(app) as client:
+        assert client.post("/api/ask", json=ASK).json()["route"] == "agent"
+    assert calls == [(100, 1), (None, 3)]
 
 
 def test_per_ip_limiter_applies_to_the_agent_endpoint() -> None:

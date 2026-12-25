@@ -175,20 +175,23 @@ class PgStore:
                 )
             )
 
-    def take_ask(self, day: date, cap: int) -> bool:
-        """Count one ask on `day` unless `cap` asks are counted already."""
+    def take_ask(self, day: date, cap: int | None, units: int = 1) -> bool:
+        """Count `units` on `day` unless `cap` units are counted already; no
+        cap counts them in any case (an ask admitted before)."""
         sql = (
-            "INSERT INTO ask_days (day, asks) VALUES (%s, 1) "
-            "ON CONFLICT (day) DO UPDATE SET asks = ask_days.asks + 1 "
-            "WHERE ask_days.asks < %s RETURNING asks"
+            "INSERT INTO ask_days (day, asks) VALUES (%(day)s, %(units)s) "
+            "ON CONFLICT (day) DO UPDATE SET asks = ask_days.asks + %(units)s "
+            "WHERE %(cap)s::int IS NULL OR ask_days.asks < %(cap)s::int "
+            "RETURNING asks"
         )
+        values = {"day": day, "units": units, "cap": cap}
         with connection(self.db) as conn:
             try:
-                row = conn.execute(sql, (day, cap)).fetchone()
+                row = conn.execute(sql, values).fetchone()
             except psycopg.errors.UndefinedTable:
                 conn.rollback()
                 conn.execute(ASK_DAYS)
-                row = conn.execute(sql, (day, cap)).fetchone()
+                row = conn.execute(sql, values).fetchone()
             conn.commit()
         return row is not None
 

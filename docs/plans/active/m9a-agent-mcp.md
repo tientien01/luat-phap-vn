@@ -1878,7 +1878,9 @@ draft prompt, dirty tree); it is not evidence for the gate.
 - [x] Step 6: eval runs and results (A41 chosen; fallback target missed).
 - [x] Step 7: UI redesign, agent view, e2e (7a–7i done 2026-12-25; Q13, Q14
   and Q15 wait for the user before the PR).
-- [ ] Step 8: daily units (8a), deploy, HF v3, README, PR.
+- [ ] Step 8: daily units (8a done 2026-12-25; its Postgres test has not run on
+  this machine), the no-date comparison gap (7c result), deploy, HF v3, README,
+  PR.
 
 ## Decisions
 

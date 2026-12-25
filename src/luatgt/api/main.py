@@ -232,10 +232,11 @@ class Store(Protocol):
 
     def add_feedback(self, trace_id: str, rating: int, comment: str | None) -> None: ...
 
-    def take_ask(self, day: date, cap: int) -> bool: ...
+    def take_ask(self, day: date, cap: int | None, units: int = 1) -> bool: ...
 
 
 EPOCH = date(1970, 1, 1).toordinal()  # day numbers of the UTC clock
+AGENT_UNITS = 4  # daily units of an agent ask; a fast ask takes 1 (§8.4)
 
 
 @dataclass(frozen=True)
@@ -323,6 +324,13 @@ class RateLimiter:
             hits.append(now)
             self.day[key] = (today, count + 1)
             return None
+
+    def add(self, key: str, units: int) -> None:
+        """Count `units` more on the key's day, over the limit too."""
+        today = int(self.clock() // 86400)
+        with self.lock:
+            day, count = self.day.get(key, (today, 0))
+            self.day[key] = (today, units + (count if day == today else 0))
 
 
 def _client_ip(request: Request, trusted_proxy: bool) -> str:
@@ -443,6 +451,18 @@ def create_app(
         if take(date.fromordinal(EPOCH + day), settings.ask_per_day_total):
             return None
         return max(1, math.ceil((day + 1) * 86400 - now))
+
+    def spend_agent(request: Request) -> None:
+        """The agent's other daily units, taken when it starts: the intent is
+        unknown at admission, and an admitted ask is never refused."""
+        take = getattr(getattr(request.app.state, "store", None), "take_ask", None)
+        if take is None:
+            return everyone.add("all", AGENT_UNITS - 1)
+        day = date.fromordinal(EPOCH + int(clock() // 86400))
+        try:
+            take(day, None, AGENT_UNITS - 1)
+        except Exception:  # the ask is admitted: a counter error must not fail it
+            log.exception("agent units not counted")
 
     slots = threading.BoundedSemaphore(settings.max_concurrent_asks)
     mcp_url = os.environ.get("LUATGT_MCP_DATABASE_URL", "")
@@ -647,6 +667,7 @@ def create_app(
             result: Generated = app_pipeline.answer(q, c, as_of=a, **noted)
             return result
 
+        spend_agent(request)
         result = found.run(
             [{"role": "user", "content": question}], current, as_of,
             on_event=on_event, fallback=fallback,
