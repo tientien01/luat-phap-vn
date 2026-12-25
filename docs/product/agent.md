@@ -108,7 +108,9 @@ gate, fix the tools first. This is the ceiling of the agent.
   answer may be incomplete. A partial total is never returned.
 - Each loop step is a tracing span.
 - Model: chosen by eval among gpt-4.1, gpt-4.1-mini and a hybrid (mini drives
-  the loop, 4.1 writes `finish`), by the selection rule of §11.4.
+  the loop, 4.1 writes `finish`), by the selection rule of §11.4. Chosen on v3
+  test, 2026-12-25: **gpt-4.1** for both; neither cheaper configuration
+  cleared the margin ([results](../results.md)).
 
 ### 17.5. MCP server
 

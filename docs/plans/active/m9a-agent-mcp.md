@@ -1476,13 +1476,22 @@ Tasks:
   - A41's 6 wrong F rows: 3 gold clause not among the candidates, 1 not
     picked, 2 fell back. A088 (A) is a fast-path question in every config,
     so its loss vs E12 is run-to-run variation, not the agent.
-  - F text totals include points written by code (6c-points).
+  - F text totals include points written by code (6c-points): without that
+    sentence A41 gets 23 of 40, AMINI 31, AHYB 35.
+  - Correction (6g, both reviewers, checked by the Lead): `parse_total` reads
+    a total written as a sum or on two lines wrong. E12 is right on 6 of 40,
+    not 3 (F047, F084, F091), E11 on 6 (F047, F091), AMINI on 33 (F079). A41
+    minus E12 becomes +0.70 [0.48, 0.82]; the choice does not change. The
+    scorer stays frozen for M9a; `docs/results.md` gives both counts.
+  - Gap for M10: its gate (rerank at least 30% of p95) needs the fast path's
+    time by stage, which these runs did not record.
   - AHYB had one `llm_error`, counted as a failed trial. Cost of the five
     runs: about 6.7 USD at list prices.
-- [ ] 6f. `docs/results.md` (agent section, cost–accuracy table, latency
+- [x] 6f. Done 2026-12-25 (SPEC v0.33; the cap is Q12). `docs/results.md` (agent section, cost–accuracy table, latency
   per stage); SPEC §11.3/§17 rows; Q4 revisit with measured cost per ask
   (the user decides).
-- [ ] 6g. Review: `ecc:rag-pipeline-reviewer` and Reviewer, fresh
+- [x] 6g. Done 2026-12-25: findings applied to the write-up, no code change.
+  Review: `ecc:rag-pipeline-reviewer` and Reviewer, fresh
   contexts; `bash scripts/check.sh`; commits.
 
 ## Risks And Recovery
@@ -1513,7 +1522,7 @@ Tasks:
 - [x] Step 4: agent loop + fault-injection suite (90 + 20 tests, smoke 8/10).
 - [x] Step 5: router, `/api/agent`, SSE events (68 acceptance tests,
   router 97.2% on dev, API smoke 5/5).
-- [ ] Step 6: eval runs and results.
+- [x] Step 6: eval runs and results (A41 chosen; fallback target missed).
 - [ ] Step 7: SPA agent view + e2e.
 - [ ] Step 8: deploy, HF v3, README, PR.
 
@@ -1742,6 +1751,16 @@ User decisions from the spec interview, 2026-12-17:
   6d and 6e wait on this answer.
   Answered 2026-12-25 ("đồng ý, thêm câu tổng điểm trừ rồi chạy lại nhóm
   F"): A (SPEC v0.32).
+- [ ] Q12 (step 6f, 2026-12-25; revisits Q4): an A41 agent ask costs 0.0254 USD
+  on test against 0.0057 for a fast one, about 4.4 times. The daily cap of
+  100 asks for all clients was set for about 0.6 USD a day; with agent asks
+  counted once the worst case is about 2.5 USD a day (76 USD a month; the
+  targets are 5 for Azure OpenAI and 10 in total). A: an agent ask takes 4 of the 100 daily
+  units, and still 1 of the 20 per IP (recommended: the worst case stays
+  near 0.6 USD a day, and one user's limit does not change). B: keep
+  counting once and rely on the budget alerts. C: serve AMINI instead (0.0066
+  per agent ask), against the selection rule.
+  Needed before step 8 (deploy); step 7 does not wait.
 
 ## Validation
 
