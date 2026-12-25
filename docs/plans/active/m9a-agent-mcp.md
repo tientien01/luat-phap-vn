@@ -1746,6 +1746,13 @@ Dev, one repeat, against `eval/reports/A41-dev-20261225T065810Z` (3 repeats):
   the wrong date or no rows accepted; joined ranges in "nghìn" / "triệu"
   accepted; two periods of one provision sharing a source card. C and F were
   measured again after the fixes: same numbers.
+- Official report of the committed state, all 251 dev questions:
+  `eval/reports/A41-dev-20261225T162152Z` (clean tree, one repeat; fast path
+  equal to the baseline).
+- Open, not from this step: for a comparison without a date `resolve_date`
+  returns today, so the model guesses the periods and can miss one (US-03 AC3).
+  Suggested fix: let the tool return the span from the earliest corpus date for
+  such a question, then run group C again. Before the deploy.
 - Tone read by hand on 22 casual C and F answers: "bạn", the result first, no
   jokes, no swearing.
 

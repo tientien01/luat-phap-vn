@@ -160,6 +160,31 @@ uv run --env-file .env python eval/run_eval.py --config E12 --onnx int8 --refuse
 uv run python eval/agent_report.py --out out.json --e11 <dir> --e12 <dir> A41=<dir> AMINI=<dir> AHYB=<dir>
 ```
 
+### The served prompt after the test (dev only)
+
+The v3 test numbers above belong to `agent-v4` / `answer-v2`. The redesigned UI
+shows the rows as a table or a list, so the agent now writes short prose
+(`agent-v9`) and its check rejects joined fine ranges and change claims its rows
+do not show. **The test split was not run again.** `agent-v9` was checked on
+dev only: `eval/reports/A41-dev-20261225T162152Z/` (one repeat) against
+`eval/reports/A41-dev-20261225T065810Z/` (`agent-v4`, three repeats).
+
+| Dev | `agent-v9` | `agent-v4`, each repeat |
+|---|---|---|
+| Group F, total correct (n = 40) | 38 | 38, 36, 37 |
+| Group C, fine accuracy (n = 27) | 27 | 25, 27, 26 |
+| Agent fallbacks, groups C and F | 1 | 2, 4, 5 |
+
+With one repeat these differences are within the noise of the old prompt: read
+them as "not worse", not as a gain. The fast path keeps `answer-v2`: three drafts
+of a friendlier `answer-v3` lowered citation precision (group A 0.75 against
+0.78) or refusals (group E 17 to 20 of 21 against 21) and were dropped.
+
+Known gap: asked to compare "now and before" without a date, the agent can miss
+an older period, although US-03 AC3 wants them from the earliest corpus date
+(seen by hand on "xe máy vượt đèn đỏ", 2020–2021 missing). The group C score does
+not show it, because its gold answers span two adjacent periods.
+
 ## v2 test (M7)
 
 Test split, one run per configuration (SPEC §11.4); to bound cost, only B0,

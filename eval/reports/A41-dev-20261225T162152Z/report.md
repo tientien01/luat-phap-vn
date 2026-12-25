@@ -1,0 +1,36 @@
+# Eval report A41-dev-20261225T162152Z
+
+- config: A41
+- split: dev
+- commit: 2d18d1add1a2c02cefd49c3cc0bd4439eb58524e
+- dirty: False
+- driver: answer-main
+- writer: None
+- chat_model: answer-main
+- agent_prompt_version: agent-v9
+- qu_prompt_version: qu-v2
+- prefill_date: True
+- force_finish: True
+- refuse_below: 0.5
+- rerank_pool: 10
+- budget_steps: 8
+- repeat: 1
+- dataset: eval/data/luatgt-temporalqa-v3.jsonl
+- dataset_sha256: 39a3f80e669a0306c588ea290aee5ddb540eeb5279320bbb7da7c50ac21bf2a6
+- current: 2026-12-23
+- resamples: 1000
+- seed: 0
+- system: {'router_accuracy': 0.9681274900398407, 'agent_questions': 75, 'fallback_rate': 0.013333333333333334, 'fallback_reasons': {'steps': 1}, 'infra_errors': 0, 'forced_finish_share': 0.2, 'blocked_numbers': 1, 'tool_steps_mean': 4.48, 'tool_errors': 10, 'failure_classes': {'gold_not_in_candidates': 1, 'not_picked': 1}, 'usd_total': 1.2788, 'usd_per_agent_question': 0.01705, 'latency': {'fast': {'p50': 0.066, 'p95': 0.098, 'n': 176}, 'agent': {'p50': 0.056, 'p95': 0.12, 'n': 75}}, 'agent_stages_mean': {'llm': 0.001, 'tool': 0.058, 'check': 0.003, 'fallback': 0.001}}
+
+Cells: point [95% bootstrap CI] n.
+
+| slice | fine_accuracy | citation_precision | citation_recall | refusal_correct | recall@5 | recall@10 | mrr | temporal_precision | total_fine_accuracy | refusal_precision | refusal_recall | empty_answers |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 0.97 [0.93, 1.00] n=71 | 0.78 [0.72, 0.84] n=71 | 0.99 [0.96, 1.00] n=71 | 1.00 [1.00, 1.00] n=71 | 1.00 [1.00, 1.00] n=67 | 1.00 [1.00, 1.00] n=67 | 0.97 [0.94, 0.99] n=67 | 1.00 [1.00, 1.00] n=67 | - | - | - | - |
+| B | 0.95 [0.88, 1.00] n=57 | 0.75 [0.67, 0.83] n=57 | 0.96 [0.91, 1.00] n=57 | 1.00 [1.00, 1.00] n=57 | 1.00 [1.00, 1.00] n=53 | 1.00 [1.00, 1.00] n=53 | 0.96 [0.92, 0.99] n=53 | 1.00 [1.00, 1.00] n=53 | - | - | - | - |
+| C | 1.00 [1.00, 1.00] n=27 | 0.98 [0.94, 1.00] n=27 | 1.00 [1.00, 1.00] n=27 | 1.00 [1.00, 1.00] n=27 | 1.00 [1.00, 1.00] n=1 | 1.00 [1.00, 1.00] n=1 | 1.00 [1.00, 1.00] n=1 | 0.10 [0.10, 0.10] n=1 | - | - | - | - |
+| D | - | 0.89 [0.78, 0.98] n=34 | 0.89 [0.77, 0.97] n=35 | 0.97 [0.91, 1.00] n=35 | 0.94 [0.86, 1.00] n=35 | 0.94 [0.86, 1.00] n=35 | 0.91 [0.83, 0.99] n=35 | 1.00 [1.00, 1.00] n=34 | - | - | - | - |
+| E | - | - | - | 1.00 [1.00, 1.00] n=21 | - | - | - | 1.00 [1.00, 1.00] n=12 | - | - | - | - |
+| F | - | - | - | 1.00 [1.00, 1.00] n=40 | - | - | - | - | 0.95 [0.88, 1.00] n=40 | - | - | - |
+| colloquial | 1.00 [1.00, 1.00] n=30 | 0.83 [0.75, 0.92] n=36 | 1.00 [1.00, 1.00] n=36 | 1.00 [1.00, 1.00] n=64 | 1.00 [1.00, 1.00] n=31 | 1.00 [1.00, 1.00] n=31 | 0.97 [0.92, 1.00] n=31 | 0.98 [0.93, 1.00] n=38 | 1.00 [1.00, 1.00] n=21 | - | - | - |
+| all | 0.97 [0.94, 0.99] n=155 | 0.82 [0.78, 0.86] n=189 | 0.96 [0.94, 0.99] n=190 | 1.00 [0.99, 1.00] n=251 | 0.99 [0.97, 1.00] n=156 | 0.99 [0.97, 1.00] n=156 | 0.96 [0.93, 0.98] n=156 | 0.99 [0.98, 1.00] n=167 | 0.95 [0.88, 1.00] n=40 | 0.95 [0.86, 1.00] n=251 | 1.00 [1.00, 1.00] n=251 | n=0 |
