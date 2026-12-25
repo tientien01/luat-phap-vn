@@ -284,3 +284,12 @@ def test_the_question_not_the_model_decides_what_is_undated() -> None:
     rig.run(question=DATED, comparison=True)
     tools = [m["content"] for m in rig.snaps[-1] if m.get("role") == "tool"]
     assert all("default_corpus_range" not in t for t in tools)
+
+
+def test_a_count_of_changes_is_sent_back() -> None:
+    counted = fin("Mức phạt đã tăng một lần, từ ngày 01/01/2025.", [rid(OLD), rid(NOW)])
+    done = fin(ROSE, [rid(OLD), rid(NOW)])
+    script = [at("2020-01-01"), at("2025-01-01"), counted, done]
+    _, result = compare(script, [OLD, MID, NOW])
+    assert result.status == "answer"
+    assert result.summary == ROSE

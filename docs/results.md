@@ -180,10 +180,31 @@ them as "not worse", not as a gain. The fast path keeps `answer-v2`: three draft
 of a friendlier `answer-v3` lowered citation precision (group A 0.75 against
 0.78) or refusals (group E 17 to 20 of 21 against 21) and were dropped.
 
-Known gap: asked to compare "now and before" without a date, the agent can miss
-an older period, although US-03 AC3 wants them from the earliest corpus date
-(seen by hand on "xe máy vượt đèn đỏ", 2020–2021 missing). The group C score does
-not show it, because its gold answers span two adjacent periods.
+### Comparisons without a date (dev only, 2026-12-26)
+
+Asked to compare "now and before", the agent got today's date and guessed the
+periods; US-03 AC3 wants them from the earliest corpus date. Fine accuracy could
+not show it, because the gold answers hold two adjacent periods. `period_gaps`
+(new) lists the days no row covers. Group C, one repeat:
+`eval/reports/A41-dev-20261225T185516Z/` against the `agent-v9` report above.
+
+| Dev, group C | Fixed | Before |
+|---|---|---|
+| Undated questions with a period missing (n = 12) | 2 | 10 |
+| Fine accuracy (n = 27) | 25 | 27 |
+| Citation precision | 0.86 | 0.98 |
+| Fallbacks | 1 | 1 |
+| Tool steps per question | 6.1 | 6.9 |
+
+- "Before" counts by hand from the answers; the old report has no `period_gaps`.
+- The two left: C028 has no 2016 fine in the data and the answer says so; C041
+  ran out of steps for 2022–2024 (same fine as the row before) and does not say.
+- Fine accuracy lost C033, whose rows are right but whose prose gives an amount
+  before any date, which the scorer rejects, and C036, which adds a row for the
+  graver form of the act. The old prompt scored 25 to 27 in three repeats.
+- Citation precision falls mostly by design: the gold does not list the 2016
+  provisions these answers now cite.
+- Group F replayed on the same code: all 40 answers unchanged.
 
 ## v2 test (M7)
 

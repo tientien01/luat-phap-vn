@@ -27,6 +27,7 @@ from luatgt.agent.guard import (
     Evidence,
     check_finish,
     citation_ids,
+    counted_changes,
     finish_records,
     missing_periods,
     row_names,
@@ -536,6 +537,8 @@ class Agent:
         started = self._now(run)
         span = self._span(run) if args.type == "answer" else None
         check = check_finish(run.ctx, args, run.evidence)
+        if span is not None and (counted := counted_changes(args.text)):
+            check = Check(False, (*check.problems, *counted))
         if span is not None and (unlike := unlike_rows(args, run.evidence)):
             check = Check(False, (*check.problems, *unlike))
             run.gaps_told = True  # it says what to do about that period

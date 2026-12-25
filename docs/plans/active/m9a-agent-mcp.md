@@ -1756,6 +1756,28 @@ Dev, one repeat, against `eval/reports/A41-dev-20261225T065810Z` (3 repeats):
 - Tone read by hand on 22 casual C and F answers: "bạn", the result first, no
   jokes, no swearing.
 
+#### 8b result: comparisons without a date, 2026-12-26
+
+- Cause: `/api/ask` knew the intent but did not pass it to the agent, whose
+  `resolve_date` then said "today". 10 of 12 undated dev questions left a period
+  out while fine accuracy read 27/27.
+- First draft (all six change days in the prompt): 5 of 12 fell back, out of
+  steps. Second (each decree's first day, amended versions added by code, one
+  reminder): no fallback, but C028 filled 2016 with a railway offence; the match
+  score check stops that (right rows ≥ 0.94, that one 0.46).
+- Independent review (tt-reviewer, another model): 8 findings. Fixed with tests:
+  numbers backed by a version the model never saw, prose an added version
+  contradicts, an inverted gap, an accepted answer lost after the reminder, a
+  dated question widened. Not changed: added rows may pass the limit of 10
+  (stated in code); `/api/agent` has no router, so it keeps today; "năm 2017
+  khác gì hiện nay" still reads as 2017 only (`question_period`, older than this
+  step).
+- The red-light question that showed the gap now lists all four periods, but its
+  prose said the fine rose "một lần" before 2025 (it rose twice): a count of
+  changes, which the prompt forbids, is now sent back too. No group C answer of
+  the report holds one, so its numbers stand.
+- Numbers: `docs/results.md`, "Comparisons without a date".
+
 #### 7d–7i result, 2026-12-25
 
 - Fixtures: three real answers with their events (`web/src/fixtures/`:
@@ -1879,8 +1901,8 @@ draft prompt, dirty tree); it is not evidence for the gate.
 - [x] Step 7: UI redesign, agent view, e2e (7a–7i done 2026-12-25; Q13,
   Q14 and Q15 answered and applied 2026-12-26, SPEC v0.36).
 - [ ] Step 8: daily units (8a done 2026-12-25; its Postgres test has not run on
-  this machine), the no-date comparison gap (7c result), deploy, HF v3, README,
-  PR.
+  this machine), the no-date comparison gap (8b done 2026-12-26, below; Q16),
+  deploy, HF v3, README, PR.
 
 ## Decisions
 
@@ -1987,6 +2009,18 @@ User decisions from the spec interview, 2026-12-17:
   (200d741).
 
 ## Needs your input
+
+- [ ] Q16 (step 8b, 2026-12-26): SPEC §17.3 says each fine in `finish` references
+  a `result_id` from an earlier tool call, and lists `question` and
+  `default_today` as the sources of `resolve_date`. For a comparison over time
+  the code now also (1) returns `default_corpus_range` with `period_starts` when
+  the question has no date, (2) adds the other versions of an accepted row's
+  provision, only when the act is worded the same, (3) sends back a row whose
+  match score is below 0.5, and (4) asks once about a period no row covers. The
+  added rows come from the records, never from the model. A: write this into
+  §17.3 (recommended). B: remove (2) and let the model look each version up,
+  which costs steps and brought missing periods back in dev. Needed before the
+  PR; nothing else waits.
 
 - [x] Q1 (step 3, 2026-12-24): `verify_answer` arguments. A: answer text +
   the result ids and provision ids it relied on; the server rebuilds the

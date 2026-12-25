@@ -248,6 +248,16 @@ def unlike_rows(args: FinishArgs, seen: Evidence) -> list[str]:
     ]
 
 
+_TIMES = re.compile(r"\b(?:một|hai|ba|bốn|năm|\d+) lần\b", re.IGNORECASE)
+
+
+def counted_changes(text: str) -> list[str]:
+    """The prompt forbids counting changes, and nothing can check a count: with
+    2020 and 2022 both higher, the model wrote "tăng một lần"."""
+    found = _TIMES.search(unicodedata.normalize("NFC", text))
+    return [f'bỏ "{found[0]}": không tự đếm số lần tăng, giảm'] if found else []
+
+
 def _words(text: str) -> list[str]:
     return re.findall(r"\w+", unicodedata.normalize("NFC", text).lower())
 
