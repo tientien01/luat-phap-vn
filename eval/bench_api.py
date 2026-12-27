@@ -13,7 +13,7 @@ Usage: uv run python eval/bench_api.py https://<api> cold --runs 5
        uv run python eval/bench_api.py https://<api> warm --n 20
        uv run --env-file .env python eval/bench_api.py https://<api> stages \
            --n 9 --agent 10 --out stages.json
-The per-IP daily limit (20; 100 units a day for all clients, an agent ask 4) bounds one day's runs.
+The per-IP daily limit (40; 100 units a day for all clients, an agent ask 4) bounds one day's runs.
 """
 
 import argparse
@@ -170,6 +170,9 @@ def stages(
         time.sleep(PACE_S)
         t = time.perf_counter()
         r = client.post(f"{url}/api/ask", json={"question": s.question}, timeout=120)
+        if r.status_code == 429:  # a daily limit: keep what was measured
+            print(f"limit reached after {len(rows)} asks", file=sys.stderr)
+            break
         r.raise_for_status()
         seconds = round(time.perf_counter() - t, 2)
         body = r.json()
