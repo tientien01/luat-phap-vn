@@ -242,7 +242,7 @@ AGENT_UNITS = 4  # daily units of an agent ask; a fast ask takes 1 (§8.4)
 @dataclass(frozen=True)
 class Settings:
     rate_per_minute: int = 10  # user decision 2026-12-05 (SPEC §8.4 budget)
-    rate_per_day: int = 20  # user decision 2026-12-08 (plan m8-...-backlog A4)
+    rate_per_day: int = 40  # user decision 2026-12-27 (SPEC §8.4; was 20)
     cors_origins: tuple[str, ...] = ()  # the SPA's domain only (§8.2)
     trusted_proxy: bool = False  # behind Azure ingress: client IP from X-Forwarded-For
     max_concurrent_asks: int = 4  # asks running at once; more get 503 (CPU, LLM budget)

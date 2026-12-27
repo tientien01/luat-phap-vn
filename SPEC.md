@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.37 · Updated: 2026-12-26
+> Status: Draft v0.38 · Updated: 2026-12-27
+> Changelog v0.38: one IP gets 40 asks a day instead of 20; the 100 daily units shared by all clients do not change, so neither does the worst-case cost (§8.4).
 > Changelog v0.37: comparisons over time on the agent path: without a date in the question `resolve_date` returns the whole corpus range and each decree's first day; code adds the same-worded versions of an accepted row, sends back rows that do not match the act, asks once about a period left out, and says in the answer which period is still not covered (§17.3).
 > Changelog v0.36: a row's short name is the model's label, every other row value the record's; other sanctions (confiscation, forced repair) show as a line under the table and verbatim in the source panel; the user's tone holds on the agent path only, the fast path stays neutral (§9, §10, §17.6, US-10 AC1).
 > Changelog v0.35: UI redesign from the user interview: the app is shown as "Rành Luật"; answers are prose plus a table or list instead of penalty cards and a timeline, in the user's tone; the applied date shows only for another time than today; the disclaimer drops the data date; Recent keeps whole conversations in the browser; one status line instead of an open steps list; no verification badge and no highlighted amounts, each row cites instead (§9, §10, §17.6, US-01 AC2, US-02 AC2, US-06 AC3, US-10 AC2).
