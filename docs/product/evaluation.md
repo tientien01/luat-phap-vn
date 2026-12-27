@@ -65,6 +65,9 @@ Results are always reported **per group (A–E)**, never only as an overall aver
 | Non-reproducible runs | Each run saves config, git commit hash, model IDs/deployments, prompt versions, `as_of` defaults and dataset version to `eval/reports/<run_id>/`. |
 | Answer number parsing | Fine Accuracy extracts numbers from answers with a deterministic parser (handles "800.000 đồng", "800 nghìn", "0,8 triệu"); parser has its own unit tests. |
 
+| Choosing among configurations (models, rerankers, serving setups; M9a onward) | **Non-inferiority margin fixed before the run.** A cheaper or faster configuration is acceptable when the one-sided 95% lower bound of its paired bootstrap difference in Fine Accuracy vs the reference is above **−5 points**; among acceptable configurations the cheapest wins. The margin and reference are written in the plan before the test run. |
+| Questions sharing a source (M9a onward) | When several questions share a gold provision (group F draws 2–4 violations from a clause pool), the paired bootstrap **resamples clusters**: questions linked by a shared gold provision, transitively. The verdict uses the cluster CI; the per-question CI is reported beside it. Test still runs once per configuration; consistency is measured on dev (pass^3). |
+
 Sample schema additions: `split: dev | test`, `style: legal | colloquial`.
 
 CLI: `uv run python eval/run_eval.py --config E3 --split dev` → JSON report + markdown table (per group, with CIs).
@@ -97,3 +100,29 @@ Faithfulness result (M8 A3; numbers in docs/results.md):
 The calibration is in-sample (the prompt's rules came from the grading notes on these items) with one grader. 2 of the 6 disagreements are dates that appear only in the question, which the judge marks unsupported; on test this accounts for most group B failures in every run (E3 5 of 6, E11 11 of 14, E12 8 of 10 unfaithful B answers fail only on date claims), so group B faithfulness is a lower bound. Next judge version: treat a date restated from the question as supported.
 - **G-Eval criteria:** (1) `as_of` stated is scored deterministically by regex in the judge rows, not by an LLM; (2) the more-favorable-law note is a deterministic rule (M8 A9) that fires 0 times on test, so it is not scored; (3) rule vs penalty is not scored (M8 dropped, decision 0002); (4) the disclaimer is always shown by the UI, so it is not judged per answer.
 - **Cost:** calibration $0.10 (DeepEval) + $0.06 (vn judge); full scoring of B1, E3, E11, E12 on test ≈ $0.60.
+
+### 11.6. Agent evaluation (M9a, §17)
+
+**Benchmark v3** = v2 + **group F, multi-violation totals: 80 questions, dev 40 / test 40.**
+- Generation: a script samples combinations (2–4 violations, vehicle type, dates across periods); an LLM writes natural and colloquial questions; the maintainer checks every fine against the **official text, not the database**, and computes the gold total. Gold therefore does not share a source with the tools.
+- Sample fields as §11.1, plus `gold_rows` (per violation: provision id, fine min/max, points, suspension months) and `gold_total` (fine min, fine max, points by the §17.3 multiple-violation rules: fine sums; points of the highest-point violation, 0 when a violation suspends the licence, null before 2025-01-01).
+- Split: dev and test draw violations from disjoint clause pools (a clause already in v2 keeps its v2 split), so no clause straddles the splits and v2 is unchanged.
+- Published on HuggingFace as v3 (CC BY 4.0), after the user's OK.
+
+**Metrics** (test split, 95% bootstrap CIs):
+
+| Metric | Definition |
+|---|---|
+| Total fine accuracy | Exact match of total min, total max and total points (group F), read from the **answer text** by one deterministic parser for every path (agent and `/api/ask`): the sentence holding the largest stated amount (a total is never below a part), its amount just before as the minimum; points from that sentence, else "không trừ điểm", else a sentence about points alone, else 0 from 2025-01-01 and null before. The agent's structured total is reported beside as a diagnostic |
+| Router accuracy | Groups C and F should go to the agent, A, B, D, E to the fast path |
+| Evidence recall | Share of gold provisions that appear in some tool result of the agent's trace, in any order, extra calls allowed; plus vehicle type and date arguments matching the question. Diagnostic, no threshold: the outcome (total fine accuracy) is graded, not the path |
+| Steps and tool errors | Tool steps per question, share of tool calls rejected for invalid arguments, budget hits; reported per model configuration |
+| Consistency (dev) | pass^3: share of dev questions answered correctly in all 3 of 3 runs, beside pass@1 |
+| Failure classes | Each wrong agent answer as one of: gold record not in any candidate, in candidates but not picked, wrong record data, wrong total, finish/format rejected, fallback; step 0 is the ceiling, so the gap to it is the loop's share |
+| Fallback rate | Share of agent questions answered by the fast path |
+| Blocked numbers | Count of `finish` calls rejected for an unreferenced amount; reported |
+| Latency, cost | p50/p95 per path; tokens and USD per question per model configuration |
+
+**Fault injection** (pytest, must all pass): LLM 429 and timeout → retry then fallback; tool exception and `not_found`; unknown tool name or arguments failing the schema; an amount with no `result_id`; step, token and time budget exceeded.
+
+Comparisons: agent vs `/api/ask` on group F; agent vs E11 on group C; whole system vs E12 on v2. Targets: §17.7.

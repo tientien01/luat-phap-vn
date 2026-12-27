@@ -26,6 +26,7 @@ from luatgt.ingest.fetch import utf8_stdio
 
 ANSWER_METRICS = (
     "fine_accuracy",
+    "total_fine_accuracy",
     "citation_precision",
     "citation_recall",
     "refusal_correct",

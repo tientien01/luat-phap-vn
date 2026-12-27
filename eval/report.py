@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 METRICS = (
     "fine_accuracy",
+    "total_fine_accuracy",
     "citation_precision",
     "citation_recall",
     "refusal_correct",

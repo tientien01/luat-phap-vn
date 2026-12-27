@@ -33,6 +33,9 @@ param azureOpenAiApiVersion string
 @description('Azure OpenAI chat deployment the API answers with.')
 param azureOpenAiAnswerDeployment string
 
+@description('Deployment the agent runs on (SPEC §17.4); empty turns the agent path off.')
+param azureOpenAiAgentDeployment string = azureOpenAiAnswerDeployment
+
 @secure()
 @description('Azure OpenAI key. Typed at the prompt, never committed.')
 param azureOpenAiApiKey string
@@ -94,6 +97,7 @@ module app 'app.bicep' = {
     azureOpenAiEndpoint: azureOpenAiEndpoint
     azureOpenAiApiVersion: azureOpenAiApiVersion
     azureOpenAiAnswerDeployment: azureOpenAiAnswerDeployment
+    azureOpenAiAgentDeployment: azureOpenAiAgentDeployment
     azureOpenAiApiKey: azureOpenAiApiKey
     dbAdminPassword: dbAdminPassword
     langfusePublicKey: langfusePublicKey

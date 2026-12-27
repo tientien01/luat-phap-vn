@@ -74,5 +74,9 @@ def test_pg_store_take_ask_stops_at_the_cap() -> None:
         day = date(1999, 1, 1)
         assert [store.take_ask(day, 2) for _ in range(3)] == [True, True, False]
         assert store.take_ask(date(1999, 1, 2), 2) is True  # a new day counts anew
+        # an agent ask: 3 units more over the cap, then nobody is admitted
+        assert store.take_ask(date(1999, 1, 2), None, 3) is True
+        assert store.take_ask(date(1999, 1, 2), 4) is False
+        assert store.take_ask(date(1999, 1, 2), 5) is True
         conn.execute("DELETE FROM ask_days WHERE day IN ('1999-01-01', '1999-01-02')")
         conn.commit()

@@ -1,0 +1,194 @@
+{
+ "question": "Vượt đèn đỏ bị phạt bao nhiêu?",
+ "events": [
+  [
+   "token",
+   {
+    "text": "Mức phạt vượt đèn đỏ tùy theo loại phương tiện:\n\n- Xe ô tô: phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng, trừ 4 điểm giấy phép lái xe (điểm b khoản 9 Điều 6, điểm b khoản 16 Điều 6 Nghị định 168/2024/NĐ-CP).\n- Xe mô tô, xe gắn máy: phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng, trừ 4 điểm giấy phép lái xe (điểm c khoản 7 Điều 7, điểm b khoản 13 Điều 7 Nghị định 168/2024/NĐ-CP).\n- Máy kéo, xe máy chuyên dùng: phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng (điểm c khoản 7 Điều 8 Nghị định 168/2024/NĐ-CP).\n- Xe đạp, xe thô sơ: phạt tiền từ 150.000 đồng đến 250.000 đồng (điểm đ khoản 2 Điều 9 Nghị định 168/2024/NĐ-CP).\n- Người đi bộ: phạt tiền từ 150.000 đồng đến 250.000 đồng (điểm b khoản 1 Điều 10 Nghị định 168/2024/NĐ-CP)."
+   }
+  ],
+  [
+   "retry",
+   {}
+  ],
+  [
+   "token",
+   {
+    "text": "Mức phạt vượt đèn đỏ theo quy định:\n\n- Xe ô tô: phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng, trừ 4 điểm giấy phép lái xe (điểm b khoản 9, điểm b khoản 16 Điều 6 Nghị định 168/2024/NĐ-CP).\n- Xe mô tô, xe gắn máy: phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng, trừ 4 điểm giấy phép lái xe (điểm c khoản 7, điểm b khoản 13 Điều 7 Nghị định 168/2024/NĐ-CP).\n- Máy kéo, xe máy chuyên dùng: phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng (điểm c khoản 7 Điều 8 Nghị định 168/2024/NĐ-CP).\n- Xe đạp, xe thô sơ: phạt tiền từ 150.000 đồng đến 250.000 đồng (điểm đ khoản 2 Điều 9 Nghị định 168/2024/NĐ-CP).\n- Người đi bộ: phạt tiền từ 150.000 đồng đến 250.000 đồng (điểm b khoản 1 Điều 10 Nghị định 168/2024/NĐ-CP)."
+   }
+  ],
+  [
+   "done",
+   {
+    "answer": "Mức phạt vượt đèn đỏ theo quy định:\n\n- Xe ô tô: phạt tiền từ 18.000.000 đồng đến 20.000.000 đồng, trừ 4 điểm giấy phép lái xe (điểm b khoản 9, điểm b khoản 16 Điều 6 Nghị định 168/2024/NĐ-CP).\n- Xe mô tô, xe gắn máy: phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng, trừ 4 điểm giấy phép lái xe (điểm c khoản 7, điểm b khoản 13 Điều 7 Nghị định 168/2024/NĐ-CP).\n- Máy kéo, xe máy chuyên dùng: phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng (điểm c khoản 7 Điều 8 Nghị định 168/2024/NĐ-CP).\n- Xe đạp, xe thô sơ: phạt tiền từ 150.000 đồng đến 250.000 đồng (điểm đ khoản 2 Điều 9 Nghị định 168/2024/NĐ-CP).\n- Người đi bộ: phạt tiền từ 150.000 đồng đến 250.000 đồng (điểm b khoản 1 Điều 10 Nghị định 168/2024/NĐ-CP).",
+    "as_of_used": "2026-12-25",
+    "as_of_until": null,
+    "intent": "fine_lookup",
+    "citations": [
+     {
+      "provision_id": "168/2024/NĐ-CP#D6.K9.b",
+      "document_title": "Nghị định 168/2024/NĐ-CP",
+      "path": "điểm b khoản 9 Điều 6 Nghị định 168/2024/NĐ-CP",
+      "content": "[Nghị định 168/2024/NĐ-CP > Điều 6. Xử phạt, trừ điểm giấy phép lái xe của người điều khiển xe ô tô, xe chở người bốn bánh có gắn động cơ, xe chở hàng bốn bánh có gắn động cơ và các loại xe tương tự xe ô tô vi phạm quy tắc giao thông đường bộ > Khoản 9 > Điểm b]\nPhạt tiền từ 18.000.000 đồng đến 20.000.000 đồng đối với người điều khiển xe thực hiện một trong các hành vi vi phạm sau đây:\nKhông chấp hành hiệu lệnh của đèn tín hiệu giao thông;\nHiệu lực: từ 01/01/2025 đến nay",
+      "valid_from": "2025-01-01",
+      "valid_to": null
+     },
+     {
+      "provision_id": "168/2024/NĐ-CP#D6.K16.b",
+      "document_title": "Nghị định 168/2024/NĐ-CP",
+      "path": "điểm b khoản 16 Điều 6 Nghị định 168/2024/NĐ-CP",
+      "content": "[Nghị định 168/2024/NĐ-CP > Điều 6. Xử phạt, trừ điểm giấy phép lái xe của người điều khiển xe ô tô, xe chở người bốn bánh có gắn động cơ, xe chở hàng bốn bánh có gắn động cơ và các loại xe tương tự xe ô tô vi phạm quy tắc giao thông đường bộ > Khoản 16 > Điểm b]\nNgoài việc bị áp dụng hình thức xử phạt, người điều khiển xe thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:\nThực hiện hành vi quy định tại điểm h khoản 5; khoản 6; điểm b khoản 7; điểm b, điểm c, điểm d khoản 9 Điều này bị trừ điểm giấy phép lái xe 04 điểm;\nHiệu lực: từ 01/01/2025 đến nay",
+      "valid_from": "2025-01-01",
+      "valid_to": null
+     },
+     {
+      "provision_id": "168/2024/NĐ-CP#D7.K7.c",
+      "document_title": "Nghị định 168/2024/NĐ-CP",
+      "path": "điểm c khoản 7 Điều 7 Nghị định 168/2024/NĐ-CP",
+      "content": "[Nghị định 168/2024/NĐ-CP > Điều 7. Xử phạt, trừ điểm giấy phép lái của người điều khiển xe mô tô, xe gắn máy, các loại xe tương tự xe mô tô và các loại xe tương tự xe gắn máy vi phạm quy tắc giao thông đường bộ > Khoản 7 > Điểm c]\nPhạt tiền từ 4.000.000 đồng đến 6.000.000 đồng đối với người điều khiển xe thực hiện một trong các hành vi vi phạm sau đây:\nKhông chấp hành hiệu lệnh của đèn tín hiệu giao thông;\nHiệu lực: từ 01/01/2025 đến nay",
+      "valid_from": "2025-01-01",
+      "valid_to": null
+     },
+     {
+      "provision_id": "168/2024/NĐ-CP#D7.K13.b",
+      "document_title": "Nghị định 168/2024/NĐ-CP",
+      "path": "điểm b khoản 13 Điều 7 Nghị định 168/2024/NĐ-CP",
+      "content": "[Nghị định 168/2024/NĐ-CP > Điều 7. Xử phạt, trừ điểm giấy phép lái của người điều khiển xe mô tô, xe gắn máy, các loại xe tương tự xe mô tô và các loại xe tương tự xe gắn máy vi phạm quy tắc giao thông đường bộ > Khoản 13 > Điểm b]\nNgoài việc bị áp dụng hình thức xử phạt, người điều khiển xe thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:\nThực hiện hành vi quy định tại điểm đ khoản 4; điểm a khoản 6; điểm c, điểm d, điểm đ khoản 7; điểm a khoản 8 Điều này bị trừ điểm giấy phép lái xe 04 điểm;\nHiệu lực: từ 01/01/2025 đến nay",
+      "valid_from": "2025-01-01",
+      "valid_to": null
+     },
+     {
+      "provision_id": "168/2024/NĐ-CP#D8.K7.c",
+      "document_title": "Nghị định 168/2024/NĐ-CP",
+      "path": "điểm c khoản 7 Điều 8 Nghị định 168/2024/NĐ-CP",
+      "content": "[Nghị định 168/2024/NĐ-CP > Điều 8. Xử phạt người điều khiển xe máy chuyên dùng vi phạm quy tắc giao thông đường bộ > Khoản 7 > Điểm c]\nPhạt tiền từ 6.000.000 đồng đến 8.000.000 đồng đối với người điều khiển xe thực hiện một trong các hành vi vi phạm sau đây:\nKhông chấp hành hiệu lệnh của đèn tín hiệu giao thông;\nHiệu lực: từ 01/01/2025 đến nay",
+      "valid_from": "2025-01-01",
+      "valid_to": null
+     },
+     {
+      "provision_id": "168/2024/NĐ-CP#D9.K2.đ",
+      "document_title": "Nghị định 168/2024/NĐ-CP",
+      "path": "điểm đ khoản 2 Điều 9 Nghị định 168/2024/NĐ-CP",
+      "content": "[Nghị định 168/2024/NĐ-CP > Điều 9. Xử phạt người điều khiển xe đạp, xe đạp máy, người điều khiển xe thô sơ khác vi phạm quy tắc giao thông đường bộ > Khoản 2 > Điểm đ]\nPhạt tiền từ 150.000 đồng đến 250.000 đồng đối với người điều khiển xe thực hiện một trong các hành vi vi phạm sau đây:\nKhông chấp hành hiệu lệnh của đèn tín hiệu giao thông.\nHiệu lực: từ 01/01/2025 đến nay",
+      "valid_from": "2025-01-01",
+      "valid_to": null
+     },
+     {
+      "provision_id": "168/2024/NĐ-CP#D10.K1.b",
+      "document_title": "Nghị định 168/2024/NĐ-CP",
+      "path": "điểm b khoản 1 Điều 10 Nghị định 168/2024/NĐ-CP",
+      "content": "[Nghị định 168/2024/NĐ-CP > Điều 10. Xử phạt người đi bộ vi phạm quy tắc giao thông đường bộ > Khoản 1 > Điểm b]\nPhạt tiền từ 150.000 đồng đến 250.000 đồng đối với người đi bộ thực hiện một trong các hành vi vi phạm sau đây:\nKhông chấp hành hiệu lệnh hoặc chỉ dẫn của đèn tín hiệu, biển báo hiệu, vạch kẻ đường, trừ hành vi vi phạm quy định tại điểm a khoản 2 Điều này;\nHiệu lực: từ 01/01/2025 đến nay",
+      "valid_from": "2025-01-01",
+      "valid_to": null
+     }
+    ],
+    "structured": [
+     {
+      "provision_id": "168/2024/NĐ-CP#D6.K9.b",
+      "document_id": "168/2024/NĐ-CP",
+      "vehicle_type": "car",
+      "behavior_text": "Không chấp hành hiệu lệnh của đèn tín hiệu giao thông;",
+      "fine_min": 18000000,
+      "fine_max": 20000000,
+      "suspension_min_months": null,
+      "suspension_max_months": null,
+      "points_deducted": 4,
+      "other_penalties": [],
+      "source_ids": [
+       "168/2024/NĐ-CP#D6.K16.b",
+       "168/2024/NĐ-CP#D6.K9",
+       "168/2024/NĐ-CP#D6.K9.b"
+      ],
+      "valid_from": "2025-01-01",
+      "valid_to": null,
+      "org_fine_min": null,
+      "org_fine_max": null
+     },
+     {
+      "provision_id": "168/2024/NĐ-CP#D7.K7.c",
+      "document_id": "168/2024/NĐ-CP",
+      "vehicle_type": "motorbike",
+      "behavior_text": "Không chấp hành hiệu lệnh của đèn tín hiệu giao thông;",
+      "fine_min": 4000000,
+      "fine_max": 6000000,
+      "suspension_min_months": null,
+      "suspension_max_months": null,
+      "points_deducted": 4,
+      "other_penalties": [],
+      "source_ids": [
+       "168/2024/NĐ-CP#D7.K13.b",
+       "168/2024/NĐ-CP#D7.K7",
+       "168/2024/NĐ-CP#D7.K7.c"
+      ],
+      "valid_from": "2025-01-01",
+      "valid_to": null,
+      "org_fine_min": null,
+      "org_fine_max": null
+     },
+     {
+      "provision_id": "168/2024/NĐ-CP#D8.K7.c",
+      "document_id": "168/2024/NĐ-CP",
+      "vehicle_type": "tractor",
+      "behavior_text": "Không chấp hành hiệu lệnh của đèn tín hiệu giao thông;",
+      "fine_min": 6000000,
+      "fine_max": 8000000,
+      "suspension_min_months": null,
+      "suspension_max_months": null,
+      "points_deducted": null,
+      "other_penalties": [],
+      "source_ids": [
+       "168/2024/NĐ-CP#D8.K7",
+       "168/2024/NĐ-CP#D8.K7.c"
+      ],
+      "valid_from": "2025-01-01",
+      "valid_to": null,
+      "org_fine_min": null,
+      "org_fine_max": null
+     },
+     {
+      "provision_id": "168/2024/NĐ-CP#D9.K2.đ",
+      "document_id": "168/2024/NĐ-CP",
+      "vehicle_type": "bicycle",
+      "behavior_text": "Không chấp hành hiệu lệnh của đèn tín hiệu giao thông.",
+      "fine_min": 150000,
+      "fine_max": 250000,
+      "suspension_min_months": null,
+      "suspension_max_months": null,
+      "points_deducted": null,
+      "other_penalties": [],
+      "source_ids": [
+       "168/2024/NĐ-CP#D9.K2",
+       "168/2024/NĐ-CP#D9.K2.đ"
+      ],
+      "valid_from": "2025-01-01",
+      "valid_to": null,
+      "org_fine_min": null,
+      "org_fine_max": null
+     },
+     {
+      "provision_id": "168/2024/NĐ-CP#D10.K1.b",
+      "document_id": "168/2024/NĐ-CP",
+      "vehicle_type": "pedestrian",
+      "behavior_text": "Không chấp hành hiệu lệnh hoặc chỉ dẫn của đèn tín hiệu, biển báo hiệu, vạch kẻ đường, trừ hành vi vi phạm quy định tại điểm a khoản 2 Điều này;",
+      "fine_min": 150000,
+      "fine_max": 250000,
+      "suspension_min_months": null,
+      "suspension_max_months": null,
+      "points_deducted": null,
+      "other_penalties": [],
+      "source_ids": [
+       "168/2024/NĐ-CP#D10.K1",
+       "168/2024/NĐ-CP#D10.K1.b"
+      ],
+      "valid_from": "2025-01-01",
+      "valid_to": null,
+      "org_fine_min": null,
+      "org_fine_max": null
+     }
+    ],
+    "confidence": "high",
+    "trace_id": "669281608da3423a878b259a940af51a"
+   }
+  ]
+ ]
+}

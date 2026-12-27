@@ -1,0 +1,60 @@
+{
+ "A": {},
+ "B": {},
+ "C": {},
+ "D": {},
+ "E": {},
+ "F": {
+  "total_fine_accuracy": {
+   "n": 40,
+   "point": 0.875,
+   "low": 0.75,
+   "high": 0.975
+  },
+  "refusal_correct": {
+   "n": 40,
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  }
+ },
+ "colloquial": {
+  "total_fine_accuracy": {
+   "n": 21,
+   "point": 0.9047619047619048,
+   "low": 0.7619047619047619,
+   "high": 1.0
+  },
+  "refusal_correct": {
+   "n": 21,
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  }
+ },
+ "all": {
+  "total_fine_accuracy": {
+   "n": 40,
+   "point": 0.875,
+   "low": 0.75,
+   "high": 0.975
+  },
+  "refusal_correct": {
+   "n": 40,
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  },
+  "refusal_precision": {
+   "n": 40,
+   "point": null
+  },
+  "refusal_recall": {
+   "n": 40,
+   "point": null
+  },
+  "empty_answers": {
+   "n": 0
+  }
+ }
+}

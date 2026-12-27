@@ -175,20 +175,23 @@ class PgStore:
                 )
             )
 
-    def take_ask(self, day: date, cap: int) -> bool:
-        """Count one ask on `day` unless `cap` asks are counted already."""
+    def take_ask(self, day: date, cap: int | None, units: int = 1) -> bool:
+        """Count `units` on `day` unless `cap` units are counted already; no
+        cap counts them in any case (an ask admitted before)."""
         sql = (
-            "INSERT INTO ask_days (day, asks) VALUES (%s, 1) "
-            "ON CONFLICT (day) DO UPDATE SET asks = ask_days.asks + 1 "
-            "WHERE ask_days.asks < %s RETURNING asks"
+            "INSERT INTO ask_days (day, asks) VALUES (%(day)s, %(units)s) "
+            "ON CONFLICT (day) DO UPDATE SET asks = ask_days.asks + %(units)s "
+            "WHERE %(cap)s::int IS NULL OR ask_days.asks < %(cap)s::int "
+            "RETURNING asks"
         )
+        values = {"day": day, "units": units, "cap": cap}
         with connection(self.db) as conn:
             try:
-                row = conn.execute(sql, (day, cap)).fetchone()
+                row = conn.execute(sql, values).fetchone()
             except psycopg.errors.UndefinedTable:
                 conn.rollback()
                 conn.execute(ASK_DAYS)
-                row = conn.execute(sql, (day, cap)).fetchone()
+                row = conn.execute(sql, values).fetchone()
             conn.commit()
         return row is not None
 
@@ -199,3 +202,33 @@ class PgStore:
                 (trace_id, rating, comment),
             )
             conn.commit()
+
+
+def _read_only(conn: psycopg.Connection) -> None:
+    conn.autocommit = True  # reads only; no idle-in-transaction sessions
+    conn.execute("SET default_transaction_read_only = on")
+    conn.execute("SET statement_timeout = '15s'")
+
+
+def open_reader(url: str, max_size: int = 4, timeout: float = 10.0) -> ConnectionPool:
+    """A pool for public read paths (`/mcp`, SPEC §17.5): give it a role with
+    SELECT only (`schema.READER_ROLE_SQL`); every session is also read-only,
+    so a write fails even under a wider role. Raises when no connection opens
+    within `timeout` (a wrong URL fails startup, not the first call); a call
+    waits at most `timeout` for a free connection."""
+    pool = ConnectionPool(
+        url,
+        min_size=1,
+        max_size=max_size,
+        timeout=timeout,
+        kwargs={"connect_timeout": max(1, int(timeout))},
+        configure=_read_only,
+        check=ConnectionPool.check_connection,
+        open=True,
+    )
+    try:
+        pool.wait(timeout=timeout)
+    except Exception:
+        pool.close()
+        raise
+    return pool

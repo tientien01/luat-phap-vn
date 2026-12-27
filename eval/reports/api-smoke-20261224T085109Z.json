@@ -1,0 +1,179 @@
+[
+  {
+    "id": "F001",
+    "path": "/api/ask",
+    "stream": false,
+    "status": 200,
+    "seconds": 17.3,
+    "events": [],
+    "route": "agent",
+    "intent": "multi_violation",
+    "fallback_reason": null,
+    "total": {
+      "fine_min": 6000000,
+      "fine_max": 10000000,
+      "points": 2,
+      "suspensions": [],
+      "other_penalties": []
+    },
+    "gold_total": {
+      "fine_min": 6000000,
+      "fine_max": 10000000,
+      "points": 2
+    },
+    "steps": [
+      "resolve_date",
+      "lookup_violation",
+      "lookup_violation",
+      "compute_total_fine"
+    ],
+    "citations": 2,
+    "as_of_used": "2026-12-24",
+    "answer": "Vào ngày 24/12/2026, xe ô tô vượt xe tại đoạn đường có biển báo hiệu cấm vượt sẽ bị phạt tiền từ 4.000.000 đồng đến 6.000.000 đồng theo điểm a khoản 5 Điều 6 Nghị định 168/2024/NĐ-CP. Đồng thời, nếu chở vật liệu xây dựng, đất đá không che đậy sẽ bị phạt thêm từ 2.000.000 đồng đến 4.000.000 đồng theo"
+  },
+  {
+    "id": "F002",
+    "path": "/api/ask",
+    "stream": true,
+    "status": 200,
+    "seconds": 20.2,
+    "events": [
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "done"
+    ],
+    "route": "agent",
+    "intent": "multi_violation",
+    "fallback_reason": null,
+    "total": {
+      "fine_min": 10600000,
+      "fine_max": 15000000,
+      "points": 10,
+      "suspensions": [],
+      "other_penalties": []
+    },
+    "gold_total": {
+      "fine_min": 12600000,
+      "fine_max": 17000000,
+      "points": 0
+    },
+    "steps": [
+      "resolve_date",
+      "lookup_violation",
+      "lookup_violation",
+      "lookup_violation",
+      "lookup_violation",
+      "compute_total_fine"
+    ],
+    "citations": 4,
+    "as_of_used": "2025-01-28",
+    "answer": "Vào ngày 28/01/2025, khi điều khiển xe mô tô vi phạm các hành vi sau: gắn biển số không đúng vị trí, không đúng quy cách theo quy định; trong hơi thở có nồng độ cồn vượt quá 0,4 miligam/1 lít khí thở; chạy dưới tốc độ tối thiểu trên đoạn đường bộ có quy định tốc độ tối thiểu; vận chuyển vật liệu xây"
+  },
+  {
+    "id": "F003",
+    "path": "/api/ask",
+    "stream": false,
+    "status": 200,
+    "seconds": 22.0,
+    "events": [],
+    "route": "agent",
+    "intent": "multi_violation",
+    "fallback_reason": null,
+    "total": {
+      "fine_min": 22600000,
+      "fine_max": 30800000,
+      "points": 10,
+      "suspensions": [],
+      "other_penalties": [
+        "Ngoài việc bị phạt tiền, người điều khiển xe thực hiện hành vi vi phạm còn bị áp dụng các hình thức xử phạt bổ sung sau đây: Thực hiện hành vi quy định tại điểm a khoản 8 Điều này bị tịch thu biển số xe;"
+      ]
+    },
+    "gold_total": {
+      "fine_min": 22600000,
+      "fine_max": 30800000,
+      "points": 10
+    },
+    "steps": [
+      "resolve_date",
+      "lookup_violation",
+      "lookup_violation",
+      "lookup_violation",
+      "compute_total_fine"
+    ],
+    "citations": 3,
+    "as_of_used": "2026-12-24",
+    "answer": "Vào ngày 24/12/2026, tổng mức phạt tiền đối với các hành vi vi phạm của xe ô tô gồm: chở người trên buồng lái quá số lượng quy định bị phạt từ 600.000 đồng đến 800.000 đồng (điểm b khoản 2 Điều 6 Nghị định 168/2024/NĐ-CP); chở đất đá không che đậy bị phạt từ 2.000.000 đồng đến 4.000.000 đồng (điểm a"
+  },
+  {
+    "id": "C003",
+    "path": "/api/ask",
+    "stream": true,
+    "status": 200,
+    "seconds": 20.3,
+    "events": [
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "step_start",
+      "step_end",
+      "done"
+    ],
+    "route": "agent",
+    "intent": "compare_over_time",
+    "fallback_reason": null,
+    "total": null,
+    "gold_total": null,
+    "steps": [
+      "resolve_date",
+      "lookup_violation",
+      "lookup_violation",
+      "compute_total_fine",
+      "compute_total_fine",
+      "get_provision",
+      "get_provision"
+    ],
+    "citations": 2,
+    "as_of_used": "2020-01-01",
+    "answer": "Từ năm 2020 đến trước ngày 01/01/2025, hành vi dừng xe, đỗ xe trên phần đường xe chạy ở đoạn đường ngoài đô thị nơi có lề đường bị phạt tiền từ 200.000 đồng đến 300.000 đồng theo điểm a khoản 2 Điều 6 Nghị định 100/2019/NĐ-CP. Từ ngày 01/01/2025 đến nay, mức phạt tăng lên từ 400.000 đồng đến 600.000"
+  },
+  {
+    "id": "C004",
+    "path": "/api/agent",
+    "stream": false,
+    "status": 200,
+    "seconds": 9.1,
+    "events": [],
+    "route": "agent",
+    "intent": null,
+    "fallback_reason": null,
+    "total": null,
+    "gold_total": null,
+    "steps": [
+      "resolve_date",
+      "lookup_violation",
+      "lookup_violation"
+    ],
+    "citations": 2,
+    "as_of_used": "2020-01-01",
+    "answer": "Từ ngày 01/01/2020 đến trước ngày 01/01/2025, người đi xe mô tô không nhường đường tại nơi giao nhau, không phải từ đường nhánh ra đường chính hoặc không phải theo quy tắc vòng xuyến bị phạt tiền từ 200.000 đồng đến 300.000 đồng (điểm e khoản 2 Điều 6 Nghị định 100/2019/NĐ-CP). Từ ngày 01/01/2025 đế"
+  }
+]

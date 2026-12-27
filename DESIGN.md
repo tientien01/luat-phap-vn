@@ -1,7 +1,7 @@
 ---
 # Look only. SPEC §10 (docs/product/api-ui.md) decides what the UI holds and
 # §8.2 the stack; a conflict goes to the user and SPEC wins until then.
-name: LuatGT
+name: Rành Luật
 colors:
   primary: "#1F3A5F" # navy; 11.5:1 on white
   primary-hover: "#172E4D"
@@ -24,31 +24,34 @@ typography:
   scale: # rem; line-height
     display: [1.75, 1.3] # page title, once
     title: [1.25, 1.4] # section headings
-    body: [1.0, 1.65] # answers: long Vietnamese lines need air
+    body: [1.0625, 1.6] # 17 px; answers: long Vietnamese lines need air
+    table: [0.9375, 1.45] # 15 px; answer tables, sidebar, steps
     small: [0.875, 1.5] # metadata, validity dates
     legal: [1.0, 1.75] # serif, verbatim provisions
   weights: [400, 500, 600]
 spacing: [4, 8, 12, 16, 24, 32, 48] # px; 8-based
 radius: { control: 6, panel: 8, chip: 4 }
 layout:
-  sidebar: 240px # brand, "Hỏi đáp mới", Recent; hidden behind a menu < 1024px
-  content-max: 720px # thread column
+  sidebar: 260px # brand, "Hỏi đáp mới", Recent; hidden behind a menu < 1024px
+  rail: 64px # the collapsed sidebar: logo, open, new question, history
+  content-max: 768px # thread column and question box share the same edges
   panel: 400px # sources panel, only while a citation is open
   breakpoint: 1024px # >= panel on the right; < panel as a bottom sheet
 motion: "150 ms ease-out on hover/focus/panel open; none when prefers-reduced-motion"
 ---
 
-# LuatGT design
+# Rành Luật design
+
+Mock-ups of the 2026-12-25 interview (private to the user):
+https://claude.ai/artifact/9F4w8JPWrWc9RGjsRGjqYd
 
 ## Feel
 
-A legal assistant, formal and quiet. Questions stack as a thread (SPEC §10:
-each answered independently), but each answer reads like a short legal memo,
-not chat banter. Calm over complete: one screen shows one answer and its key
-numbers; everything else (sources text, older periods, other states) is one
-click away, never all at once. Audience first: portfolio reviewers, so the
-empty screen must show what the system does (temporal, cited answers) without
-a tour.
+A legal assistant that talks like a person who knows the law: clear, quiet and
+friendly. Questions stack as a thread (SPEC §10: each answered
+independently). An answer starts with prose; a table or list follows only when
+there are several things to compare. Calm over complete: sources, steps and
+older conversations are one click away, never all at once.
 
 Learned from the references (look and flow only; no feature is in scope
 because a reference has it):
@@ -68,23 +71,22 @@ used (navy stays, user decision 2026-12-05).
 
 ## Page
 
-1. Sidebar (left, surface color): "LuatGT", a primary "+ Hỏi đáp mới"
-   button, "Gần đây" list of past questions (browser only). Nothing else in
-   M6b (no tool menu: user decision 2026-12-05).
-2. Disclaimer (SPEC §10, US-06 AC3): one muted line under the thread title,
-   always visible, with the data date. Not a colored banner: it must not
-   compete with the answer.
-3. Empty thread: one line of what LuatGT does and three example questions
-   as buttons; the input sits at the bottom, centered in the thread column.
+1. Sidebar (left, surface color): logo and "Rành Luật", a collapse button, a
+   primary "Hỏi đáp mới" button, the "Gần đây" list of conversations (browser
+   only; rename, delete), and at the bottom "Dự án cá nhân, không thuộc công
+   ty luật nào". Collapsed, it is a rail of icons. It stays in place: only the
+   thread scrolls. No tool menu (user decision 2026-12-05).
+2. Header: the name of the conversation, nothing else.
+3. First screen: "Chào bạn, bạn cần tra luật gì?", a small note on what is
+   covered now, and the question box right under them, in the middle. No
+   example questions. After the first ask the box is at the bottom.
 4. Thread: the question as a right-aligned plain bubble (surface color); the
-   answer below without a bubble: meta line "Áp dụng tại ngày dd/MM/yyyy",
-   answer text with `[n]` chips, then at most one penalty card per vehicle
-   type. Timeline only when the intent is `compare_over_time`, and then it
-   replaces the penalty cards. Feedback as two small icon buttons under the
-   answer; the comment box opens only after a click.
-5. Input (bottom, sticky): one textarea "Hỏi về mức phạt, ví dụ: xe máy vượt
-   đèn đỏ năm 2021…" and a send icon button; a hint line "Mỗi câu hỏi được
-   trả lời độc lập · ghi ngày vào câu hỏi nếu cần".
+   answer below without a bubble: steps line (agent answers), prose with `[n]`
+   chips, then the table or period list, then the feedback buttons.
+5. Question box: a textarea "Bạn muốn hỏi gì về luật?" and a round send
+   button. On focus its own border darkens to `primary`; no outer ring. Under
+   it, always visible, "Chỉ mang tính tham khảo, không phải tư vấn pháp lý"
+   (US-06 AC3).
 6. Sources panel: closed by default; a `[n]` click opens it on the right
    (bottom sheet below 1024 px) with "Nguồn pháp lý", the selected source
    first: document number, Article/Clause/Point path, validity, serif
@@ -92,11 +94,19 @@ used (navy stays, user decision 2026-12-05).
 
 ## Components
 
-- Penalty card: the one place a bordered box is allowed (it is the record).
-  Vehicle type as title; three rows: fine (VND, tabular numbers), license
-  suspension, points deducted; a "—" when none. No icons, no shadow.
-- Timeline: vertical list, one row per period: decree, validity interval,
-  fine range; "không đổi" for unchanged periods (US-03 AC2).
+- Logo: the open law book, text lines on the left page and a check mark on the
+  right, in `primary`; a simpler drawing for the 16 px tab icon.
+- Answer table: a plain `<table>`, thin row lines, no outer box: behavior with
+  its `[n]`, vehicle type only when rows differ in it, fine, points, license
+  suspension only when a row has one, and a bold total row. Numbers are right
+  aligned and tabular; "–" when none; "Không tính tổng" when a violation has no
+  match. On a phone the table scrolls inside its own box.
+- Period list: one bullet per period, oldest first: document, validity
+  interval, fine, `[n]`; "không đổi" for unchanged periods (US-03).
+- Steps line: one muted line that changes in place while the agent runs; then
+  "Đã tra cứu n bước trong t giây", a button that opens the list.
+- Feedback: two thin line icons in `text-muted`, no border, filled `primary` on
+  `citation-bg` when chosen. No emoji.
 - Citation chip: `[n]` in primary on citation-bg, a button (keyboard,
   focus ring), opens and scrolls the panel to that source.
 - States, each with its own text, not a generic spinner: loading, streaming
@@ -114,7 +124,8 @@ used (navy stays, user decision 2026-12-05).
   remembers earlier questions (the API answers each one alone).
 - More than one emphasis per answer: bold only the amounts in the text.
 - Showing several states or all sources at once.
-- Text below 4.5:1 contrast, or a focus state without the ring.
+- Text below 4.5:1 contrast, or a focus state without the ring (the question
+  box is the one exception, see Page 5).
 
 ## Checks
 

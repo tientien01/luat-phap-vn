@@ -1,0 +1,219 @@
+{
+ "A": {},
+ "B": {},
+ "C": {
+  "fine_accuracy": {
+   "n": 27,
+   "point": 0.8888888888888888,
+   "low": 0.7407407407407407,
+   "high": 1.0
+  },
+  "citation_precision": {
+   "n": 27,
+   "point": 0.9263668430335097,
+   "low": 0.8408289241622575,
+   "high": 0.9876543209876543
+  },
+  "citation_recall": {
+   "n": 27,
+   "point": 0.9629629629629629,
+   "low": 0.9074074074074074,
+   "high": 1.0
+  },
+  "refusal_correct": {
+   "n": 27,
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  },
+  "recall@5": {
+   "n": 7,
+   "point": 0.9285714285714286,
+   "low": 0.7857142857142857,
+   "high": 1.0
+  },
+  "recall@10": {
+   "n": 7,
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  },
+  "mrr": {
+   "n": 7,
+   "point": 0.8571428571428571,
+   "low": 0.7125000000000017,
+   "high": 1.0
+  },
+  "temporal_precision": {
+   "n": 7,
+   "point": 0.34285714285714286,
+   "low": 0.24250000000000033,
+   "high": 0.4432142857142854
+  }
+ },
+ "D": {},
+ "E": {},
+ "F": {
+  "total_fine_accuracy": {
+   "n": 40,
+   "point": 0.8,
+   "low": 0.675,
+   "high": 0.9
+  },
+  "refusal_correct": {
+   "n": 40,
+   "point": 0.975,
+   "low": 0.925,
+   "high": 1.0
+  },
+  "recall@5": {
+   "n": 2,
+   "point": 0.75,
+   "low": 0.5,
+   "high": 1.0
+  },
+  "recall@10": {
+   "n": 2,
+   "point": 0.75,
+   "low": 0.5,
+   "high": 1.0
+  },
+  "mrr": {
+   "n": 2,
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  },
+  "temporal_precision": {
+   "n": 2,
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  }
+ },
+ "colloquial": {
+  "fine_accuracy": {
+   "n": 6,
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  },
+  "total_fine_accuracy": {
+   "n": 21,
+   "point": 0.7619047619047619,
+   "low": 0.5714285714285714,
+   "high": 0.9047619047619048
+  },
+  "citation_precision": {
+   "n": 6,
+   "point": 0.9444444444444444,
+   "low": 0.8333333333333333,
+   "high": 1.0
+  },
+  "citation_recall": {
+   "n": 6,
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  },
+  "refusal_correct": {
+   "n": 27,
+   "point": 0.9629629629629629,
+   "low": 0.8888888888888888,
+   "high": 1.0
+  },
+  "recall@5": {
+   "n": 4,
+   "point": 0.875,
+   "low": 0.625,
+   "high": 1.0
+  },
+  "recall@10": {
+   "n": 4,
+   "point": 0.875,
+   "low": 0.625,
+   "high": 1.0
+  },
+  "mrr": {
+   "n": 4,
+   "point": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  },
+  "temporal_precision": {
+   "n": 4,
+   "point": 0.425,
+   "low": 0.15000000000000002,
+   "high": 0.8
+  }
+ },
+ "all": {
+  "fine_accuracy": {
+   "n": 27,
+   "point": 0.8888888888888888,
+   "low": 0.7407407407407407,
+   "high": 1.0
+  },
+  "total_fine_accuracy": {
+   "n": 40,
+   "point": 0.8,
+   "low": 0.675,
+   "high": 0.9
+  },
+  "citation_precision": {
+   "n": 27,
+   "point": 0.9263668430335097,
+   "low": 0.8408289241622575,
+   "high": 0.9876543209876543
+  },
+  "citation_recall": {
+   "n": 27,
+   "point": 0.9629629629629629,
+   "low": 0.9074074074074074,
+   "high": 1.0
+  },
+  "refusal_correct": {
+   "n": 67,
+   "point": 0.9850746268656716,
+   "low": 0.9552238805970149,
+   "high": 1.0
+  },
+  "recall@5": {
+   "n": 9,
+   "point": 0.8888888888888888,
+   "low": 0.7222222222222222,
+   "high": 1.0
+  },
+  "recall@10": {
+   "n": 9,
+   "point": 0.9444444444444444,
+   "low": 0.8333333333333334,
+   "high": 1.0
+  },
+  "mrr": {
+   "n": 9,
+   "point": 0.8888888888888888,
+   "low": 0.7222222222222222,
+   "high": 1.0
+  },
+  "temporal_precision": {
+   "n": 9,
+   "point": 0.4888888888888889,
+   "low": 0.3111111111111111,
+   "high": 0.7
+  },
+  "refusal_precision": {
+   "n": 67,
+   "point": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "refusal_recall": {
+   "n": 67,
+   "point": null
+  },
+  "empty_answers": {
+   "n": 0
+  }
+ }
+}

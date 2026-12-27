@@ -122,6 +122,25 @@ class Pipeline:
             return hybrid(text, self.bm25, self.dense, K_CANDIDATES, allowed)
         return self.dense.search(text, K_CANDIDATES, allowed)
 
+    def rank(
+        self, text: str, period: Period, vehicle: str | None, limit: int
+    ) -> list[tuple[Chunk, float]]:
+        """Chunks valid in `period` (and of `vehicle`'s Articles when the
+        vehicle filter is on), fused then reranked: the agent's
+        `search_provisions` (SPEC §17.3). `answer` keeps its own inline
+        ranking. Without a reranker the score is 1 / fused rank."""
+        vehicle_ok = self._vehicle_ok(vehicle)
+        allowed = [
+            i
+            for i, c in enumerate(self.chunks)
+            if overlaps(c.valid_from, c.valid_to, period) and vehicle_ok(c)
+        ]
+        ranked = [self.chunks[i] for i in self._candidates(text, allowed)]
+        if self.reranker is None:
+            return [(c, 1 / (n + 1)) for n, c in enumerate(ranked[:limit])]
+        size = max(self.rerank_pool, limit) if self.rerank_pool else len(ranked)
+        return rerank_scored(text, ranked[:size], self.reranker, limit)
+
     def _lookup(
         self, context: Sequence[Chunk], period: Period | None, query: Query | None
     ) -> list[Violation]:
@@ -219,10 +238,12 @@ class Pipeline:
         as_of: date | None = None,
         on_token: Callable[[str], None] | None = None,
         on_retry: Callable[[], None] | None = None,
+        query: Query | None = None,
     ) -> Generated:
         """`as_of` (the API's date picker) overrides a date in the question.
         `on_token` streams the answer as written (SSE); `on_retry` says a
-        failed verification is about to rewrite it."""
+        failed verification is about to rewrite it. `query`: understanding
+        already done (the API's router), so it is not asked again."""
         timings: dict[str, float] = {}
         mark = time.perf_counter()
 
@@ -232,8 +253,7 @@ class Pipeline:
             timings[stage] = round(timings.get(stage, 0.0) + now - mark, 3)
             mark = now
 
-        query = None
-        if self.understand_chat:
+        if query is None and self.understand_chat:
             query = understand(self.understand_chat, question)
             lap("understand")
         period = self.period(question, current, as_of, query.intent if query else None)

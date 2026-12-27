@@ -110,6 +110,19 @@ CONTENT = (
 )
 
 
+# The role `/mcp` reads with (SPEC §17.5), run once by an admin; the password
+# is set outside the repository (`ALTER ROLE luatgt_reader PASSWORD ...`).
+# SELECT on the corpus tables only: never `feedback` (user comments) or
+# `ask_days`. The role can turn its read-only default off, so the guard is
+# the missing write grants.
+READER_ROLE_SQL = (
+    "CREATE ROLE luatgt_reader LOGIN;\n"
+    "GRANT USAGE ON SCHEMA public TO luatgt_reader;\n"
+    + "".join(f"GRANT SELECT ON {t} TO luatgt_reader;\n" for t in CONTENT)
+    + "ALTER ROLE luatgt_reader SET default_transaction_read_only = on;\n"
+)
+
+
 def apply(conn: psycopg.Connection) -> None:
     """Create what is missing; never drops anything."""
     conn.execute(SCHEMA)

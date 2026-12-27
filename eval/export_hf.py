@@ -1,6 +1,6 @@
 """Export the benchmark for HuggingFace (plan M7 step 8): `data/dev.jsonl`,
 `data/test.jsonl` and the dataset card `README.md` under `--out`, then print
-the `hf upload` command. The user uploads (plan #7); this script never does.
+the `hf upload` command. This script never uploads.
 
 Refuses, writing nothing, a dataset that fails to load, has an empty split,
 or cites one clause from both splits.
@@ -28,6 +28,7 @@ GROUP_NAMES = {
     "C": "Cross-period comparison",
     "D": "Rules and concepts",
     "E": "Out-of-scope and false-premise traps (gold: refuse)",
+    "F": "Multi-violation totals",
 }
 
 FRONT = """---
@@ -63,6 +64,13 @@ def card(samples: Sequence[Sample], sha: str, repo: str) -> str:
         n = {sp: sum(s.category == g for s in by[sp]) for sp in SPLITS}
         rows.append(f"| {g} | {GROUP_NAMES[g]} | {n['dev']} | {n['test']} |")
     coll = {sp: sum(s.style == "colloquial" for s in by[sp]) for sp in SPLITS}
+    drafted = sum(s.category == "F" and s.style == "colloquial" for s in samples)
+    by_model = (
+        f"\n\nOf these, the {drafted} in group F were worded by an LLM and checked by a"
+        " human;\nthe others are written by hand."
+        if drafted
+        else " They are written by hand."
+    )
     docs = Counter(
         doc
         for s in samples
@@ -91,8 +99,8 @@ version of the law valid at that date, not only the current one.
 | | Total | {len(by["dev"])} | {len(by["test"])} |
 
 {sum(coll.values())} questions ({coll["dev"]} dev, {coll["test"]} test) are
-written by hand in everyday spoken Vietnamese (`style: colloquial`), to counter
-the lexical overlap of LLM-drafted questions with the legal text.
+in everyday spoken Vietnamese (`style: colloquial`), to counter the lexical
+overlap of LLM-drafted questions with the legal text.{by_model}
 
 ## Fields
 
@@ -103,10 +111,12 @@ the lexical overlap of LLM-drafted questions with the legal text.
 | `as_of` | date `YYYY-MM-DD` | The date the question is asked about |
 | `gold_provision_ids` | list of strings | Provisions that answer it, `<document>#D<article>.K<clause>.<point>`; empty in group E |
 | `gold_answer` | string | Reference answer, with the fine amounts |
-| `category` | `A`–`E` | Group, see above |
+| `category` | `A`–`F` | Group, see above |
 | `vehicle_type` | string or null | Vehicle the question is about |
 | `split` | `dev` or `test` | Tune on dev; report on test |
 | `style` | `legal` or `colloquial` | Question wording |
+| `gold_rows` | list of objects, group F only | Per violation: `provision_id`, `fine_min`, `fine_max` (VND), `points`, `suspension_min_months`, `suspension_max_months` (null when none) |
+| `gold_total` | object, group F only | `fine_min`, `fine_max` (sums of the rows), `points` (the highest-point violation; 0 when a violation suspends the licence; null before 2025-01-01) |
 
 `as_of` dates range from {dates[0]} to {dates[-1]}.
 
@@ -162,7 +172,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "dataset",
         type=Path,
         nargs="?",
-        default=Path("eval/data/luatgt-temporalqa-v2.jsonl"),
+        default=Path("eval/data/luatgt-temporalqa-v3.jsonl"),
     )
     parser.add_argument("--out", type=Path, default=Path("dist/hf"))
     parser.add_argument("--repo", default="tientien123/LuatGT-TemporalQA")  # plan #7

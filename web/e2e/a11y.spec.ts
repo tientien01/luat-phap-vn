@@ -29,7 +29,7 @@ test("axe: page with open citation panel + keyboard-only flow", async ({ page })
   await page.goto("/");
   const box = page.getByRole("textbox", { name: t.questionLabel });
   await tabUntil(page, () => box.evaluate((el) => el === document.activeElement));
-  await page.keyboard.type(t.examples[0]);
+  await page.keyboard.type("Xe máy vượt đèn đỏ bị phạt bao nhiêu?");
   await page.keyboard.press("Enter");
 
   const chip = page.getByRole("button", { name: /^Nguồn \d+$/ }).first();

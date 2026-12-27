@@ -32,13 +32,9 @@ tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.sh)
 # claude | claude-<model> | codex | codex:<model>, optional @<effort>
 roles:
   lead: claude # orchestrator
-  builder: claude # Opus, same as lead
   test-author: claude-sonnet # context-independent; never the Builder's model
   reviewer: claude-sonnet # findings only, by risk tier (references/agents.md)
   skeptic: claude-sonnet # same vendor: label findings "not cross-vendor checked"
   scout: claude-haiku
-routes: # project-only rows added to the router table
-  - task: Retrieval, chunking, embedding, temporal filtering
-    route: add `ecc:rag-pipeline-reviewer` agent to review; prove with `ecc:eval-harness`
-# tt-doctor fails if these appear in portable files (core, router, worker)
-project_terms: [LuatGT, luatgt, SPEC.md, scripts/check.sh, "uv "]
+routes: # project-only router rows, one "task -> route" string each (tt_check reads only scalar list items)
+  - "Retrieval, chunking, embedding, temporal filtering -> add `ecc:rag-pipeline-reviewer` agent to review; prove with `ecc:eval-harness`"

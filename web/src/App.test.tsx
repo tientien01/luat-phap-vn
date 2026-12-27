@@ -7,7 +7,6 @@ import App from "./App";
 import fine from "./fixtures/ask-fine.json";
 import past from "./fixtures/ask-past.json";
 import refusal from "./fixtures/ask-refusal.json";
-import timelineFx from "./fixtures/ask-timeline.json";
 import { t } from "./strings";
 
 type Ask = Record<string, unknown>;
@@ -77,19 +76,27 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("empty state (US-06, DESIGN Page)", () => {
-  it("shows intro, one button per example, disclaimer, and not the waking banner", async () => {
+const Q = "Xe máy vượt đèn đỏ bị phạt bao nhiêu?";
+
+describe("first screen (SPEC §10, interview answer 10)", () => {
+  it("greets, says what is covered, shows the disclaimer and no example questions", () => {
     render(<App />);
-    expect(screen.getByText(t.intro)).toBeInTheDocument();
-    for (const ex of t.examples) expect(screen.getByRole("button", { name: ex })).toBeInTheDocument();
-    expect(screen.getByText(deep(t.disclaimer))).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: t.greeting })).toBeInTheDocument();
+    expect(screen.getByText(t.scopeNote)).toBeInTheDocument();
+    expect(screen.getByText(t.disclaimer)).toBeInTheDocument();
     expect(screen.queryByText(t.waking)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /\?$/ })).not.toBeInTheDocument();
   });
 
-  it("clicking an example asks it", async () => {
+  it("the first ask names the conversation in the header and keeps focus in the box", async () => {
     render(<App />);
-    await userEvent.click(screen.getByRole("button", { name: t.examples[0] }));
-    await waitFor(() => expect(asks).toEqual([{ question: t.examples[0], stream: true }]));
+    const user = userEvent.setup();
+    const box = screen.getByRole("textbox", { name: t.questionLabel });
+    await user.type(box, `${Q}{Enter}`);
+    expect(await screen.findByRole("heading", { level: 1, name: "Xe máy vượt đèn đỏ" })).toBeInTheDocument();
+    expect(screen.queryByText(t.greeting)).not.toBeInTheDocument();
+    expect(box).toHaveFocus();
+    expect(screen.getByText(t.disclaimer)).toBeInTheDocument();
   });
 });
 
@@ -106,7 +113,7 @@ describe("asking (US-01, US-02 AC4)", () => {
     expect(String(asks[0].question)).toContain("câu một");
   });
 
-  it("shows the question, loading, streamed tokens before done, then the final answer and as-of date", async () => {
+  it("shows the question, loading, streamed tokens before done, then the final answer without a date line", async () => {
     let ctrl!: ReadableStreamDefaultController<Uint8Array>;
     mockApi({
       ask: () =>
@@ -116,8 +123,8 @@ describe("asking (US-01, US-02 AC4)", () => {
         }),
     });
     render(<App />);
-    await ask(t.examples[0]);
-    expect((await screen.findAllByText(t.examples[0])).length).toBeGreaterThan(0);
+    await ask(Q);
+    expect((await screen.findAllByText(Q)).length).toBeGreaterThan(0);
     expect(screen.getByText(t.loading)).toBeInTheDocument();
 
     await act(async () => ctrl.enqueue(enc.encode(sse("token", { text: "Trả lời một phần" }))));
@@ -130,14 +137,14 @@ describe("asking (US-01, US-02 AC4)", () => {
     expect(await screen.findByText(deep(FINE_SNIP))).toBeInTheDocument();
     expect(screen.queryByText(deep("Trả lời một phần"))).not.toBeInTheDocument();
     expect(screen.queryByText(t.loading)).not.toBeInTheDocument();
-    expect(screen.getByText(deep(t.appliedAsOf("07/12/2026")))).toBeInTheDocument();
+    expect(screen.queryByText(/07\/12\/2026/)).not.toBeInTheDocument(); // US-02 AC2: today is not named
   });
 });
 
 describe("citations (US-02 AC2/AC4, US-06 AC3)", () => {
   it("chip opens the sources panel with title, path, validity and verbatim content; Escape/close return focus", async () => {
     render(<App />);
-    const user = await ask(t.examples[0]);
+    const user = await ask(Q);
     const chip = await screen.findByRole("button", { name: t.citation(1) });
     expect(chip).toHaveAttribute("aria-pressed", "false");
     expect(screen.queryByRole("complementary", { name: t.sources })).not.toBeInTheDocument();
@@ -174,72 +181,6 @@ describe("citations (US-02 AC2/AC4, US-06 AC3)", () => {
   });
 });
 
-describe("penalty cards and timeline (US-01 AC4, US-05 AC3)", () => {
-  it("one card per cited record with fine / points / suspension rows", async () => {
-    render(<App />);
-    await ask(t.examples[0]);
-    await screen.findByRole("button", { name: t.citation(1) });
-    const h3 = screen.getAllByRole("heading", { level: 3 });
-    expect(h3.map((h) => h.textContent)).toEqual([t.vehicle.motorbike]);
-    expect(screen.getByText(t.fine)).toBeInTheDocument();
-    expect(screen.getByText(t.points)).toBeInTheDocument();
-    expect(screen.getByText(t.suspension)).toBeInTheDocument();
-    expect(screen.getByText("800.000 – 1.000.000 đ")).toBeInTheDocument();
-    expect(screen.getAllByText(t.none).length).toBeGreaterThanOrEqual(2);
-    // numbers of uncited records are never shown
-    expect(screen.queryByText(/200\.000 – 400\.000/)).not.toBeInTheDocument();
-  });
-
-  it("null vehicle_type uses the 'other' label (cited record without vehicle)", async () => {
-    mockApi({ ask: () => askResponse(timelineFx) });
-    render(<App />);
-    await ask("x");
-    await screen.findByRole("button", { name: t.citation(1) });
-    // compare_over_time -> timeline replaces cards
-    expect(screen.getByRole("heading", { name: t.timeline })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { level: 3, name: t.vehicle.other })).not.toBeInTheDocument();
-    expect(screen.getByText(deep("300.000 – 400.000 đ"))).toBeInTheDocument();
-  });
-
-  it("compare_over_time: timeline replaces cards; unchanged rows are marked", async () => {
-    const mk = (id: string, from: string, to: string | null) => ({
-      provision_id: `${id}#D1`, document_title: `Nghị định ${id}`, path: "p", content: "c",
-      valid_from: from, valid_to: to,
-    });
-    const rec = (id: string, from: string, to: string | null, lo: number, hi: number) => ({
-      provision_id: `${id}#D1`, document_id: id, vehicle_type: "motorbike",
-      fine_min: lo, fine_max: hi, points_deducted: null,
-      suspension_min_months: null, suspension_max_months: null,
-      source_ids: [`${id}#D1`], valid_from: from, valid_to: to,
-    });
-    const full = {
-      ...fine, intent: "compare_over_time", answer: "Theo 1/2016/NĐ-CP và 2/2020/NĐ-CP.",
-      citations: [mk("1/2016/NĐ-CP", "2016-01-01", "2020-01-01"), mk("2/2020/NĐ-CP", "2020-01-01", null)],
-      structured: [
-        rec("2/2020/NĐ-CP", "2020-01-01", null, 800000, 1000000),
-        rec("1/2016/NĐ-CP", "2016-01-01", "2020-01-01", 800000, 1000000),
-      ],
-    };
-    mockApi({ ask: () => askResponse(full) });
-    render(<App />);
-    await ask("so sánh");
-    await screen.findByRole("button", { name: t.citation(1) });
-    expect(screen.getByRole("heading", { name: t.timeline })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { level: 3, name: t.vehicle.motorbike })).not.toBeInTheDocument();
-    const rows = screen.getAllByRole("listitem").filter((li) => li.textContent?.includes("800.000 – 1.000.000 đ"));
-    expect(rows).toHaveLength(2);
-    expect(screen.getAllByText(t.unchanged)).toHaveLength(1);
-  });
-
-  it("real past answer renders a timeline too", async () => {
-    mockApi({ ask: () => askResponse(past) });
-    render(<App />);
-    await ask("x");
-    await screen.findByRole("button", { name: t.citation(1) });
-    expect(screen.getByRole("heading", { name: t.timeline })).toBeInTheDocument();
-  });
-});
-
 describe("confidence and refusal (US-02 AC4, US-07)", () => {
   it("low confidence with citations shows the warning; high does not", async () => {
     mockApi({ ask: () => askResponse({ ...fine, confidence: "low" }) });
@@ -264,66 +205,99 @@ describe("confidence and refusal (US-02 AC4, US-07)", () => {
   });
 });
 
-describe("feedback (US-06 AC2, api-ui §9)", () => {
-  it("helpful + comment sends exactly one POST then thanks", async () => {
+describe("feedback (US-07, interview answer 12)", () => {
+  it("helpful is sent at once, with thanks and no form", async () => {
     render(<App />);
-    const user = await ask(t.examples[0]);
+    const user = await ask(Q);
     await user.click(await screen.findByRole("button", { name: t.helpful }));
-    await user.type(screen.getByRole("textbox", { name: t.commentLabel }), "tốt");
-    await user.click(screen.getByRole("button", { name: t.sendFeedback }));
     expect(await screen.findByText(t.thanks)).toBeInTheDocument();
-    expect(feedbacks).toEqual([{ trace_id: fine.trace_id, rating: 1, comment: "tốt" }]);
+    expect(feedbacks).toEqual([{ trace_id: fine.trace_id, rating: 1 }]);
+    expect(screen.queryByRole("textbox", { name: t.commentLabel })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: t.notHelpful })).toBeDisabled();
   });
 
-  it("not helpful without comment sends rating -1 and no comment", async () => {
-    render(<App />);
-    const user = await ask(t.examples[0]);
-    await user.click(await screen.findByRole("button", { name: t.notHelpful }));
-    await user.click(screen.getByRole("button", { name: t.sendFeedback }));
-    expect(await screen.findByText(t.thanks)).toBeInTheDocument();
-    expect(feedbacks).toHaveLength(1);
-    expect(feedbacks[0]).toMatchObject({ trace_id: fine.trace_id, rating: -1 });
-    expect(feedbacks[0].comment ?? "").toBe("");
-  });
+  it.each([["sai mức phạt", { comment: "sai mức phạt" }], ["", {}]])(
+    "not helpful opens an optional comment (%s)",
+    async (comment, extra) => {
+      render(<App />);
+      const user = await ask(Q);
+      await user.click(await screen.findByRole("button", { name: t.notHelpful }));
+      expect(feedbacks).toHaveLength(0);
+      if (comment) await user.type(screen.getByRole("textbox", { name: t.commentLabel }), comment);
+      await user.click(screen.getByRole("button", { name: t.sendFeedback }));
+      expect(await screen.findByText(t.thanks)).toBeInTheDocument();
+      expect(feedbacks).toEqual([{ trace_id: fine.trace_id, rating: -1, ...extra }]);
+    },
+  );
 });
 
-describe("recent questions and new chat (US-02)", () => {
-  it("lists newest first, deduped, max 10, persisted in luatgt.recent; clicking re-asks", async () => {
-    render(<App />);
-    const user = userEvent.setup();
-    const send = async (q: string) => {
-      const box = screen.getByRole("textbox", { name: t.questionLabel });
-      await user.clear(box);
-      await user.type(box, q);
-      await user.click(screen.getByRole("button", { name: t.send }));
-      await waitFor(() => expect(screen.queryByText(t.loading)).not.toBeInTheDocument());
-    };
-    for (let i = 1; i <= 11; i++) await send(`hỏi ${i}`);
-    await send("hỏi 5"); // dedupe: moves to the top
-    const nav = screen.getByRole("navigation", { name: t.nav });
-    expect(within(nav).getByText(t.recent)).toBeInTheDocument();
-    const labels = within(nav).getAllByRole("button").map((b) => b.textContent ?? "");
-    expect(labels).toHaveLength(10);
-    expect(labels[0]).toContain("hỏi 5");
-    expect(labels[1]).toContain("hỏi 11");
-    expect(labels.join("|")).not.toContain("hỏi 1|");
-    expect(JSON.parse(localStorage.getItem("luatgt.recent") ?? "null")).toEqual(
-      ["hỏi 5", "hỏi 11", "hỏi 10", "hỏi 9", "hỏi 8", "hỏi 7", "hỏi 6", "hỏi 4", "hỏi 3", "hỏi 2"],
-    );
+describe("conversations (SPEC §10 Recent)", () => {
+  const nav = () => screen.getByRole("navigation", { name: t.recent });
 
-    const before = asks.length;
-    await user.click(within(nav).getByRole("button", { name: /hỏi 11/ }));
-    await waitFor(() => expect(asks).toHaveLength(before + 1));
-    expect(asks[before].question).toBe("hỏi 11");
+  it("one entry per conversation; reopening shows its answers without a new ask", async () => {
+    const first = render(<App />);
+    const user = await ask(Q);
+    await screen.findByText(deep(FINE_SNIP));
+    await ask("Còn ô tô thì sao?");
+    await waitFor(() => expect(screen.getAllByText(deep(FINE_SNIP))).toHaveLength(2));
+    expect(within(nav()).getAllByRole("listitem")).toHaveLength(1);
+    first.unmount();
+
+    render(<App />); // a reload
+    expect(screen.getByText(t.greeting)).toBeInTheDocument();
+    await user.click(within(nav()).getByRole("button", { name: "Xe máy vượt đèn đỏ" }));
+    expect(screen.getAllByText(deep(FINE_SNIP))).toHaveLength(2);
+    expect(asks).toHaveLength(2);
   });
 
-  it("new chat empties the thread", async () => {
+  it("an answer from another day says when it was asked", async () => {
+    const turns = [{ question: Q, askedAt: "2026-01-02T05:00:00.000Z", response: fine }];
+    localStorage.setItem("ranhluat.history.v1", JSON.stringify([{ id: "a", name: "Cũ", turns }]));
     render(<App />);
-    const user = await ask(t.examples[0]);
+    await userEvent.click(within(nav()).getByRole("button", { name: "Cũ" }));
+    expect(screen.getByText(t.askedOn("02/01/2026"))).toBeInTheDocument();
+  });
+
+  it("renames and deletes; deleting the open one goes back to the first screen", async () => {
+    render(<App />);
+    const user = await ask(Q);
+    await screen.findByText(deep(FINE_SNIP));
+    await user.click(screen.getByRole("button", { name: t.rename("Xe máy vượt đèn đỏ") }));
+    const input = screen.getByRole("textbox", { name: t.renameLabel });
+    await user.clear(input);
+    await user.type(input, "Đèn đỏ{Enter}");
+    expect(screen.getByRole("heading", { level: 1, name: "Đèn đỏ" })).toBeInTheDocument();
+    expect(localStorage.getItem("ranhluat.history.v1")).toContain('"name":"Đèn đỏ"');
+
+    await user.click(screen.getByRole("button", { name: t.remove("Đèn đỏ") }));
+    await user.click(screen.getByRole("button", { name: t.cancel }));
+    expect(within(nav()).getByRole("button", { name: "Đèn đỏ" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: t.remove("Đèn đỏ") }));
+    await user.click(screen.getByRole("button", { name: t.removeYes }));
+    expect(screen.queryByRole("navigation", { name: t.recent })).not.toBeInTheDocument();
+    expect(screen.getByText(t.greeting)).toBeInTheDocument();
+    expect(localStorage.getItem("ranhluat.history.v1")).toBe("[]");
+  });
+
+  it("new chat empties the thread and keeps the old conversation", async () => {
+    render(<App />);
+    const user = await ask(Q);
     await screen.findByText(deep(FINE_SNIP));
     await user.click(screen.getByRole("button", { name: t.newChat }));
     expect(screen.queryByText(deep(FINE_SNIP))).not.toBeInTheDocument();
-    expect(screen.getByText(t.intro)).toBeInTheDocument();
+    expect(screen.getByText(t.greeting)).toBeInTheDocument();
+    expect(within(nav()).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("the collapsed sidebar is a rail, and the choice survives a reload", async () => {
+    const first = render(<App />);
+    await userEvent.click(screen.getByRole("button", { name: t.collapse }));
+    expect(screen.queryByText(t.about)).not.toBeInTheDocument();
+    first.unmount();
+    render(<App />);
+    expect(screen.getByRole("button", { name: t.newChat })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: t.recent }));
+    expect(screen.getByText(t.about)).toBeInTheDocument();
   });
 });
 
@@ -331,7 +305,7 @@ describe("errors (api-ui §9)", () => {
   it("HTTP 500 shows error and retry re-asks", async () => {
     mockApi({ ask: (n) => (n === 1 ? new Response("boom", { status: 500 }) : askResponse(fine)) });
     render(<App />);
-    const user = await ask(t.examples[0]);
+    const user = await ask(Q);
     expect(await screen.findByText(t.error)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: t.retry }));
     await waitFor(() => expect(asks).toHaveLength(2));
@@ -348,7 +322,7 @@ describe("errors (api-ui §9)", () => {
         ),
     });
     render(<App />);
-    await ask(t.examples[0]);
+    await ask(Q);
     expect(await screen.findByText(t.error)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: t.retry })).toBeInTheDocument();
   });
@@ -356,7 +330,7 @@ describe("errors (api-ui §9)", () => {
   it("HTTP 429 with Retry-After shows the rate-limit message", async () => {
     mockApi({ ask: () => new Response("slow down", { status: 429, headers: { "Retry-After": "7" } }) });
     render(<App />);
-    await ask(t.examples[0]);
+    await ask(Q);
     expect(await screen.findByText(t.rateLimited(7))).toBeInTheDocument();
   });
 });

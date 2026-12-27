@@ -34,6 +34,7 @@ CORPUS = FIXTURES / "consolidated"
 CURRENT = date(2026, 12, 2)
 SCORE_KEYS = {
     "fine_accuracy",
+    "total_fine_accuracy",  # m9a step 6, Q7 A: None outside group F
     "citation_precision",
     "citation_recall",
     "refusal_correct",
@@ -348,7 +349,7 @@ def test_summarize_bootstraps_slices_using_only_defined_scores(
         _result(samples["E"], REFUSAL, {"fine_accuracy": None, "refusal_correct": 1.0}),
     ]
     summary = summarize(rows, seed=7)
-    assert summary.keys() == {"A", "B", "C", "D", "E", "colloquial", "all"}
+    assert summary.keys() == {"A", "B", "C", "D", "E", "F", "colloquial", "all"}
     point, low, high = bootstrap_ci([1.0, 0.0], seed=7)
     assert summary["all"]["fine_accuracy"] == {
         "n": 2,

@@ -25,8 +25,9 @@ models/**/*.onnx
 scripts/bin/harness
 scripts/bin/harness.exe
 
-# tientien-mode personal working mode (solo | team); profile `mode` is the default
-.tientien/state/mode
+# tientien-mode personal state (mode, hook logs); friction.md is shared
+.tientien/state/*
+!.tientien/state/friction.md
 
 # ONNX exports (models/export_onnx.py), ~6 GB
 models/onnx/

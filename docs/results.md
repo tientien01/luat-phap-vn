@@ -33,6 +33,179 @@ CC BY 4.0): 316 human-reviewed questions (A current fines 106, B point-in-time
 Vietnamese), split dev 211 / test 105 by provision family. The 179 v1
 questions are unchanged inside it. Pinned "today": 2026-12-02.
 
+## v3 test: agent (M9a)
+
+Benchmark v3 is v2 plus group F: 80 questions that name 2 to 4 violations and
+ask for the total penalty (dev 40, test 40). `/api/ask` routes groups C and F
+to a tool-calling agent and the rest to E12 (SPEC §17). Three model
+configurations, E11 and E12 ran once each on the 145 test questions on
+2026-12-25, commit 6c1a120, "today" 2026-12-23. The prompt, the budgets, the
+choice rule and the analysis script were committed before the runs.
+
+**Result: on group F the agent (A41) states the right total for 34 of 40
+questions, the fast path (E12) for 6.** Right means the total minimum, maximum
+and licence points all match. The agent brings no measured gain on group C.
+
+The frozen scorer gives E12 only 3 of 40. Two independent reviews after the
+runs found that it misreads totals written as a sum ("a + b = X đến c + d =
+Y") or on two lines; E12's F047, F084 and F091 are right. The tables keep the
+frozen scorer; the next one shows the corrected counts:
+
+| Group F, right of 40 | E12 | E11 | A41 | AMINI | AHYB |
+|---|---|---|---|---|---|
+| Frozen scorer (used by the choice rule) | 3 | 4 | 34 | 32 | 35 |
+| Misread answers corrected by hand | 6 | 6 | 34 | 33 | 35 |
+| Total fine only, points ignored, corrected | 9 | 10 | 34 | 33 | 35 |
+| Frozen scorer, without the points sentence added by code | 3 | 4 | 23 | 31 | 35 |
+
+Corrected, A41 minus E12 is +0.70 [0.48, 0.82]. Two things favor the agent in
+this comparison. E12's prompt never asks for a total. And when the agent gives
+the total fine without the licence points, code adds the points its tool
+computed; 11 of A41's 34 depend on that sentence, and E12 gets none.
+
+| Test accuracy | E12, fast path | E11 | A41, chosen | AMINI | AHYB |
+|---|---|---|---|---|---|
+| F, total (n=40) | 0.07 [0.00, 0.17] | 0.10 [0.03, 0.20] | 0.85 [0.72, 0.95] | 0.80 [0.68, 0.93] | 0.88 [0.75, 0.97] |
+| C, cross-period (n=13) | 0.92 [0.77, 1.00] | 0.92 [0.77, 1.00] | 0.85 [0.62, 1.00] | 0.77 [0.54, 1.00] | 0.85 [0.62, 1.00] |
+| A, current (n=35) | 0.97 [0.91, 1.00] | 0.94 [0.86, 1.00] | 0.94 [0.86, 1.00] | 0.97 [0.91, 1.00] | 0.94 [0.86, 1.00] |
+| B, point-in-time (n=28) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+Frozen scorer; intervals resample single questions. Groups D (rules) and E
+(traps) have no fine to score; see the regression target below.
+
+A41: gpt-4.1 drives the tools and writes. AMINI: gpt-4.1-mini does both. AHYB:
+mini drives, gpt-4.1 writes the final answer.
+
+### Choice of configuration
+
+The rule (SPEC §11.4): A41 is the reference; a cheaper configuration is taken
+when the one-sided 95% lower bound of its group F difference to A41 is above
+−0.05.
+
+| | F minus A41 | Lower bound | USD per question, all routes | USD per agent question | Agent p50 / p95 |
+|---|---|---|---|---|---|
+| A41 | reference | – | 0.0129 | 0.0254 | 20.2 s / 29.7 s |
+| AMINI | −0.050 | −0.143 | 0.0061 | 0.0066 | 15.2 s / 31.9 s |
+| AHYB | +0.025 | −0.077 | 0.0098 | 0.0166 | 19.3 s / 35.3 s |
+
+Neither cheaper configuration clears the margin, so A41 is kept. This does not
+show that A41 is more accurate: AHYB got one more question right, and 40
+questions are too few to prove non-inferiority at 5 points. With AMINI's one
+misread answer (F079) corrected its bound is −0.107, still below the margin.
+The choice does depend on the points sentence: without it A41 scores lowest of
+the three. USD is priced from token counts at list prices, not taken from the
+Azure bill.
+
+### Targets (SPEC §17.7), A41
+
+| Target | Measured | |
+|---|---|---|
+| F above `/api/ask` | +0.775 [0.636, 0.872]; corrected +0.70 [0.48, 0.82] | ✅ |
+| C not worse than E11 (CI contains 0) | −0.077 [−0.308, 0.154], n=13 | ✅ weak evidence |
+| Invalid citations on agent answers: 0 | 0 of 131 | ✅ |
+| No regression vs E12, groups A to E (test questions only, not all 316 of v2) | no interval wholly below 0; largest drop in fine accuracy outside C: A, −0.029 [−0.086, 0.000] | ✅ |
+| Router accuracy ≥ 95% | 100% (dev 96.8%) | ✅ |
+| Fallback rate ≤ 5% | 5.7% (3 of 53) | ❌ |
+| Agent p95 ≤ 30 s | 29.7 s, with some rerank scores cached; 3 of 53 took longer than 30 s | ✅ not safe |
+
+Differences are paired, with intervals from resampling clusters of questions
+that share a gold provision. An invalid citation is a provision id that is not
+in the corpus; whether the cited clause is the right one is citation
+precision, a separate metric.
+
+### Where the time and the errors go
+
+| Per agent question, mean | A41 | AMINI | AHYB |
+|---|---|---|---|
+| Model calls / tools, seconds | 14.2 / 3.7 | 8.7 / 5.5 | 17.2 / 0.8 |
+| Tool steps | 6.0 | 4.7 | 4.6 |
+| Prompt tokens (cached) | 22.0k (17.5k) | 18.1k (13.5k) | 23.9k (17.2k) |
+| Evidence recall (provisions only) | 0.96 | 0.97 | 0.98 |
+| Tool errors, all questions | 23 | 11 | 8 |
+| `finish` calls rejected by the guard, all questions | 5 | 11 | 11 |
+| Fallbacks (of 53) | 3 | 3 | 6, one an LLM error |
+
+A41 misses 6 group F questions: in 3 the gold clause was never among the
+lookup's candidates, in 1 it was there and not picked, and 2 fell back to the
+fast path. AMINI and AHYB fail more by picking the wrong candidate (4 and 3).
+No run ended on the step, token or time budget. Evidence recall does not check
+the vehicle type and date arguments that SPEC §11.6 also names.
+
+### Limits
+
+- Latency is in-process on one laptop with the model on Azure; the served
+  number comes with the deploy. Rerank scores are cached on disk across runs:
+  A41 may have hit scores from earlier runs, and AMINI and AHYB hit A41's, so
+  tool times and latencies flatter all three and do not compare across
+  configurations. In the A41 run the fast path took p50 6.0 s, p95 10.3 s; its
+  split by stage was not recorded.
+- One run per configuration on test. On dev, A41 answered 88% of the
+  agent-routed questions correctly in all 3 of 3 runs (AMINI 73%, AHYB 75%).
+- On dev, gpt-4.1 computed the right total but often left the licence points
+  out of the text. Since 9c2a3c8, before the test runs, code adds the computed
+  points when the text gives the total fine without them. Dev F for A41 went
+  from 0.58 to 0.93.
+- A088 (group A) is a fast-path question in every configuration; its loss
+  against E12 is run-to-run variation, not the agent.
+- Group F was drafted by a model and checked by one maintainer against the
+  official text.
+
+Reproduce (Azure variables as in `.env.example`; test runs once per
+configuration, so use `--split dev`):
+
+```bash
+uv run --env-file .env python eval/run_agent_eval.py --config A41 --split dev --repeat 3
+# also with --config E11
+uv run --env-file .env python eval/run_eval.py --config E12 --onnx int8 --refuse-below 0.5 --split dev --dataset eval/data/luatgt-temporalqa-v3.jsonl
+uv run python eval/agent_report.py --out out.json --e11 <dir> --e12 <dir> A41=<dir> AMINI=<dir> AHYB=<dir>
+```
+
+### The served prompt after the test (dev only)
+
+The v3 test numbers above belong to `agent-v4` / `answer-v2`. The redesigned UI
+shows the rows as a table or a list, so the agent now writes short prose
+(`agent-v9`) and its check rejects joined fine ranges and change claims its rows
+do not show. **The test split was not run again.** `agent-v9` was checked on
+dev only: `eval/reports/A41-dev-20261225T162152Z/` (one repeat) against
+`eval/reports/A41-dev-20261225T065810Z/` (`agent-v4`, three repeats).
+
+| Dev | `agent-v9` | `agent-v4`, each repeat |
+|---|---|---|
+| Group F, total correct (n = 40) | 38 | 38, 36, 37 |
+| Group C, fine accuracy (n = 27) | 27 | 25, 27, 26 |
+| Agent fallbacks, groups C and F | 1 | 2, 4, 5 |
+
+With one repeat these differences are within the noise of the old prompt: read
+them as "not worse", not as a gain. The fast path keeps `answer-v2`: three drafts
+of a friendlier `answer-v3` lowered citation precision (group A 0.75 against
+0.78) or refusals (group E 17 to 20 of 21 against 21) and were dropped.
+
+### Comparisons without a date (dev only, 2026-12-26)
+
+Asked to compare "now and before", the agent got today's date and guessed the
+periods; US-03 AC3 wants them from the earliest corpus date. Fine accuracy could
+not show it, because the gold answers hold two adjacent periods. `period_gaps`
+(new) lists the days no row covers. Group C, one repeat:
+`eval/reports/A41-dev-20261225T185516Z/` against the `agent-v9` report above.
+
+| Dev, group C | Fixed | Before |
+|---|---|---|
+| Undated questions with a period missing (n = 12) | 2 | 10 |
+| Fine accuracy (n = 27) | 25 | 27 |
+| Citation precision | 0.86 | 0.98 |
+| Fallbacks | 1 | 1 |
+| Tool steps per question | 6.1 | 6.9 |
+
+- "Before" counts by hand from the answers; the old report has no `period_gaps`.
+- The two left: C028 has no 2016 fine in the data and the answer says so; C041
+  ran out of steps for 2022–2024 (same fine as the row before) and does not say.
+- Fine accuracy lost C033, whose rows are right but whose prose gives an amount
+  before any date, which the scorer rejects, and C036, which adds a row for the
+  graver form of the act. The old prompt scored 25 to 27 in three repeats.
+- Citation precision falls mostly by design: the gold does not list the 2016
+  provisions these answers now cite.
+- Group F replayed on the same code: all 40 answers unchanged.
+
 ## v2 test (M7)
 
 Test split, one run per configuration (SPEC §11.4); to bound cost, only B0,

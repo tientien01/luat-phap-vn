@@ -49,3 +49,23 @@ def test_cold_asks_after_health(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_cold_refuses_a_warm_replica(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(SystemExit, match="still up"):
         run_cold(monkeypatch, wake_s=0.3)
+
+
+def test_agent_split_and_shares_add_up() -> None:
+    row = {
+        "seconds": 10.0,
+        "steps": [
+            {"tool": "lookup_violation", "ms": 3000},
+            {"tool": "lookup_violation", "ms": 1000},
+            {"tool": "compute_total_fine", "ms": 0},
+        ],
+    }
+    split = bench_api.agent_split(row)
+    assert split == {
+        "lookup_violation": 4.0,
+        "compute_total_fine": 0.0,
+        "model_and_rest": 6.0,
+    }
+    out = bench_api.shares([(10.0, split), (30.0, {"model_and_rest": 30.0})])
+    assert out["stages"]["lookup_violation"] == {"mean_s": 2.0, "share": 0.1}
+    assert out["stages"]["model_and_rest"] == {"mean_s": 18.0, "share": 0.9}

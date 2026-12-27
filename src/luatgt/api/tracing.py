@@ -17,12 +17,20 @@ class Tracer(Protocol):
 
     def score(self, *, trace_id: str, rating: int, comment: str | None) -> None: ...
 
+    def record_agent(self, *, trace_id: str, question: str, result: Any) -> None: ...
+
+
+_AS_TYPE = {"llm": "generation", "tool": "tool"}  # other step kinds: span
+
 
 class NoopTracer:
     def record(self, *, trace_id: str, question: str, **fields: Any) -> None:
         pass
 
     def score(self, *, trace_id: str, rating: int, comment: str | None) -> None:
+        pass
+
+    def record_agent(self, *, trace_id: str, question: str, result: Any) -> None:
         pass
 
 
@@ -53,6 +61,45 @@ class LangfuseTracer:
                 output=response,
                 metadata=fields,
             ).end()  # exported in the background by the SDK
+
+    def record_agent(self, *, trace_id: str, question: str, result: Any) -> None:
+        """One root `agent` observation with one child per loop step (SPEC
+        §17.4): model calls as generations with token usage, tools as tools."""
+        root = self.client.start_observation(
+            trace_context={"trace_id": trace_id},
+            name="agent",
+            input={"question": question},
+            output={"status": result.status, "text": result.text},
+            metadata={
+                "fallback_reason": result.fallback_reason,
+                "tool_steps": result.tool_steps,
+                "usage": result.usage,
+                "prompt_version": result.prompt_version,
+            },
+        )
+        for step in result.steps:
+            extra: dict[str, Any] = {}
+            if step.kind == "llm":
+                extra["model"] = step.name
+                extra["usage_details"] = {
+                    "input": step.prompt_tokens,
+                    "output": step.completion_tokens,
+                }
+            child = root.start_observation(
+                name=step.name,
+                as_type=_AS_TYPE.get(step.kind, "span"),
+                input=step.args,
+                metadata={
+                    "kind": step.kind,
+                    "status": step.status,
+                    "started": step.started,
+                    "ended": step.ended,
+                    "forced": step.forced,
+                },
+                **extra,
+            )
+            child.end()
+        root.end()  # children first: the SDK exports each on end()
 
     def score(self, *, trace_id: str, rating: int, comment: str | None) -> None:
         self.client.create_score(

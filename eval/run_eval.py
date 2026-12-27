@@ -30,6 +30,7 @@ from deepeval.metrics import BaseMetric
 from deepeval.test_case import LLMTestCase
 
 from eval.baselines import Answer, Answerer, Passage
+from eval.metrics.agent import score_total
 from eval.metrics.answer import (
     CitationPrecisionMetric,
     CitationRecallMetric,
@@ -41,7 +42,7 @@ from eval.metrics.answer import (
 from eval.metrics.retrieval import mrr, recall_at_k, temporal_precision
 from eval.report import summarize, write_report
 from eval.schema import DatasetError, Sample, load_samples
-from eval.validate_dataset import _at, load_corpus
+from eval.validate_dataset import load_corpus, version_at
 from luatgt.ingest.consolidate import Version
 from luatgt.ingest.fetch import utf8_stdio
 from luatgt.llm import AzureChat, CachedChat, ChatModel, LLMConfigError
@@ -74,7 +75,7 @@ def _valid(p: Passage, corpus: Mapping[str, Sequence[Version]], day: date) -> bo
         return p.valid_from <= day and (p.valid_to is None or day < p.valid_to)
 
     def enacted_in_force(pid: str) -> bool:
-        v = _at(corpus.get(pid, ()), day)
+        v = version_at(corpus.get(pid, ()), day)
         return v is not None and v.amended_by is None
 
     return all(enacted_in_force(pid) for pid in p.provision_ids)
@@ -106,6 +107,7 @@ def score(
     fine = PeriodFineAccuracyMetric() if group == "C" else FineAccuracyMetric()
     scores: dict[str, float | None] = {
         "fine_accuracy": measured(fine) if group in "ABC" else None,
+        "total_fine_accuracy": score_total(sample, text),  # group F (Q7 A)
         "citation_precision": (
             measured(CitationPrecisionMetric()) if group in "ABCD" else None
         ),

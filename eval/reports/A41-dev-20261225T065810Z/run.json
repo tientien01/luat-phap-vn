@@ -1,0 +1,66 @@
+{
+ "run_id": "A41-dev-20261225T065810Z",
+ "config": "A41",
+ "split": "dev",
+ "commit": "9c2a3c86ff81a5566e3767fca418691065752c7c",
+ "dirty": false,
+ "driver": "answer-main",
+ "writer": null,
+ "chat_model": "answer-main",
+ "agent_prompt_version": "agent-v4",
+ "qu_prompt_version": "qu-v2",
+ "prefill_date": true,
+ "force_finish": true,
+ "refuse_below": 0.5,
+ "rerank_pool": 10,
+ "budget_steps": 8,
+ "repeat": 3,
+ "dataset": "eval/data/luatgt-temporalqa-v3.jsonl",
+ "dataset_sha256": "39a3f80e669a0306c588ea290aee5ddb540eeb5279320bbb7da7c50ac21bf2a6",
+ "current": "2026-12-23",
+ "resamples": 1000,
+ "seed": 0,
+ "system": {
+  "router_accuracy": 0.9681274900398407,
+  "agent_questions": 75,
+  "fallback_rate": 0.02666666666666667,
+  "fallback_reasons": {
+   "steps": 1,
+   "stuck": 1
+  },
+  "infra_errors": 0,
+  "forced_finish_share": 0.4266666666666667,
+  "blocked_numbers": 1,
+  "tool_steps_mean": 6.466666666666667,
+  "tool_errors": 42,
+  "failure_classes": {
+   "gold_not_in_candidates": 1,
+   "fallback": 1
+  },
+  "usd_total": 1.6499,
+  "usd_per_agent_question": 0.022,
+  "latency": {
+   "fast": {
+    "p50": 0.07,
+    "p95": 0.114,
+    "n": 176
+   },
+   "agent": {
+    "p50": 0.066,
+    "p95": 0.138,
+    "n": 75
+   }
+  },
+  "agent_stages_mean": {
+   "llm": 0.002,
+   "tool": 0.065,
+   "check": 0.002,
+   "fallback": 0.002
+  }
+ },
+ "consistency": {
+  "pass^1": 0.9244,
+  "pass^2": 0.8933,
+  "pass^3": 0.88
+ }
+}

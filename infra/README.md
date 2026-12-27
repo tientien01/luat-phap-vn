@@ -34,6 +34,19 @@ prompts, so they never land in a file or in PowerShell history.
    docker push $m   # prints "digest: sha256:..."
    ```
 
+   Same for the violation-record vectors (step 2b; after every change of
+   `data/processed/violations.jsonl`, together with step 6). The file name is
+   a hash of the records: run `uv run python scripts/mcp_demo.py` once to
+   write the new file, put its name in `models/match.Dockerfile`, push a new
+   tag and pin its digest in the `Dockerfile`. With old vectors the API still
+   answers, but the agent warms up for minutes after every cold start:
+
+   ```powershell
+   $v = "ghcr.io/tientien01/luat-phap-vn-models:match-v1"
+   docker build -f models/match.Dockerfile --label "org.opencontainers.image.source=https://github.com/tientien01/luat-phap-vn" -t $v data/processed/e
+   docker push $v
+   ```
+
 3. First image, from this machine: `deploy-api.yml` runs on `main` only, and
    the app needs an image to start. Docker Desktop must be running:
 

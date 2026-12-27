@@ -1,4 +1,11 @@
+import os
+
 import pytest
+
+# deepeval's pytest plugin loads `.env`: without this, app tests send their
+# fake asks to the real Langfuse project.
+os.environ.pop("LANGFUSE_PUBLIC_KEY", None)
+os.environ.pop("LANGFUSE_SECRET_KEY", None)
 
 
 @pytest.fixture(autouse=True)

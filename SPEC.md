@@ -1,7 +1,24 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.20 · Updated: 2026-12-09
+> Status: Draft v0.37 · Updated: 2026-12-26
+> Changelog v0.37: comparisons over time on the agent path: without a date in the question `resolve_date` returns the whole corpus range and each decree's first day; code adds the same-worded versions of an accepted row, sends back rows that do not match the act, asks once about a period left out, and says in the answer which period is still not covered (§17.3).
+> Changelog v0.36: a row's short name is the model's label, every other row value the record's; other sanctions (confiscation, forced repair) show as a line under the table and verbatim in the source panel; the user's tone holds on the agent path only, the fast path stays neutral (§9, §10, §17.6, US-10 AC1).
+> Changelog v0.35: UI redesign from the user interview: the app is shown as "Rành Luật"; answers are prose plus a table or list instead of penalty cards and a timeline, in the user's tone; the applied date shows only for another time than today; the disclaimer drops the data date; Recent keeps whole conversations in the browser; one status line instead of an open steps list; no verification badge and no highlighted amounts, each row cites instead (§9, §10, §17.6, US-01 AC2, US-02 AC2, US-06 AC3, US-10 AC2).
+> Changelog v0.34: an agent ask takes 4 of the 100 daily units shared by all clients, and still 1 of the per-IP asks (§8.4).
+> Changelog v0.33: the agent runs on gpt-4.1, chosen on v3 test by the §11.4 rule (§17.4).
+> Changelog v0.32: an agent answer that states the total fine of several violations also states the total points deducted; code adds the sentence when the model leaves it out (§17.3).
+> Changelog v0.31: `compare_periods` is MCP-only; the agent keeps agent-v4 without it, since it answered group C worse with the tool (§17.3).
+> Changelog v0.30: new agent and MCP tool `compare_periods`: one call returns each period's candidate violation records for a behavior, so cross-period questions fit the 8-step budget (§17.3, §17.5).
+> Changelog v0.29: the agent's 30k token budget counts uncached prompt plus completion tokens, not cached prompt tokens (§17.4).
+> Changelog v0.28: the total is read from the sentence with the largest amount, not the last "tổng" sentence (that rule misread 4 of 40 correct dev answers); points may come from a sentence about points alone (§11.6).
+> Changelog v0.27: total fine accuracy reads the total from the answer text with one parser for the agent and `/api/ask`; the agent's structured total is a diagnostic (§11.6).
+> Changelog v0.26: paired bootstrap comparisons resample clusters of questions that share a gold provision; the per-question CI is reported beside it; test still runs once per configuration (§11.4).
+> Changelog v0.25: the router adds one intent, `multi_violation`; cross-period questions keep the existing `compare_over_time` intent, which now also routes to the agent (§17.2, §9).
+> Changelog v0.24: MCP `verify_answer` takes the answer plus the result and provision ids it relied on and rebuilds that context statelessly; a busy rerank returns a tool error (`isError`) with a retry hint instead of HTTP 503 (§17.5).
+> Changelog v0.23: `lookup_violation` takes 1–4 behavior texts and a `response_format` (§17.3); step 0 runs on every C and F dev question with an oracle pick among candidates, ranking (Hit@1, Recall@5, MRR) and group E negatives reported beside it (§17.3); tool-call accuracy becomes evidence recall, plus steps and tool errors, pass^3 on dev and failure classes (§11.6); agent vs `/api/ask` judged by the paired bootstrap difference CI, not by non-overlapping CIs (§17.7).
+> Changelog v0.22: total points for several violations follow the corpus rules, not a sum: the highest-point violation only, none when a violation suspends the licence, null before 2025 (§17.3, US-10 AC1); group F gold fields and disjoint dev/test clause pools (§11.6).
+> Changelog v0.21: M9a agent + MCP server for multi-violation and cross-period questions (§17, US-10, US-11); router in `/api/ask`, `/api/agent`, `/mcp` (§9); agent-path p95 ≤ 30 s (§1.5); benchmark v3 adds group F, 80 multi-violation questions (§11.6); configuration choice by a pre-registered non-inferiority margin (§11.4); roadmap adds M9a, M9b, M10 and the Serving Lab (§13); the index below replaces a placeholder left by the v0.6 split.
 > Changelog v0.20: M8 rule–sanction linking (§5.5, US-09, E4b) is dropped: the eval set has no question that needs both a law and a decree, and group D law citations are near ceiling (decision 0002).
 > Changelog v0.19: Faithfulness uses the §11.5 fallback, an in-house Vietnamese claim-level judge (DeepEval's metric failed calibration); reported as faithful rate; G-Eval `as_of` is a regex check, the favorable-law note and disclaimer are not judged per answer, rule vs penalty moves to M8 Track B (§11.5).
 > Changelog v0.18: E12 uses answer prompt answer-v2 (applied-date line for past single-day questions; test unchanged, §11.3); the more-favorable-law note (§4.4, US-02 AC3) is a deterministic rule that fires 0 times on the benchmark; CI runs Playwright e2e against a mocked API (§8.5); *M* from Cost Management (§16).
@@ -61,8 +78,26 @@ Initial targets, measured on the **test split** (§11.4). They are provisional: 
 | Temporal correctness | Fine Accuracy, group B | ≥ 90% |
 | Citations | Citation Precision (all groups) | ≥ 95% |
 | Refusal | Refusal Recall, group E | ≥ 90% |
-| Latency | p95, warm instance | ≤ 8 s |
+| Latency | p95, warm instance (fast path, `/api/ask`) | ≤ 8 s |
+| Latency | p95, agent path (§17, M9a) | ≤ 30 s |
 | Cold start | First response after scale-to-zero | ≤ 60 s |
 | Cost | Total Azure + LLM spend | ≤ $10 / month |
 | Accessibility | Core flow (ask, read answer, open citation) | Keyboard-operable; WCAG 2.2 AA contrast |
-__INDEX__
+
+## Index
+
+| § | Topic | File |
+|---|---|---|
+| 1 | Overview, goals, targets | this file |
+| 2 | User stories & acceptance criteria | [docs/product/user-stories.md](docs/product/user-stories.md) |
+| 3 | Corpus scope | [docs/product/corpus.md](docs/product/corpus.md) |
+| 4 | Temporal model | [docs/product/temporal-model.md](docs/product/temporal-model.md) |
+| 5 | Document structure & chunking | [docs/product/chunking.md](docs/product/chunking.md) |
+| 6 | Database schema | [docs/architecture/data-model.md](docs/architecture/data-model.md) |
+| 7 | Architecture | [docs/architecture/overview.md](docs/architecture/overview.md) |
+| 8 | Tech stack & deployment | [docs/architecture/stack-deployment.md](docs/architecture/stack-deployment.md) |
+| 9–10 | API & UI | [docs/product/api-ui.md](docs/product/api-ui.md) |
+| 11 | Evaluation | [docs/product/evaluation.md](docs/product/evaluation.md) |
+| 12 | Repository layout | [docs/architecture/repo-layout.md](docs/architecture/repo-layout.md) |
+| 13–16 | Milestones, risks, open questions, CV bullets | [docs/roadmap.md](docs/roadmap.md) |
+| 17 | Agent & MCP (M9a) | [docs/product/agent.md](docs/product/agent.md) |
