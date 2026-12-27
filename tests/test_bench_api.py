@@ -69,3 +69,8 @@ def test_agent_split_and_shares_add_up() -> None:
     out = bench_api.shares([(10.0, split), (30.0, {"model_and_rest": 30.0})])
     assert out["stages"]["lookup_violation"] == {"mean_s": 2.0, "share": 0.1}
     assert out["stages"]["model_and_rest"] == {"mean_s": 18.0, "share": 0.9}
+
+
+def test_stage_seconds_reads_flat_metadata() -> None:
+    got = bench_api.stage_seconds({"timings.rerank": "2.775", "latency_s": "7.7"})
+    assert got == {"rerank": 2.775}
