@@ -7,6 +7,7 @@ param apiImage string
 param azureOpenAiEndpoint string
 param azureOpenAiApiVersion string
 param azureOpenAiAnswerDeployment string
+param azureOpenAiAgentDeployment string
 @secure()
 param azureOpenAiApiKey string
 @secure()
@@ -105,6 +106,7 @@ var envVars = concat(
     { name: 'AZURE_OPENAI_ENDPOINT', value: azureOpenAiEndpoint }
     { name: 'AZURE_OPENAI_API_VERSION', value: azureOpenAiApiVersion }
     { name: 'AZURE_OPENAI_ANSWER_DEPLOYMENT', value: azureOpenAiAnswerDeployment }
+    { name: 'AZURE_OPENAI_AGENT_DEPLOYMENT', value: azureOpenAiAgentDeployment } // empty: agent off
     { name: 'AZURE_OPENAI_API_KEY', secretRef: 'azure-openai-api-key' }
     { name: 'DATABASE_URL', secretRef: 'database-url' }
     { name: 'LUATGT_TRUSTED_PROXY', value: '1' } // client IP from Azure ingress
