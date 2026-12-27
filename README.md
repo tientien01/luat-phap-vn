@@ -25,14 +25,16 @@ is the fine?" and it retrieves whichever text looks most similar, often the
 LuatGT-RAG stores every provision as **versions with a validity period** and
 answers from the version in force on the question's date. It also compares
 periods ("now vs before") and declines to answer when it finds no matching
-provision.
+provision. Questions that name several violations, or compare periods, go to a
+tool-calling agent that looks up each violation and lets code, not the model,
+add up the total.
 
 ## Results
 
 Measured on the held-out test split (105 questions) of
 [LuatGT-TemporalQA](https://huggingface.co/datasets/tientien123/LuatGT-TemporalQA),
-a 316-question human-reviewed benchmark built for this project.
-Answer model `gpt-4.1` in all rows; 95% bootstrap confidence intervals.
+a human-reviewed benchmark built for this project (v2: 316 questions; v3 adds
+80 with several violations). Answer model `gpt-4.1` in all rows; 95% bootstrap confidence intervals.
 
 | System | Fine accuracy | Citation precision | Invalid citations¹ |
 |---|---|---|---|
@@ -44,6 +46,14 @@ Answer model `gpt-4.1` in all rows; 95% bootstrap confidence intervals.
 date. Measured on the previous served configuration (E11), which differs only
 in how many candidates are reranked.
 
+- **Several violations in one question** (v3, group F, n = 40 test): the agent
+  states the right total fine and licence points for 34 of 40 questions, the
+  single-pass pipeline for 6 (difference +0.70 [0.48, 0.82], misread answers
+  corrected by hand). The pipeline's prompt never asks for a total, and in 11
+  of the 34 the points sentence is added by code from the computed total.
+- **What the agent does not improve:** cross-period questions (0.85 against
+  0.92, n = 13, not significant). It costs about 4.4 times as much per
+  question, and 5.7% of its runs fell back to the pipeline (target 5%).
 - **Point-in-time questions:** the validity-period filter alone raises fine
   accuracy from 0.29 to 0.89 (paired +0.61 [+0.43, +0.79], n = 28).
 - **Comparison questions** that name no date ("hiện nay và trước đây"):
@@ -70,6 +80,11 @@ flowchart LR
   gen --> ver{"Verify citations<br/>and amounts"}
   ver -->|fail: retry once| gen
   ver -->|pass| a([Answer + sources + date applied])
+  qu -->|several violations<br/>or periods| ag["Agent: tool loop<br/>look up · compare · total"]
+  ag --> chk{"Check every fine<br/>against tool results"}
+  chk -->|fail: send back| ag
+  chk -->|pass| a
+  chk -->|out of budget| hr
   qu -->|out of scope| ref([Refuse])
   rr -->|low score| ref
 ```
@@ -85,6 +100,13 @@ flowchart LR
 - **Generation:** the answer must cite provision IDs; a verifier checks that
   every cited ID is in the context and every amount matches the source, and
   regenerates once on failure.
+- **Agent:** an own state-machine loop
+  ([why not a framework](docs/decisions/0005-custom-agent-loop.md)) with
+  budgets of 8 tool steps, 30k tokens and 45 s. Totals are computed by code,
+  every fine in the answer must come from a tool result, and a run that cannot
+  finish falls back to the pipeline.
+- **MCP server:** the same tools work from any MCP client over stdio
+  ([recorded session and client config](docs/mcp-demo.md)).
 - **Serving on a budget:** embedder and reranker run as int8 ONNX on CPU
   (peak RAM 5.3 GB → 2.1 GB) in a container that scales to zero.
 
@@ -99,10 +121,11 @@ Design details: [SPEC.md](SPEC.md) ·
 |---|---|
 | Backend | Python 3.12, FastAPI (SSE streaming), uv |
 | Retrieval | PostgreSQL + pgvector, bm25s, `BAAI/bge-m3`, `BAAI/bge-reranker-v2-m3`, ONNX Runtime (int8) |
-| LLM | Azure OpenAI `gpt-4.1` (query understanding and answers), `gpt-4.1-mini` (evaluation judge) |
+| LLM | Azure OpenAI `gpt-4.1` (query understanding, answers, agent), `gpt-4.1-mini` (evaluation judge) |
+| Agent tools | Model Context Protocol (MCP) Python SDK, stdio and Streamable HTTP |
 | Frontend | React, TypeScript, Vite, Vitest, Playwright |
 | Infra | Azure Container Apps, Azure Static Web Apps, Bicep, Docker, GitHub Actions (OIDC deploy, no stored cloud secret) |
-| Quality | pytest (≈ 970 tests), ruff, mypy, Langfuse tracing, per-IP and daily rate limits |
+| Quality | pytest (≈ 1,800 tests), ruff, mypy, Langfuse tracing, per-IP and daily rate limits |
 
 ## Run locally
 
@@ -127,12 +150,19 @@ Checks: `bash scripts/check.sh` (format, ruff, pytest, mypy).
 <summary>API endpoints and settings</summary>
 
 `POST /api/ask` (`"stream": true` for server-sent events `token`, `retry`,
-`done`, `error`), `GET /api/provisions/{id}/history`, `GET /api/violations`,
+`done`, `error`, and `step_start` / `step_end` while the agent works), `POST /api/agent` (always the
+agent), `GET /api/provisions/{id}/history`, `GET /api/violations`,
 `POST /api/feedback`, `GET /api/health`.
 
+Agent: `AZURE_OPENAI_AGENT_DEPLOYMENT` names its model deployment (unset: off),
+`LUATGT_AGENT=0` switches it off. MCP over stdio:
+`uv run python -m luatgt.mcp`; `/mcp` over HTTP is served only when
+`LUATGT_MCP_DATABASE_URL` names a read-only role, and the live demo does not
+serve it.
+
 Optional settings: `LUATGT_RATE_PER_MINUTE` / `LUATGT_RATE_PER_DAY` (per-IP
-limit on `/api/ask`, default 10 and 20), `LUATGT_ASK_PER_DAY_TOTAL` (asks per
-UTC day across all clients, default 100; raise it on days the link is shared),
+limit on `/api/ask`, default 10 and 20), `LUATGT_ASK_PER_DAY_TOTAL` (units per
+UTC day across all clients, default 100, an agent ask takes 4; raise it on days the link is shared),
 `LUATGT_CORS_ORIGINS` (comma-separated web origins, no `*`),
 `LUATGT_TRUSTED_PROXY=1` (client IP from the last `X-Forwarded-For` hop,
 behind Azure ingress only), `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`,

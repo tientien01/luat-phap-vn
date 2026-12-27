@@ -1,6 +1,6 @@
 """Export the benchmark for HuggingFace (plan M7 step 8): `data/dev.jsonl`,
 `data/test.jsonl` and the dataset card `README.md` under `--out`, then print
-the `hf upload` command. The user uploads (plan #7); this script never does.
+the `hf upload` command. This script never uploads.
 
 Refuses, writing nothing, a dataset that fails to load, has an empty split,
 or cites one clause from both splits.
@@ -64,6 +64,13 @@ def card(samples: Sequence[Sample], sha: str, repo: str) -> str:
         n = {sp: sum(s.category == g for s in by[sp]) for sp in SPLITS}
         rows.append(f"| {g} | {GROUP_NAMES[g]} | {n['dev']} | {n['test']} |")
     coll = {sp: sum(s.style == "colloquial" for s in by[sp]) for sp in SPLITS}
+    drafted = sum(s.category == "F" and s.style == "colloquial" for s in samples)
+    by_model = (
+        f"\n\nOf these, the {drafted} in group F were worded by an LLM and checked by a"
+        " human;\nthe others are written by hand."
+        if drafted
+        else " They are written by hand."
+    )
     docs = Counter(
         doc
         for s in samples
@@ -92,8 +99,8 @@ version of the law valid at that date, not only the current one.
 | | Total | {len(by["dev"])} | {len(by["test"])} |
 
 {sum(coll.values())} questions ({coll["dev"]} dev, {coll["test"]} test) are
-written by hand in everyday spoken Vietnamese (`style: colloquial`), to counter
-the lexical overlap of LLM-drafted questions with the legal text.
+in everyday spoken Vietnamese (`style: colloquial`), to counter the lexical
+overlap of LLM-drafted questions with the legal text.{by_model}
 
 ## Fields
 
@@ -165,7 +172,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "dataset",
         type=Path,
         nargs="?",
-        default=Path("eval/data/luatgt-temporalqa-v2.jsonl"),
+        default=Path("eval/data/luatgt-temporalqa-v3.jsonl"),
     )
     parser.add_argument("--out", type=Path, default=Path("dist/hf"))
     parser.add_argument("--repo", default="tientien123/LuatGT-TemporalQA")  # plan #7
