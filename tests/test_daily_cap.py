@@ -27,9 +27,9 @@ def _ask(client: TestClient, ip: str) -> int:
 
 
 def test_defaults() -> None:
-    # Plan A4 decisions 2026-12-08: total 100/day, per-IP 20/day, per-minute 10.
+    # Plan A4 decisions 2026-12-08: total 100/day, per-IP 20/day (40 since 2026-12-27), per-minute 10.
     settings = api.Settings.from_env({})
-    assert (settings.rate_per_day, settings.rate_per_minute) == (20, 10)
+    assert (settings.rate_per_day, settings.rate_per_minute) == (40, 10)
     assert getattr(settings, "ask_per_day_total", None) == 100
 
 
@@ -50,13 +50,13 @@ def test_global_cap_429_with_retry_after() -> None:
     assert response.headers.get("Retry-After") == str(86_400 - 3600)
 
 
-def test_per_ip_default_is_20_per_day() -> None:
-    # Criterion 2: the per-IP day limit default is 20.
+def test_per_ip_default_is_40_per_day() -> None:
+    # Criterion 2: the per-IP day limit default is 40 (SPEC v0.38).
     now = [DAY + 10.0]
     env = {"LUATGT_RATE_PER_MINUTE": BIG, "LUATGT_ASK_PER_DAY_TOTAL": BIG}
     with _client(env, now) as client:
-        codes = [_ask(client, "192.0.2.1") for _ in range(21)]
-    assert codes == [200] * 20 + [429]
+        codes = [_ask(client, "192.0.2.1") for _ in range(41)]
+    assert codes == [200] * 40 + [429]
 
 
 def test_per_ip_refusal_does_not_use_global_cap() -> None:

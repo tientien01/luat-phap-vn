@@ -90,7 +90,7 @@ Mandatory guardrails:
 2. Never leave `minReplicas=1` on permanently.
 3. Any VM used for batch jobs has auto-shutdown enabled.
 4. Everything reproducible from Bicep, so the stack can be recreated in a new subscription when credit renews.
-5. All clients together get 100 units a day: a fast ask takes 1, an agent ask 4 (it costs about 4.4 times as much). Per IP, each ask counts once: 10 a minute, 20 a day. (Q12 A, 2026-12-25)
+5. All clients together get 100 units a day: a fast ask takes 1, an agent ask 4 (it costs about 4.4 times as much). Per IP, each ask counts once: 10 a minute, 40 a day (20 until 2026-12-27; the shared 100 units still cap the cost). (Q12 A, 2026-12-25)
 
 ### 8.5. CI/CD
 - PR: lint (ruff, eslint), unit tests (pytest, Vitest), Playwright e2e on the built SPA against a mocked API (`web/e2e/mockApi.ts`, M8 A5), parser coverage gate (§5.4), small smoke eval (~20 questions via DeepEval pytest, no-regression threshold).

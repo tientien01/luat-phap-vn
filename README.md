@@ -162,7 +162,7 @@ Agent: `AZURE_OPENAI_AGENT_DEPLOYMENT` names its model deployment (unset: off),
 serve it.
 
 Optional settings: `LUATGT_RATE_PER_MINUTE` / `LUATGT_RATE_PER_DAY` (per-IP
-limit on `/api/ask`, default 10 and 20), `LUATGT_ASK_PER_DAY_TOTAL` (units per
+limit on `/api/ask`, default 10 and 40), `LUATGT_ASK_PER_DAY_TOTAL` (units per
 UTC day across all clients, default 100, an agent ask takes 4; raise it on days the link is shared),
 `LUATGT_CORS_ORIGINS` (comma-separated web origins, no `*`),
 `LUATGT_TRUSTED_PROXY=1` (client IP from the last `X-Forwarded-For` hop,
