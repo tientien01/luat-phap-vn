@@ -1,6 +1,6 @@
 """M9a step 3 acceptance: MCP contract tests over the in-memory client.
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 3 detail" (Interface,
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 3 detail" (Interface,
 `luatgt.mcp.server`; Tests: Contract and Security), docs/product/agent.md
 17.3 and 17.5, docs/product/user-stories.md US-11 AC1 and AC2.
 """

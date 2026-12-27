@@ -1,6 +1,6 @@
 """M9a step 3 acceptance: verify_answer and the PUBLIC_TOOLS registry.
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 3 detail" (Interface,
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 3 detail" (Interface,
 `luatgt.agent.tools`) and docs/product/agent.md 17.5.
 """
 

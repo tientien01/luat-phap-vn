@@ -5,7 +5,7 @@
 ## 17. Agent & MCP (M9a)
 
 Decided in the M9 spec interview, 2026-12-17. Plan:
-[m9a-agent-mcp](../plans/active/m9a-agent-mcp.md). Loop design:
+[m9a-agent-mcp](../plans/completed/m9a-agent-mcp.md). Loop design:
 [decision 0005](../decisions/0005-custom-agent-loop.md).
 
 ### 17.1. Scope

@@ -1,6 +1,6 @@
 """Acceptance tests for the M9a step 2 agent tool layer.
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 2 detail" (Interface contract
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 2 detail" (Interface contract
 and Design bullets) and docs/product/agent.md section 17.3. Fixtures are small
 and in memory: no database, no network, no model.
 """

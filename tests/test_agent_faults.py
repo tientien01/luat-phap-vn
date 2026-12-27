@@ -1,6 +1,6 @@
 """Fault-injection suite of the M9a step 4 agent loop (SPEC 17.7: 100% pass).
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 4 detail: agent loop",
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 4 detail: agent loop",
 "Fault-injection suite" items 1-24 (test_fault_NN_*), plus docs/product/agent.md
 17.3-17.4. The tools' real `call()` runs over fake records; the driver is a
 `FakeToolChat`; the clock and `sleep` are fakes, so nothing really waits.

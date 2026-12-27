@@ -4,7 +4,7 @@ limits; tracing; agent citations.
 
 Source: SPEC §9 (docs/product/api-ui.md), §17.2 and §17.4
 (docs/product/agent.md), §11.6 router row (docs/product/evaluation.md) and
-"Step 5 detail" of docs/plans/active/m9a-agent-mcp.md. Everything is in memory:
+"Step 5 detail" of docs/plans/completed/m9a-agent-mcp.md. Everything is in memory:
 FakeChat for understanding, FakeToolChat scripts (tests/agent_support.py) for the
 agent, a fake pipeline for the fast path. No Azure, no network, no DB.
 

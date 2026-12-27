@@ -1,6 +1,6 @@
 """CachedToolChat: replies of a tool-calling model stored by request.
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 6 detail" (Interface,
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 6 detail" (Interface,
 `luatgt.llm.CachedToolChat`; Design: `--repeat` adds the repeat index to the
 cache key). `FakeToolChat` is the inner model; the cache file is in tmp_path.
 """

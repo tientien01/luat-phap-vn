@@ -1,6 +1,6 @@
 """Cluster bootstrap and provision clusters for the step 6 comparisons.
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 6 detail" (Design: bootstrap
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 6 detail" (Design: bootstrap
 unit = clusters of shared gold provisions; Interface, `eval/metrics/ci.py`) and
 docs/product/evaluation.md 11.4. Pure functions: no LLM, no network.
 """

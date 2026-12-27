@@ -1,6 +1,6 @@
 """M9a step 3 acceptance: /mcp inside create_app (Streamable HTTP).
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 3 detail" (Interface,
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 3 detail" (Interface,
 `luatgt.api.main`; Tests: HTTP and Security), docs/product/agent.md 17.5,
 US-11 AC3 (invalid Origin 403, per-IP rate limit, read-only).
 """

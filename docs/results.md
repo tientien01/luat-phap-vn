@@ -24,6 +24,32 @@ test, same sign on dev) for that. The demo serves E12 with the answer-v2
 prompt (deployed with PR #32). The first visit after idle shows "waking up
 the server" (US-08) for about 30 s.
 
+### By stage, with the agent (2026-12-27)
+
+`eval/bench_api.py stages` on the deployed API (0fb5fe9, 2 vCPU): 18 dev
+questions, one at a time, one run. Small samples: read them as an indication.
+
+| | Fast path (n = 7) | Agent (n = 11) |
+|---|---|---|
+| p50 / p95 / max | 7.2 s / 8.6 s / 9.0 s | 11.6 s / 19.1 s / 20.1 s |
+| Target p95 | ≤ 8 s: missed here, met on 2026-12-08 (7.7 s, n = 20) | ≤ 30 s ✅ |
+| Fallbacks | – | 0 of 11 |
+
+| Fast path stage | Mean | Share of the time |
+|---|---|---|
+| Rerank | 2.35 s | 33% |
+| Understand the question (LLM) | 2.19 s | 31% |
+| Write the answer (LLM) | 1.91 s | 27% |
+| Retry after a failed check (1 of 7) | 0.30 s | 4% |
+| Retrieve | 0.17 s | 2% |
+
+On the agent path `lookup_violation`, which includes its rerank, takes 3.99 s
+(31%); model calls, the router and the network take 9.04 s (69%).
+
+M10 starts only if rerank is at least 30% of p95 (SPEC §13). Its share of the
+mean is just above that, but in the slowest fast answer, the one with a retry,
+it is 22%. Seven questions do not settle the gate; measure more before M10.
+
 ## Benchmark
 
 Benchmark `LuatGT-TemporalQA` v2 (`eval/data/luatgt-temporalqa-v2.jsonl`,
@@ -133,8 +159,8 @@ the vehicle type and date arguments that SPEC §11.6 also names.
 
 ### Limits
 
-- Latency is in-process on one laptop with the model on Azure; the served
-  number comes with the deploy. Rerank scores are cached on disk across runs:
+- Latency is in-process on one laptop with the model on Azure; for the served
+  numbers see "By stage, with the agent" above. Rerank scores are cached on disk across runs:
   A41 may have hit scores from earlier runs, and AMINI and AHYB hit A41's, so
   tool times and latencies flatter all three and do not compare across
   configurations. In the A41 run the fast path took p50 6.0 s, p95 10.3 s; its

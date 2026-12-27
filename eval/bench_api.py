@@ -107,13 +107,20 @@ def langfuse_timings(trace_ids: list[str]) -> dict[str, dict[str, float]]:
                 trace_id=tid, name="ask", fields="core,metadata", limit=1
             )
             if got.data:
-                raw = _field(got.data[0], "metadata") or {}
-                times = raw.get("timings") or {}
-                found[tid] = json.loads(times) if isinstance(times, str) else times
+                found[tid] = stage_seconds(_field(got.data[0], "metadata") or {})
         if len(found) == len(trace_ids):
             break
         time.sleep(10)
     return found
+
+
+def stage_seconds(metadata: dict[str, Any]) -> dict[str, float]:
+    """Langfuse returns nested metadata flat: `timings.rerank`: "2.775"."""
+    return {
+        k.removeprefix("timings."): float(v)
+        for k, v in metadata.items()
+        if k.startswith("timings.")
+    }
 
 
 def _field(o: Any, name: str) -> Any:

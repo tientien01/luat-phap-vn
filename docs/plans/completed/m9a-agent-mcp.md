@@ -4,7 +4,7 @@ Date: 2026-12-17
 
 ## Status
 
-Active
+Completed 2026-12-27 (PR #38, squash commit 0fb5fe9, tag `m9a`).
 
 ## Outcome
 
@@ -1900,11 +1900,18 @@ draft prompt, dirty tree); it is not evidence for the gate.
 - [x] Step 6: eval runs and results (A41 chosen; fallback target missed).
 - [x] Step 7: UI redesign, agent view, e2e (7a–7i done 2026-12-25; Q13,
   Q14 and Q15 answered and applied 2026-12-26, SPEC v0.36).
-- [ ] Step 8: daily units (8a done 2026-12-25; its Postgres test has not run on
-  this machine), the no-date comparison gap (8b done 2026-12-26, below; Q16 answered),
-  deploy, HF v3, README, PR.
+- [x] Step 8: daily units (8a; its Postgres tests pass, 2026-12-27), the no-date
+  comparison gap (8b), deploy with the agent on, HF v3, README, PR #38
+  (2026-12-27).
 
 ## Decisions
+
+- 2026-12-27 (auto): record vectors ship as a data-only image
+  (`models/match.Dockerfile`, tag `match-v1` of the models package), pinned by
+  digest like the models; without them each cold start encodes 2,303 records.
+- 2026-12-27 (auto): a routed question answered while the agent warms up gets the
+  §17.6 note; with the agent switched off it does not.
+- 2026-12-27 (user): reload the production corpus, then turn the agent on.
 
 User decisions from the spec interview, 2026-12-17:
 
@@ -2224,4 +2231,18 @@ User decisions from the spec interview, 2026-12-17:
 
 ## Result
 
-Complete after implementation.
+2026-12-27: merged, deployed, agent on in production, benchmark v3 public.
+
+- Verified on v3 test: the agent gives the right total for 34 of 40
+  multi-violation questions, the fast path for 6 (corrected counts). Checks: 1,832
+  Python tests with the Postgres ones, 88 web tests, 17 e2e tests, CI green.
+- Verified in production: the corpus was reloaded (2,295 to 2,303 violation
+  records) and equals the local records on eight sampled dates; agent p95 19.1 s
+  (n = 11), no fallback; per-stage split in `docs/results.md`.
+- Limitations: test fallback rate 5.7% against the 5% target; no gain on group C;
+  the served prompt `agent-v9` was measured on dev only; fast path p95 8.6 s on 7
+  questions against 8 s.
+- Not deployed: `/mcp` over HTTP. It needs the user's OK (§17.5) and the read-only
+  role `luatgt_reader`; until then it answers 404.
+- Follow-up: measure the M10 gate on more questions; remove two leftover
+  `ClientIPAddress_2026-12-11` firewall rules on the production Postgres.
