@@ -1,6 +1,6 @@
 """Step 6 agent metrics: scorer, pass^k, failure classes, selection rule.
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 6 detail" (Design, Interface,
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 6 detail" (Design, Interface,
 `eval/metrics/agent.py`), docs/product/evaluation.md 11.4 and 11.6, and
 docs/product/agent.md 17.3. Pure functions: no LLM, no network.
 """

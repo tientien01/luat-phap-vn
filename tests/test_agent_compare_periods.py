@@ -1,6 +1,6 @@
 """M9a step 6c-cp acceptance: the `compare_periods` agent/MCP tool.
 
-Source: docs/plans/active/m9a-agent-mcp.md step "6c-cp" (the bullet list) and
+Source: docs/plans/completed/m9a-agent-mcp.md step "6c-cp" (the bullet list) and
 docs/product/agent.md 17.3 (the `compare_periods` row and the rule "Cross-period
 questions use `compare_periods`"). Everything runs in memory over fake records
 and a deterministic fake `match`; no network, no models.

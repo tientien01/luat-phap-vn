@@ -1,6 +1,6 @@
 """Shared fixtures for the M9a step 3 MCP tests (not a test module).
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 3 detail" (Interface). A small
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 3 detail" (Interface). A small
 in-memory `ToolContext`: no database, no network, no model.
 """
 

@@ -1,6 +1,6 @@
 """Step 6 total parser: the group F total read from the answer text.
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 6 detail" (Interface, Total from
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 6 detail" (Interface, Total from
 text, Q7 A), docs/product/evaluation.md 11.6 row "Total fine accuracy". Pure
 functions: no LLM, no network. Sentences follow real smoke-run agent answers.
 """

@@ -1,6 +1,6 @@
 """Token budget counts uncached tokens (Q8 A, round 4 of the Test-author).
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 6 detail" (Interface, Token
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 6 detail" (Interface, Token
 budget) and docs/product/agent.md §17.4 "Budget per question".
 """
 

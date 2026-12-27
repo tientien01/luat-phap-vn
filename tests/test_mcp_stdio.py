@@ -1,6 +1,6 @@
 """M9a step 3 acceptance: stdio round trip and the read-only reader pool.
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 3 detail" (Interface,
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 3 detail" (Interface,
 `luatgt.mcp.stdio.serve`, `luatgt.db.store.open_reader`; Tests: stdio and
 Security), US-11 AC3 (read-only).
 """

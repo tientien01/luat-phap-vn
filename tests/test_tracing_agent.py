@@ -1,6 +1,6 @@
 """Tracing of an agent run (M9a step 4e).
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 4 detail" (Design: Tracing,
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 4 detail" (Design: Tracing,
 Interface: `Tracer.record_agent`) and docs/product/agent.md 17.4 ("each loop
 step is a tracing span"). A fake `langfuse` module records the observations.
 """

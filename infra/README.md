@@ -107,6 +107,8 @@ prompts, so they never land in a file or in PowerShell history.
    $ip = Invoke-RestMethod https://api.ipify.org
    az postgres flexible-server firewall-rule create -g rg-luatgt-prod `
      --server-name $server --name load-once --start-ip-address $ip --end-ip-address $ip
+   # a timeout here: the network may leave through several addresses; add one
+   # rule per address (compare ipify.org, ifconfig.me, icanhazip.com)
    $pw = Read-Host "DB password" -AsSecureString
    $env:DATABASE_URL = "postgresql://luatgt:$([Net.NetworkCredential]::new('', $pw).Password)@${fqdn}:5432/luatgt?sslmode=require"
    uv run python -m luatgt.db.load

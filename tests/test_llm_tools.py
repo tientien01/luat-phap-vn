@@ -1,6 +1,6 @@
 """Tool calling in the LLM layer and strict tool schemas (M9a step 4).
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 4 detail" (Design: `llm`,
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 4 detail" (Design: `llm`,
 Strict schemas; Interface: `luatgt.llm`, `luatgt.agent.tools`) and
 docs/product/agent.md 17.4. No network: `openai.AzureOpenAI` is replaced by a
 fake, as tests/test_llm.py does.

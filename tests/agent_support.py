@@ -1,6 +1,6 @@
 """Shared fixtures for the M9a step 4 agent loop tests (not a test module).
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 4 detail" (Design, Interface)
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 4 detail" (Design, Interface)
 and docs/product/agent.md sections 17.3 and 17.4. Everything is in memory: the
 tools' real `call()` runs over fake records and a fake match/search/history;
 the LLM is `FakeToolChat`; the clock and `sleep` are fakes. No network.

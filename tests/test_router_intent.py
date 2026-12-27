@@ -3,7 +3,7 @@
 
 Source: SPEC §17.2 (docs/product/agent.md: two intents route to the agent, no
 extra LLM call), §11.6 router row (docs/product/evaluation.md) and "Step 5
-detail" of docs/plans/active/m9a-agent-mcp.md (Design: Router).
+detail" of docs/plans/completed/m9a-agent-mcp.md (Design: Router).
 """
 
 import json

@@ -1,6 +1,6 @@
 """The finish guard of the M9a step 4 agent loop.
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 4 detail" (Design: "Guard and
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 4 detail" (Design: "Guard and
 verify on `finish`", Interface: `check_finish`, `Evidence`) and
 docs/product/agent.md 17.3 ("an unreferenced number is rejected"). Envelopes
 come from the tools' real `call()` over the fake records of agent_support.

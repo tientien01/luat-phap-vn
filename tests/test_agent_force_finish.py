@@ -1,6 +1,6 @@
 """Agent `force_finish` switch (dev ablation of the forced `finish` choice).
 
-Source: docs/plans/active/m9a-agent-mcp.md "Step 6 detail" (Interface:
+Source: docs/plans/completed/m9a-agent-mcp.md "Step 6 detail" (Interface:
 `Agent(..., force_finish: bool = True)`; Design: ablation forced `finish`
 on/off) and docs/product/agent.md 17.4. Fixtures: tests/agent_support.py.
 """
