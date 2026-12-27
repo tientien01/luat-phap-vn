@@ -408,7 +408,19 @@ def test_routed_while_warming_falls_back_to_the_fast_path() -> None:
 
     assert body["route"] == "fallback"
     assert body["fallback_reason"] == "warming_up"
-    assert FAST_ANSWER in body["answer"]
+    # §17.6: a fallback answer has the one-line note
+    assert body["answer"] == f"{note()}\n\n{FAST_ANSWER}"
+
+
+def test_sse_routed_while_warming_leads_with_the_note() -> None:
+    # Source: §17.6 (fallback answers carry a one-line note), streamed too.
+    with client_for(lambda: None, Pipe("multi_violation", tokens=True)) as client:
+        events = stream_agent(client, "/api/ask")
+
+    tokens = [data for name, data in events if name == "token"]
+    assert json.dumps(tokens[0], ensure_ascii=False).count(note()) == 1
+    assert events[-1][0] == "done"
+    assert events[-1][1]["answer"].startswith(note())
 
 
 def test_agent_given_as_a_callable_is_used_once_ready() -> None:

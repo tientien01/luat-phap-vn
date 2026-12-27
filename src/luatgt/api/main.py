@@ -627,9 +627,28 @@ def create_app(
             understand_s = round(time.perf_counter() - started, 3)
             hooks["query"] = query
 
-        def fast(note: dict[str, Any]) -> dict[str, Any]:
+        def noted_hooks() -> dict[str, Any]:
+            """`hooks` with the §17.4 note in front of the streamed text."""
+            if on_token is None:
+                return hooks
+            fresh = [True]
+
+            def token(t: str) -> None:
+                if fresh[0]:
+                    fresh[0] = False
+                    t = f"{FALLBACK_NOTE}\n\n{t}"
+                on_token(t)
+
+            def retry() -> None:
+                fresh[0] = True  # the client drops its draft on retry
+                if on_retry is not None:
+                    on_retry()
+
+            return {**hooks, "on_token": token, "on_retry": retry}
+
+        def fast(note: dict[str, Any], noted: bool = False) -> dict[str, Any]:
             gen: Generated = app_pipeline.answer(
-                question, current, as_of=as_of, **hooks
+                question, current, as_of=as_of, **(noted_hooks() if noted else hooks)
             )
             d = trace_details(gen, time.perf_counter() - started)
             if understand_s is not None:
@@ -643,28 +662,14 @@ def create_app(
         found, reason = (direct, None) if direct is not None else agent_state(request)
         if found is None:
             assert reason is not None
-            got = fast({"route": "fallback", "fallback_reason": reason})
-            out = fast_response(got["gen"], current, trace_id, known, reason)
+            # agent switched off: the fast path is the product, not a stand-in
+            noted = reason == "warming_up"
+            got = fast({"route": "fallback", "fallback_reason": reason}, noted)
+            out = fast_response(got["gen"], current, trace_id, known, reason, noted)
             return out, got["details"], None
 
         def fallback(q: str, c: date, a: date | None) -> Generated:
-            noted = hooks
-            if on_token is not None:  # the §17.4 note leads the streamed text
-                fresh = [True]
-
-                def token(t: str) -> None:
-                    if fresh[0]:
-                        fresh[0] = False
-                        t = f"{FALLBACK_NOTE}\n\n{t}"
-                    on_token(t)
-
-                def retry() -> None:
-                    fresh[0] = True  # the client drops its draft on retry
-                    if on_retry is not None:
-                        on_retry()
-
-                noted = {**hooks, "on_token": token, "on_retry": retry}
-            result: Generated = app_pipeline.answer(q, c, as_of=a, **noted)
+            result: Generated = app_pipeline.answer(q, c, as_of=a, **noted_hooks())
             return result
 
         spend_agent(request)
