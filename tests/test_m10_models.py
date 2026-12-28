@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from eval import run_agent_eval
 from eval.rerank_bench import PhoTokens
 from luatgt.retrieval.embed import load_onnx
 
@@ -44,3 +45,11 @@ def test_phoranker_ids_beyond_the_model_become_unknown() -> None:
     (got,) = PhoTokens(inner).encode_batch([("a", "b")])
     assert got.ids == [0, 64000, 3, 3]
     assert got.attention_mask == [1] * 4
+
+
+def test_a_candidate_reranker_never_runs_on_the_test_split(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    argv = ["--config", "A41", "--split", "test", "--reranker", "lupe"]
+    assert run_agent_eval.main(argv) == 1
+    assert "dev only" in capsys.readouterr().err
