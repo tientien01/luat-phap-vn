@@ -174,6 +174,60 @@ def test_run_applies_decree_238_from_its_effective_date() -> None:
     assert rendered.index("Phạt cảnh cáo") < rendered.index("Phạt tiền đối với hành vi")
 
 
+def test_amend_heading_with_unquoted_point_is_one_command() -> None:
+    # Source: 238/2026 Art. 8 cls. 3–4 (data/raw/238-2026-ND-CP.docx). The
+    # official cl. 3 quotes its new point c with no opening quote mark; cl. 4
+    # is a heading whose points are commands of their own.
+    [article] = _excerpt("m4/238-2026-ND-CP.txt", 8)
+    commands, unparsed = amendment_commands(D238, article)
+
+    assert unparsed == []
+    assert [(cmd.op, cmd.targets, cmd.source) for cmd in commands] == [
+        ("amend", (("21", "5", "c"),), f"{D238}#D8.K3"),
+        ("amend", (("21", "8", "d"), ("21", "8", "đ")), f"{D238}#D8.K4.a"),
+        ("insert", (("21", "8", "đ"),), f"{D238}#D8.K4.b"),
+    ]
+    [unit] = block_units(D168, commands[0].block, "21", "5")
+    assert unit.id == f"{D168}#D21.K5.c"
+    assert unit.text.startswith("Điều khiển xe ô tô kinh doanh vận tải, xe ô tô đầu")
+    assert unit.text.endswith("thiết bị giám sát hành trình lắp trên xe ô tô;")
+
+
+def test_run_applies_point_quoted_without_opening_mark() -> None:
+    # Source: 238/2026 Arts. 8 cl. 3 and 20; old text from 168/2024 Art. 21
+    # cl. 5(c), minimal reconstruction of the clause for the temporal test.
+    old_text = (
+        "Điều khiển xe ô tô tham gia kinh doanh vận tải hàng hóa không lắp thiết bị"
+        " giám sát hành trình;"
+    )
+    clause = (
+        "5. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng đối với một trong các"
+        " hành vi vi phạm sau đây:"
+    )
+    base = parse(
+        [
+            [
+                "Điều 21. Xử phạt các hành vi vi phạm quy định về vận tải đường bộ",
+                clause,
+                f"c) {old_text}",
+            ]
+        ]
+    )
+    base += _excerpt("168-2024-ND-CP/articles52-55.txt", 53)
+    parsed = {D168: base, D238: _excerpt("m4/238-2026-ND-CP.txt", 8, 20)}
+    results, _ = run(parsed, {}, amends={D238: D168})
+    consolidation = results[D168]
+
+    point_id = f"{D168}#D21.K5.c"
+    old = as_of(consolidation, point_id, date(2026, 8, 14))
+    new = as_of(consolidation, point_id, date(2026, 8, 15))
+    assert old is not None and old.content == old_text
+    assert new is not None and new.amended_by == f"{D238}#D8.K3"
+    assert new.content.startswith("Điều khiển xe ô tô kinh doanh vận tải, xe ô tô")
+    # cl. 4 targets clause 8, absent from this reconstruction: only cl. 3 counts
+    assert not any(p.source.startswith(f"{D238}#D8.K3") for p in consolidation.problems)
+
+
 def test_run_excludes_articles_amending_laws_outside_the_corpus() -> None:
     # Source: M4 step 1 export rule and corpus §3.1 scope for 118/2025.
     parsed = {L118: _excerpt("m4/118-2025-QH15.txt", 1, 7, 11)}

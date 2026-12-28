@@ -21,6 +21,9 @@ POINT_ORDER = "abcdđeghiklmnopqrstuvxy"
 class Point:
     label: str
     text: str
+    # source paragraphs; " ".join(paragraphs) == text. Kept for amendments
+    # that name one ("đoạn thứ hai điểm a khoản 3", 238/2026 Art. 17(2)).
+    paragraphs: list[str] = field(default_factory=list, compare=False, repr=False)
 
 
 @dataclass
@@ -28,6 +31,7 @@ class Clause:
     number: int
     text: str
     points: list[Point] = field(default_factory=list)
+    paragraphs: list[str] = field(default_factory=list, compare=False, repr=False)
 
 
 @dataclass
@@ -58,6 +62,17 @@ def _quote_delta(line: str) -> int:
 
 def _join(a: str, b: str, sep: str = " ") -> str:
     return f"{a}{sep}{b}" if a else b
+
+
+def _extend(unit: Point | Clause, line: str, sep: str) -> None:
+    """Add a continuation line: a new paragraph, or quoted text (`sep` a
+    newline) continuing the last one."""
+    unit.text = _join(unit.text, line, sep)
+    paras = unit.paragraphs
+    if paras and (sep == "\n" or not paras[-1]):
+        paras[-1] = _join(paras[-1], line, sep)
+    else:
+        paras.append(line)
 
 
 def parse(parts: list[list[str]]) -> list[Article]:
@@ -94,10 +109,10 @@ def parse(parts: list[list[str]]) -> list[Article]:
                     heading_title, article_title = False, True
                     continue
                 if articles and (m := CLAUSE.match(line)):
-                    articles[-1].clauses.append(Clause(int(m[1]), m[2]))
+                    articles[-1].clauses.append(Clause(int(m[1]), m[2], [], [m[2]]))
                     continue
                 if articles and articles[-1].clauses and (m := POINT.match(line)):
-                    articles[-1].clauses[-1].points.append(Point(m[1], m[2]))
+                    articles[-1].clauses[-1].points.append(Point(m[1], m[2], [m[2]]))
                     continue
             if article_title and articles and line[:1].islower():
                 articles[-1].title = _join(articles[-1].title, line)
@@ -115,10 +130,9 @@ def parse(parts: list[list[str]]) -> list[Article]:
             if not art.clauses:
                 art.text = _join(art.text, line, sep)
             elif art.clauses[-1].points:
-                pt = art.clauses[-1].points[-1]
-                pt.text = _join(pt.text, line, sep)
+                _extend(art.clauses[-1].points[-1], line, sep)
             else:
-                art.clauses[-1].text = _join(art.clauses[-1].text, line, sep)
+                _extend(art.clauses[-1], line, sep)
     return articles
 
 

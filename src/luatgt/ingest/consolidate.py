@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from luatgt.ingest.parse import POINT_ORDER, Article
+from luatgt.ingest.parse import POINT_ORDER, Article, Clause, Point
 
 # (article, clause, point); None = the whole unit above it
 Target = tuple[str, str | None, str | None]
@@ -138,7 +138,7 @@ def quoted_block(text: str) -> str | None:
 
 _B_ARTICLE = re.compile(r"^Điều (\d+[a-zđ]?)\.\s*(.*)$")
 _B_CLAUSE = re.compile(r"^(\d+[a-zđ]?)\.\s+(.*)$")
-_B_POINT = re.compile(r"^([a-zđ])\)\s*(.*)$")
+_B_POINT = re.compile(r"^([a-zđ]\d*)\)\s*(.*)$")  # "k1)": 238/2026 Art. 12(2)
 
 
 @dataclass(frozen=True)
@@ -203,9 +203,11 @@ class Unparsed:
 
 
 _AMEND = re.compile(
-    r"^Sửa đổi(?:, bổ sung)?\s+(?P<part>tên\s+|đoạn mở đầu\s+|đoạn đầu\s+)?"
+    r"^Sửa đổi(?:, bổ sung)?\s+"
+    r"(?P<part>tên\s+|đoạn mở đầu\s+|đoạn đầu\s+|đoạn thứ (?:hai|ba|tư|năm)\s+)?"
     r"(?P<t>.+?)\s+như sau:?$"
 )
+_ORDINAL = {"hai": 2, "ba": 3, "tư": 4, "năm": 5}
 # "Bổ sung điểm n vào sau điểm m khoản 3 Điều 6", "... vào khoản 3 Điều 9"
 # (append), "Bổ sung điểm đ khoản 4 Điều 10" (no anchor: the new unit's place)
 _INSERT = re.compile(
@@ -213,6 +215,7 @@ _INSERT = re.compile(
 )
 _REPEAL = re.compile(r"^Bãi bỏ\s+(?P<t>.+?)[;.]?$")
 _PHRASE = re.compile(r"^(Bổ sung|Thay(?:\s+thế)?|Bỏ)\s+(một số\s+)?(từ|cụm từ)")
+_VERB = re.compile(r"^(Sửa đổi|Bổ sung|Bãi bỏ|Thay|Bỏ)\b")  # a command's first word
 
 
 def parse_command(
@@ -238,8 +241,10 @@ def parse_command(
     elif m := _AMEND.match(head):
         targets, ok = parse_targets(within(m["t"]), article)
         block = quoted_block(text)
+        name = (m["part"] or "").strip()
         part = {"tên": "title", "đoạn mở đầu": "intro", "đoạn đầu": "intro"}.get(
-            (m["part"] or "").strip(), ""
+            name,
+            f"para{_ORDINAL[name.split()[-1]]}" if name.startswith("đoạn thứ") else "",
         )
         if ok and targets and block is not None:
             return Command("amend", tuple(targets), part, block, source)
@@ -331,10 +336,10 @@ def parse_phrases(source: str, text: str) -> list[Command]:
     last = arts[-1] if arts else None
     verb = text.lstrip()
     out: list[Command] = []
-    pending: list[str] = []
+    pending: list[int] = []  # indexes in `parts` of quoted phrases not yet used
     for i, seg in enumerate(parts):
         if i % 2:
-            pending.append(seg)
+            pending.append(i)
             continue
         m = _AT.search(seg)
         if not (m and pending):
@@ -342,14 +347,24 @@ def parse_phrases(source: str, text: str) -> list[Command]:
         targets, ok = parse_targets(m[1].replace("tên ", ""), last)
         if not (ok and targets):
             return []
-        if verb.startswith("Thay") and len(pending) == 2:
-            edits = [(pending[0], pending[1])]
-        elif verb.startswith("Bổ sung") and len(pending) == 2:
-            new, anchor = pending
-            before = "vào trước" in text
-            edits = [(anchor, f"{new} {anchor}" if before else f"{anchor} {new}")]
+        if verb.startswith(("Thay", "Bổ sung")):
+            # phrases come in pairs, several per sentence (238/2026 Art.
+            # 19(8)): "X bằng Y"; "X vào trước/sau Y", where the words between
+            # the pair's quotes say before or after
+            if len(pending) % 2:
+                return []
+            edits = []
+            for a, b in zip(pending[::2], pending[1::2], strict=True):
+                if verb.startswith("Thay"):
+                    edits.append((parts[a], parts[b]))
+                else:
+                    new, anchor = parts[a], parts[b]
+                    before = "vào trước" in parts[a + 1]
+                    edits.append(
+                        (anchor, f"{new} {anchor}" if before else f"{anchor} {new}")
+                    )
         else:  # Bỏ / bãi bỏ: each phrase is removed
-            edits = [(p, "") for p in pending]
+            edits = [(parts[p], "") for p in pending]
         out += [
             Command("phrase", tuple(targets), old, new, source) for old, new in edits
         ]
@@ -424,11 +439,18 @@ def amendment_commands(
         units.append((provision_id(doc_id, art), article.title + body, (None, None)))
     for c in article.clauses:
         cl = str(c.number)
-        if c.points and "“" not in c.text and '"' not in c.text:
+        unquoted = "“" not in c.text and '"' not in c.text
+        if c.points and unquoted and any(_VERB.match(p.text) for p in c.points):
             ctx = _context(c.text, title_ctx)
             units += [
                 (provision_id(doc_id, art, cl, p.label), p.text, ctx) for p in c.points
             ]
+        elif c.points and unquoted:
+            # the points are the new text, its opening quote missing
+            # (238/2026 Art. 8 cl. 3: 'c) Điều khiển ... xe ô tô;".')
+            body = "\n".join(f"{p.label}) {p.text}" for p in c.points)
+            text = f'{c.text} "{body}'
+            units.append((provision_id(doc_id, art, cl), text, title_ctx))
         else:
             units.append((provision_id(doc_id, art, cl), c.text, title_ctx))
     cmds: list[Command] = []
@@ -581,12 +603,15 @@ def consolidate(
     end: date | None,
     events: list[Event],
     staged: list[tuple[Target, date | None]] = (),  # type: ignore[assignment]
+    paragraphs: Mapping[str, list[str]] | None = None,
 ) -> Consolidation:
     """Versions of every provision of one document: the original text from
     `start` (or its staged date), then each event's commands in date order,
     all closed at `end` (the document's own end of validity). Several edits
-    on one day leave only that day's final text."""
+    on one day leave only that day's final text. `paragraphs` holds the source
+    paragraphs of units that have several, for "đoạn thứ hai" amendments."""
     doc_id = base[0].document_id
+    paras_of = {k: list(v) for k, v in (paragraphs or {}).items()}
     provs = {p.id: p for p in base}
     staged_ids = {_target_id(doc_id, t): d for t, d in staged}
     versions: list[Version] = []
@@ -636,13 +661,18 @@ def consolidate(
             a, c, _ = cmd.targets[0]
             if cmd.op == "phrase":
                 # the phrase may sit in the target or in one of its units
-                pat = re.compile(r"\s+".join(map(re.escape, cmd.part.split())))
+                exact = re.compile(r"\s+".join(map(re.escape, cmd.part.split())))
                 for t in tids:  # a target without the phrase keeps its old text
-                    hits = [
-                        k
-                        for k in sorted(open_)
-                        if _within(k, t) and pat.search(open_[k].content)
-                    ]
+                    # an exact match first, else one in other case ("trung
+                    # ương" for "Trung ương", 238/2026 Art. 19(16))
+                    for pat in (exact, re.compile(exact.pattern, re.IGNORECASE)):
+                        hits = [
+                            k
+                            for k in sorted(open_)
+                            if _within(k, t) and pat.search(open_[k].content)
+                        ]
+                        if hits:
+                            break
                     if not hits:
                         problems.append(
                             Unparsed(cmd.source, cmd.part, f"phrase not found in {t}")
@@ -694,6 +724,22 @@ def consolidate(
                     add(u.id, u.heading, u.text, ev.when, cmd.source)
                 if cmd.part == "before" and units:
                     before[units[0].id] = tids[0]
+            elif cmd.part.startswith("para"):  # "đoạn thứ hai": one paragraph
+                n = int(cmd.part[4:])
+                paras = paras_of.get(tids[0], [])
+                old = open_[tids[0]]
+                # paragraph numbers hold only while the text is still the one
+                # the paragraphs were read from
+                if len(tids) > 1 or len(paras) < n or " ".join(paras) != old.content:
+                    problems.append(
+                        Unparsed(
+                            cmd.source, cmd.block, f"paragraph {n} unknown in {tids}"
+                        )
+                    )
+                    continue
+                paras[n - 1] = cmd.block.strip()
+                close(tids[0], ev.when, subtree=False)
+                add(tids[0], old.heading, " ".join(paras), ev.when, cmd.source)
             elif cmd.part:  # intro or title: replace the unit's own text only
                 [t] = tids
                 old = open_[t]
@@ -829,6 +875,22 @@ def _split_by_date(
     return out
 
 
+def _paragraphs(doc_id: str, articles: list[Article]) -> dict[str, list[str]]:
+    """Source paragraphs of the clauses and points that have several."""
+    out: dict[str, list[str]] = {}
+    for a in articles:
+        for c in a.clauses:
+            units: list[tuple[str, Clause | Point]] = [
+                (provision_id(doc_id, str(a.number), str(c.number)), c)
+            ]
+            units += [
+                (provision_id(doc_id, str(a.number), str(c.number), p.label), p)
+                for p in c.points
+            ]
+            out |= {pid: u.paragraphs for pid, u in units if len(u.paragraphs) > 1}
+    return out
+
+
 def run(
     parsed: dict[str, list[Article]],
     ends: dict[str, date | None],
@@ -915,6 +977,7 @@ def run(
             ends.get(doc_id),
             events.get(doc_id, []),
             staged[doc_id],
+            _paragraphs(doc_id, arts),
         )
         for doc_id, arts in parsed.items()
         if doc_id in starts and doc_id not in sources_only  # amendments-only docs
@@ -1041,8 +1104,10 @@ def main() -> int:
     return 0
 
 
-def _order(p: Provision) -> tuple[tuple[int, str], tuple[int, str], int]:
-    """Legal reading order: 4 < 4a < 5; points a < b < ... < đ < e."""
+def _order(
+    p: Provision,
+) -> tuple[tuple[int, str], tuple[int, str], tuple[int, int]]:
+    """Legal reading order: 4 < 4a < 5; points a < b < ... < đ < e, k < k1 < l."""
 
     def num(label: str | None) -> tuple[int, str]:
         if label is None:
@@ -1050,7 +1115,10 @@ def _order(p: Provision) -> tuple[tuple[int, str], tuple[int, str], int]:
         m = re.match(r"(\d+)(.*)", label)
         return (int(m[1]), m[2]) if m else (10**6, label)
 
-    pt = -1 if p.point is None else POINT_ORDER.find(p.point)
+    pt = (-1, 0)
+    if p.point is not None:
+        letter, digits = p.point[0], p.point[1:]
+        pt = (POINT_ORDER.find(letter), int(digits) if digits.isdigit() else 0)
     return num(p.article), num(p.clause), pt
 
 
