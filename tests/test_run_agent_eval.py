@@ -5,6 +5,7 @@ Fakes only: no LLM, no models, no corpus."""
 import json
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -328,7 +329,9 @@ def test_fast_path_refuses_like_the_served_pipeline(
     monkeypatch.setattr(embed, "OnnxEmbedder", Encoder)
     monkeypatch.setattr(rerank, "OnnxReranker", Encoder)
     monkeypatch.setattr(rerank, "CachedReranker", lambda *_: None)
-    monkeypatch.setattr(extract, "load_violations", lambda _: ["record"])
+    monkeypatch.setattr(
+        extract, "load_violations", lambda _: [SimpleNamespace(vehicle_type="car")]
+    )
     monkeypatch.setattr(index, "load_chunks", lambda *_: [])
     monkeypatch.setattr(expand, "load_graph", lambda _: {})
     monkeypatch.setattr(rae, "load_corpus", lambda _: {})

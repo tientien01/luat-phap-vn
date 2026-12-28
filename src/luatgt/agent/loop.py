@@ -49,6 +49,7 @@ from luatgt.agent.tools import (
     violation_id,
     whole_corpus,
 )
+from luatgt.generation.accident import with_criminal_note
 from luatgt.generation.generate import Generated
 from luatgt.generation.verify import Check
 from luatgt.llm import ToolCall, ToolChatModel, ToolReply
@@ -537,7 +538,7 @@ class Agent:
             c, args = self._rewrite(run, c, args)
         started = self._now(run)
         span = self._span(run) if args.type == "answer" else None
-        check = check_finish(run.ctx, args, run.evidence)
+        check = check_finish(run.ctx, args, run.evidence, run.question)
         if span is not None and (counted := counted_changes(args.text)):
             check = Check(False, (*check.problems, *counted))
         if span is not None and (unlike := unlike_rows(args, run.evidence)):
@@ -669,6 +670,8 @@ class Agent:
             text, full = (
                 with_uncovered(t, records, *span, run.current) for t in (text, full)
             )
+        if args.type == "answer":
+            text, full = (with_criminal_note(t, run.question) for t in (text, full))
         return AgentResult(
             status=args.type, text=full, summary=text, rows=[row_view(r, names.get(violation_id(r))) for r in records],
             total=total, citations=citation_ids(args.citations)[0], steps=run.steps,

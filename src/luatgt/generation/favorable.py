@@ -42,6 +42,18 @@ def _overlap(a: str, b: str) -> float:
     return len(x & y) / len(x | y) if x | y else 0.0
 
 
+def same_act(
+    r: Violation, records: Sequence[Violation], at_least: float
+) -> Violation | None:
+    """The record of `records` worded most like `r`, if alike enough."""
+    best = max(
+        records, key=lambda o: _overlap(r.behavior_text, o.behavior_text), default=None
+    )
+    if best is None or _overlap(r.behavior_text, best.behavior_text) < at_least:
+        return None
+    return best
+
+
 def lighter_today(
     cited: Sequence[Violation], records: Sequence[Violation], today: date
 ) -> bool:

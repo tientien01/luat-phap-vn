@@ -328,8 +328,9 @@ def test_compare_over_time_is_routed_too() -> None:
     # Source: §17.2 ("with the existing compare_over_time intent").
     # one more finish: the first leaves periods out, which the agent is told once
     rig = Rig().start([*OK_SCRIPT, OK_SCRIPT[-1]])
+    over_time = {"question": f"{QUESTION} So với trước đây thay đổi thế nào?"}
     with client_for(rig.agent, Pipe("compare_over_time")) as client:
-        body = client.post("/api/ask", json=ASK).json()
+        body = client.post("/api/ask", json=over_time).json()
 
     assert body["route"] == "agent"
     # US-03 AC3: no date in the question, so the whole corpus (`make_ctx`)

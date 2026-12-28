@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from luatgt.generation import Passage
 from luatgt.generation.citations import REFUSAL, citation_attempts, parse_citations
+from luatgt.generation.claims import unsourced
 from luatgt.generation.numbers import parse_amounts
 from luatgt.ingest.extract import Violation
 
@@ -87,7 +88,11 @@ def verify(
     context: Sequence[Passage],
     corpus_ids: Collection[str],
     records: Sequence[Violation] = (),
+    question: str = "",
+    sources: Sequence[str] = (),
 ) -> Check:
+    """`question` and `sources` (texts the run read) back claims other than
+    amounts: a speed the user gave, the days a searched provision sets."""
     problems: list[str] = []
     in_context = [pid for p in context for pid in p.provision_ids]
     # natural citations, plus raw ids ("[168/2024/NĐ-CP#D7.K7.c]", §7.2 step 5)
@@ -117,6 +122,8 @@ def verify(
                     problems.append(
                         f"con số không có trong nguồn: {value:,} {units[kind]}"
                     )
+        texts = [*(p.text for p in context), *sources]
+        problems += unsourced(answer, texts, records, question)
     return Check(not problems, tuple(problems))
 
 

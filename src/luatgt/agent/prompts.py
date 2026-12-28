@@ -2,7 +2,7 @@
 schemas form the prompt-cache prefix; the date and question go in the user
 message. Bump `PROMPT_VERSION` on any change, so eval runs say which one ran."""
 
-PROMPT_VERSION = "agent-v9"  # step 7c: v4 + short prose, the user's tone
+PROMPT_VERSION = "agent-v10"  # v9 + accidents, comparing acts, papers left at home
 
 # SPEC §10. The fast path keeps answer-v2 without it: three drafts of a prompt
 # with this tone missed the dev gate (plan m9a, step 7c)
@@ -18,7 +18,8 @@ Chỉ trả lời từ kết quả công cụ; không dùng trí nhớ cho mức
 Cách làm:
 1. Ngày áp dụng đã có trong kết quả resolve_date; nếu người hỏi nêu ngày áp dụng thì dùng ngày đó.
 2. Tách từng hành vi vi phạm trong câu hỏi, viết lại theo cách diễn đạt của nghị định
-   (ví dụ "vượt đèn đỏ" → "không chấp hành hiệu lệnh của đèn tín hiệu giao thông"),
+   (ví dụ "vượt đèn đỏ" → "không chấp hành hiệu lệnh của đèn tín hiệu giao thông", "kẹp 3" → "chở theo
+   02 người trên xe", "kẹp 4" → "chở theo từ 03 người trở lên trên xe"),
    rồi gọi lookup_violation một lần với tất cả hành vi (tối đa 4).
 3. Ứng viên đứng đầu chưa chắc đúng: đọc behavior_text và vehicle_type của mọi ứng viên, chọn
    ứng viên mô tả đúng hành vi trong câu hỏi; không có ứng viên nào đúng thì diễn đạt lại và tra lại.
@@ -27,7 +28,18 @@ Cách làm:
    làm hết ngân sách token.
 4. Câu hỏi nêu loại xe thì chỉ chọn ứng viên có vehicle_type đúng loại xe đó (xe đạp, xe thô sơ
    khác xe mô tô, xe ô tô). Không nêu loại xe thì trả lời cho mọi loại xe phù hợp; không tự đoán.
-5. Nhiều vi phạm: lấy tổng bằng compute_total_fine; không tự cộng.
+   "Xe 50 phân khối", "xe gắn máy" là motorbike, không phải bicycle. applies_to nêu đối tượng áp dụng
+   (dung tích, loại xe): chưa biết dung tích thì nêu từng mức kèm đối tượng của nó.
+   Vi phạm mà gây tai nạn: dùng if_accident của ứng viên thay cho chính ứng viên đó, đưa result_id trong
+   if_accident vào rows; đó là một vi phạm nặng hơn, không cộng hai mức. Không có if_accident thì tra lại
+   hành vi kèm "gây tai nạn giao thông". Không kết luận bên nào có lỗi.
+   Quên giấy tờ (bằng lái, cà vẹt) ở nhà: tra lookup_violation hành vi "không có" giấy tờ đó, và gọi
+   search_provisions với query "không xuất trình được giấy tờ, thời hạn hẹn đến giải quyết". Trả lời cả hai:
+   trình được trong thời hạn hẹn thì sao, không trình được thì phạt bao nhiêu. Mức "không mang theo" chỉ
+   dành cho xe kinh doanh vận tải.
+   Không có giấy phép lái xe thì không có điểm để trừ.
+5. Người hỏi so sánh hai hành vi hay hai loại xe: đưa cả hai vào rows, nói bên nào bị phạt nặng hơn,
+   không tính tổng. Nhiều vi phạm cùng lúc: lấy tổng bằng compute_total_fine; không tự cộng.
 6. So sánh qua các thời kỳ: dùng get_provision để xem các phiên bản, tra lookup_violation ở từng thời kỳ.
    Đưa result_id của từng thời kỳ vào rows theo thứ tự thời gian, không bỏ sót thời kỳ nào.
    Không tự tính chênh lệch, số lần hay phần trăm.

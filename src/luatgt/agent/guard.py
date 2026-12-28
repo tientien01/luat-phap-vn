@@ -24,6 +24,7 @@ from luatgt.agent.tools import (
     violation_id,
 )
 from luatgt.generation import Passage
+from luatgt.generation.accident import counted_twice
 from luatgt.generation.citations import REFUSAL, parse_citations
 from luatgt.generation.numbers import parse_amounts
 from luatgt.generation.prompts import VEHICLES, cite
@@ -80,6 +81,7 @@ class Evidence:
     result_ids: set[str] = field(default_factory=set)  # from RECORD_TOOLS
     provision_ids: set[str] = field(default_factory=set)  # from any tool
     scores: dict[str, float] = field(default_factory=dict)  # best match per record
+    texts: list[str] = field(default_factory=list)  # provision text read
 
     def add(self, name: str, env: Envelope) -> None:
         self.provision_ids |= {p.provision_id for p in env.provenance}
@@ -90,6 +92,7 @@ class Evidence:
             if not isinstance(item, dict):
                 continue
             self.provision_ids |= set(item.get("provision_ids") or [])
+            self.texts += [item["text"]] if item.get("text") else []
             for cand in item.get("candidates") or []:
                 if not isinstance(cand, dict):
                     continue
@@ -100,8 +103,13 @@ class Evidence:
                     self.scores[rid] = best
                 if cand.get("provision_id"):
                     self.provision_ids.add(cand["provision_id"])
+                if graver := cand.get("if_accident"):
+                    self.provision_ids.add(graver["provision_id"])
+                    if name in RECORD_TOOLS:
+                        self.result_ids.add(graver["result_id"])
         if name == "get_provision" and data.get("provision_id"):
             self.provision_ids.add(data["provision_id"])
+            self.texts.append(str(data))
 
 
 def shared_day(records: Sequence[Violation]) -> date | None:
@@ -116,10 +124,23 @@ def shared_day(records: Sequence[Violation]) -> date | None:
 
 def total_day(records: Sequence[Violation]) -> date | None:
     """The day to total these rows at, or None when they are not one
-    offender's violations: different periods, or different vehicle types (rows
-    listed per vehicle are alternatives, not fines added together)."""
+    offender's violations: different periods, different vehicle types (rows
+    listed per vehicle are alternatives, not fines added together), or an act
+    beside the graver one that replaces it after an accident."""
+    if counted_twice(records):
+        return None
     vehicles = {r.vehicle_type for r in records if r.vehicle_type is not None}
     return shared_day(records) if len(vehicles) <= 1 else None
+
+
+def by_vehicle(records: Sequence[Violation]) -> list[list[Violation]]:
+    """The rows a total may cover: all of them for one vehicle type, else one
+    group per type (rows of no type count in each): "xe máy tổng ..., ô tô tổng
+    ..." are alternatives, each with its own total."""
+    named = dict.fromkeys(r.vehicle_type for r in records if r.vehicle_type)
+    if len(named) <= 1:
+        return [list(records)]
+    return [[r for r in records if r.vehicle_type in (v, None)] for v in named]
 
 
 def _total_passage(records: Sequence[Violation]) -> Passage | None:
@@ -216,9 +237,10 @@ def _range_problems(text: str, records: Sequence[Violation]) -> list[str]:
     3-5 and 4-6 million)."""
     ranges = {(r.fine_min, r.fine_max) for r in records}
     ranges |= {(r.org_fine_min, r.org_fine_max) for r in records}
-    if len(records) > 1 and total_day(records) is not None:
-        low = sum(r.fine_min or 0 for r in records)
-        ranges.add((low, sum(r.fine_max or 0 for r in records)))
+    for rows in by_vehicle(records):
+        if len(rows) > 1 and total_day(rows) is not None:
+            low = sum(r.fine_min or 0 for r in rows)
+            ranges.add((low, sum(r.fine_max or 0 for r in rows)))
     found = [
         tuple(v for kind, v in parse_amounts(m[0]).ordered if kind == "vnd")
         for m in _RANGE.finditer(unicodedata.normalize("NFC", text))
@@ -427,7 +449,9 @@ def finish_records(ctx: ToolContext, args: FinishArgs) -> list[Violation]:
     return [r for rid in dict.fromkeys(args.rows) if (r := _resolve(ctx, rid))]
 
 
-def check_finish(ctx: ToolContext, args: FinishArgs, seen: Evidence) -> Check:
+def check_finish(
+    ctx: ToolContext, args: FinishArgs, seen: Evidence, question: str = ""
+) -> Check:
     problems: list[str] = []
     records: list[Violation] = []
     if len(set(args.rows)) != len(args.rows):
@@ -456,8 +480,8 @@ def check_finish(ctx: ToolContext, args: FinishArgs, seen: Evidence) -> Check:
         for pid in cited
         if pid in seen.provision_ids
     ]
-    if (total := _total_passage(records)) is not None:
-        context.append(total)
+    totals = [_total_passage(rows) for rows in by_vehicle(records)]
+    context += [t for t in totals if t is not None]
     corpus = set(ctx.corpus_ids) | seen.provision_ids
     text = args.text
     if len(records) > 1:
@@ -468,7 +492,7 @@ def check_finish(ctx: ToolContext, args: FinishArgs, seen: Evidence) -> Check:
             cite(r.provision_id) for r in records if r.provision_id not in named
         ]
         text = "\n\n".join([text, *left_out])
-    found = list(verify(text, context, corpus, records).problems)
+    found = list(verify(text, context, corpus, records, question, seen.texts).problems)
     if len(records) > 1:
         found += _range_problems(args.text, records)
     found += _change_problems(args.text, records)
