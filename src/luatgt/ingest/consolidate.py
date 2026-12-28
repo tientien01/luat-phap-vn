@@ -12,6 +12,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
 
+import yaml
+
 from luatgt.ingest.parse import POINT_ORDER, Article
 
 # (article, clause, point); None = the whole unit above it
@@ -924,6 +926,60 @@ def run(
 
 
 OUT = Path("data/processed/consolidated")
+# failures a person reviewed and accepted, each with why
+ACCEPTED = Path("data/accepted_problems.yaml")
+
+Accepted = Mapping[tuple[str, str], frozenset[str]]  # (document, command) -> failures
+
+
+class AcceptedError(ValueError):
+    """The list of accepted failures is malformed; the message names the entry."""
+
+
+def load_accepted(path: Path) -> dict[tuple[str, str], frozenset[str]]:
+    rows = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(rows, list):
+        raise AcceptedError(f"{path}: expected a list of entries")
+    out: dict[tuple[str, str], frozenset[str]] = {}
+    for n, row in enumerate(rows, 1):
+        if not isinstance(row, dict):
+            raise AcceptedError(f"{path}: entry {n} is not a mapping")
+        texts = [row.get(k) for k in ("document", "command", "why")]
+        if not all(isinstance(t, str) and t.strip() for t in texts):
+            raise AcceptedError(f"{path}: entry {n} needs document, command and why")
+        failures = row.get("failures")
+        if (
+            not isinstance(failures, list)
+            or not failures
+            or not all(isinstance(f, str) for f in failures)
+        ):
+            raise AcceptedError(f"{path}: entry {n} needs a list of failures")
+        key = (row["document"], row["command"])
+        if key in out:
+            raise AcceptedError(f"{path}: entry {n} repeats {key}")
+        out[key] = frozenset(failures)
+    return out
+
+
+def unreviewed_problems(
+    results: Mapping[str, Consolidation], unparsed: list[Unparsed], accepted: Accepted
+) -> list[str]:
+    """One message per failure nobody accepted, and per accepted failure that
+    is gone (kept, it would hide the same failure coming back). A failure is
+    "reason | text" and must match exactly: the reason alone is shared by
+    every unread date of a document and every phrase edit of a target."""
+    items = [(u.source.split("#")[0], u) for u in unparsed]
+    items += [(doc_id, p) for doc_id, cons in results.items() for p in cons.problems]
+    found = dict.fromkeys(
+        (d, u.source, f"{u.reason} | {' '.join(u.text.split())}") for d, u in items
+    )
+    known = {(d, c, f) for (d, c), failures in accepted.items() for f in failures}
+    return [
+        f"not applied to {d}: {c}: {f}" for d, c, f in found if (d, c, f) not in known
+    ] + [
+        f"accepted for {d} but no longer fails: {c}: {f}"
+        for d, c, f in sorted(known - found.keys())
+    ]
 
 
 def doc_slug(doc_id: str) -> str:
@@ -945,6 +1001,19 @@ def main() -> int:
         frozenset(d.id for d in docs if d.role == "amendments-only"),
         {d.id: d.amends for d in docs if d.amends},
     )
+    try:
+        messages = unreviewed_problems(results, unparsed, load_accepted(ACCEPTED))
+    except (OSError, yaml.YAMLError, AcceptedError) as e:
+        print(e, file=sys.stderr)
+        return 1
+    if messages:
+        print("\n".join(messages), file=sys.stderr)
+        print(
+            f"{len(messages)} unreviewed failures (SPEC §5.4); nothing written to "
+            f"{OUT}. Fix the parser, or review each one and update {ACCEPTED}",
+            file=sys.stderr,
+        )
+        return 1
     OUT.mkdir(parents=True, exist_ok=True)
     for doc_id, cons in results.items():
         path = OUT / (doc_slug(doc_id) + ".json")
@@ -968,7 +1037,7 @@ def main() -> int:
             f"{doc_id}: {len(cons.provisions)} provisions, {len(cons.versions)} "
             f"versions ({amended} from amendments), {len(cons.problems)} problems"
         )
-    print(f"unparsed commands/dates: {len(unparsed)}")
+    print(f"unparsed effective dates (accepted): {len(unparsed)}")
     return 0
 
 
