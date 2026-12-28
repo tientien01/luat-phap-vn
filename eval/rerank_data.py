@@ -56,6 +56,7 @@ PROMPT_VERSION = "rerank-data-v4"
 # as a record's text names no vehicle
 SAME_VEHICLE, ANY_VEHICLE = 0.6, 0.9
 MAX_LEGAL_WORDS = 40  # production's rewrites: median 34, dates included
+COPY_WORDS = 6  # a shorter gold text is too common to call a copy
 CHECKED = 10  # passages the second call reads per source
 WORKERS = 6  # parallel LLM calls
 CURRENT = date(2026, 12, 23)  # as the dev runs
@@ -172,6 +173,26 @@ def make_guard(
 def _plain(text: str) -> str:
     words = re.findall(r"\w+", unicodedata.normalize("NFC", text).lower())
     return " ".join(words)
+
+
+def drop_copies(
+    rows: Sequence["Row"], gold_texts: Collection[str]
+) -> tuple[list["Row"], int]:
+    """Rows without the passages that hold a gold record's whole wording inside a
+    longer text ("Phạt tiền ... đối với hành vi: <gold>"), which word overlap
+    misses; a row whose source is one goes. Returns the passages dropped too."""
+    gold = [t for t in map(_plain, gold_texts) if len(t.split()) >= COPY_WORDS]
+    copies = {
+        text
+        for text in {c for row in rows for c in row.candidates}
+        if any(g in _plain(text) for g in gold)
+    }
+    out = []
+    for row in rows:
+        keep = [i for i, c in enumerate(row.candidates) if c not in copies]
+        if 0 in keep and len(keep) >= 4:
+            out.append(_only(row, keep))
+    return out, len(copies)
 
 
 def too_close(question: str, benchmark: Sequence[str], threshold: float = 0.8) -> bool:
@@ -589,6 +610,7 @@ def make_rows(
     pipeline: Any,
     guard: Guard,
     benchmark: Sequence[str],
+    gold_texts: Collection[str],
     rng: random.Random,
 ) -> tuple[list[Row], Counter[str]]:
     from luatgt.agent.backends import MATCH_CACHE, behavior_matcher
@@ -628,7 +650,12 @@ def make_rows(
                 continue
             seen.add(key)
             out.append(row)
-    return out, stats
+    final, copies = drop_copies(out, gold_texts)
+    stats["passages that hold a gold text"] = copies
+    stats["dropped: no source or under 3 negatives without them"] = len(out) - len(
+        final
+    )
+    return final, stats
 
 
 def teach(rows: Sequence[Row], teacher: Any) -> tuple[list[Row], Counter[str]]:
@@ -706,7 +733,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     chat = AzureChat(deployment)
     llm = LlmCache(chat, args.out / "llm-cache.jsonl", args.max_cost)
     benchmark = [s.question for s in samples]
-    rows, stats = make_rows(sources, llm, pipeline, guard, benchmark, rng)
+    gold = {
+        p
+        for s in samples
+        if s.split == "test" or args.dev_rule != "none"
+        for p in s.gold_provision_ids
+    }
+    texts = {r.behavior_text for r in pipeline.records if r.provision_id in gold}
+    rows, stats = make_rows(sources, llm, pipeline, guard, benchmark, texts, rng)
     if args.teach:
         rows, more = teach(rows, teacher)
         stats += more

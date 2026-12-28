@@ -13,6 +13,7 @@ from eval.rerank_data import (
     Source,
     apply_check,
     clean,
+    drop_copies,
     parse_questions,
     pick_negatives,
 )
@@ -124,3 +125,17 @@ def test_llm_cache_asks_once_and_stops_at_the_cost_cap(tmp_path: Path) -> None:
     assert len(calls) == 5
     with pytest.raises(RuntimeError, match="max-cost"):
         LlmCache(chat, tmp_path / "new.jsonl", -1.0).ask(prompts[0])
+
+
+def test_a_passage_that_holds_a_gold_text_is_dropped() -> None:
+    row = _row(5.0, 4.0, 3.0, 2.0, 1.0)
+    gold = "Không hướng dẫn hành khách ngồi đúng vị trí;"
+    copy = "Phạt tiền đối với hành vi: không hướng dẫn hành khách ngồi đúng vị trí."
+    texts = list(row.candidates)
+    negative = replace(row, candidates=(*texts[:2], copy, *texts[3:]))
+    (kept,), n = drop_copies([negative], {gold})
+    assert n == 1 and copy not in kept.candidates
+    assert kept.logits == (5.0, 4.0, 2.0, 1.0)
+    source = replace(row, candidates=(copy, *texts[1:]))
+    assert drop_copies([source], {gold}) == ([], 1)
+    assert drop_copies([negative], {"Không hướng dẫn hành khách"}) == ([negative], 0)
