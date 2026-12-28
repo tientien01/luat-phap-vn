@@ -168,9 +168,10 @@ temporary firewall rule) and the user's OK.
 
 - [ ] 2026-12-28: Approve the 20 sealed answers in
   `eval/data/drafts-real/sealed-review.md`. Blocks: the sealed score (step 4).
-- [ ] 2026-12-28: SPEC §17.3 names no rule for two cases the code now decides: no
+- [x] 2026-12-28: SPEC §17.3 names no rule for two cases the code now decides: no
   points are deducted from a rider without a licence, and a graver accident
   Clause replaces the act it points to. Add both? Recommend yes. Blocks: nothing.
+  Answered 2026-12-28: yes, both added to `docs/product/agent.md` §17.3.
 - [x] 2026-12-28: Approve the 20 open answers in
   `eval/data/drafts-real/review.md`. Blocks: step 2.
   Answered 2026-12-28: approved with edits to R03, R27, R29 and optional notes.
