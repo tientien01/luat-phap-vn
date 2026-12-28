@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from luatgt.generation.citations import parse_citations
 from luatgt.generation.generate import Generated
 from luatgt.generation.prompts import cite
-from luatgt.generation.verify import raw_ids
+from luatgt.generation.verify import raw_ids, says_refusal
 from luatgt.ingest.index import doc_label
 
 MESSAGES = {
@@ -89,9 +89,7 @@ def citations(gen: Generated, known: Collection[str] | None = None) -> list[Cita
 
 def is_refusal(gen: Generated) -> bool:
     """A pipeline refusal, or the model saying it found no basis."""
-    return gen.refusal is not None or gen.text.strip().upper().startswith(
-        "KHÔNG TÌM THẤY QUY ĐỊNH"
-    )
+    return gen.refusal is not None or says_refusal(gen.text)
 
 
 def respond(

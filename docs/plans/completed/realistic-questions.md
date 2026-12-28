@@ -4,9 +4,12 @@ Date: 2026-12-28
 
 ## Status
 
-Active. Steps 1 to 4 are done. Next: step 5, the PR (needs the user's OK). Work is on branch `fix/accident-cross-references`. The GitHub repo is
-public, so `eval/data/drafts-real/` (questions, answers, runs) stays untracked. M10 waits for this plan, because step 3
-changes what retrieval indexes.
+Completed 2026-12-28 (PR #41, squash commit 2f1ff08). The data fault was fixed in
+PR #42 (453335e). The recurring review has its own plan:
+[weekly answer review](../active/weekly-answer-review.md).
+
+The GitHub repo is public, so `eval/data/drafts-real/` (questions, answers, runs)
+stays untracked.
 
 ## Outcome
 
@@ -139,7 +142,7 @@ temporary firewall rule) and the user's OK.
     (gold sha256 starts 8a7b97a6441ce43f).
   - Scored once each, about 0.67 USD: old system (`c8a2ad8`) **9 or 10 of 20**,
     new system (`ddda125`) **13 of 20**. Details in Result.
-- [ ] 5. Results recorded in `docs/results.md`; PR waits for the user's OK.
+- [x] 5. Results recorded in `docs/results.md`; PR #41 merged 2026-12-28.
 
 ## Decisions
 
@@ -172,10 +175,11 @@ temporary firewall rule) and the user's OK.
 
 ## Needs your input
 
-- [ ] 2026-12-28: Push the branch and open the PR? Recommend yes. Blocks: step 5.
-- [ ] 2026-12-28: Fix the outdated clauses of Law 15/2012 (Result, "Data fault")?
+- [x] 2026-12-28: Push the branch and open the PR? Recommend yes. Blocks: step 5.
+  Answered 2026-12-28: yes, merged.
+- [x] 2026-12-28: Fix the outdated clauses of Law 15/2012 (Result, "Data fault")?
   It needs a production reload. Recommend yes, on its own branch, before M10.
-  Blocks: nothing here.
+  Blocks: nothing here. Answered 2026-12-28: yes, PR #42.
 - [x] 2026-12-28: Approve the 20 sealed answers in
   `eval/data/drafts-real/sealed-review.md`. Blocks: the sealed score (step 4).
   Answered 2026-12-28: delegated to a subagent (see Decisions).
@@ -236,7 +240,7 @@ Still wrong in the new system, by cause. Not fixed here:
 | R04, R06 | Refused although the law covers it. R04: Clauses for 5 to 10 km/h over the limit not retrieved. R06: rerank score 0.309, under the threshold |
 | R14, R18 | Agent picks a similar but wrong Clause (R14 was closer before the change) |
 | R22 | "Who pays more" is routed as a comparison over time, so expired decrees answer it |
-| R30 | A rejected agent answer reaches the user with a false statement: that deducting points for the act ended on 2026-08-15 |
+| R30 | The user gets a false statement: that deducting points for the act ended on 2026-08-15. Correction, same day: it came from the fast path's fallback answer, not from the rejected agent answer |
 
 Data fault: `data/processed/consolidated/15-2012-QH13.json` still serves the
 original D125.K8 and D126.K4. Law 67/2020 (D1.K64.b, D1.K65.b) replaced them from

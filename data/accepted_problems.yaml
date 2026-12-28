@@ -8,7 +8,9 @@
   command: "168/2024/NĐ-CP"
   why: >-
     Art. 32(1)(b) (motorbike emission inspection) starts when environmental law
-    says so; without a day it stays out of dated results.
+    says so: Decision 13/2026/QĐ-TTg sets 2027-07-01 in Hanoi and Ho Chi Minh
+    City, 2028-07-01 in other central cities, 2030-07-01 in provinces. No single
+    day fits the country, so it stays out of dated results.
   failures:
     - "staged date not a fixed day | quy định tại điểm b khoản 1 Điều 32 của Nghị định này có hiệu lực thi hành theo quy định của pháp luật bảo vệ môi trường về kiểm định khí thải xe mô tô, xe gắn máy"
 

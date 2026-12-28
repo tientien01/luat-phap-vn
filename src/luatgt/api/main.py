@@ -42,6 +42,7 @@ from luatgt.api.agent import (
 from luatgt.api.answers import MESSAGES, AskResponse, Citation, citations, respond
 from luatgt.api.tracing import Tracer, make_tracer
 from luatgt.generation.generate import Generated, Pipeline
+from luatgt.generation.verify import says_refusal
 from luatgt.ingest.extract import VEHICLE_TYPES, Violation
 from luatgt.llm import ChatModel
 from luatgt.retrieval import query_understanding as qu
@@ -86,7 +87,7 @@ def trace_details(gen: Generated, latency_s: float) -> dict[str, Any]:
     tags = []
     if gen.refusal is not None:
         tags.append(f"refusal:{gen.refusal}")
-    elif gen.text.strip().upper().startswith("KHÔNG TÌM THẤY QUY ĐỊNH"):
+    elif says_refusal(gen.text):
         tags.append("refusal:model")  # the model found no basis in its context
     if gen.confidence == "low":
         tags.append("confidence:low")
