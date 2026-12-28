@@ -4,8 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active. Steps 1 and 2 are done, step 3 is done and frozen. Next:
-step 4. Work is on branch `fix/accident-cross-references`. The GitHub repo is
+Active. Steps 1 to 4 are done. Next: step 5, the PR (needs the user's OK). Work is on branch `fix/accident-cross-references`. The GitHub repo is
 public, so `eval/data/drafts-real/` (questions, answers, runs) stays untracked. M10 waits for this plan, because step 3
 changes what retrieval indexes.
 
@@ -127,7 +126,7 @@ temporary firewall rule) and the user's OK.
   cross-vendor): 9 findings, all fixed with regression tests. 17 of 20 on the open
   set (`runs/frozen/`), which the fixes were tuned on, so it is no result. Still
   wrong: R08 (no amounts), R28 (refused, score 0.486), R38 (no 10-day limit).
-- [ ] 4. Sealed questions opened after the freeze, scored; dev rerun.
+- [x] 4. Sealed questions opened after the freeze, scored; dev rerun.
   - Code frozen at `ddda125`.
   - Dev rerun, 251 questions, against `A41-dev-20261225T162152Z` (group C:
     `...T185516Z`): no material change. Fine accuracy A 0.972 → 0.986 (A089 now
@@ -135,10 +134,12 @@ temporary firewall rule) and the user's OK.
     F006, F012 down: the model picked a similar clause). Refusals and retrieval
     unchanged. Differences of one or two questions are noise. Cost 1.33 USD.
   - Sealed set opened; answers drafted from the law text before any system run
-    (`sealed-gold.jsonl`, `sealed-review.md`). They wait for the user's approval.
-  - Then: run the old system (`c8a2ad8`) and the new one once each, with
-    `eval/run_realistic.py --questions .../sealed-gold.jsonl`.
-- [ ] 5. Results recorded, PR.
+    (`sealed-gold.jsonl`, `sealed-review.md`). The user had another AI review them
+    and delegated the decision to a subagent: 11 kept, 9 edited, all before any run
+    (gold sha256 starts 8a7b97a6441ce43f).
+  - Scored once each, about 0.67 USD: old system (`c8a2ad8`) **9 or 10 of 20**,
+    new system (`ddda125`) **13 of 20**. Details in Result.
+- [ ] 5. Results recorded in `docs/results.md`; PR waits for the user's OK.
 
 ## Decisions
 
@@ -164,10 +165,20 @@ temporary firewall rule) and the user's OK.
   over time (R21, R27).
 - 2026-12-28 (auto): the question backs quantities the user gave, never a penalty.
 
+- 2026-12-28: The user delegated the approval of the sealed answers to a subagent.
+- 2026-12-28 (auto): do not fix the faults the sealed set showed on this branch. The
+  score belongs to the frozen code; both sets are now open, so proving another fix
+  needs new questions.
+
 ## Needs your input
 
-- [ ] 2026-12-28: Approve the 20 sealed answers in
+- [ ] 2026-12-28: Push the branch and open the PR? Recommend yes. Blocks: step 5.
+- [ ] 2026-12-28: Fix the outdated clauses of Law 15/2012 (Result, "Data fault")?
+  It needs a production reload. Recommend yes, on its own branch, before M10.
+  Blocks: nothing here.
+- [x] 2026-12-28: Approve the 20 sealed answers in
   `eval/data/drafts-real/sealed-review.md`. Blocks: the sealed score (step 4).
+  Answered 2026-12-28: delegated to a subagent (see Decisions).
 - [x] 2026-12-28: SPEC §17.3 names no rule for two cases the code now decides: no
   points are deducted from a rider without a licence, and a graver accident
   Clause replaces the act it points to. Add both? Recommend yes. Blocks: nothing.
@@ -204,4 +215,30 @@ temporary firewall rule) and the user's OK.
 
 ## Result
 
-In progress.
+Sealed questions, one run per system, same data and script. Two graders worked on
+answers in random order with the system names hidden: the Lead (Opus) and a
+subagent (Sonnet). They agreed on 39 of 40 verdicts; the other is R25, old system.
+
+| | Old `c8a2ad8` | New `ddda125` |
+|---|---|---|
+| Right, of 20 | 9 (Lead) or 10 (subagent) | 13 (both) |
+
+- Now right: R07, R13, R26, R34 (and R25 for the Lead). Now wrong: R24 (the same
+  Clauses were retrieved, but the answer left out the amounts).
+- Not proof of an improvement: 5 or 6 questions changed, sign test p = 0.22 to 0.38.
+- Both graders are AI, and the Lead wrote the fixes. No human has checked the
+  verdicts.
+
+Still wrong in the new system, by cause. Not fixed here:
+
+| Question | Fault |
+|---|---|
+| R04, R06 | Refused although the law covers it. R04: Clauses for 5 to 10 km/h over the limit not retrieved. R06: rerank score 0.309, under the threshold |
+| R14, R18 | Agent picks a similar but wrong Clause (R14 was closer before the change) |
+| R22 | "Who pays more" is routed as a comparison over time, so expired decrees answer it |
+| R30 | A rejected agent answer reaches the user with a false statement: that deducting points for the act ended on 2026-08-15 |
+
+Data fault: `data/processed/consolidated/15-2012-QH13.json` still serves the
+original D125.K8 and D126.K4. Law 67/2020 (D1.K64.b, D1.K65.b) replaced them from
+2022-01-01; consolidation listed both under `problems` and kept the old text. The
+file lists 29 such entries from 10 amending Clauses, the others not reviewed.
