@@ -11,6 +11,7 @@ import random
 import re
 import sys
 import unicodedata
+from collections.abc import Mapping
 from datetime import date
 from difflib import SequenceMatcher
 from itertools import pairwise
@@ -144,9 +145,12 @@ def validate(
     expected_articles: dict[str, int | None],
     ends: dict[str, date | None],
     sources_only: frozenset[str] = frozenset(),
+    amends: Mapping[str, str] | None = None,
 ) -> tuple[dict[str, Any], dict[str, list[dict[str, str]]]]:
-    """(coverage report, manual review items per document)."""
-    results, unparsed = run(parsed, ends, sources_only)
+    """(coverage report, manual review items per document). `amends` as in
+    `run`: the manifest's, for decrees whose titles do not name their target."""
+    amends = amends or {}
+    results, unparsed = run(parsed, ends, sources_only, amends)
     review: dict[str, list[dict[str, str]]] = {d: [] for d in parsed}
     for u in unparsed:
         review.setdefault(u.source.split("#")[0], []).append(
@@ -186,7 +190,8 @@ def validate(
             skip = {
                 str(a.number)
                 for a in arts
-                if amended_document(a) or a.title.startswith(_AMENDING_TITLE)
+                if amended_document(a, amends.get(doc_id))
+                or a.title.startswith(_AMENDING_TITLE)
             }
             refs, ext = document_references(cons, skip)
             refs_by_doc[doc_id] = refs
@@ -349,6 +354,7 @@ def _vbhn_main(path: Path, doc_id: str, when: date) -> int:
         parsed,
         {d.id: d.effective_to for d in manifest},
         frozenset(d.id for d in manifest if d.role == "amendments-only"),
+        {d.id: d.amends for d in manifest if d.amends},
     )
     check = cross_check(results[doc_id], vbhn_units(file_lines(path, EXPORTED)), when)
     check |= {"document_id": doc_id, "vbhn_file": path.name}
@@ -488,6 +494,7 @@ def main(argv: list[str] | None = None) -> int:
         {d.id: d.articles for d in manifest},
         {d.id: d.effective_to for d in manifest},
         frozenset(d.id for d in manifest if d.role == "amendments-only"),
+        {d.id: d.amends for d in manifest if d.amends},
     )
     REVIEW.mkdir(parents=True, exist_ok=True)
     REPORTS.mkdir(parents=True, exist_ok=True)

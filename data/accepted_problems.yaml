@@ -1,0 +1,104 @@
+# Amendments ingest could not apply, reviewed and accepted by a person (SPEC §5.4).
+# `python -m luatgt.ingest.consolidate` stops on any failure not listed here with
+# exactly this "reason | text", and on any entry that no longer fails. Fix the parser
+# first; add an entry only when the missing change cannot mislead an answer, and
+# say why.
+
+- document: "168/2024/NĐ-CP"
+  command: "168/2024/NĐ-CP"
+  why: >-
+    Art. 32(1)(b) (motorbike emission inspection) starts when environmental law
+    says so; without a day it stays out of dated results.
+  failures:
+    - "staged date not a fixed day | quy định tại điểm b khoản 1 Điều 32 của Nghị định này có hiệu lực thi hành theo quy định của pháp luật bảo vệ môi trường về kiểm định khí thải xe mô tô, xe gắn máy"
+
+- document: "168/2024/NĐ-CP"
+  command: "238/2026/NĐ-CP#D19.K11"
+  why: >-
+    Same Art. 32(1)(b): with no start date it has no version to edit. The
+    other targets of the command are changed.
+  failures:
+    - "target not in force: ['168/2024/NĐ-CP#D32.K1.b'] | chứng nhận kiểm định"
+
+- document: "15/2012/QH13"
+  command: "15/2012/QH13"
+  why: >-
+    Court-ordered measures start 2014-01-01, a topic and not a list of
+    Articles. Affects 2013 only (user decision, plan m2-consolidation).
+  failures:
+    - "staged date not a fixed day | Luật này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2013, trừ các quy định liên quan đến việc áp dụng các biện pháp xử lý hành chính do Tòa án nhân dân xem xét, quyết định thì có hiệu lực kể từ ngày 01 tháng 01 năm 2014."
+
+- document: "15/2012/QH13"
+  command: "67/2020/QH14#D1.K18"
+  why: >-
+    Adds an opening paragraph to Art. 44, the powers of tax offices. Not
+    traffic; Art. 44 ended 2025-07-01.
+  failures:
+    - "inserted unit exists: ['15/2012/QH13#D44.K1'] | Thẩm quyền xử phạt của cơ quan Thuế đối với hành vi khai sai dẫn đến thiếu số tiền thuế phải nộp hoặc tăng số tiền thuế được miễn, giảm, hoàn, không thu; trốn thuế; vi phạm của ngân hàng thương mại trong việc không thực hiện trách nhiệm trích chuyển tiền từ tài khoản của người nộp thuế vào tài khoản của ngân sách nhà nước đối với số tiền thuế nợ phải nộp của người nộp thuế theo yêu cầu của cơ quan quản lý thuế được thực hiện theo quy định của Luật Quản lý thuế. Đối với hành vi vi phạm hành chính khác, thẩm quyền xử phạt của cơ quan Thuế được quy định như sau:"
+
+- document: "15/2012/QH13"
+  command: "67/2020/QH14#D1.K72.e"
+  why: >-
+    The law quotes "Trường công an" where the text reads "Trưởng công an".
+    Files for reform school and compulsory education, not traffic; both
+    points were replaced 2025-07-01.
+  failures:
+    - "phrase not found in 15/2012/QH13#D100.K2.b | Trường công an cấp huyện"
+    - "phrase not found in 15/2012/QH13#D102.K2.b | Trường công an cấp huyện"
+
+- document: "15/2012/QH13"
+  command: "88/2025/QH15#D1.K28.a"
+  why: >-
+    False alarm for the clauses: "tên Điều 89" already edits the whole Article,
+    so its clauses no longer hold the phrase. Only the titles of Arts. 89, 90,
+    97, 98, 109 keep "thị trấn". Education in the commune, not traffic.
+  failures:
+    - "phrase not found in 15/2012/QH13#D89.K1 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D89.K2 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D90.K7 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D97.K1 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D97.K2 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D97.K3 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D98.K1 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D98.K2 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D98.K3 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D98.K4 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D98.K5 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D109.K1 | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D109.K1.a | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D109.K1.c | xã, phường, thị trấn"
+    - "phrase not found in 15/2012/QH13#D109.K3 | xã, phường, thị trấn"
+
+- document: "15/2012/QH13"
+  command: "88/2025/QH15#D1.K28.c"
+  why: "Title of Art. 21 keeps its old wording; its clauses are not affected."
+  failures:
+    - "phrase not found in 15/2012/QH13#D21 | Các hình thức xử phạt và nguyên tắc áp dụng"
+
+- document: "15/2012/QH13"
+  command: "88/2025/QH15#D1.K28.n"
+  why: >-
+    Art. 105(2) spells "Toà", the command "Tòa". It names the court that orders
+    reform school and similar measures, not traffic.
+  failures:
+    - "phrase not found in 15/2012/QH13#D105.K2 | Tòa án nhân dân cấp huyện"
+
+- document: "100/2019/NĐ-CP"
+  command: "123/2021/NĐ-CP#D2.K26.k"
+  why: >-
+    The decree omits "điểm" ("Sửa đổi l khoản 5 Điều 74"). It only adds cl. 8a
+    of Art. 24 to what one authority may fine, and that point ended 2025-01-01.
+  failures:
+    - "quoted text does not match targets ['100/2019/NĐ-CP#D74.K5']: ['100/2019/NĐ-CP#D74.K5.l'] | l) Điểm a, điểm b khoản 1; điểm a, điểm b, điểm d, điểm đ khoản 2; khoản 3; khoản 4; khoản 5; khoản 6; khoản 7; điểm a, điểm b khoản 8; khoản 8a Điều 24;"
+
+- document: "100/2019/NĐ-CP"
+  command: "336/2025/NĐ-CP#D25.K5"
+  why: "Repeals a point that 168/2024 had already ended on 2025-01-01."
+  failures:
+    - "target not in force: ['100/2019/NĐ-CP#D28.K6.c'] | "
+
+- document: "100/2019/NĐ-CP"
+  command: "336/2025/NĐ-CP#D25.K7"
+  why: "Removes a phrase that 168/2024 had already removed on 2025-01-01."
+  failures:
+    - "phrase not found in 100/2019/NĐ-CP#D74.K3a | điểm a khoản 2 Điều 16; điểm a khoản 6 Điều 23; điểm a khoản 2 Điều 32"

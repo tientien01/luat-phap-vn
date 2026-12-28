@@ -12,7 +12,9 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
 
-from luatgt.ingest.parse import POINT_ORDER, Article
+import yaml
+
+from luatgt.ingest.parse import POINT_ORDER, Article, Clause, Point
 
 # (article, clause, point); None = the whole unit above it
 Target = tuple[str, str | None, str | None]
@@ -136,7 +138,7 @@ def quoted_block(text: str) -> str | None:
 
 _B_ARTICLE = re.compile(r"^Điều (\d+[a-zđ]?)\.\s*(.*)$")
 _B_CLAUSE = re.compile(r"^(\d+[a-zđ]?)\.\s+(.*)$")
-_B_POINT = re.compile(r"^([a-zđ])\)\s*(.*)$")
+_B_POINT = re.compile(r"^([a-zđ]\d*)\)\s*(.*)$")  # "k1)": 238/2026 Art. 12(2)
 
 
 @dataclass(frozen=True)
@@ -201,9 +203,11 @@ class Unparsed:
 
 
 _AMEND = re.compile(
-    r"^Sửa đổi(?:, bổ sung)?\s+(?P<part>tên\s+|đoạn mở đầu\s+|đoạn đầu\s+)?"
+    r"^Sửa đổi(?:, bổ sung)?\s+"
+    r"(?P<part>tên\s+|đoạn mở đầu\s+|đoạn đầu\s+|đoạn thứ (?:hai|ba|tư|năm)\s+)?"
     r"(?P<t>.+?)\s+như sau:?$"
 )
+_ORDINAL = {"hai": 2, "ba": 3, "tư": 4, "năm": 5}
 # "Bổ sung điểm n vào sau điểm m khoản 3 Điều 6", "... vào khoản 3 Điều 9"
 # (append), "Bổ sung điểm đ khoản 4 Điều 10" (no anchor: the new unit's place)
 _INSERT = re.compile(
@@ -211,6 +215,7 @@ _INSERT = re.compile(
 )
 _REPEAL = re.compile(r"^Bãi bỏ\s+(?P<t>.+?)[;.]?$")
 _PHRASE = re.compile(r"^(Bổ sung|Thay(?:\s+thế)?|Bỏ)\s+(một số\s+)?(từ|cụm từ)")
+_VERB = re.compile(r"^(Sửa đổi|Bổ sung|Bãi bỏ|Thay|Bỏ)\b")  # a command's first word
 
 
 def parse_command(
@@ -236,8 +241,10 @@ def parse_command(
     elif m := _AMEND.match(head):
         targets, ok = parse_targets(within(m["t"]), article)
         block = quoted_block(text)
+        name = (m["part"] or "").strip()
         part = {"tên": "title", "đoạn mở đầu": "intro", "đoạn đầu": "intro"}.get(
-            (m["part"] or "").strip(), ""
+            name,
+            f"para{_ORDINAL[name.split()[-1]]}" if name.startswith("đoạn thứ") else "",
         )
         if ok and targets and block is not None:
             return Command("amend", tuple(targets), part, block, source)
@@ -248,6 +255,67 @@ def parse_command(
             part = "before" if re.search(r"\bvào\s+trước\b", head) else ""
             return Command("insert", (anchor[0],), part, block, source)
     return Unparsed(source, text, "unrecognized amendment command")
+
+
+# the second half of "Sửa đổi, bổ sung các khoản 8, 9, 10 và bổ sung khoản 11
+# vào sau khoản 10 như sau:" (67/2020 Art. 1 cl. 64(b)); "vào trước" is not
+# read here and stays a reported mismatch
+_ADDED = re.compile(
+    r"[,;]?\s+(?:và\s+)?bổ sung\s+(?P<new>(?:các\s+)?(?:điểm|khoản|Điều)\s.+?)"
+    r"\s+vào\s+sau\s+(?P<anchor>.+)$"
+)
+
+
+def parse_compound(
+    source: str, text: str, article: str | None = None, clause: str | None = None
+) -> list[Command] | Unparsed | None:
+    """The amend and the insert of one sentence that amends some units and adds
+    others, sharing one quote; None when `text` is no such sentence. The quote
+    must restate exactly the named units, else the sentence is `Unparsed`."""
+    m = _AMEND.match(text.split("“", 1)[0].strip())
+    added = _ADDED.search(m["t"]) if m and not m["part"] else None
+    block = quoted_block(text)
+    if m is None or added is None or block is None:
+        return None
+
+    def targets(t: str, art: str | None, cl: str | None) -> list[Target]:
+        if cl and not re.search(r"[Kk]hoản|Điều", t):
+            t = f"{t} khoản {cl}"
+        found, ok = parse_targets(t, art)
+        return found if ok else []
+
+    # the anchor comes last, so it names the Article (and clause) of them all
+    anchor = targets(added["anchor"], article, clause)
+    if len(anchor) != 1:
+        return Unparsed(source, text, "unrecognized amendment command")
+    art, cl, point = anchor[0]
+    ctx = cl if point else None
+    old = targets(m["t"][: added.start()], art, ctx)
+    new = targets(added["new"], art, ctx)
+    units = block_units("", block, art, ctx)
+    named = {_target_id("", t) for t in old + new}
+    if (
+        not (old and new)
+        or not named <= {u.id for u in units}
+        or not all(any(_within(u.id, n) for n in named) for u in units)
+    ):
+        return Unparsed(
+            source,
+            text,
+            f"quoted text does not match targets {sorted(named)}: "
+            f"{sorted(u.id for u in units)}",
+        )
+
+    def quote(ts: list[Target]) -> str:
+        ids = [_target_id("", t) for t in ts]
+        return "\n".join(
+            _render(u) for u in units if any(_within(u.id, i) for i in ids)
+        )
+
+    return [
+        Command("amend", tuple(old), "", quote(old), source),
+        Command("insert", (anchor[0],), "", quote(new), source),
+    ]
 
 
 _QUOTE_SPLIT = re.compile(r"“([^“”]*)”")
@@ -268,10 +336,10 @@ def parse_phrases(source: str, text: str) -> list[Command]:
     last = arts[-1] if arts else None
     verb = text.lstrip()
     out: list[Command] = []
-    pending: list[str] = []
+    pending: list[int] = []  # indexes in `parts` of quoted phrases not yet used
     for i, seg in enumerate(parts):
         if i % 2:
-            pending.append(seg)
+            pending.append(i)
             continue
         m = _AT.search(seg)
         if not (m and pending):
@@ -279,14 +347,24 @@ def parse_phrases(source: str, text: str) -> list[Command]:
         targets, ok = parse_targets(m[1].replace("tên ", ""), last)
         if not (ok and targets):
             return []
-        if verb.startswith("Thay") and len(pending) == 2:
-            edits = [(pending[0], pending[1])]
-        elif verb.startswith("Bổ sung") and len(pending) == 2:
-            new, anchor = pending
-            before = "vào trước" in text
-            edits = [(anchor, f"{new} {anchor}" if before else f"{anchor} {new}")]
+        if verb.startswith(("Thay", "Bổ sung")):
+            # phrases come in pairs, several per sentence (238/2026 Art.
+            # 19(8)): "X bằng Y"; "X vào trước/sau Y", where the words between
+            # the pair's quotes say before or after
+            if len(pending) % 2:
+                return []
+            edits = []
+            for a, b in zip(pending[::2], pending[1::2], strict=True):
+                if verb.startswith("Thay"):
+                    edits.append((parts[a], parts[b]))
+                else:
+                    new, anchor = parts[a], parts[b]
+                    before = "vào trước" in parts[a + 1]
+                    edits.append(
+                        (anchor, f"{new} {anchor}" if before else f"{anchor} {new}")
+                    )
         else:  # Bỏ / bãi bỏ: each phrase is removed
-            edits = [(p, "") for p in pending]
+            edits = [(parts[p], "") for p in pending]
         out += [
             Command("phrase", tuple(targets), old, new, source) for old, new in edits
         ]
@@ -361,11 +439,18 @@ def amendment_commands(
         units.append((provision_id(doc_id, art), article.title + body, (None, None)))
     for c in article.clauses:
         cl = str(c.number)
-        if c.points and "“" not in c.text and '"' not in c.text:
+        unquoted = "“" not in c.text and '"' not in c.text
+        if c.points and unquoted and any(_VERB.match(p.text) for p in c.points):
             ctx = _context(c.text, title_ctx)
             units += [
                 (provision_id(doc_id, art, cl, p.label), p.text, ctx) for p in c.points
             ]
+        elif c.points and unquoted:
+            # the points are the new text, its opening quote missing
+            # (238/2026 Art. 8 cl. 3: 'c) Điều khiển ... xe ô tô;".')
+            body = "\n".join(f"{p.label}) {p.text}" for p in c.points)
+            text = f'{c.text} "{body}'
+            units.append((provision_id(doc_id, art, cl), text, title_ctx))
         else:
             units.append((provision_id(doc_id, art, cl), c.text, title_ctx))
     cmds: list[Command] = []
@@ -373,6 +458,13 @@ def amendment_commands(
     for source, raw, (ctx_art, ctx_cl) in units:
         text = _curly(raw)
         head = text.split("“", 1)[0].strip()
+        both = parse_compound(source, text, ctx_art, ctx_cl)
+        if isinstance(both, list):
+            cmds += both
+            continue
+        if both is not None:
+            bad.append(both)
+            continue
         r = (
             None
             if _PHRASE.match(head)
@@ -511,12 +603,15 @@ def consolidate(
     end: date | None,
     events: list[Event],
     staged: list[tuple[Target, date | None]] = (),  # type: ignore[assignment]
+    paragraphs: Mapping[str, list[str]] | None = None,
 ) -> Consolidation:
     """Versions of every provision of one document: the original text from
     `start` (or its staged date), then each event's commands in date order,
     all closed at `end` (the document's own end of validity). Several edits
-    on one day leave only that day's final text."""
+    on one day leave only that day's final text. `paragraphs` holds the source
+    paragraphs of units that have several, for "đoạn thứ hai" amendments."""
     doc_id = base[0].document_id
+    paras_of = {k: list(v) for k, v in (paragraphs or {}).items()}
     provs = {p.id: p for p in base}
     staged_ids = {_target_id(doc_id, t): d for t, d in staged}
     versions: list[Version] = []
@@ -566,13 +661,18 @@ def consolidate(
             a, c, _ = cmd.targets[0]
             if cmd.op == "phrase":
                 # the phrase may sit in the target or in one of its units
-                pat = re.compile(r"\s+".join(map(re.escape, cmd.part.split())))
+                exact = re.compile(r"\s+".join(map(re.escape, cmd.part.split())))
                 for t in tids:  # a target without the phrase keeps its old text
-                    hits = [
-                        k
-                        for k in sorted(open_)
-                        if _within(k, t) and pat.search(open_[k].content)
-                    ]
+                    # an exact match first, else one in other case ("trung
+                    # ương" for "Trung ương", 238/2026 Art. 19(16))
+                    for pat in (exact, re.compile(exact.pattern, re.IGNORECASE)):
+                        hits = [
+                            k
+                            for k in sorted(open_)
+                            if _within(k, t) and pat.search(open_[k].content)
+                        ]
+                        if hits:
+                            break
                     if not hits:
                         problems.append(
                             Unparsed(cmd.source, cmd.part, f"phrase not found in {t}")
@@ -624,6 +724,22 @@ def consolidate(
                     add(u.id, u.heading, u.text, ev.when, cmd.source)
                 if cmd.part == "before" and units:
                     before[units[0].id] = tids[0]
+            elif cmd.part.startswith("para"):  # "đoạn thứ hai": one paragraph
+                n = int(cmd.part[4:])
+                paras = paras_of.get(tids[0], [])
+                old = open_[tids[0]]
+                # paragraph numbers hold only while the text is still the one
+                # the paragraphs were read from
+                if len(tids) > 1 or len(paras) < n or " ".join(paras) != old.content:
+                    problems.append(
+                        Unparsed(
+                            cmd.source, cmd.block, f"paragraph {n} unknown in {tids}"
+                        )
+                    )
+                    continue
+                paras[n - 1] = cmd.block.strip()
+                close(tids[0], ev.when, subtree=False)
+                add(tids[0], old.heading, " ".join(paras), ev.when, cmd.source)
             elif cmd.part:  # intro or title: replace the unit's own text only
                 [t] = tids
                 old = open_[t]
@@ -759,6 +875,22 @@ def _split_by_date(
     return out
 
 
+def _paragraphs(doc_id: str, articles: list[Article]) -> dict[str, list[str]]:
+    """Source paragraphs of the clauses and points that have several."""
+    out: dict[str, list[str]] = {}
+    for a in articles:
+        for c in a.clauses:
+            units: list[tuple[str, Clause | Point]] = [
+                (provision_id(doc_id, str(a.number), str(c.number)), c)
+            ]
+            units += [
+                (provision_id(doc_id, str(a.number), str(c.number), p.label), p)
+                for p in c.points
+            ]
+            out |= {pid: u.paragraphs for pid, u in units if len(u.paragraphs) > 1}
+    return out
+
+
 def run(
     parsed: dict[str, list[Article]],
     ends: dict[str, date | None],
@@ -845,6 +977,7 @@ def run(
             ends.get(doc_id),
             events.get(doc_id, []),
             staged[doc_id],
+            _paragraphs(doc_id, arts),
         )
         for doc_id, arts in parsed.items()
         if doc_id in starts and doc_id not in sources_only  # amendments-only docs
@@ -856,6 +989,60 @@ def run(
 
 
 OUT = Path("data/processed/consolidated")
+# failures a person reviewed and accepted, each with why
+ACCEPTED = Path("data/accepted_problems.yaml")
+
+Accepted = Mapping[tuple[str, str], frozenset[str]]  # (document, command) -> failures
+
+
+class AcceptedError(ValueError):
+    """The list of accepted failures is malformed; the message names the entry."""
+
+
+def load_accepted(path: Path) -> dict[tuple[str, str], frozenset[str]]:
+    rows = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(rows, list):
+        raise AcceptedError(f"{path}: expected a list of entries")
+    out: dict[tuple[str, str], frozenset[str]] = {}
+    for n, row in enumerate(rows, 1):
+        if not isinstance(row, dict):
+            raise AcceptedError(f"{path}: entry {n} is not a mapping")
+        texts = [row.get(k) for k in ("document", "command", "why")]
+        if not all(isinstance(t, str) and t.strip() for t in texts):
+            raise AcceptedError(f"{path}: entry {n} needs document, command and why")
+        failures = row.get("failures")
+        if (
+            not isinstance(failures, list)
+            or not failures
+            or not all(isinstance(f, str) for f in failures)
+        ):
+            raise AcceptedError(f"{path}: entry {n} needs a list of failures")
+        key = (row["document"], row["command"])
+        if key in out:
+            raise AcceptedError(f"{path}: entry {n} repeats {key}")
+        out[key] = frozenset(failures)
+    return out
+
+
+def unreviewed_problems(
+    results: Mapping[str, Consolidation], unparsed: list[Unparsed], accepted: Accepted
+) -> list[str]:
+    """One message per failure nobody accepted, and per accepted failure that
+    is gone (kept, it would hide the same failure coming back). A failure is
+    "reason | text" and must match exactly: the reason alone is shared by
+    every unread date of a document and every phrase edit of a target."""
+    items = [(u.source.split("#")[0], u) for u in unparsed]
+    items += [(doc_id, p) for doc_id, cons in results.items() for p in cons.problems]
+    found = dict.fromkeys(
+        (d, u.source, f"{u.reason} | {' '.join(u.text.split())}") for d, u in items
+    )
+    known = {(d, c, f) for (d, c), failures in accepted.items() for f in failures}
+    return [
+        f"not applied to {d}: {c}: {f}" for d, c, f in found if (d, c, f) not in known
+    ] + [
+        f"accepted for {d} but no longer fails: {c}: {f}"
+        for d, c, f in sorted(known - found.keys())
+    ]
 
 
 def doc_slug(doc_id: str) -> str:
@@ -877,6 +1064,19 @@ def main() -> int:
         frozenset(d.id for d in docs if d.role == "amendments-only"),
         {d.id: d.amends for d in docs if d.amends},
     )
+    try:
+        messages = unreviewed_problems(results, unparsed, load_accepted(ACCEPTED))
+    except (OSError, yaml.YAMLError, AcceptedError) as e:
+        print(e, file=sys.stderr)
+        return 1
+    if messages:
+        print("\n".join(messages), file=sys.stderr)
+        print(
+            f"{len(messages)} unreviewed failures (SPEC §5.4); nothing written to "
+            f"{OUT}. Fix the parser, or review each one and update {ACCEPTED}",
+            file=sys.stderr,
+        )
+        return 1
     OUT.mkdir(parents=True, exist_ok=True)
     for doc_id, cons in results.items():
         path = OUT / (doc_slug(doc_id) + ".json")
@@ -900,12 +1100,14 @@ def main() -> int:
             f"{doc_id}: {len(cons.provisions)} provisions, {len(cons.versions)} "
             f"versions ({amended} from amendments), {len(cons.problems)} problems"
         )
-    print(f"unparsed commands/dates: {len(unparsed)}")
+    print(f"unparsed effective dates (accepted): {len(unparsed)}")
     return 0
 
 
-def _order(p: Provision) -> tuple[tuple[int, str], tuple[int, str], int]:
-    """Legal reading order: 4 < 4a < 5; points a < b < ... < đ < e."""
+def _order(
+    p: Provision,
+) -> tuple[tuple[int, str], tuple[int, str], tuple[int, int]]:
+    """Legal reading order: 4 < 4a < 5; points a < b < ... < đ < e, k < k1 < l."""
 
     def num(label: str | None) -> tuple[int, str]:
         if label is None:
@@ -913,7 +1115,10 @@ def _order(p: Provision) -> tuple[tuple[int, str], tuple[int, str], int]:
         m = re.match(r"(\d+)(.*)", label)
         return (int(m[1]), m[2]) if m else (10**6, label)
 
-    pt = -1 if p.point is None else POINT_ORDER.find(p.point)
+    pt = (-1, 0)
+    if p.point is not None:
+        letter, digits = p.point[0], p.point[1:]
+        pt = (POINT_ORDER.find(letter), int(digits) if digits.isdigit() else 0)
     return num(p.article), num(p.clause), pt
 
 
