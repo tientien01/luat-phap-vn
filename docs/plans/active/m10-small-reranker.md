@@ -4,8 +4,8 @@ Date: 2026-12-28
 
 ## Status
 
-Active. Steps 1 and 2 are done (approved by the user on 2026-12-28). Stopped:
-the user decides what comes next, see Needs your input.
+Active. Steps 1 and 2 are done, and step 5 for the ready-made finalist, lupe.
+Stopped: the user decides on training, see Needs your input.
 
 ## Outcome
 
@@ -169,6 +169,29 @@ At most two finalists (best ready-made, best trained) run the full pipeline:
   code. Cached LLM replies are reused where the context did not change.
 - int8 against fp32: answers must not depend on the export.
 
+#### Result for lupe, 2026-12-28 (dev, measured)
+
+The whole system (router, fast path, agent) on all 251 dev questions, bge and
+lupe on commit `3aad3c0`, thresholds 0.9 and 0.9 for lupe. Runs in
+`eval/reports/`: bge `A41-dev-20261228T111828Z` (groups C, F) and `...T111830Z`
+(A, B, D, E); lupe `A41-lupe-dev-20261228T111833Z` and `...T112548Z`.
+
+| Metric | n | bge | lupe | Difference, one-sided 95% lower bound | Rule |
+|---|---|---|---|---|---|
+| Fine accuracy, A to C | 155 | 0.968 | 0.974 | +0.006, 0.000 | above −0.05: met |
+| Total fine accuracy, F | 40 | 0.925 | 0.925 | 0.000, −0.067 | above −0.05: not proven |
+| Refusal, E | 21 | 1.000 | 1.000 | 0 | at least 0.90: met |
+| Citation recall, A, B, D | 163 | 0.963 | 0.969 | +0.006, 0.000 | none |
+| Citation precision, A, B, D | 162 | 0.799 | 0.793 | −0.006, −0.027 | none |
+
+- Three questions change verdict. B045 and F006 are now right; both models had
+  the right clause first, so this is the other context or the LLM, not better
+  ranking. F007 is now wrong because of lupe: it scores four near-identical
+  clauses on overweight loads 1.0 and puts the right one third.
+- On F, one question gained and one lost is enough to miss the margin with
+  n = 40. It means "not proven", not "worse".
+- The thresholds were picked on this dev set, so the result is a little optimistic.
+
 ### Step 6. One test run, then ship
 
 Commit model, thresholds, pool and analysis script first. Then one test run per
@@ -213,6 +236,7 @@ timings of normal use, so measuring does not spend the web quota.
 - [ ] 3. Training data, leakage test, user reads 50 samples.
 - [ ] 4. Distillation, 3 seeds, dev comparison.
 - [ ] 5. Finalists through the full system on dev; thresholds and pool fixed.
+  Done for lupe (0.9 and 0.9, pool 10); the trained model is open.
 - [ ] 6. Pre-registered test run, results, model image, PR, deploy, model card.
 
 ## Decisions
@@ -234,11 +258,13 @@ timings of normal use, so measuring does not spend the web quota.
 ## Needs your input
 
 - [x] 2026-12-28: Approve this plan? Answered 2026-12-28: steps 1 and 2.
-- [ ] 2026-12-28: After the table, what next? Options: (a) run lupe through the
-  full system on dev first (step 5), then decide on training; (b) train now, from
-  lupe (steps 3 and 4); (c) stop M10 and keep bge. Recommend (a): lupe already
-  finds as many clauses, so training only pays if its lower Hit@1 hurts answers,
-  and step 5 needs lupe's numbers as the baseline either way. Blocks: steps 3 to 6.
+- [x] 2026-12-28: After the table, what next? Answered 2026-12-28: run lupe
+  through the full system on dev first.
+- [ ] 2026-12-28: Train? Options: (a) train from lupe (steps 3 and 4), lupe stays
+  the fallback; (b) no training, freeze lupe and go to the one test run (step 6);
+  (c) stop and keep bge. Recommend (a): users gain little over lupe, but the
+  agent's look-alike clauses (F007) and group F are where lupe is not proven, and
+  a fine-tuned model is a goal of this milestone. Blocks: steps 3, 4 and 6.
 
 ## Validation
 
