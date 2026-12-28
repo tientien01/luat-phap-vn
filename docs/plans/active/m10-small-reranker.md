@@ -5,7 +5,8 @@ Date: 2026-12-28
 ## Status
 
 Active. Steps 1 and 2 are done, and step 5 for the ready-made finalist, lupe.
-Stopped: the user decides on training, see Needs your input.
+The training data pilot of step 3 is done. Stopped: the user reads 50 samples and
+picks the leakage rule for dev, see Needs your input.
 
 ## Outcome
 
@@ -147,6 +148,29 @@ lookups of the 75 questions routed to the agent. Brackets: 95% cluster CI.
   question are removed. A test enforces both.
 - The user reads 50 random samples before training.
 
+#### Pilot, 2026-12-28 (measured)
+
+`eval/rerank_data.py`, 50 provisions, `data/processed/rerank/pilot/` (not in Git).
+
+- 131 usable questions of 140 asked: 4 replies unusable, 4 dropped because bge ranks
+  the source below 3rd, 1 with too few negatives. 7.5 negatives each on average.
+- Cost 0.019 USD, so about 0.0004 per provision; all usable ones cost under 1 USD.
+- Three styles, as the reranker gets three kinds of query: the rewritten legal
+  question, a colloquial one, and the agent's short phrase, which is scored against
+  record texts and not chunks.
+- **The guard as planned leaves almost nothing on driving.** Excluding whole
+  clauses of dev and test gold, plus the same act in other decrees, leaves 67
+  distinct car and 5 motorbike acts of 484 and 171. The pilot used: whole clauses
+  for test, exact provisions for dev. That leaves about 1,600 passages: 164 car,
+  79 motorbike, 24 bicycle, 169 tractor, 854 with no vehicle, 305 law rules.
+- At 2.6 questions each that is about 4,200, under the 5,000 target; two wordings
+  per style would reach it.
+- To fix before the full run: legal questions copy the clause and run longer than
+  production's rewrites; colloquial ones nearly all start with "đi xe"; one changed
+  the act ("không mang theo" registration became "không có"), and bge did not drop it.
+- Teacher scores must be stored as logits: after the sigmoid, source and hard
+  negative both read 0.99 to 1.00, which leaves MarginMSE no gap to learn.
+
 ### Step 4. Distillation
 
 - Student: the best small model from step 2, already a reranker, so it starts
@@ -233,7 +257,7 @@ timings of normal use, so measuring does not spend the web quota.
 - [x] 0. User approves this plan (steps 1 and 2; training is decided after step 2).
 - [x] 1. Offline ranking benchmark reproduces bge's numbers.
 - [x] 2. Table of ready-made models. **Stop: user decides on training.**
-- [ ] 3. Training data, leakage test, user reads 50 samples.
+- [ ] 3. Training data, leakage test, user reads 50 samples. Pilot and test done.
 - [ ] 4. Distillation, 3 seeds, dev comparison.
 - [ ] 5. Finalists through the full system on dev; thresholds and pool fixed.
   Done for lupe (0.9 and 0.9, pool 10); the trained model is open.
@@ -260,11 +284,17 @@ timings of normal use, so measuring does not spend the web quota.
 - [x] 2026-12-28: Approve this plan? Answered 2026-12-28: steps 1 and 2.
 - [x] 2026-12-28: After the table, what next? Answered 2026-12-28: run lupe
   through the full system on dev first.
-- [ ] 2026-12-28: Train? Options: (a) train from lupe (steps 3 and 4), lupe stays
-  the fallback; (b) no training, freeze lupe and go to the one test run (step 6);
-  (c) stop and keep bge. Recommend (a): users gain little over lupe, but the
-  agent's look-alike clauses (F007) and group F are where lupe is not proven, and
-  a fine-tuned model is a goal of this milestone. Blocks: steps 3, 4 and 6.
+- [x] 2026-12-28: Train? Answered 2026-12-28: yes, from lupe, starting with a
+  50-provision data pilot.
+- [ ] 2026-12-28: Read `data/processed/rerank/pilot/review.md` (50 samples): are the
+  questions natural, and is the marked passage right? Blocks: the full data run.
+- [ ] 2026-12-28: Leakage rule for dev? Test stays fully excluded either way.
+  Options: (a) `point`: only the exact dev provisions and the same act elsewhere are
+  excluded; (b) `clause`: whole clauses, as first planned, 67 car and 5 motorbike
+  acts left; (c) `none`: dev provisions may be trained on. Recommend (a): (b) cannot
+  teach driving offences, (c) makes dev useless for picking a checkpoint. With (a),
+  dev may read slightly high through sibling points; the test run is the proof.
+  Blocks: the full data run.
 
 ## Validation
 
