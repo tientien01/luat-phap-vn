@@ -5,8 +5,7 @@ Date: 2026-12-28
 ## Status
 
 Active. Steps 1 and 2 are done, and step 5 for the ready-made finalist, lupe.
-The training data pilot of step 3 is done. Stopped: the user reads 50 samples, see
-Needs your input.
+The training data pilot of step 3 is done. The samples were reviewed; the full set is being generated.
 
 ## Outcome
 
@@ -171,6 +170,27 @@ lookups of the 75 questions routed to the agent. Brackets: 95% cluster CI.
 - Teacher scores must be stored as logits: after the sigmoid, source and hard
   negative both read 0.99 to 1.00, which leaves MarginMSE no gap to learn.
 
+#### Review of the pilot and second pilot, 2026-12-28 (measured)
+
+The user and another AI reviewed the 50 samples; two subagents then judged the
+samples again, notes in hand, and the script.
+
+- First pilot: 8 of 50 samples with a wrong meaning or label, 6 more clumsy.
+- **Leak found and closed:** a record's text names no vehicle, so 39 allowed records
+  read the same as a test answer for another vehicle, and 8 such passages were in the
+  pilot. The guard now blocks near-copies (overlap 0.9) under any vehicle, and
+  rewordings from 0.6, not 0.71, for the same vehicle.
+- Also changed: one act per question, a 40-word cap, varied openings, no dates on law
+  rules, dates on some current rules, logits kept, input hashes in `run.json`.
+- A second LLM call checks each question against its passages. On the labelled
+  samples it caught 2 of 10 bad ones and dropped 3 of 65 good ones: a weak net.
+- Second pilot (new provisions, same reviewer): 9 of 50 still faulty, but no question
+  about the wrong act; 8 are passages marked wrong that also answer (the same act
+  fined for owners, passengers or another vehicle). MarginMSE learns bge's score gap
+  and not the label, so this blocks nothing. **Never train on these labels as hard
+  ones, and do not pick a checkpoint by label accuracy on held-out rows.**
+- 0.065 USD for 50 provisions; the full set is estimated under 2.5 USD.
+
 ### Step 4. Distillation
 
 - Student: the best small model from step 2, already a reranker, so it starts
@@ -290,7 +310,7 @@ timings of normal use, so measuring does not spend the web quota.
   through the full system on dev first.
 - [x] 2026-12-28: Train? Answered 2026-12-28: yes, from lupe, starting with a
   50-provision data pilot.
-- [ ] 2026-12-28: Read `data/processed/rerank/pilot/review.md` (50 samples): are the
+- [x] 2026-12-28: Reviewed by the user, another AI and a subagent. Read `data/processed/rerank/pilot/review.md` (50 samples): are the
   questions natural, and is the marked passage right? Blocks: the full data run.
 - [x] 2026-12-28: Leakage rule for dev? Answered 2026-12-28: (a) `point`.
   Test stays fully excluded either way.

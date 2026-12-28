@@ -4,9 +4,11 @@
 Source: docs/plans/active/m10-small-reranker.md "Step 3. Training data" (leakage
 guard) and docs/product/evaluation.md 11.4; a provision family is that of
 `eval.split.clause_key`, "the same act" that of
-`luatgt.generation.favorable.same_act` at `generate.SAME_ACT`. No models, no network.
+word-set Jaccard as in `luatgt.generation.favorable._overlap`, at the thresholds of
+the contract revised after review. No models, no network.
 """
 
+import random
 import unicodedata
 from collections.abc import Sequence
 from datetime import date
@@ -17,12 +19,17 @@ import pytest
 
 from eval.schema import Sample, load_samples
 from luatgt.ingest.extract import Violation
+from luatgt.ingest.index import Chunk
 
 DOC = "168/2024/NĐ-CP"
 OLD = "100/2019/NĐ-CP"
 DATASET = Path(__file__).parents[1] / "eval/data/luatgt-temporalqa-v3.jsonl"
 RED = "Không chấp hành hiệu lệnh của đèn tín hiệu giao thông"
 RED_OLD = "Không chấp hành hiệu lệnh, chỉ dẫn của đèn tín hiệu giao thông"
+RED_REWORDED = (
+    "Không chấp hành hiệu lệnh của đèn tín hiệu khi tham gia giao thông đường bộ"
+)
+RED_LOOSE = "Không chấp hành hiệu lệnh của người điều khiển giao thông"
 HELMET = "Không đội mũ bảo hiểm cho người đi mô tô, xe máy"
 QUESTION = "Người điều khiển xe mô tô không đội mũ bảo hiểm bị phạt bao nhiêu tiền?"
 
@@ -59,7 +66,7 @@ def _sample(split: str, *gold: str) -> Sample:
     )
 
 
-def _record(pid: str, behavior: str, vehicle: str = "motorbike") -> Violation:
+def _record(pid: str, behavior: str, vehicle: str | None = "motorbike") -> Violation:
     old = pid.startswith(OLD)
     return Violation(
         provision_id=pid,
@@ -131,26 +138,65 @@ def test_unknown_dev_rule_raises() -> None:
         make_guard([_sample("dev", f"{DOC}#D7.K7.c")], [], dev_rule="article")
 
 
-# criterion 3 (generate.SAME_ACT): the older decree's version of a test gold act
+# criterion 3 (revised after review): same vehicle, word overlap 0.6 or more
 def test_same_act_of_test_gold_is_refused_for_the_same_vehicle() -> None:
     records = [
         _record(f"{DOC}#D7.K7.c", RED),
-        _record(f"{OLD}#D6.K4.e", RED_OLD),
-        _record(f"{OLD}#D5.K5.a", RED_OLD, "car"),
+        _record(f"{OLD}#D6.K4.e", RED_OLD),  # overlap 0.875
+        _record(f"{OLD}#D6.K4.g", RED_REWORDED),  # overlap 0.70
+        _record(f"{OLD}#D6.K4.h", RED_LOOSE),  # overlap 0.56
         _record(f"{OLD}#D6.K3.i", HELMET),
     ]
     guard = _guard([_sample("test", f"{DOC}#D7.K7.c")], records)
     assert not guard.allows([f"{OLD}#D6.K4.e"])
-    assert guard.allows([f"{OLD}#D5.K5.a"])
+    assert not guard.allows([f"{OLD}#D6.K4.g"])
+    assert guard.allows([f"{OLD}#D6.K4.h"])
     assert guard.allows([f"{OLD}#D6.K3.i"])
 
 
-# criterion 3 (plan Step 3): for dev the same act is blocked unless rule "none"
+# criterion 3 (revised): overlap 0.9 or more is refused for any vehicle, or none
+@pytest.mark.parametrize("vehicle", ["car", "bicycle", None])
+def test_identical_wording_of_test_gold_is_refused_for_any_vehicle(
+    vehicle: str | None,
+) -> None:
+    records = [
+        _record(f"{DOC}#D7.K7.c", RED),
+        _record(f"{DOC}#D6.K9.b", RED, vehicle),
+    ]
+    guard = _guard([_sample("test", f"{DOC}#D7.K7.c")], records)
+    assert not guard.allows([f"{DOC}#D6.K9.b"])
+
+
+# criterion 3 (revised): below 0.9, another vehicle's act stays allowed
+@pytest.mark.parametrize("behavior", [RED_OLD, RED_REWORDED, HELMET])
+@pytest.mark.parametrize("vehicle", ["car", None])
+def test_similar_wording_of_another_vehicle_is_allowed(
+    behavior: str, vehicle: str | None
+) -> None:
+    records = [
+        _record(f"{DOC}#D7.K7.c", RED),
+        _record(f"{OLD}#D5.K5.a", behavior, vehicle),
+    ]
+    guard = _guard([_sample("test", f"{DOC}#D7.K7.c")], records)
+    assert guard.allows([f"{OLD}#D5.K5.a"])
+
+
+# criterion 3 (revised): for dev both thresholds apply unless the rule is "none"
 @pytest.mark.parametrize(
     ("dev_rule", "allowed"), [("clause", False), ("point", False), ("none", True)]
 )
-def test_same_act_of_dev_gold_follows_dev_rule(dev_rule: str, allowed: bool) -> None:
-    records = [_record(f"{DOC}#D7.K7.c", RED), _record(f"{OLD}#D6.K4.e", RED_OLD)]
+@pytest.mark.parametrize(
+    ("behavior", "vehicle"),
+    [(RED_REWORDED, "motorbike"), (RED, "car")],
+    ids=["reworded-same-vehicle", "identical-other-vehicle"],
+)
+def test_same_act_of_dev_gold_follows_dev_rule(
+    behavior: str, vehicle: str, dev_rule: str, allowed: bool
+) -> None:
+    records = [
+        _record(f"{DOC}#D7.K7.c", RED),
+        _record(f"{OLD}#D6.K4.e", behavior, vehicle),
+    ]
     guard = _guard([_sample("dev", f"{DOC}#D7.K7.c")], records, dev_rule)
     assert guard.allows([f"{OLD}#D6.K4.e"]) is allowed
 
@@ -213,3 +259,58 @@ def test_every_benchmark_gold_id_is_refused_by_default() -> None:
         gold = {p for s in samples if s.split == split for p in s.gold_provision_ids}
         assert gold, split
         assert [p for p in sorted(gold) if guard.allows([p])] == [], split
+
+
+def _chunk(cid: str, *pids: str, end: date | None = None) -> Chunk:
+    document = pids[0].partition("#")[0]
+    start = date(2020, 1, 1) if document == OLD else date(2025, 1, 1)
+    if document == OLD:
+        end = date(2025, 1, 1)
+    return Chunk(cid, f"passage {cid}", document, pids, start, end)
+
+
+# criterion 7 (revised contract): pick_sources never returns a refused passage
+@pytest.mark.parametrize("seed", range(5))
+def test_pick_sources_never_returns_a_refused_chunk(seed: int) -> None:
+    from eval.rerank_data import make_guard, pick_sources
+
+    law = "36/2024/QH15"
+    park = "Đỗ xe trên cầu, trong hầm đường bộ"
+    phone = "Dùng tay cầm và sử dụng điện thoại khi đang chạy trên đường"
+    belt = "Không thắt dây đai an toàn khi ngồi trên xe"
+    records = [
+        _record(f"{DOC}#D7.K7.c", RED),  # test gold
+        _record(f"{DOC}#D7.K7.a", park),  # its clause
+        _record(f"{DOC}#D6.K9.b", RED, "car"),  # identical wording
+        _record(f"{OLD}#D6.K4.g", RED_REWORDED),  # reworded, same vehicle
+        _record(f"{DOC}#D7.K2.h", HELMET),
+        _record(f"{DOC}#D6.K3.a", belt, "car"),
+        _record(f"{DOC}#D12.K1.a", phone, None),
+        _record(f"{DOC}#D12.K2.a", RED, None),  # identical wording
+    ]
+    chunks = [_chunk(r.provision_id, r.provision_id) for r in records[:4]]
+    # these chunks stop being valid before their records do
+    chunks += [
+        _chunk(r.provision_id, r.provision_id, end=date(2025, 2, 1))
+        for r in records[4:]
+    ]
+    chunks += [
+        _chunk("rule-gold", f"{law}#D9.K1"),
+        _chunk("rule-free", f"{law}#D10.K1"),
+        _chunk("rule-mixed", f"{law}#D10.K2", f"{law}#D9.K1"),
+    ]
+    samples = [_sample("test", f"{DOC}#D7.K7.c", f"{law}#D9.K1")]
+    guard = make_guard(samples, records)
+    plan = {"motorbike": 50, "car": 50, "other": 50, "rule": 50}
+    sources = pick_sources(chunks, records, guard, plan, random.Random(seed))
+
+    free = {f"{DOC}#D7.K2.h", f"{DOC}#D6.K3.a", f"{DOC}#D12.K1.a", "rule-free"}
+    assert {x.chunk.id for x in sources} == free
+    for x in sources:
+        assert guard.allows(x.chunk.provision_ids)
+        assert x.chunk.valid_from <= x.day
+        assert x.chunk.valid_to is None or x.day < x.chunk.valid_to
+        if x.chunk.id != "rule-free":
+            assert x.record.provision_id in x.chunk.provision_ids
+            assert x.record.valid_from <= x.day
+            assert x.record.valid_to is None or x.day < x.record.valid_to
