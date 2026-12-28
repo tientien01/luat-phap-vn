@@ -5,8 +5,8 @@ Date: 2026-12-28
 ## Status
 
 Active. Steps 1 and 2 are done, and step 5 for the ready-made finalist, lupe.
-The training data pilot of step 3 is done. Stopped: the user reads 50 samples and
-picks the leakage rule for dev, see Needs your input.
+The training data pilot of step 3 is done. Stopped: the user reads 50 samples, see
+Needs your input.
 
 ## Outcome
 
@@ -279,6 +279,10 @@ timings of normal use, so measuring does not spend the web quota.
 - 2026-12-28 (auto): PhoRanker's words are segmented with pyvi, already a
   dependency, instead of the VnCoreNLP (Java) its card names.
 
+- 2026-12-28: The user chose the `point` leakage rule for dev: only the exact dev
+  provisions and the same act elsewhere are excluded; test excludes whole clauses.
+  It replaces the 2026-12-28 (auto) family rule for dev.
+
 ## Needs your input
 
 - [x] 2026-12-28: Approve this plan? Answered 2026-12-28: steps 1 and 2.
@@ -288,7 +292,8 @@ timings of normal use, so measuring does not spend the web quota.
   50-provision data pilot.
 - [ ] 2026-12-28: Read `data/processed/rerank/pilot/review.md` (50 samples): are the
   questions natural, and is the marked passage right? Blocks: the full data run.
-- [ ] 2026-12-28: Leakage rule for dev? Test stays fully excluded either way.
+- [x] 2026-12-28: Leakage rule for dev? Answered 2026-12-28: (a) `point`.
+  Test stays fully excluded either way.
   Options: (a) `point`: only the exact dev provisions and the same act elsewhere are
   excluded; (b) `clause`: whole clauses, as first planned, 67 car and 5 motorbike
   acts left; (c) `none`: dev provisions may be trained on. Recommend (a): (b) cannot
