@@ -3,10 +3,13 @@ the vehicle type and a rewritten query as JSON. The date stays with the rule
 parser in `temporal.py` (plan M5 Decisions)."""
 
 import json
+import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
 from luatgt.llm import ChatModel
+from luatgt.retrieval.temporal import has_date
 
 INTENTS = (
     "fine_lookup",
@@ -54,6 +57,15 @@ def messages(question: str) -> list[dict[str, str]]:
     ]
 
 
+# words of a comparison over time; without them ("X hay Y nặng hơn") the
+# question compares two acts, and got four periods for each
+_OVER_TIME = re.compile(
+    r"trước|xưa|hồi|cũ\b|mới\b|đổi|khác gì|hiệu lực|năm nay|hiện nay|hiện tại|bây giờ|tăng|giảm|thời kỳ|"
+    r"giai đoạn|qua các|lịch sử|nghị định|từ năm|đến nay|tới giờ|năm nào",
+    re.IGNORECASE,
+)
+
+
 def parse(reply: str, question: str) -> Query:
     """Tolerant: anything unreadable falls back to an in-scope question."""
     start, end = reply.find("{"), reply.rfind("}")
@@ -66,6 +78,12 @@ def parse(reply: str, question: str) -> Query:
     if not isinstance(data, dict) or data.get("intent") not in INTENTS:
         data = {}  # an unreadable reply is trusted for nothing
     intent = data.get("intent")
+    if (
+        intent == COMPARE
+        and not has_date(question)
+        and not _OVER_TIME.search(unicodedata.normalize("NFC", question))
+    ):
+        intent = "multi_violation"  # acts or vehicles compared, at one date
     vehicle = data.get("vehicle_type")
     rewritten = data.get("rewritten_query")
     return Query(

@@ -40,6 +40,8 @@ class Violation:
     valid_to: date | None  # exclusive; None = still valid
     org_fine_min: int | None = None  # "..., từ X đồng đến Y đồng đối với tổ chức"
     org_fine_max: int | None = None
+    # the person the Clause's lead names, filled at load (`ingest/subject.py`)
+    applies_to: str | None = None
 
 
 def _nfc(text: str) -> str:

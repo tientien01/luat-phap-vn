@@ -575,8 +575,11 @@ def load_context(run: Mapping[str, Any], root: Path) -> Context:
     records = None
     if run.get("violations"):
         from luatgt.ingest.extract import load_violations
+        from luatgt.ingest.subject import with_subjects
 
         records = load_violations(root / run["violations"])
+        if run.get("records_version") != "records-v1":  # v1 had no subjects
+            records = with_subjects(records, _chunks(root))
     return e_context(run, _chunks(root), _graph(root), records)
 
 

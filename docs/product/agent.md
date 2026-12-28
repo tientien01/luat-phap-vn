@@ -62,6 +62,15 @@ Rules:
   violation also suspends the licence, since only the suspension applies
   (Art. 5(2)). Before 2025-01-01 there are no points (null). The step 2 legal
   check re-confirms these against Law 88/2025.
+- No points are deducted when one of the violations is driving without a
+  licence: there is no valid licence to deduct from, so total points are 0
+  (user decision 2026-12-28).
+- Some Clauses fine "vi phạm quy định tại điểm ... khoản ... Điều này mà gây
+  tai nạn giao thông" (e.g. Decree 168/2024 Art. 7(10)(b)). When an act such a
+  Clause lists caused an accident, that Clause replaces the act's own fine and
+  points; the two are never added. `lookup_violation` returns the Clause with
+  the act as `if_accident`, and `compute_total_fine` rejects both together
+  (user decision 2026-12-28).
 - An answer that states the computed total fine of two or more violations also
   states the total points when `compute_total_fine` gives more than 0. When
   no sentence about the total states exactly those points, code appends one

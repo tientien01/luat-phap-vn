@@ -54,6 +54,26 @@ has 23%. With no rerank at all the p95 of these answers would be 5.4 s, so that 
 the most a smaller reranker can save. An earlier run on 7 questions gave a p95 of
 8.6 s and the same 33%.
 
+## Realistic questions (2026-12-28)
+
+40 questions worded the way people type them, written by a subagent that saw no
+code, law or benchmark. They are kept apart from the benchmark and are not
+published. 20 were open while faults were fixed; 20 stayed sealed until the code was
+frozen. Expected answers come from the law text and were fixed before the run.
+
+| Sealed questions right, of 20 | Before (`c8a2ad8`) | After (`ddda125`) |
+|---|---|---|
+| Two graders, system names hidden | 9 or 10 | 13 |
+
+- Small sample, one run each: the difference is not significant (sign test
+  p = 0.22 to 0.38). Read it as kinds of failure, not as a rate.
+- The graders are two AI models that agreed on 39 of 40 verdicts; no human checked
+  them. The questions are AI-written too.
+- Far below the benchmark scores: everyday wording is harder than the benchmark.
+- Remaining faults: refusing questions the law covers, a similar but wrong Clause
+  in the agent, and comparing two people read as comparing over time.
+- The open 20 went from 10 to 17, but the fixes were tuned on them.
+
 ## Benchmark
 
 Benchmark `LuatGT-TemporalQA` v2 (`eval/data/luatgt-temporalqa-v2.jsonl`,

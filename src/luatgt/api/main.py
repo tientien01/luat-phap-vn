@@ -130,6 +130,7 @@ def build_pipeline(chat: ChatModel | None = None) -> Pipeline:
         raise RuntimeError("AZURE_OPENAI_ANSWER_DEPLOYMENT is not set")
     from luatgt.ingest.extract import load_violations
     from luatgt.ingest.index import load_chunks
+    from luatgt.ingest.subject import with_subjects
     from luatgt.llm import AzureChat
     from luatgt.retrieval import embed
     from luatgt.retrieval.embed import OnnxEmbedder, encode_cached
@@ -162,6 +163,7 @@ def build_pipeline(chat: ChatModel | None = None) -> Pipeline:
                 graph = store.read_graph(conn)
                 records = store.read_violations(conn)
             _require(records)
+            records = with_subjects(records, chunks)
         except Exception:
             pool.close()
             raise
@@ -177,6 +179,7 @@ def build_pipeline(chat: ChatModel | None = None) -> Pipeline:
         graph = load_graph(corpus)
         records = load_violations()
         _require(records)
+        records = with_subjects(records, chunks)
         vectors = encode_cached(
             embedder, [c.text for c in chunks], Path("data/processed/e")
         )
