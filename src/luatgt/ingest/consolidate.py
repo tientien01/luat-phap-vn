@@ -250,6 +250,67 @@ def parse_command(
     return Unparsed(source, text, "unrecognized amendment command")
 
 
+# the second half of "Sửa đổi, bổ sung các khoản 8, 9, 10 và bổ sung khoản 11
+# vào sau khoản 10 như sau:" (67/2020 Art. 1 cl. 64(b)); "vào trước" is not
+# read here and stays a reported mismatch
+_ADDED = re.compile(
+    r"[,;]?\s+(?:và\s+)?bổ sung\s+(?P<new>(?:các\s+)?(?:điểm|khoản|Điều)\s.+?)"
+    r"\s+vào\s+sau\s+(?P<anchor>.+)$"
+)
+
+
+def parse_compound(
+    source: str, text: str, article: str | None = None, clause: str | None = None
+) -> list[Command] | Unparsed | None:
+    """The amend and the insert of one sentence that amends some units and adds
+    others, sharing one quote; None when `text` is no such sentence. The quote
+    must restate exactly the named units, else the sentence is `Unparsed`."""
+    m = _AMEND.match(text.split("“", 1)[0].strip())
+    added = _ADDED.search(m["t"]) if m and not m["part"] else None
+    block = quoted_block(text)
+    if m is None or added is None or block is None:
+        return None
+
+    def targets(t: str, art: str | None, cl: str | None) -> list[Target]:
+        if cl and not re.search(r"[Kk]hoản|Điều", t):
+            t = f"{t} khoản {cl}"
+        found, ok = parse_targets(t, art)
+        return found if ok else []
+
+    # the anchor comes last, so it names the Article (and clause) of them all
+    anchor = targets(added["anchor"], article, clause)
+    if len(anchor) != 1:
+        return Unparsed(source, text, "unrecognized amendment command")
+    art, cl, point = anchor[0]
+    ctx = cl if point else None
+    old = targets(m["t"][: added.start()], art, ctx)
+    new = targets(added["new"], art, ctx)
+    units = block_units("", block, art, ctx)
+    named = {_target_id("", t) for t in old + new}
+    if (
+        not (old and new)
+        or not named <= {u.id for u in units}
+        or not all(any(_within(u.id, n) for n in named) for u in units)
+    ):
+        return Unparsed(
+            source,
+            text,
+            f"quoted text does not match targets {sorted(named)}: "
+            f"{sorted(u.id for u in units)}",
+        )
+
+    def quote(ts: list[Target]) -> str:
+        ids = [_target_id("", t) for t in ts]
+        return "\n".join(
+            _render(u) for u in units if any(_within(u.id, i) for i in ids)
+        )
+
+    return [
+        Command("amend", tuple(old), "", quote(old), source),
+        Command("insert", (anchor[0],), "", quote(new), source),
+    ]
+
+
 _QUOTE_SPLIT = re.compile(r"“([^“”]*)”")
 _AT = re.compile(
     r"\btại\s+(.*?)(?:,?\s*(?:và\s+)?(?:bãi bỏ\s+)?cụm từ\s*$|$)", re.DOTALL
@@ -373,6 +434,13 @@ def amendment_commands(
     for source, raw, (ctx_art, ctx_cl) in units:
         text = _curly(raw)
         head = text.split("“", 1)[0].strip()
+        both = parse_compound(source, text, ctx_art, ctx_cl)
+        if isinstance(both, list):
+            cmds += both
+            continue
+        if both is not None:
+            bad.append(both)
+            continue
         r = (
             None
             if _PHRASE.match(head)
