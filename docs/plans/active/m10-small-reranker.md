@@ -1,0 +1,210 @@
+# Execution Plan: M10 smaller reranker
+
+Date: 2026-12-28
+
+## Status
+
+Active. Waiting for the user's approval of this plan (Gate 1); no code yet.
+
+## Outcome
+
+The API serves a reranker that takes at most half the time of today's
+`bge-reranker-v2-m3` int8, with answers that are not measurably worse (rule
+below). The result, positive or negative, is in `docs/results.md`. If we train
+a model, it is on HuggingFace with a card.
+
+## Context
+
+- Scope and "done when": `docs/roadmap.md` §13, row M10. This plan changes no
+  SPEC rule; that row is the milestone's spec, so there is no separate folder.
+- Choice rule: `docs/product/evaluation.md` §11.4 (non-inferiority, −5 points).
+- Gate: met narrowly, `docs/results.md` "By stage, with the agent".
+- Code: `src/luatgt/retrieval/rerank.py`, `models/export_onnx.py`,
+  `eval/bench_models.py`, `eval/run_eval.py`, `src/luatgt/api/main.py`,
+  `src/luatgt/agent/backends.py`, `src/luatgt/agent/guard.py`.
+- Size large, risk high (reported numbers): acceptance tests before code, and
+  an independent review before the PR.
+
+### What we know
+
+| Fact | Value | Source |
+|---|---|---|
+| Rerank time, production | mean 2.19 s, 33% of an answer | measured, 2026-12-27, n = 17 |
+| Fast path p95 | 8.0 s, target 8 s; 5.4 s with no rerank at all | measured / computed from it |
+| Query + passage length | p50 188 tokens, p90 419; 25% over 256, 6% over 512 | measured, 162 dev questions |
+| Corpus | 5,271 chunks, 2,303 violation records | measured |
+| Effect of the reranker on v1 test (E5 vs E4) | fine accuracy 0.93 vs 0.89, overlapping CIs | `docs/results.md` |
+
+Speed probe, 2026-12-28: laptop, 2 threads, the same 3 dev questions with 10
+passages each. Absolute times are slower than on Azure, so only the ratio is used.
+
+| Model | Mean | Ratio to bge |
+|---|---|---|
+| bge-reranker-v2-m3 int8 (served) | 6.15 s | 1.00 |
+| mMiniLM int8, max 512 tokens | 1.33 s | 0.22 |
+| Horizon multilingual-reranker-small, only embeddings in int8 | 3.24 s | 0.53 |
+
+If the ratio holds on Azure, mMiniLM reranks in about 0.5 s (inferred). Its
+ranking quality on our questions is not measured yet.
+
+## Scope
+
+In scope:
+
+- Compare ready-made rerankers, then distill a small one.
+- One reranker for both the fast path and the agent.
+- Score thresholds and candidate pool size for the new model, tuned on dev.
+- Serve the winner; publish model and card after the user's OK.
+
+Out of scope:
+
+- The two LLM calls (59% of the time), the embedder, retrieval.
+- GPU serving, a hosted rerank API, the Serving Lab.
+- New benchmark questions.
+
+## Approach
+
+### Step 1. Offline ranking benchmark (no LLM cost)
+
+Save, for each dev question with gold provisions, the 30 fused candidates and
+the text the reranker sees (from cached query understanding). A script scores
+them with any reranker and reports, with paired bootstrap CIs against bge:
+
+- **Recall@5**, the main metric: the answer model reads the top 5.
+- MRR and Hit@1, per group and for colloquial questions.
+- For the agent: Recall@5 and Hit@1 on violation records, groups C and F.
+- For refusals: how well the top score separates group E from the rest.
+
+It must reproduce bge's Recall@5 and MRR from the E12 dev run on the served
+pool of 10. If it does not, fix the script before comparing anything.
+
+### Step 2. Ready-made models
+
+| Candidate | Size | Why, and what to watch |
+|---|---|---|
+| bge-reranker-v2-m3 | 568M | Reference and teacher |
+| No reranker | 0 | Floor: shows what the reranker is worth |
+| mMiniLMv2-L12 (mMARCO) | 118M | Same tokenizer as bge, fastest in the probe |
+| Horizon multilingual-reranker-small | 141M | November 2026, distilled from Qwen3-Reranker-4B; trained at 384 tokens |
+| Lupe multilingual-reranker-small | 141M | November 2026; claims to beat the two above on MIRACL |
+| PhoRanker | 135M | Vietnamese only; 256-token limit cuts 25% of our pairs; word segmentation time counts |
+
+Excluded: jina-reranker-v2 (non-commercial licence); ViRanker and
+AITeamVN/Vietnamese_Reranker (568M, as slow as bge); gte-multilingual-reranker-base
+(306M, unlikely to halve the time; added back only if every small model fails).
+
+Each is exported to int8 the same way and timed interleaved on 2 threads. A
+faster model may rerank 20 or 30 candidates instead of 10 in the same budget;
+pools 10, 20 and 30 are all reported.
+
+**Stop and report to the user**, with the table, before any training.
+
+### Step 3. Training data
+
+- An LLM (`gpt-4.1-mini`) writes about 3 questions per provision, formal and
+  colloquial, naming the vehicle. Target 5,000 to 8,000 questions. Estimated
+  cost under $3; a 50-provision pilot gives the real figure first.
+- Each question gets its source passage plus about 8 hard negatives: the same
+  behavior for another vehicle, a neighboring point, and top wrong hits from
+  our own retrieval at the same date.
+- bge scores every pair. Drop questions where bge ranks the source passage
+  badly, and negatives that score as high as it (likely also correct).
+- **Leakage guard:** provision families that hold a dev or test gold answer are
+  never the source of a training question, and questions close to a benchmark
+  question are removed. A test enforces both.
+- The user reads 50 random samples before training.
+
+### Step 4. Distillation
+
+- Student: the best small model from step 2, already a reranker, so it starts
+  from a working state.
+- Loss: MarginMSE. The student learns the *gap* bge puts between a right and a
+  wrong passage, not bge's exact scores.
+- `CrossEncoderTrainer` from sentence-transformers on a free Kaggle or Colab
+  T4. The user starts the notebook; no NVIDIA GPU was found on the laptop.
+- 3 seeds, checkpoint picked on a held-out slice of the generated data, then
+  compared on dev. At most 3 training rounds, one change each.
+
+### Step 5. Full system on dev
+
+At most two finalists (best ready-made, best trained) run the full pipeline:
+
+- Two thresholds belong to bge's score scale and are set again per model:
+  `REFUSE_BELOW` (0.5, `api/main.py`) and the agent's `UNLIKE_BELOW`
+  (`agent/guard.py`).
+- Fast path (A, B, D, E) and agent (C, F) against E12 and A41 rerun on the same
+  code. Cached LLM replies are reused where the context did not change.
+- int8 against fp32: answers must not depend on the export.
+
+### Step 6. One test run, then ship
+
+Commit model, thresholds, pool and analysis script first. Then one test run per
+finalist, with the references rerun on the same commit. Decision rule:
+
+1. Fine accuracy: one-sided 95% lower bound of the paired difference to E12
+   above −5 points (cluster bootstrap); same rule for total fine accuracy of
+   the agent on group F.
+2. Refusal recall on group E at least 90% (SPEC §1.5).
+3. Rerank time at most 50% of bge.
+4. Among those that pass: the trained model if it beats the best ready-made one
+   on accuracy at similar speed or on speed at similar accuracy; otherwise the
+   ready-made one. If none passes, keep bge and report that.
+
+Then, each with the user's OK: push the model image, open the PR, deploy,
+publish on HuggingFace. Production rerank time is read from the Langfuse stage
+timings of normal use, so measuring does not spend the web quota.
+
+## Risks And Recovery
+
+- **The test is small.** About 76 fast-path questions carry a fine, so a net
+  loss of 2 already fails rule 1 (−2.6 points, lower bound about −5.7) and a net
+  loss of 1 passes. A fail can mean "not proven", and is reported that way.
+- **Refusals break silently** when the score scale changes. Covered by a
+  per-model threshold and the group E check; dev has only 21 E questions.
+- **The agent gets worse while the fast path looks fine**, since both share the
+  reranker. Both are measured. Fallback: bge for the agent, at the cost of
+  keeping two models in memory.
+- **The student copies bge's mistakes.** Filters in step 3; beating bge is not
+  expected, matching it is the goal.
+- **Users notice little:** about 1.1 to 1.7 s of a 6.5 s median. Image size,
+  memory and cold start are measured too, since the model file is about 4 times
+  smaller.
+- **Rollback:** the current image and its model digest stay available; revert
+  the PR and redeploy.
+
+## Progress
+
+- [ ] 0. User approves this plan.
+- [ ] 1. Offline ranking benchmark reproduces bge's numbers.
+- [ ] 2. Table of ready-made models. **Stop: user decides on training.**
+- [ ] 3. Training data, leakage test, user reads 50 samples.
+- [ ] 4. Distillation, 3 seeds, dev comparison.
+- [ ] 5. Finalists through the full system on dev; thresholds and pool fixed.
+- [ ] 6. Pre-registered test run, results, model image, PR, deploy, model card.
+
+## Decisions
+
+- 2026-12-28: The user chose M10 over M9b.
+- 2026-12-28 (auto): add two November 2026 models (Horizon, Lupe) to the
+  roadmap's baselines; they are the closest to a ready-made answer.
+- 2026-12-28 (auto): add "no reranker" as a floor, because the measured gain of
+  the reranker on v1 test sits inside overlapping CIs.
+- 2026-12-28 (auto): exclude whole provision families of dev and test gold from
+  training sources, stricter than the roadmap's near-duplicate removal, so the
+  test measures provisions the model never trained on as answers.
+
+## Needs your input
+
+- [ ] 2026-12-28: Approve this plan? Blocks: step 1 onward.
+
+## Validation
+
+- Focused proof: unit tests for metrics, candidate files, leakage guard, export
+  parity and per-model thresholds.
+- Integration or end-to-end proof: dev and test reports under `eval/reports/`;
+  a local API run with the new model; rerank stage time in production.
+- Repository-required checks: `bash scripts/check.sh`.
+
+## Result
+
+Not started.
