@@ -128,6 +128,16 @@ temporary firewall rule) and the user's OK.
   set (`runs/frozen/`), which the fixes were tuned on, so it is no result. Still
   wrong: R08 (no amounts), R28 (refused, score 0.486), R38 (no 10-day limit).
 - [ ] 4. Sealed questions opened after the freeze, scored; dev rerun.
+  - Code frozen at `ddda125`.
+  - Dev rerun, 251 questions, against `A41-dev-20261225T162152Z` (group C:
+    `...T185516Z`): no material change. Fine accuracy A 0.972 → 0.986 (A089 now
+    right), B 0.947 → 0.947, C 0.926 → 0.963, total fine F 0.950 → 0.925 (F009 up;
+    F006, F012 down: the model picked a similar clause). Refusals and retrieval
+    unchanged. Differences of one or two questions are noise. Cost 1.33 USD.
+  - Sealed set opened; answers drafted from the law text before any system run
+    (`sealed-gold.jsonl`, `sealed-review.md`). They wait for the user's approval.
+  - Then: run the old system (`c8a2ad8`) and the new one once each, with
+    `eval/run_realistic.py --questions .../sealed-gold.jsonl`.
 - [ ] 5. Results recorded, PR.
 
 ## Decisions
@@ -156,6 +166,11 @@ temporary firewall rule) and the user's OK.
 
 ## Needs your input
 
+- [ ] 2026-12-28: Approve the 20 sealed answers in
+  `eval/data/drafts-real/sealed-review.md`. Blocks: the sealed score (step 4).
+- [ ] 2026-12-28: SPEC §17.3 names no rule for two cases the code now decides: no
+  points are deducted from a rider without a licence, and a graver accident
+  Clause replaces the act it points to. Add both? Recommend yes. Blocks: nothing.
 - [x] 2026-12-28: Approve the 20 open answers in
   `eval/data/drafts-real/review.md`. Blocks: step 2.
   Answered 2026-12-28: approved with edits to R03, R27, R29 and optional notes.
