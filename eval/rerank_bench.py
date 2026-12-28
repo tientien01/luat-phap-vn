@@ -48,6 +48,7 @@ SERVED_POOL = 10
 FAST_K, AGENT_K = 30, 20
 METRICS = ("recall@5", "mrr", "hit@1")
 REFERENCE = "bge"
+STUDENT = "lupe"  # what the distilled models started from
 # name -> (export folder, max tokens per query + passage; mminilm and phoranker
 # have no positions beyond theirs)
 MODELS = {
@@ -58,6 +59,8 @@ MODELS = {
     "lupe": ("lupe", 1024),
     "phoranker": ("phoranker", 256),
 }
+# one per training seed, exported once the Kaggle run is back
+MODELS |= {f"distill-{seed}": (f"distill-{seed}", 1024) for seed in range(3)}
 
 
 @dataclass(frozen=True)
@@ -378,13 +381,23 @@ def score_model(path: Path, name: str, precision: str, threads: int | None) -> N
     print(f"{label}: {sum(map(len, scores))} pairs, {time.perf_counter() - start:.0f}s")
 
 
+def to_time() -> list[str]:
+    """Every model but the distilled ones not exported yet."""
+    root = Path("models/onnx")
+    return [
+        name
+        for name, (folder, _) in MODELS.items()
+        if not name.startswith("distill-") or (root / folder).exists()
+    ]
+
+
 def time_models(path: Path, n: int, threads: int) -> None:
     """Seconds to rerank the served pool, models taking turns on each question."""
     import numpy as np
 
     cases = [c for c in load_cases(path) if c.path == "fast" and len(c.texts) >= 10]
     picks = np.random.default_rng(0).choice(len(cases), n, replace=False)
-    models = {name: load_model(name, threads) for name in MODELS}
+    models = {name: load_model(name, threads) for name in to_time()}
     for m in models.values():  # the first call allocates buffers
         m.score(cases[0].query, cases[0].texts[:2])
     seconds: dict[str, list[float]] = {name: [] for name in models}
@@ -516,6 +529,11 @@ def report(path: Path, out: Path, reference: Path) -> None:
                 [scores[REFERENCE][i] for i in index],
                 pools[0],
             )
+            start = (
+                question_metrics(chosen, [scores[STUDENT][i] for i in index], pools[0])
+                if STUDENT in scores
+                else None
+            )
             for label, per in table.items():
                 cell = result.setdefault(part, {}).setdefault(f"pool {pool}", {})
                 cell[label] = {"n": len(per)} | {
@@ -533,6 +551,13 @@ def report(path: Path, out: Path, reference: Path) -> None:
                     }
                     for m in METRICS
                 }
+                if start is not None and label.startswith("distill-"):
+                    for m in METRICS:
+                        cell[label][m]["minus_student"] = compare(
+                            {q: v[m] for q, v in per.items()},
+                            {q: v[m] for q, v in start.items()},
+                            gold,
+                        )
     summary = {
         "cases_sha256": sha,
         "dataset_sha256": _sha(DATASET),
@@ -562,14 +587,17 @@ def report(path: Path, out: Path, reference: Path) -> None:
                 "",
                 "| model | "
                 + " | ".join(METRICS)
-                + " | Recall@5 minus served | Hit@1 minus served |",
-                "|---" * (len(METRICS) + 3) + "|",
+                + " | Recall@5 minus served | Hit@1 minus served"
+                + f" | Hit@1 minus {STUDENT} |",
+                "|---" * (len(METRICS) + 4) + "|",
             ]
             for label, v in cell.items():
                 values = [f"{v[m]['value'][0]:.3f}" for m in METRICS]
                 for m in ("recall@5", "hit@1"):
                     d = v[m]["minus_served"]
                     values.append(f"{d[0]:+.3f} [{d[1]:+.3f}, {d[2]:+.3f}]")
+                d = v["hit@1"].get("minus_student")
+                values.append(f"{d[0]:+.3f} [{d[1]:+.3f}, {d[2]:+.3f}]" if d else "")
                 lines.append(f"| {label} | " + " | ".join(values) + " |")
             lines.append("")
     (out / "report.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")

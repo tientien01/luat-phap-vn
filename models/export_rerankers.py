@@ -1,5 +1,5 @@
-"""Export the ready-made reranker candidates of plan M10 step 2 to ONNX fp32 and
-int8 with `export_onnx.export`. Weights are quantized per channel: on dev, per
+"""Export the reranker candidates of plan M10 (ready-made, or `distill-N` from the
+Kaggle run of `distill_reranker.py` with seed N) to ONNX fp32 and int8 with `export_onnx.export`. Weights are quantized per channel: on dev, per
 tensor (as the served bge-reranker-v2-m3) cost lupe 0.05 of Hit@1.
 
 Usage: uv run --group embed --group ingest python models/export_rerankers.py NAME
@@ -7,8 +7,10 @@ Writes `models/onnx/<NAME>/<fp32|int8>/`. The run fails when fp32 differs from
 torch; the int8 gap is printed, because the benchmark measures its effect.
 """
 
+import hashlib
 import shutil
 import sys
+from pathlib import Path
 
 import numpy as np
 from export_onnx import MAX_SCORE_DELTA, OUT, QUERY, TEXTS, export
@@ -33,11 +35,23 @@ MODELS = {
     "phoranker": ("itdainb/PhoRanker", "cb3e1f155e71896fb7f6f1e0efbdab0e83e88f10"),
 }
 
+TRAINED = Path("data/processed/rerank/kaggle/out")
+
+
+def source(name: str) -> tuple[str, str]:
+    """Model id and revision. A trained model has no Hub revision: the hash of its
+    weights stands in, so the score caches never mix two training runs."""
+    if not name.startswith("distill-"):
+        return MODELS[name]
+    folder = TRAINED / f"seed-{name.removeprefix('distill-')}"
+    weights = (folder / "model.safetensors").read_bytes()
+    return folder.as_posix(), hashlib.sha256(weights).hexdigest()[:40]
+
 
 def main() -> int:
     utf8_stdio()
     name = sys.argv[1]
-    model_id, revision = MODELS[name]
+    model_id, revision = source(name)
     root = OUT / name
     if root.exists():
         print(f"{root} exists; delete it to export again")

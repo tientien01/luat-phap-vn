@@ -284,6 +284,17 @@ with GPU and internet on. One GPU only: the loss is not written for DataParallel
 Bring back `out/report.json`, `out/teacher.json` and the `out/seed-*` folders.
 Smoke-tested on this laptop's CPU with 12 rows and another teacher; not yet on a GPU.
 
+After it is back in `data/processed/rerank/kaggle/out/`, for each seed N:
+
+```
+uv run --group embed --group ingest python models/export_rerankers.py distill-N
+uv run python eval/rerank_bench.py score --model distill-N
+```
+
+then `time` (alone) and `report --reference eval/reports/<the E12 dev run>` as in
+step 1. The report compares each `distill-N` with bge and with the original lupe.
+The export was tried with lupe's own files as a stand-in seed: same int8 scores.
+
 ## Risks And Recovery
 
 - **The test is small.** About 76 fast-path questions carry a fine, so a net
