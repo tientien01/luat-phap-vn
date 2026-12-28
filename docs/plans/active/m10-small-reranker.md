@@ -4,7 +4,8 @@ Date: 2026-12-28
 
 ## Status
 
-Active. Waiting for the user's approval of this plan (Gate 1); no code yet.
+Active. Steps 1 and 2 are done (approved by the user on 2026-12-28). Stopped:
+the user decides what comes next, see Needs your input.
 
 ## Outcome
 
@@ -99,6 +100,38 @@ pools 10, 20 and 30 are all reported.
 
 **Stop and report to the user**, with the table, before any training.
 
+#### Result, 2026-12-28 (dev, measured)
+
+Full tables: `eval/reports/M10-rerank-dev-20261228/`. "Fast" is the 155 questions
+with gold that production answers on the fast path; "agent" is 228 violation
+lookups of the 75 questions routed to the agent. Brackets: 95% cluster CI.
+
+| Model (int8) | Time vs bge | Fast Recall@5 | Fast Hit@1 | Fast Hit@1 minus bge | Agent Hit@1 |
+|---|---|---|---|---|---|
+| bge (served) | 1.00 | 0.987 | 0.923 | | 0.790 |
+| **lupe** | 0.31 | 0.987 | 0.871 | −0.052 [−0.103, −0.006] | 0.737 |
+| horizon | 0.31 | 0.987 | 0.819 | −0.103 [−0.161, −0.045] | 0.797 |
+| mMiniLM | 0.15 | 0.974 | 0.832 | −0.090 [−0.142, −0.039] | 0.793 |
+| PhoRanker | 0.21 | 0.955 | 0.755 | −0.168 [−0.232, −0.103] | 0.647 |
+| no reranker | 0 | 0.968 | 0.800 | −0.123 [−0.187, −0.058] | 0.717 |
+
+- Step 1 holds: bge gives the stored E12 dev run's Recall@5 (0.952) and MRR
+  (0.939) on its 230 questions. 239 of 251 rankings are identical, none has the
+  same pool in another order, and 12 have a slightly different pool (the corpus
+  changed since that run; cause inferred).
+- Lupe is the best small model on the fast path: bge's Recall@5 at a third of the
+  time. It puts the right clause first less often, and separates group E less well
+  (AUC 0.86 vs 0.92, only 12 questions).
+- A pool of 20 adds one question's worth of Recall@5 at most (0.994); 30 adds
+  nothing more.
+- Agent Recall@5 is 0.973 even with no reranker, so only Hit@1 tells models apart
+  there. No agent replay called `search_provisions`.
+- Two settings mattered. Cutting input at 512 tokens cost lupe and horizon 0.02 to
+  0.03 of Recall@5, so both read 1,024. Per-tensor int8 cost lupe 0.05 of Hit@1, so
+  the candidates are quantized per channel. Both were picked on this same dev set.
+- Limits: this measures ranking, not answers; time is a ratio from 8 questions on a
+  laptop with 2 threads, not Azure.
+
 ### Step 3. Training data
 
 - An LLM (`gpt-4.1-mini`) writes about 3 questions per provision, formal and
@@ -174,9 +207,9 @@ timings of normal use, so measuring does not spend the web quota.
 
 ## Progress
 
-- [ ] 0. User approves this plan.
-- [ ] 1. Offline ranking benchmark reproduces bge's numbers.
-- [ ] 2. Table of ready-made models. **Stop: user decides on training.**
+- [x] 0. User approves this plan (steps 1 and 2; training is decided after step 2).
+- [x] 1. Offline ranking benchmark reproduces bge's numbers.
+- [x] 2. Table of ready-made models. **Stop: user decides on training.**
 - [ ] 3. Training data, leakage test, user reads 50 samples.
 - [ ] 4. Distillation, 3 seeds, dev comparison.
 - [ ] 5. Finalists through the full system on dev; thresholds and pool fixed.
@@ -193,9 +226,19 @@ timings of normal use, so measuring does not spend the web quota.
   training sources, stricter than the roadmap's near-duplicate removal, so the
   test measures provisions the model never trained on as answers.
 
+- 2026-12-28 (auto): the agent path is judged by Hit@1, not Recall@5, which is
+  at its ceiling with no reranker.
+- 2026-12-28 (auto): PhoRanker's words are segmented with pyvi, already a
+  dependency, instead of the VnCoreNLP (Java) its card names.
+
 ## Needs your input
 
-- [ ] 2026-12-28: Approve this plan? Blocks: step 1 onward.
+- [x] 2026-12-28: Approve this plan? Answered 2026-12-28: steps 1 and 2.
+- [ ] 2026-12-28: After the table, what next? Options: (a) run lupe through the
+  full system on dev first (step 5), then decide on training; (b) train now, from
+  lupe (steps 3 and 4); (c) stop M10 and keep bge. Recommend (a): lupe already
+  finds as many clauses, so training only pays if its lower Hit@1 hurts answers,
+  and step 5 needs lupe's numbers as the baseline either way. Blocks: steps 3 to 6.
 
 ## Validation
 
