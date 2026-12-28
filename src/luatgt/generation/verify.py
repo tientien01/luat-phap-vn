@@ -31,6 +31,16 @@ def raw_ids(text: str) -> list[str]:
     return _RAW_ID.findall(text)
 
 
+def says_refusal(text: str) -> bool:
+    """The model found no basis: it opens with the refusal wording, or uses it
+    and cites nothing, so what it claims around it has no source. With a
+    citation it is a partial answer (one act found, another not)."""
+    found = text.strip().upper()
+    if REFUSAL not in found:
+        return False
+    return found.startswith(REFUSAL) or not (parse_citations(text) + raw_ids(text))
+
+
 @dataclass(frozen=True)
 class Check:
     ok: bool

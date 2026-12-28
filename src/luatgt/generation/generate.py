@@ -23,7 +23,7 @@ from luatgt.generation.favorable import (
     same_act,
 )
 from luatgt.generation.prompts import messages
-from luatgt.generation.verify import retry_messages, verify
+from luatgt.generation.verify import retry_messages, says_refusal, verify
 from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import Chunk
 from luatgt.llm import ChatModel
@@ -418,11 +418,11 @@ class Pipeline:
             period is not None
             and period[1] < current
             and self.records
-            and not text.strip().upper().startswith(REFUSAL)
+            and not says_refusal(text)
             and lighter_today(cited_records(text, records), self.records, current)
         ):  # §4.4: a past day's rule heavier than today's (plan m8 A9)
             text += "\n\n" + NOTE
-        if not text.strip().upper().startswith(REFUSAL):
+        if not says_refusal(text):
             text = with_criminal_note(text, question)
         return Generated(
             text,
