@@ -5,7 +5,8 @@ Date: 2026-12-28
 ## Status
 
 Active. Steps 1 and 2 are done, and step 5 for the ready-made finalist, lupe.
-The training data pilot of step 3 is done. The samples were reviewed; the full set is being generated.
+The training data pilot of step 3 is done. Step 3 is done. Waiting for the user to run the training on
+Kaggle (step 4).
 
 ## Outcome
 
@@ -191,6 +192,21 @@ samples again, notes in hand, and the script.
   ones, and do not pick a checkpoint by label accuracy on held-out rows.**
 - 0.065 USD for 50 provisions; the full set is estimated under 2.5 USD.
 
+#### Full set, 2026-12-28 (measured)
+
+`data/processed/rerank/train-v2/rows.jsonl` (32 MB, not in Git; hashes and counts
+in `eval/reports/M10-train-data-20261228/run.json`).
+
+- 4,351 questions from 1,081 provisions, 8.7 passages each, 37,964 pairs. Under the
+  5,000 target: the guard leaves only 230 provisions on driving a car, motorbike,
+  bicycle or on foot. 1.47 USD.
+- By vehicle: car 1,075, motorbike 514, tractor 720, bicycle 148, pedestrian 16,
+  none 1,878. Held out by Clause for picking an epoch: 424.
+- Audit by a script that does not use the guard: 0 passages in a test clause, 0 that
+  touch a dev gold provision, 0 that hold a gold record's wording, 0 benchmark
+  questions. The first build failed it (18 passages held a test answer inside a
+  longer text), hence `drop_copies`.
+
 ### Step 4. Distillation
 
 - Student: the best small model from step 2, already a reranker, so it starts
@@ -254,6 +270,20 @@ Then, each with the user's OK: push the model image, open the PR, deploy,
 publish on HuggingFace. Production rerank time is read from the Langfuse stage
 timings of normal use, so measuring does not spend the web quota.
 
+#### Running step 4 on Kaggle
+
+Upload `rows.jsonl` and `models/distill_reranker.py` as a private dataset; notebook
+with GPU and internet on. One GPU only: the loss is not written for DataParallel.
+
+```
+!pip install -q "sentence-transformers==6.3.0" "transformers==5.17.0" "huggingface-hub<2" datasets accelerate
+!CUDA_VISIBLE_DEVICES=0 python /kaggle/input/<dataset>/distill_reranker.py --rows /kaggle/input/<dataset>/rows.jsonl --out /kaggle/working/out
+!rm -rf /kaggle/working/out/checkpoints-*
+```
+
+Bring back `out/report.json`, `out/teacher.json` and the `out/seed-*` folders.
+Smoke-tested on this laptop's CPU with 12 rows and another teacher; not yet on a GPU.
+
 ## Risks And Recovery
 
 - **The test is small.** About 76 fast-path questions carry a fine, so a net
@@ -277,7 +307,7 @@ timings of normal use, so measuring does not spend the web quota.
 - [x] 0. User approves this plan (steps 1 and 2; training is decided after step 2).
 - [x] 1. Offline ranking benchmark reproduces bge's numbers.
 - [x] 2. Table of ready-made models. **Stop: user decides on training.**
-- [ ] 3. Training data, leakage test, user reads 50 samples. Pilot and test done.
+- [x] 3. Training data, leakage test, user reads 50 samples.
 - [ ] 4. Distillation, 3 seeds, dev comparison.
 - [ ] 5. Finalists through the full system on dev; thresholds and pool fixed.
   Done for lupe (0.9 and 0.9, pool 10); the trained model is open.
