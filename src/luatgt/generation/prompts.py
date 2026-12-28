@@ -4,12 +4,15 @@ from collections.abc import Sequence
 from datetime import date
 
 from luatgt.generation import Passage
+from luatgt.generation.accident import counted_twice
 from luatgt.generation.citations import REFUSAL
 from luatgt.ingest.extract import Violation
 from luatgt.ingest.index import doc_label
 
 PROMPT_VERSION = "answer-v2"
-RECORDS_VERSION = "records-v1"  # the structured block E6+ adds (plan M5 step 4)
+# the structured block E6+ adds (plan M5 step 4); v2: who a record applies to, and
+# which Clause replaces which after an accident
+RECORDS_VERSION = "records-v2"
 
 SYSTEM = (
     "Bạn là trợ lý trả lời câu hỏi về pháp luật giao thông đường bộ Việt Nam. "
@@ -53,6 +56,8 @@ def render_records(records: Sequence[Violation]) -> str:
     lines = ["Bản ghi mức phạt trích từ văn bản (dùng để đối chiếu con số):"]
     for r in records:
         bits = [VEHICLES.get(r.vehicle_type or "", "mọi đối tượng")]
+        if r.applies_to:
+            bits.append(f"áp dụng với {r.applies_to}")
         if r.fine_min is not None and r.fine_max is not None:
             bits.append(f"phạt tiền từ {_vnd(r.fine_min)} đến {_vnd(r.fine_max)}")
         elif r.org_fine_min is None:
@@ -73,6 +78,11 @@ def render_records(records: Sequence[Violation]) -> str:
             f"- {cite(r.provision_id)} (hiệu lực {r.valid_from:%d/%m/%Y}–{until}): "
             + "; ".join(bits)
         )
+    lines += [
+        f"- Khi gây tai nạn, {cite(g.provision_id)} thay cho {cite(b.provision_id)}: "
+        "chỉ áp dụng mức nặng hơn, không cộng hai mức."
+        for b, g in counted_twice(records)
+    ]
     return "\n".join(lines)
 
 

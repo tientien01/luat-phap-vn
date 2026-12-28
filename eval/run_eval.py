@@ -414,11 +414,13 @@ def main(
         records = None
         if args.config in ("E6", "E7", "E8", "E9", "E10", "E11", "E12"):
             from luatgt.ingest.extract import load_violations
+            from luatgt.ingest.subject import with_subjects
 
             records = load_violations(args.violations)
             if not records:  # would silently turn off lookup and the E9 filter
                 print(f"{args.violations}: no violation records", file=sys.stderr)
                 return 1
+            records = with_subjects(records, chunks)  # as the API's pipeline
         answerer = E(
             args.config,
             chat,

@@ -28,6 +28,7 @@ from pydantic import (
 
 from luatgt.agent.envelope import Envelope, Provenance, error, not_found
 from luatgt.generation import Passage
+from luatgt.generation.accident import counted_twice, graver_records
 from luatgt.generation.citations import parse_citations
 from luatgt.generation.prompts import cite
 from luatgt.generation.verify import raw_ids, verify
@@ -45,6 +46,7 @@ Search = Callable[[str, Period, str | None, int], list[tuple[Chunk, float]]]
 History = Callable[[str], list[dict[str, Any]] | None]
 
 _EXCEPTIONS = re.compile(r",?\s*trừ\s+các\s+hành\s+vi", re.IGNORECASE)
+_NO_LICENCE = re.compile(r"\s*không có giấy phép lái xe", re.IGNORECASE)
 _SEARCH_TEXT = 600  # chars of a chunk shown to the model
 MAX_PERIODS = 12  # compare_periods: match calls per request (corpus has <= 10)
 
@@ -213,6 +215,26 @@ def _concise(text: str) -> str:
     )
 
 
+def _if_accident(ctx: ToolContext, r: Violation, day: date) -> dict[str, Any]:
+    """`if_accident`: the graver violation that replaces `r` when it caused an
+    accident; {} when no Clause points to `r`."""
+    found = graver_records(r, [g for g in ctx.records if _valid_at(g, day)])
+    if not found:
+        return {}
+    g = found[0]
+    return {
+        "if_accident": {
+            "result_id": violation_id(g),
+            "provision_id": g.provision_id,
+            "fine_min": g.fine_min,
+            "fine_max": g.fine_max,
+            "points": g.points_deducted,
+            "suspension_min_months": g.suspension_min_months,
+            "suspension_max_months": g.suspension_max_months,
+        }
+    }
+
+
 def _candidate(r: Violation, score: float, detailed: bool) -> dict[str, Any]:
     return {
         "result_id": violation_id(r),
@@ -220,6 +242,7 @@ def _candidate(r: Violation, score: float, detailed: bool) -> dict[str, Any]:
         "citation": cite(r.provision_id),
         "behavior_text": r.behavior_text if detailed else _concise(r.behavior_text),
         "vehicle_type": r.vehicle_type,
+        "applies_to": r.applies_to,
         "fine_min": r.fine_min,
         "fine_max": r.fine_max,
         "points": r.points_deducted,
@@ -324,7 +347,10 @@ def lookup_violation(ctx: ToolContext, args: LookupViolationArgs) -> Envelope:
             {
                 "behavior": behavior,
                 "status": "ok" if ranked else "not_found",
-                "candidates": [_candidate(r, s, detailed) for r, s in ranked],
+                "candidates": [
+                    _candidate(r, s, detailed) | _if_accident(ctx, r, args.as_of)
+                    for r, s in ranked
+                ],
             }
         )
         for r, _ in ranked:
@@ -523,6 +549,8 @@ def _total_points(records: Sequence[Violation], as_of: date) -> int | None:
         return None
     if any((r.suspension_max_months or 0) > 0 for r in records):
         return 0
+    if any(_NO_LICENCE.match(r.behavior_text) for r in records):
+        return 0  # no valid licence, so none to deduct from
     return max(r.points_deducted or 0 for r in records)
 
 
@@ -547,6 +575,14 @@ def compute_total_fine(ctx: ToolContext, args: ComputeTotalFineArgs) -> Envelope
     stale = [violation_id(r) for r in records if not _valid_at(r, args.as_of)]
     if stale:
         return error(f"not valid at {args.as_of}: " + ", ".join(stale))
+    if twice := counted_twice(records):
+        return error(
+            "; ".join(
+                f"{violation_id(g)} replaces {violation_id(b)} when it caused an "
+                "accident: never add the two"
+                for b, g in twice
+            )
+        )
     suspends = [r for r in records if (r.suspension_max_months or 0) > 0]
     points = _total_points(records, args.as_of)
     others = list(dict.fromkeys(p for r in records for p in r.other_penalties))

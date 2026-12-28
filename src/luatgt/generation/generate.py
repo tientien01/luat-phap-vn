@@ -9,8 +9,19 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from luatgt.generation import Passage
+from luatgt.generation.accident import (
+    graver_records,
+    mentions_accident,
+    with_criminal_note,
+)
 from luatgt.generation.citations import REFUSAL
-from luatgt.generation.favorable import NOTE, cited_records, lighter_today, prepare
+from luatgt.generation.favorable import (
+    NOTE,
+    cited_records,
+    lighter_today,
+    prepare,
+    same_act,
+)
 from luatgt.generation.prompts import messages
 from luatgt.generation.verify import retry_messages, verify
 from luatgt.ingest.extract import Violation
@@ -24,6 +35,11 @@ from luatgt.retrieval.temporal import Period, has_date, overlaps, question_perio
 
 K_CANDIDATES = 30  # fused hits per query (§7.2 step 2b)
 K_RECORDS = 5  # records the query lookup (E6 variant b) adds
+# the same act in two vehicles' Articles overlaps 0.71 or more; other acts reach
+# 0.70, so the match must also be the best one the other way round
+SAME_ACT = 0.71
+ALL_VEHICLES = ("car", "motorbike", "tractor", "bicycle")  # US-01 AC2
+MAX_ADDED = 4  # chunks `_complete` adds to the context
 RETRIEVE_WITH = ("question", "rewritten", "both")
 RERANK_WITH = ("question", "rewritten", "max")
 
@@ -107,10 +123,16 @@ class Pipeline:
         if not (self.vehicle_filter and vehicle and self.records):
             return lambda c: True
         if self._article_vehicle is None:
+            named: dict[str, set[str | None]] = {}
+            for r in self.records:
+                named.setdefault(r.provision_id.split(".")[0], set()).add(
+                    r.vehicle_type
+                )
+            # an Article on several vehicles (Decree 168/2024 Art. 18) is no one's
             self._article_vehicle = {
-                r.provision_id.split(".")[0]: r.vehicle_type
-                for r in self.records
-                if r.vehicle_type is not None
+                a: v
+                for a, vs in named.items()
+                if len(vs) == 1 and (v := next(iter(vs))) is not None
             }
         known = self._article_vehicle
         return lambda c: any(
@@ -140,6 +162,54 @@ class Pipeline:
             return [(c, 1 / (n + 1)) for n, c in enumerate(ranked[:limit])]
         size = max(self.rerank_pool, limit) if self.rerank_pool else len(ranked)
         return rerank_scored(text, ranked[:size], self.reranker, limit)
+
+    def _complete(
+        self,
+        context: Sequence[Chunk],
+        question: str,
+        period: Period | None,
+        query: Query | None,
+    ) -> list[Chunk]:
+        """Chunks the ranking misses because their wording or vehicle differs:
+        the same act for the other vehicle types when the question names none
+        (US-01 AC2), and the graver Clause that replaces an act that caused an
+        accident. Read from the records: no model call."""
+        if not self.records or period is None:
+            return []
+        valid = [r for r in self.records if overlaps(r.valid_from, r.valid_to, period)]
+        held = {pid for c in context for pid in c.provision_ids}
+        found = [r for r in valid if r.provision_id in held]
+        found.sort(  # best-ranked chunk first
+            key=lambda r: next(
+                i for i, c in enumerate(context) if r.provision_id in c.provision_ids
+            )
+        )
+        more: list[Violation] = []
+        if query is not None and query.vehicle_type is None:
+            for vehicle in ALL_VEHICLES:
+                pool = [r for r in valid if r.vehicle_type == vehicle]
+                for r in found:
+                    if r.vehicle_type in (None, vehicle):
+                        continue
+                    own = [o for o in valid if o.vehicle_type == r.vehicle_type]
+                    same = same_act(r, pool, SAME_ACT)
+                    if same is not None and same_act(same, own, SAME_ACT) == r:
+                        more.append(same)
+                        break  # one act per vehicle: the best-ranked one
+        if mentions_accident(question):
+            # only the best match and its siblings: a Clause linked from a
+            # lower hit fined a drunk rider's own fall as another act's accident
+            acts = [*found[:1], *more]
+            more = [g for r in acts for g in graver_records(r, valid)] + more
+        wanted = list(
+            dict.fromkeys(r.provision_id for r in more if r.provision_id not in held)
+        )[:MAX_ADDED]
+        return [
+            c
+            for pid in wanted
+            for c in self.chunks
+            if pid in c.provision_ids and overlaps(c.valid_from, c.valid_to, period)
+        ]
 
     def _lookup(
         self, context: Sequence[Chunk], period: Period | None, query: Query | None
@@ -213,6 +283,7 @@ class Pipeline:
         judge rebuilds a run's prompt with it (plan A3). `applied_date` False:
         no "Thời điểm áp dụng" line, as prompt answer-v1 had."""
         context = list(ranked[: self.k_context])
+        context += self._complete(context, question, period, query)
         if self.graph is not None and period is not None:
             context += expand(context, self.chunks, self.graph, period)
         records = self._lookup(context, period, query)
@@ -332,7 +403,7 @@ class Pipeline:
         retries = 0
         if self.corpus_ids is not None:
             evidence = passages + [record_passage(r) for r in records]
-            check = verify(text, evidence, self.corpus_ids, records)
+            check = verify(text, evidence, self.corpus_ids, records, question)
             lap("verify")
             if not check.ok:
                 retries = 1
@@ -340,7 +411,7 @@ class Pipeline:
                     on_retry()
                 text = self._write(retry_messages(prompt, text, check), on_token)
                 lap("retry")
-                check = verify(text, evidence, self.corpus_ids, records)
+                check = verify(text, evidence, self.corpus_ids, records, question)
                 lap("verify")
             problems = check.problems
         if (
@@ -351,6 +422,8 @@ class Pipeline:
             and lighter_today(cited_records(text, records), self.records, current)
         ):  # §4.4: a past day's rule heavier than today's (plan m8 A9)
             text += "\n\n" + NOTE
+        if not text.strip().upper().startswith(REFUSAL):
+            text = with_criminal_note(text, question)
         return Generated(
             text,
             tuple(ranked),

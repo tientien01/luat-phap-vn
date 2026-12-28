@@ -68,7 +68,7 @@ DEPLOYMENT_ENV = {
 PRICES = {"answer": (2.00e-6, 0.50e-6, 8.00e-6), "draft": (0.40e-6, 0.10e-6, 1.60e-6)}
 EST_USD_PER_QUESTION = {"A41": 0.040, "AMINI": 0.010, "AHYB": 0.020}  # smoke-based
 K_RETRIEVE = 10
-CACHE = Path("data/processed/agent-cache.json")
+CACHES = Path("data/processed")  # --caches: a copy per process run side by side
 _VIOL = re.compile(r"viol:([^@\"\s]+)@")
 _PIDS = re.compile(r"\"provision_ids?\":\s*(\[[^\]]*\]|\"[^\"]*\")")
 
@@ -316,7 +316,9 @@ def trials(repeats: Sequence[Sequence[Result]]) -> dict[str, list[bool | None]]:
     return out
 
 
-def build_e12(chat: Any, corpus: Path, violations: Path, onnx: str | None) -> Any:
+def build_e12(
+    chat: Any, corpus: Path, violations: Path, onnx: str | None, caches: Path = CACHES
+) -> Any:
     """The E12 answerer exactly as `run_eval --config E12` builds it, so the
     fast path inside the system is the baseline it is compared with."""
     from eval.baselines.b1 import BgeM3Embedder
@@ -324,6 +326,7 @@ def build_e12(chat: Any, corpus: Path, violations: Path, onnx: str | None) -> An
     from luatgt.api.main import REFUSE_BELOW
     from luatgt.ingest.extract import load_violations
     from luatgt.ingest.index import load_chunks
+    from luatgt.ingest.subject import with_subjects
     from luatgt.retrieval.embed import OnnxEmbedder
     from luatgt.retrieval.expand import load_graph
     from luatgt.retrieval.rerank import BgeReranker, CachedReranker, OnnxReranker
@@ -341,13 +344,15 @@ def build_e12(chat: Any, corpus: Path, violations: Path, onnx: str | None) -> An
     records = load_violations(violations)
     if not records:
         raise SystemExit(f"{violations}: no violation records")
+    chunks = load_chunks(enc.count_tokens, corpus)
+    records = with_subjects(records, chunks)  # as the API's pipeline
     return E(
         "E12",
         chat,
         enc,
-        load_chunks(enc.count_tokens, corpus),
+        chunks,
         graph=load_graph(corpus),
-        reranker=CachedReranker(inner, Path("data/processed/e/rerank-cache.json")),
+        reranker=CachedReranker(inner, caches / "e" / "rerank-cache.json"),
         cache_dir=Path("data/processed/e"),
         k_context=5,
         k_retrieve=K_RETRIEVE,
@@ -382,6 +387,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument(
         "--violations", type=Path, default=Path("data/processed/violations.jsonl")
     )
+    p.add_argument("--caches", type=Path, default=CACHES)
     p.add_argument("--reports", type=Path, default=Path("eval/reports"))
     p.add_argument("--current", type=date.fromisoformat, default=None)
     args = p.parse_args(argv)
@@ -445,8 +451,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     chat: Any = AzureChat(names["answer"])
     if not test:  # a test run always calls the model (§11.4)
-        chat = CachedChat(chat, Path("data/processed/chat-cache.json"))
-    e12 = build_e12(chat, args.corpus, args.violations, args.onnx)
+        chat = CachedChat(chat, args.caches / "chat-cache.json")
+    e12 = build_e12(chat, args.corpus, args.violations, args.onnx, args.caches)
     ctx = pipeline_context(e12.pipeline, offline_history(args.corpus))
     corpus = load_corpus(args.corpus)
     current = args.current or max(s.as_of for s in everything)
@@ -462,7 +468,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         def model(role: str, r: int = r) -> Any:
             m: Any = AzureChat(names[role])
-            return m if test else CachedToolChat(m, CACHE, repeat=r)
+            return (
+                m
+                if test
+                else CachedToolChat(m, args.caches / "agent-cache.json", repeat=r)
+            )
 
         agent = Agent(
             ctx,
