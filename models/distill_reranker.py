@@ -189,7 +189,8 @@ def main() -> int:
     p.add_argument("--student", default="@".join(STUDENT))
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--epochs", type=float, default=3)
-    p.add_argument("--batch", type=int, default=8)
+    # 8 ran out of memory on a T4 (15 GB): long passages, 5 per example
+    p.add_argument("--batch", type=int, default=4)
     p.add_argument("--lr", type=float, default=2e-5)
     args = p.parse_args()
     import torch

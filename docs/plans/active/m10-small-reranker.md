@@ -5,8 +5,8 @@ Date: 2026-12-28
 ## Status
 
 Active. Steps 1 and 2 are done, and step 5 for the ready-made finalist, lupe.
-The training data pilot of step 3 is done. Step 3 is done. Waiting for the user to run the training on
-Kaggle (step 4).
+Step 3 is done. Step 4: the three seeds are trained and exported; the dev
+comparison is next.
 
 ## Outcome
 
@@ -281,8 +281,31 @@ with GPU and internet on. One GPU only: the loss is not written for DataParallel
 !rm -rf /kaggle/working/out/checkpoints-*
 ```
 
+2026-12-28: the private notebook `m10-distill-reranker` was submitted on Kaggle and was
+still waiting for a GPU. Colab is the parallel route: `models/distill_colab.ipynb` runs
+the same script one seed at a time and saves each to Drive, so a disconnect costs one
+seed at most. Its save and resume logic was tested with a stand-in script, not on Colab.
+
+2026-12-28, first GPU run (Colab T4): the teacher scored all pairs in under 5 minutes and
+dropped 32 of 4,351 rows; seed 0 then ran out of memory at step 88 of 2,922 with batch 8.
+The default is now 4: its heaviest step holds about 15,700 padded tokens (measured over 5
+shuffles), against 34,500 for batch 8. The copy queued on Kaggle still uses 8.
+
 Bring back `out/report.json`, `out/teacher.json` and the `out/seed-*` folders.
 Smoke-tested on this laptop's CPU with 12 rows and another teacher; not yet on a GPU.
+
+2026-12-28, the full run on Colab (T4, batch 4, 3 epochs; 3,898 rows to train, 421
+held out; `report.json` in the output folder). Agreement is with bge, on held-out
+generated rows; it does not say how often a model is right.
+
+| | Before (lupe) | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---|---|---|
+| Same top passage as bge | 0.926 | 0.979 | 0.962 | 0.967 |
+| Same order of a pair as bge | 0.845 | 0.913 | 0.913 | 0.914 |
+| Held-out loss | 4.82 | 0.854 | 0.847 | 0.853 |
+
+2027-01-02: all three exported. fp32 equals torch on the 3 probe texts; int8 is off by
+at most 0.039, 0.054 and 0.062.
 
 After it is back in `data/processed/rerank/kaggle/out/`, for each seed N:
 
@@ -343,6 +366,18 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 - 2026-12-28: The user chose the `point` leakage rule for dev: only the exact dev
   provisions and the same act elsewhere are excluded; test excludes whole clauses.
   It replaces the 2026-12-28 (auto) family rule for dev.
+
+- 2027-01-02: The user asked to finish the remaining steps. Push, PR, deploy and
+  publishing still need a separate OK. No reason given.
+- 2027-01-02: The user chose Codex as test-author and skeptic
+  (`docs/decisions/0006-codex-roles.md`).
+
+## Discoveries
+
+- 2027-01-02: `tt_run.sh` (tientien-mode 0.10.0) stops with "paths are ignored" when
+  an ignored `.env` lies in the repository root, because `git add` reports a file that
+  an exclude pathspec names. Way around: `--cwd` with a linked worktree, which has no
+  `.env`.
 
 ## Needs your input
 
