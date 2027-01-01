@@ -25,9 +25,8 @@ models/**/*.onnx
 scripts/bin/harness
 scripts/bin/harness.exe
 
-# tientien-mode personal state (mode, hook logs); friction.md is shared
+# tientien-mode personal state (mode, hook logs, friction log)
 .tientien/state/*
-!.tientien/state/friction.md
 
 # ONNX exports (models/export_onnx.py), ~6 GB
 models/onnx/

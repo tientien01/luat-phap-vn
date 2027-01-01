@@ -6,7 +6,6 @@ stack: [python-uv]
 language:
   chat: vi # replies to the user
   files: en # code, docs, commit messages
-explain_level: fresher # fresher | junior | senior
 authority: # win over tientien-mode; a conflict is reported, never resolved
   - AGENTS.md
   - SPEC.md
