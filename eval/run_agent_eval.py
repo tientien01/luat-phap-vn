@@ -319,7 +319,9 @@ def trials(repeats: Sequence[Sequence[Result]]) -> dict[str, list[bool | None]]:
 # plan M10 step 5: a candidate's score scale is not bge's, so both thresholds
 # (fast path refusal, agent's unlike rows) are set again. lupe on dev: every
 # answerable question's top score is 0.99 or more, wrong comparison row 0.80
-CANDIDATE_THRESHOLDS = {"lupe": (0.9, 0.9)}
+# (C028). distill-2: answerable 0.784 or more, the two lowest of group E 0.338 and
+# 0.439; the wrong comparison row 0.513, the lowest right one counted 0.799
+CANDIDATE_THRESHOLDS = {"lupe": (0.9, 0.9), "distill-2": (0.6, 0.6)}
 
 
 def build_e12(

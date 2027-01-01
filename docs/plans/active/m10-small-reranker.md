@@ -5,8 +5,8 @@ Date: 2026-12-28
 ## Status
 
 Active. Steps 1 and 2 are done, and step 5 for the ready-made finalist, lupe.
-Step 3 is done. Step 4: the three seeds are trained and exported; the dev
-comparison is next.
+Steps 3 and 4 are done; seed 2 is the trained finalist. Next: seed 2
+through the full system on dev (step 5).
 
 ## Outcome
 
@@ -218,6 +218,30 @@ in `eval/reports/M10-train-data-20261228/run.json`).
 - 3 seeds, checkpoint picked on a held-out slice of the generated data, then
   compared on dev. At most 3 training rounds, one change each.
 
+#### Result, 2027-01-02 (dev, measured)
+
+Full tables: `eval/reports/M10-distill-dev-20270102/`. Pool 10 on the fast path
+(155 questions with gold), 20 on the agent (75 questions). Brackets: 95% cluster CI.
+
+| Model (int8) | Time vs bge | Fast Hit@1 | minus bge | minus lupe | Agent Hit@1 |
+|---|---|---|---|---|---|
+| bge (served) | 1.00 | 0.923 | | | 0.790 |
+| lupe (start) | 0.31 | 0.871 | −0.052 [−0.103, −0.006] | | 0.737 |
+| seed 0 | 0.31 | 0.903 | −0.019 [−0.065, +0.026] | +0.032 [−0.013, +0.084] | 0.783 |
+| seed 1 | 0.31 | 0.897 | −0.026 [−0.071, +0.019] | +0.026 [−0.019, +0.071] | 0.789 |
+| **seed 2** | 0.30 | 0.916 | −0.006 [−0.045, +0.032] | +0.045 [+0.006, +0.090] | 0.793 |
+
+- Recall@5 is 0.987 for bge, lupe and every seed, so the gain is in the order of the
+  top passages, not in what the answer model gets to read.
+- All three seeds beat lupe on both paths; the mean over seeds is 0.905, which is the
+  fairer figure for the method. Seed 2 was picked on this same dev set.
+- Group D (35 questions) did not gain: 0.829 for every seed, 0.857 lupe, 0.886 bge.
+- Refusal separation is back at bge's level (AUC 0.92, lupe 0.86; 12 E questions).
+- No difference from bge is proven either way at this size.
+- Thresholds for seed 2: 0.6 and 0.6. On dev that refuses no answerable fast-path
+  question and 2 of the 12 E questions that reach the reranker; the others are left
+  to the answer model, as with bge.
+
 ### Step 5. Full system on dev
 
 At most two finalists (best ready-made, best trained) run the full pipeline:
@@ -342,7 +366,7 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 - [x] 1. Offline ranking benchmark reproduces bge's numbers.
 - [x] 2. Table of ready-made models. **Stop: user decides on training.**
 - [x] 3. Training data, leakage test, user reads 50 samples.
-- [ ] 4. Distillation, 3 seeds, dev comparison.
+- [x] 4. Distillation, 3 seeds, dev comparison. Finalist: seed 2.
 - [ ] 5. Finalists through the full system on dev; thresholds and pool fixed.
   Done for lupe (0.9 and 0.9, pool 10); the trained model is open.
 - [ ] 6. Pre-registered test run, results, model image, PR, deploy, model card.
@@ -371,6 +395,9 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
   publishing still need a separate OK. No reason given.
 - 2027-01-02: The user chose Codex as test-author and skeptic
   (`docs/decisions/0006-codex-roles.md`).
+
+- 2027-01-02 (auto): seed 2 is the trained finalist, by Hit@1 on both paths; pool
+  stays 10, since 20 adds one question's Recall@5 and doubles the rerank work.
 
 ## Discoveries
 
