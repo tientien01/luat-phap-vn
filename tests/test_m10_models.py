@@ -98,3 +98,58 @@ def test_report_compares_a_distilled_model_with_lupe_and_bge(
     assert cell["distill-0"]["hit@1"]["minus_served"][0] == pytest.approx(-0.5)
     assert cell["distill-0"]["hit@1"]["minus_student"][0] == pytest.approx(0.5)
     assert "minus_student" not in cell["bge"]["hit@1"]
+
+
+def _write_run(work: Path, cases: list[Case], models: dict[str, list[float]]) -> Path:
+    """One scores file per model, the same scores for every case."""
+    path = work / "cases.jsonl"
+    rerank_bench.write_cases(path, cases)
+    for name, scores in models.items():
+        body = {
+            "cases_sha256": rerank_bench._sha(path),
+            "model": f"{name}@weights-1",
+            "scores": [scores] * len(cases),
+        }
+        (work / f"scores-{name}.json").write_text(json.dumps(body), encoding="utf-8")
+    return path
+
+
+def test_report_compares_with_lupe_on_the_same_pool(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(rerank_bench, "WORK", tmp_path)
+    monkeypatch.setattr(rerank_bench, "reference_gap", lambda *_: {})
+    # the answer is the 11th candidate: only a pool above 10 can bring it up
+    ids = (*((f"w{i}",) for i in range(10)), ("p",))
+    cases = [
+        Case(f"{g}{n}", g, "formal", "fast", "q", ("x",) * 11, ids, ("p",))
+        for g in "AE"
+        for n in range(2)
+    ]
+    best_last = [0.1] * 10 + [0.9]
+    models = {"bge": best_last, "lupe": best_last, "distill-0": best_last}
+    path = _write_run(tmp_path, cases, models)
+    rerank_bench.report(path, tmp_path / "out", tmp_path)
+    summary = json.loads((tmp_path / "out/summary.json").read_text(encoding="utf-8"))
+    cell = summary["slices"]["fast A"]["pool 20"]["distill-0"]
+    assert cell["hit@1"]["minus_served"][0] == pytest.approx(1.0)  # served: pool 10
+    assert cell["hit@1"]["minus_student"][0] == pytest.approx(0.0)  # same scores
+
+
+def test_report_rejects_a_timing_of_other_weights(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(rerank_bench, "WORK", tmp_path)
+    monkeypatch.setattr(rerank_bench, "reference_gap", lambda *_: {})
+    cases = [
+        Case(f"{g}0", g, "formal", "fast", "q", ("x", "y"), (("p",), ("w",)), ("p",))
+        for g in "AE"
+    ]
+    path = _write_run(tmp_path, cases, {"bge": [0.9, 0.1], "distill-0": [0.9, 0.1]})
+    timing = {
+        "cases_sha256": rerank_bench._sha(path),
+        "names": {"bge": "bge@weights-1", "distill-0": "distill-0@weights-2"},
+    }
+    (tmp_path / "time.json").write_text(json.dumps(timing), encoding="utf-8")
+    with pytest.raises(SystemExit, match="distill-0"):
+        rerank_bench.report(path, tmp_path / "out", tmp_path)

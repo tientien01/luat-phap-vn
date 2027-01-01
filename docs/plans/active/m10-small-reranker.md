@@ -378,6 +378,17 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
   an ignored `.env` lies in the repository root, because `git add` reports a file that
   an exclude pathspec names. Way around: `--cwd` with a linked worktree, which has no
   `.env`.
+- 2027-01-02, Codex skeptic on the distillation and benchmark code (7 findings, each
+  checked on the real files). Fixed with tests: the report compared a trained model on
+  pool 20 or 30 with lupe on pool 10, and accepted timings of other weights under the
+  same name. No published number used either.
+- Same review, confirmed: 133 of the 141 held-out source passages also appear in
+  training as negatives (9 held-out questions too), so the agreement table in step 4
+  reads high. Dev is not affected by this. Do not quote it as a result.
+- Same review, limits kept: speed is measured on a pool of 10 only, so a larger pool
+  needs its own timing; the agent's Hit@1 accepts any gold provision of the question
+  for each lookup; picking one of three seeds on dev makes its dev numbers optimistic,
+  so only the test run decides.
 
 ## Needs your input
 

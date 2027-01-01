@@ -529,11 +529,7 @@ def report(path: Path, out: Path, reference: Path) -> None:
                 [scores[REFERENCE][i] for i in index],
                 pools[0],
             )
-            start = (
-                question_metrics(chosen, [scores[STUDENT][i] for i in index], pools[0])
-                if STUDENT in scores
-                else None
-            )
+            start = table.get(STUDENT)  # same pool: only the training differs
             for label, per in table.items():
                 cell = result.setdefault(part, {}).setdefault(f"pool {pool}", {})
                 cell[label] = {"n": len(per)} | {
@@ -574,6 +570,9 @@ def report(path: Path, out: Path, reference: Path) -> None:
         timing = json.loads((WORK / "time.json").read_text(encoding="utf-8"))
         if timing["cases_sha256"] != sha:
             raise SystemExit("time.json timed another build of the cases")
+        for label, name in timing["names"].items():
+            if label in names and names[label] != name:
+                raise SystemExit(f"time.json timed other weights of {label}; run time")
         summary["time"] = timing
     out.mkdir(parents=True, exist_ok=True)
     text = json.dumps(summary, ensure_ascii=False, indent=1) + "\n"
