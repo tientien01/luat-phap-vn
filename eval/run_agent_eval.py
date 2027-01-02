@@ -400,7 +400,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--steps", type=int, default=None)  # dev ablation: step budget
     p.add_argument("--allow-test-rerun", action="store_true")
     p.add_argument("--onnx", choices=("fp32", "int8"), default="int8")  # as E12
-    # dev only until a finalist is fixed (plan M10 step 5); default: the served bge
+    # the finalists of plan M10 (one test run each); default: the served bge
     p.add_argument("--reranker", choices=sorted(CANDIDATE_THRESHOLDS), default=None)
     p.add_argument(
         "--dataset", type=Path, default=Path("eval/data/luatgt-temporalqa-v3.jsonl")
@@ -422,9 +422,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     if test and (args.repeat != 1 or subset or ablated):
         print("--repeat, --ids, --groups, ablations: dev only (§11.4, Q6 A)",
               file=sys.stderr)  # fmt: skip
-        return 1
-    if test and args.reranker is not None:
-        print("--reranker: dev only (plan M10 step 5)", file=sys.stderr)
         return 1
     if args.repeat < 1:
         print("--repeat: at least 1", file=sys.stderr)

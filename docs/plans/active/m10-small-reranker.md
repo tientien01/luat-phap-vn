@@ -5,8 +5,8 @@ Date: 2026-12-28
 ## Status
 
 Active. Steps 1 and 2 are done, and step 5 for the ready-made finalist, lupe.
-Steps 3 and 4 are done; seed 2 is the trained finalist. Next: seed 2
-through the full system on dev (step 5).
+Steps 3 to 5 are done; seed 2 is the trained finalist. Next: the one test
+run per finalist (step 6), with the rule as frozen under "Frozen before the test run".
 
 ## Outcome
 
@@ -276,6 +276,28 @@ lupe on commit `3aad3c0`, thresholds 0.9 and 0.9 for lupe. Runs in
   n = 40. It means "not proven", not "worse".
 - The thresholds were picked on this dev set, so the result is a little optimistic.
 
+#### Result for seed 2, 2027-01-02 (dev, measured)
+
+All 251 dev questions, thresholds 0.6 and 0.6, pool 10 (agent 20). `src/` is the
+same as in the bge and lupe runs, so the three compare question by question. Runs:
+`A41-distill-2-dev-20270102T022225Z` (C, F) and `...T022958Z` (A, B, D, E).
+
+| Metric | n | bge | lupe | seed 2 | Seed 2 minus bge, lower bound | Rule |
+|---|---|---|---|---|---|---|
+| Fine accuracy, A to C | 155 | 0.968 | 0.974 | 0.961 | −0.006, −0.033 | above −0.05: met |
+| Total fine accuracy, F | 40 | 0.925 | 0.925 | 0.925 | 0.000, −0.069 | above −0.05: not proven |
+| Refusal, E | 21 | 1.000 | 1.000 | 1.000 | 0 | at least 0.90: met |
+| Citation recall, A, B, D | 163 | 0.963 | 0.969 | 0.975 | | none |
+| Citation precision, A, B, D | 162 | 0.799 | 0.793 | 0.791 | | none |
+
+- Seed 2's better ranking (step 4) does not show in the answers: 186 right of 195
+  against 188 for lupe and bge's 187. Differences this small are noise.
+- Of the questions that became wrong, C004 and C006 were replayed: every row had a
+  rerank score of 0.94 or more, so the LLM's choice of rows and wording decided, not
+  the threshold. Thresholds stay.
+- **On F one question lost and one gained already misses the margin**, so the test
+  (also 40 questions) can end in "keep bge" with equal accuracy. Known before the run.
+
 ### Step 6. One test run, then ship
 
 Commit model, thresholds, pool and analysis script first. Then one test run per
@@ -289,6 +311,22 @@ finalist, with the references rerun on the same commit. Decision rule:
 4. Among those that pass: the trained model if it beats the best ready-made one
    on accuracy at similar speed or on speed at similar accuracy; otherwise the
    ready-made one. If none passes, keep bge and report that.
+
+#### Frozen before the test run, 2027-01-02
+
+`eval/rerank_choice.py` holds the rule; its tests were written by Codex from the
+rule before the script was seen. What the four lines above leave open is fixed here:
+
+- Reference: the whole system with bge (A41), rerun on the same commit. Its fast
+  path is E12. Runs: A41, A41-lupe, A41-distill-2, on all 145 test questions, one
+  after the other (two at once hit Azure's token limit on dev).
+- Fine accuracy pools groups A to C (76 questions), as on dev; F is checked alone.
+- Rerank time is the ratio in `M10-distill-dev-20270102/time.json`, tied to the
+  weights by name.
+- "Beats" in line 4 is more right answers on A to C plus F; a tie takes the
+  ready-made model. It picks a model and proves no difference.
+- A run with an infrastructure error gives no verdict. A run that stops half way is
+  started again in full; a finished one is never repeated.
 
 Then, each with the user's OK: push the model image, open the PR, deploy,
 publish on HuggingFace. Production rerank time is read from the Langfuse stage
@@ -367,8 +405,8 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 - [x] 2. Table of ready-made models. **Stop: user decides on training.**
 - [x] 3. Training data, leakage test, user reads 50 samples.
 - [x] 4. Distillation, 3 seeds, dev comparison. Finalist: seed 2.
-- [ ] 5. Finalists through the full system on dev; thresholds and pool fixed.
-  Done for lupe (0.9 and 0.9, pool 10); the trained model is open.
+- [x] 5. Finalists through the full system on dev; thresholds and pool fixed:
+  lupe 0.9 and 0.9, seed 2 0.6 and 0.6, pool 10 for both.
 - [ ] 6. Pre-registered test run, results, model image, PR, deploy, model card.
 
 ## Decisions
@@ -399,7 +437,16 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 - 2027-01-02 (auto): seed 2 is the trained finalist, by Hit@1 on both paths; pool
   stays 10, since 20 adds one question's Recall@5 and doubles the rerank work.
 
+- 2027-01-02: The user asked this session to finish M10 ("làm cho tôi tới khi hoàn
+  thành M10 đi"), which also moved the lead here. No reason given. Push, PR, deploy and
+  publishing still wait for their own OK, as the plan says.
+- 2027-01-02 (auto): how "beats" and the reference are read in step 6, see "Frozen
+  before the test run"; fixed before any test run, so the numbers cannot steer it.
+
 ## Discoveries
+
+- 2027-01-02: `tt_run.sh` also refuses a worktree that holds the tracked
+  `.env.example`. Way around: leave it out with a sparse checkout.
 
 - 2027-01-02: `tt_run.sh` (tientien-mode 0.10.0) stops with "paths are ignored" when
   an ignored `.env` lies in the repository root, because `git add` reports a file that

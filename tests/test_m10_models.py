@@ -1,5 +1,6 @@
 """Model loading for the reranker benchmark (plan M10 step 2)."""
 
+import hashlib
 import importlib
 import json
 from pathlib import Path
@@ -47,12 +48,47 @@ def test_phoranker_ids_beyond_the_model_become_unknown() -> None:
     assert got.attention_mask == [1] * 4
 
 
-def test_a_candidate_reranker_never_runs_on_the_test_split(
+@pytest.mark.parametrize(
+    ("reranker", "previous", "message"),
+    [
+        ("lupe", False, "clean tree"),
+        ("distill-2", False, "clean tree"),
+        ("distill-2", True, "already ran"),
+    ],
+)
+def test_each_finalist_can_run_on_test_only_once(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    reranker: str,
+    previous: bool,
+    message: str,
 ) -> None:
-    argv = ["--config", "A41", "--split", "test", "--reranker", "lupe"]
+    # M10 step 6 and evaluation §11.4 allow one test run per finalist.
+    monkeypatch.setattr(run_agent_eval, "_dirty", lambda: True)
+    monkeypatch.setattr(run_agent_eval, "_git", lambda *_: "abc")
+    if previous:
+        dataset = Path("eval/data/luatgt-temporalqa-v3.jsonl")
+        record = {
+            "config": "A41-distill-2",
+            "split": "test",
+            "dataset_sha256": hashlib.sha256(dataset.read_bytes()).hexdigest(),
+        }
+        report = tmp_path / "A41-distill-2-test-20270101T000000Z"
+        report.mkdir()
+        (report / "run.json").write_text(json.dumps(record), encoding="utf-8")
+    argv = [
+        "--config",
+        "A41",
+        "--split",
+        "test",
+        "--reranker",
+        reranker,
+        "--reports",
+        str(tmp_path),
+    ]
     assert run_agent_eval.main(argv) == 1
-    assert "dev only" in capsys.readouterr().err
+    assert message in capsys.readouterr().err
 
 
 def test_timing_skips_only_distilled_models_not_exported_yet(
