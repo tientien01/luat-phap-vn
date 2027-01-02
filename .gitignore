@@ -15,6 +15,8 @@ dist/
 # Data & model artifacts (SPEC §12)
 data/raw/
 data/processed/
+# real users' questions and their reviews: never in Git
+eval/data/drafts-real/
 models/**/*.onnx
 
 # Claude Code local settings and subagent worktrees
@@ -25,9 +27,8 @@ models/**/*.onnx
 scripts/bin/harness
 scripts/bin/harness.exe
 
-# tientien-mode personal state (mode, hook logs); friction.md is shared
+# tientien-mode personal state (mode, hook logs, friction log)
 .tientien/state/*
-!.tientien/state/friction.md
 
 # ONNX exports (models/export_onnx.py), ~6 GB
 models/onnx/

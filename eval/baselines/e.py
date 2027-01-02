@@ -36,6 +36,7 @@ CONFIGS = (
     "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12"
 )  # fmt: skip
 E10_RERANK_WITH = "rewritten"  # the E10 variant dev picked (plan M7 step 1)
+E12_REFUSE_BELOW = 0.5  # on bge's score scale (E7, plan M5 Decisions)
 E12_RERANK_POOL = 10  # ~3 s of CPU rerank on 2 vCPU vs ~15 s for 30 (A1)
 MAX_SEQ_LENGTH = 2048  # bge-m3 input; E chunks reach ~1,900 tokens (measured)
 

@@ -41,6 +41,7 @@ from eval.run_eval import (
     RESAMPLES,
     SEED,
     Result,
+    _corpus_sha256,
     _dirty,
     _git,
     _tested_before,
@@ -138,7 +139,7 @@ class AgentSystem:
             return Answer(gen.text, _hits(gen), info)
 
         def fallback(q: str, c: date, a: date | None) -> Generated:
-            got: Generated = self.pipeline.answer(q, c, as_of=a, query=query)
+            got: Generated = self.pipeline.for_agent.answer(q, c, as_of=a, query=query)
             return got
 
         message = [{"role": "user", "content": sample.question}]
@@ -174,6 +175,20 @@ class AgentSystem:
         return usd
 
 
+def _infra_error(res: "AgentResult") -> str | None:
+    """The model or a tool's backend failed: the trial says nothing about the
+    configuration, even when the agent went on and answered."""
+    from luatgt.agent.tools import INTERNAL_ERROR
+
+    if res.fallback_reason == "llm_error":
+        return "llm_error"
+    broken = any(
+        m.get("role") == "tool" and INTERNAL_ERROR in str(m.get("content") or "")
+        for m in res.messages
+    )
+    return "tool_error" if broken else None
+
+
 def agent_info(
     sample: Sample, res: "AgentResult", roles: Mapping[str, str]
 ) -> dict[str, Any]:
@@ -183,7 +198,7 @@ def agent_info(
         "route": "agent",
         "status": res.status,
         "fallback_reason": res.fallback_reason,
-        "infra_error": "llm_error" if res.fallback_reason == "llm_error" else None,
+        "infra_error": _infra_error(res),
         "tool_steps": res.tool_steps,
         "tool_errors": sum(
             s.kind == "tool" and s.status not in ("ok", "not_found") for s in res.steps
@@ -316,14 +331,38 @@ def trials(repeats: Sequence[Sequence[Result]]) -> dict[str, list[bool | None]]:
     return out
 
 
+# plan M10 step 5: a candidate's score scale is not bge's, so both thresholds
+# (fast path refusal, agent's unlike rows) are set again. lupe on dev: every
+# answerable question's top score is 0.99 or more, wrong comparison row 0.80
+# (C028). distill-2: answerable 0.784 or more, the two lowest of group E 0.338 and
+# 0.439; the wrong comparison row 0.513, the lowest right one counted 0.799
+# `served` (decision 0007): lupe on the fast path, bge in the agent
+SERVED = "served"
+CANDIDATE_THRESHOLDS = {
+    "lupe": (0.9, 0.9),
+    "distill-2": (0.6, 0.6),
+    SERVED: (0.9, 0.5),
+}
+
+
 def build_e12(
-    chat: Any, corpus: Path, violations: Path, onnx: str | None, caches: Path = CACHES
+    chat: Any,
+    corpus: Path,
+    violations: Path,
+    onnx: str | None,
+    caches: Path = CACHES,
+    candidate: str | None = None,
 ) -> Any:
     """The E12 answerer exactly as `run_eval --config E12` builds it, so the
-    fast path inside the system is the baseline it is compared with."""
+    fast path inside the system is the baseline it is compared with.
+    `candidate`: another reranker (plan M10), with its own refusal threshold."""
     from eval.baselines.b1 import BgeM3Embedder
-    from eval.baselines.e import E10_RERANK_WITH, MAX_SEQ_LENGTH, E
-    from luatgt.api.main import REFUSE_BELOW
+    from eval.baselines.e import (
+        E10_RERANK_WITH,
+        E12_REFUSE_BELOW,
+        MAX_SEQ_LENGTH,
+        E,
+    )
     from luatgt.ingest.extract import load_violations
     from luatgt.ingest.index import load_chunks
     from luatgt.ingest.subject import with_subjects
@@ -341,12 +380,19 @@ def build_e12(
         if onnx
         else BgeReranker()
     )
+    refuse_below = E12_REFUSE_BELOW
+    if candidate is not None:
+        from eval.rerank_bench import load_model
+
+        bge = inner
+        inner = load_model("lupe" if candidate == SERVED else candidate, None)
+        refuse_below = CANDIDATE_THRESHOLDS[candidate][0]
     records = load_violations(violations)
     if not records:
         raise SystemExit(f"{violations}: no violation records")
     chunks = load_chunks(enc.count_tokens, corpus)
     records = with_subjects(records, chunks)  # as the API's pipeline
-    return E(
+    e12 = E(
         "E12",
         chat,
         enc,
@@ -359,11 +405,16 @@ def build_e12(
         records=records,
         lookup="context",
         corpus_ids=set(load_corpus(corpus)),
-        refuse_below=REFUSE_BELOW,  # as `/api/ask` and every E12 run
+        refuse_below=refuse_below,
         retrieve_with="both",
         rerank_with=E10_RERANK_WITH,
         rerank_pool=None,
     )
+    if candidate == SERVED:
+        cache = caches / "e" / "rerank-cache-agent.json"
+        e12.pipeline.agent_reranker = CachedReranker(bge, cache)
+        e12.pipeline.agent_refuse_below = E12_REFUSE_BELOW
+    return e12
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -380,6 +431,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--steps", type=int, default=None)  # dev ablation: step budget
     p.add_argument("--allow-test-rerun", action="store_true")
     p.add_argument("--onnx", choices=("fp32", "int8"), default="int8")  # as E12
+    # the finalists of plan M10 (one test run each); default: the served bge
+    p.add_argument("--reranker", choices=sorted(CANDIDATE_THRESHOLDS), default=None)
     p.add_argument(
         "--dataset", type=Path, default=Path("eval/data/luatgt-temporalqa-v3.jsonl")
     )
@@ -401,6 +454,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("--repeat, --ids, --groups, ablations: dev only (§11.4, Q6 A)",
               file=sys.stderr)  # fmt: skip
         return 1
+    if test and args.reranker is not None and args.allow_test_rerun:
+        print("--allow-test-rerun: a finalist runs on test once (plan M10 step 6)",
+              file=sys.stderr)  # fmt: skip
+        return 1
+    if test and args.reranker == SERVED:
+        print("--reranker served: chosen after the test run, dev only (decision 0007)",
+              file=sys.stderr)  # fmt: skip
+        return 1
+    if args.reranker is not None and args.onnx != "int8":
+        print("--reranker: int8 only, the other models would differ in precision",
+              file=sys.stderr)  # fmt: skip
+        return 1
     if args.repeat < 1:
         print("--repeat: at least 1", file=sys.stderr)
         return 1
@@ -418,6 +483,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"{args.dataset}: no {args.split} samples selected", file=sys.stderr)
         return 1
     config = args.config + ("-ablate" if ablated else "")
+    config += f"-{args.reranker}" if args.reranker else ""
     sha = hashlib.sha256(args.dataset.read_bytes()).hexdigest()
     prior = (
         None
@@ -438,6 +504,7 @@ def main(argv: Sequence[str] | None = None) -> int:
           f"(cap {args.max_cost:.2f} per repeat)", flush=True)  # fmt: skip
 
     os.environ.pop("DATABASE_URL", None)  # the local corpus, as run_eval
+    from luatgt.agent import guard
     from luatgt.agent.backends import offline_history, pipeline_context
     from luatgt.agent.loop import Agent, Budget
     from luatgt.agent.prompts import PROMPT_VERSION
@@ -452,7 +519,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     chat: Any = AzureChat(names["answer"])
     if not test:  # a test run always calls the model (§11.4)
         chat = CachedChat(chat, args.caches / "chat-cache.json")
-    e12 = build_e12(chat, args.corpus, args.violations, args.onnx, args.caches)
+    e12 = build_e12(
+        chat, args.corpus, args.violations, args.onnx, args.caches, args.reranker
+    )
+    if args.reranker:
+        guard.UNLIKE_BELOW = CANDIDATE_THRESHOLDS[args.reranker][1]
     ctx = pipeline_context(e12.pipeline, offline_history(args.corpus))
     corpus = load_corpus(args.corpus)
     current = args.current or max(s.as_of for s in everything)
@@ -477,7 +548,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         agent = Agent(
             ctx,
             model(driver_role),
-            e12.pipeline.answer,
+            e12.pipeline.for_agent.answer,
             writer=model(writer_role) if writer_role else None,
             prefill_date=not args.no_prefill_date,
             force_finish=not args.no_force_finish,
@@ -503,12 +574,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         "qu_prompt_version": QU_VERSION,
         "prefill_date": not args.no_prefill_date,
         "force_finish": not args.no_force_finish,
+        "reranker": e12.pipeline.reranker.name,
+        "agent_reranker": (e12.pipeline.agent_reranker or e12.pipeline.reranker).name,
         "refuse_below": e12.pipeline.refuse_below,
+        "unlike_below": guard.UNLIKE_BELOW,
         "rerank_pool": e12.pipeline.rerank_pool,
         "budget_steps": args.steps or Budget().steps,
         "repeat": args.repeat,
         "dataset": args.dataset.as_posix(),
         "dataset_sha256": sha,
+        "corpus_sha256": _corpus_sha256(args.corpus),
+        "violations_sha256": hashlib.sha256(args.violations.read_bytes()).hexdigest(),
+        "onnx": args.onnx,
         "current": current.isoformat(),
         "resamples": RESAMPLES,
         "seed": SEED,

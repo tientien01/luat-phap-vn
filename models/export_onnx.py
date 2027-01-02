@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from huggingface_hub import hf_hub_download
 from onnxruntime.quantization import QuantType, quantize_dynamic
 from transformers import (
     AutoModel,
@@ -36,7 +37,13 @@ TEXTS = [
 QUERY = "Xe máy vượt đèn đỏ bị phạt bao nhiêu tiền?"
 
 
-def export(model_id: str, revision: str, reranker: bool, root: Path) -> Path:
+def export(
+    model_id: str,
+    revision: str,
+    reranker: bool,
+    root: Path,
+    per_channel: bool = False,
+) -> Path:
     fp32, int8 = root / "fp32", root / "int8"
     tok = AutoTokenizer.from_pretrained(model_id, revision=revision)
     cls = AutoModelForSequenceClassification if reranker else AutoModel
@@ -70,10 +77,19 @@ def export(model_id: str, revision: str, reranker: bool, root: Path) -> Path:
         )
     int8.mkdir(parents=True, exist_ok=True)
     quantize_dynamic(
-        fp32 / "model.onnx", int8 / "model.onnx", weight_type=QuantType.QInt8
+        fp32 / "model.onnx",
+        int8 / "model.onnx",
+        weight_type=QuantType.QInt8,
+        per_channel=per_channel,
     )
-    for precision, d in (("fp32", fp32), ("int8", int8)):
-        tok.backend_tokenizer.save(str(d / "tokenizer.json"))
+    label = "int8-pc" if per_channel else "int8"  # in the score cache keys
+    for precision, d in (("fp32", fp32), (label, int8)):
+        fast = getattr(tok, "backend_tokenizer", None)
+        if fast is None:  # PhoBERT's tokenizer is Python only: the published file
+            source = hf_hub_download(model_id, "tokenizer.json", revision=revision)
+            shutil.copyfile(source, d / "tokenizer.json")
+        else:
+            fast.save(str(d / "tokenizer.json"))
         meta = {"model": model_id, "revision": revision, "precision": precision}
         (d / "export.json").write_text(json.dumps(meta), encoding="utf-8")
     return root

@@ -91,7 +91,10 @@ def test_api_constructs_int8_embedder_and_reranker(
         serving_models.onnx_rerankers,
     ) == (
         [(Path("models/onnx/bge-m3/int8"), 2048)],
-        [(Path("models/onnx/bge-reranker-v2-m3/int8"), 1024)],
+        [  # the fast path's, then the agent's (decision 0007)
+            (Path("models/onnx/lupe/int8"), 1024),
+            (Path("models/onnx/bge-reranker-v2-m3/int8"), 1024),
+        ],
     )
 
 
@@ -149,4 +152,5 @@ def test_api_preserves_e9_pipeline_defaults() -> None:
 
     assert pipeline.vehicle_filter is True
     assert pipeline.retrieve_with == "both"
-    assert pipeline.refuse_below == 0.5
+    assert pipeline.refuse_below == 0.9  # lupe's scale (decision 0007)
+    assert pipeline.for_agent.refuse_below == 0.5  # bge's

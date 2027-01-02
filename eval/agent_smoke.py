@@ -65,7 +65,7 @@ def main() -> None:
     ctx = pipeline_context(pipeline, offline_history())
     load_s = round(time.perf_counter() - t0, 1)
     driver = AzureChat(driver_name)
-    agent = Agent(ctx, driver, pipeline.answer)
+    agent = Agent(ctx, driver, pipeline.for_agent.answer)
     out: list[dict[str, Any]] = []
     for r in chosen:
         as_of = date.fromisoformat(r["as_of"]) if r.get("as_of") else None

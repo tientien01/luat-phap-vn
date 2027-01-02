@@ -6,7 +6,6 @@ stack: [python-uv]
 language:
   chat: vi # replies to the user
   files: en # code, docs, commit messages
-explain_level: fresher # fresher | junior | senior
 authority: # win over tientien-mode; a conflict is reported, never resolved
   - AGENTS.md
   - SPEC.md
@@ -28,13 +27,14 @@ overrides: # phases no installed brick serves
 context_window: 1000000 # tt_hook context_budget warns at 40 %
 mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode (gitignored)
 tests: ["tests/*"] # files a tests-only role may change (scripts/tt_guard.sh)
+data_consent: [openai] # may receive diffs, for the second model (docs/decisions/0006-codex-roles.md)
 # who plays each role in team mode (references/agents.md); entry syntax:
 # claude | claude-<model> | codex | codex:<model>, optional @<effort>
 roles:
   lead: claude # orchestrator
-  test-author: claude-sonnet # context-independent; never the Builder's model
+  test-author: codex # context-independent; never the Builder's model
   reviewer: claude-sonnet # findings only, by risk tier (references/agents.md)
-  skeptic: claude-sonnet # same vendor: label findings "not cross-vendor checked"
+  skeptic: codex # cross-vendor review of high-risk work; findings only
   scout: claude-haiku
 routes: # project-only router rows, one "task -> route" string each (tt_check reads only scalar list items)
   - "Retrieval, chunking, embedding, temporal filtering -> add `ecc:rag-pipeline-reviewer` agent to review; prove with `ecc:eval-harness`"

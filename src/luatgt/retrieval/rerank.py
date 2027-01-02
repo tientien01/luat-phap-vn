@@ -53,8 +53,10 @@ class OnnxReranker:
 
     BATCH = 1  # int8 scores must not depend on batch-mates (see OnnxEmbedder)
 
-    def __init__(self, model_dir: Path, max_length: int = 1024) -> None:
-        self._session, self._tok, meta = load_onnx(model_dir, max_length)
+    def __init__(
+        self, model_dir: Path, max_length: int = 1024, threads: int | None = None
+    ) -> None:
+        self._session, self._tok, meta = load_onnx(model_dir, max_length, threads)
         self.name = (
             f"{meta['model']}@{meta['revision']}#max{max_length}"
             f"#onnx-{meta['precision']}"

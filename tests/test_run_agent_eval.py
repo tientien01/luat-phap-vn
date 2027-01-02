@@ -310,7 +310,6 @@ def test_fast_path_refuses_like_the_served_pipeline(
     """The E12 inside the system had no refusal threshold while `/api/ask`
     and every E12 run use 0.5, so the two sides of a comparison differed."""
     from eval.baselines import e
-    from luatgt.api import main as api
     from luatgt.ingest import extract, index
     from luatgt.retrieval import embed, expand, rerank
 
@@ -338,4 +337,4 @@ def test_fast_path_refuses_like_the_served_pipeline(
 
     assert rae.build_e12(None, tmp_path, tmp_path / "v.jsonl", "int8") == "e12"
     assert seen["name"] == "E12"
-    assert seen["refuse_below"] == api.REFUSE_BELOW == 0.5
+    assert seen["refuse_below"] == e.E12_REFUSE_BELOW == 0.5

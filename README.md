@@ -108,8 +108,8 @@ flowchart LR
   finish falls back to the pipeline.
 - **MCP server:** the same tools work from any MCP client over stdio
   ([recorded session and client config](docs/mcp-demo.md)).
-- **Serving on a budget:** embedder and reranker run as int8 ONNX on CPU
-  (peak RAM 5.3 GB → 2.1 GB) in a container that scales to zero.
+- **Serving on a budget:** embedder and rerankers run as int8 ONNX on CPU
+  (peak RAM 5.3 GB → 2.1 GB, measured with one reranker) in a container that scales to zero.
 
 Design details: [SPEC.md](SPEC.md) ·
 [architecture](docs/architecture/overview.md) ·
@@ -121,7 +121,7 @@ Design details: [SPEC.md](SPEC.md) ·
 | Area | Tools |
 |---|---|
 | Backend | Python 3.12, FastAPI (SSE streaming), uv |
-| Retrieval | PostgreSQL + pgvector, bm25s, `BAAI/bge-m3`, `BAAI/bge-reranker-v2-m3`, ONNX Runtime (int8) |
+| Retrieval | PostgreSQL + pgvector, bm25s, `BAAI/bge-m3`, `lupe-multilingual-reranker-small` (pipeline), `BAAI/bge-reranker-v2-m3` (agent), ONNX Runtime (int8) |
 | LLM | Azure OpenAI `gpt-4.1` (query understanding, answers, agent), `gpt-4.1-mini` (evaluation judge) |
 | Agent tools | Model Context Protocol (MCP) Python SDK, stdio and Streamable HTTP |
 | Frontend | React, TypeScript, Vite, Vitest, Playwright |
@@ -139,6 +139,7 @@ into `data/raw/`, then run the ingest steps under "Reproduce" in
 ```bash
 uv sync
 uv run --group embed --group ingest python models/export_onnx.py  # once: int8 models
+uv run --group embed --group ingest python models/export_rerankers.py lupe  # once: the small reranker
 docker compose up -d db                                           # DB_PORT=5434 if 5432 is taken
 DATABASE_URL=postgresql://luatgt:luatgt@127.0.0.1:5432/luatgt uv run python -m luatgt.db.load
 docker compose up -d --build api                                  # http://127.0.0.1:8000

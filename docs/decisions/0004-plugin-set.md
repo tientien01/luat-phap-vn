@@ -4,7 +4,7 @@ Date: 2026-12-17
 
 ## Status
 
-Accepted
+Accepted. Codex came back for two roles in [0006](0006-codex-roles.md).
 
 ## Context
 

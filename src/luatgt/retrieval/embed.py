@@ -46,15 +46,24 @@ class BgeM3Embedder:
 XLMR_PAD_ID = 1  # both bge models are XLM-RoBERTa: "<pad>" is id 1
 
 
-def load_onnx(model_dir: Path, max_length: int) -> tuple[Any, Any, dict[str, str]]:
+def load_onnx(
+    model_dir: Path, max_length: int, threads: int | None = None
+) -> tuple[Any, Any, dict[str, str]]:
     """Session, truncating+padding tokenizer and export.json of an ONNX export
-    (`models/export_onnx.py`); no torch (§8.1)."""
+    (`models/export_onnx.py`); no torch (§8.1). `threads` caps the session's CPU
+    threads; None keeps the runtime's default."""
     paths = [model_dir / f for f in ("model.onnx", "tokenizer.json", "export.json")]
     for p in paths:
         if not p.exists():
             raise FileNotFoundError(f"ONNX export file missing: {p}")
     ort = importlib.import_module("onnxruntime")
-    session = ort.InferenceSession(str(paths[0]), providers=["CPUExecutionProvider"])
+    options: dict[str, Any] = {}
+    if threads is not None:
+        options["sess_options"] = ort.SessionOptions()
+        options["sess_options"].intra_op_num_threads = threads
+    session = ort.InferenceSession(
+        str(paths[0]), providers=["CPUExecutionProvider"], **options
+    )
     tok = importlib.import_module("tokenizers").Tokenizer.from_file(str(paths[1]))
     tok.enable_truncation(max_length=max_length)
     tok.enable_padding(pad_id=XLMR_PAD_ID, pad_token="<pad>")

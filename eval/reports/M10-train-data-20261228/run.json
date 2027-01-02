@@ -1,0 +1,60 @@
+{
+ "prompt_version": "rerank-data-v4",
+ "commit": "48688393e008e1e32c784bea0f9987449baacd1e",
+ "dirty": true,
+ "current": "2026-12-23",
+ "dataset_sha256": "39a3f80e669a0306c588ea290aee5ddb540eeb5279320bbb7da7c50ac21bf2a6",
+ "corpus_sha256": "c0741a645ccd4717b0b39f4ceb1f7e86c71b917aa682fa2bfa505527dae25ed5",
+ "violations_sha256": "4c7be383f8ca528e7d3dd4fa8732fc32758c10d9327971cbf6ef3000450dd229",
+ "rows_sha256": "5e48df1c7d00794d97ffefd4def8fcd649bb7f536484dc8c901d9bb6144ef7fb",
+ "deployment": "draft-mini",
+ "teacher": null,
+ "dev_rule": "point",
+ "plan": {
+  "car": 999,
+  "motorbike": 999,
+  "bicycle": 999,
+  "tractor": 999,
+  "pedestrian": 99,
+  "other": 450,
+  "rule": 999
+ },
+ "seed": 0,
+ "sources": 1081,
+ "rows": 4351,
+ "styles": {
+  "legal": 1742,
+  "colloquial": 1497,
+  "phrase": 1112
+ },
+ "vehicles": {
+  "car": 1075,
+  "motorbike": 514,
+  "bicycle": 148,
+  "tractor": 720,
+  "pedestrian": 16,
+  "None": 1878
+ },
+ "negative_kinds": {
+  "neighbor": 4747,
+  "retrieved": 28457,
+  "other_vehicle": 409
+ },
+ "stats": {
+  "asked": 5539,
+  "dropped: unusable reply": 162,
+  "dropped: close to a benchmark question": 4,
+  "dropped: does not match its source": 649,
+  "dropped: repeated or under 3 negatives": 87,
+  "dropped: fits several passages": 120,
+  "negatives that answer too": 307,
+  "passages that hold a gold text": 52,
+  "dropped: no source or under 3 negatives without them": 166
+ },
+ "usage": {
+  "calls": 0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0
+ },
+ "usd": 0.0
+}

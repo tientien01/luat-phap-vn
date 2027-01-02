@@ -6,4 +6,5 @@
 !src/
 !models/onnx/bge-m3/int8/
 !models/onnx/bge-reranker-v2-m3/int8/
+!models/onnx/lupe/int8/
 **/__pycache__

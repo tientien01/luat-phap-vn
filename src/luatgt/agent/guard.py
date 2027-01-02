@@ -254,7 +254,7 @@ def _range_problems(text: str, records: Sequence[Violation]) -> list[str]:
 
 
 # On the 27 dev comparisons every right row scored 0.94 or more and the one
-# wrong row 0.46; 0.5 is also the fast path's refusal threshold.
+# wrong row 0.46. On bge's score scale: another agent reranker needs its own.
 UNLIKE_BELOW = 0.5
 
 

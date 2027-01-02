@@ -3,6 +3,8 @@
 FROM ghcr.io/astral-sh/uv:0.12 AS uv
 # models/Dockerfile, pinned by digest: changed bytes mean a different digest
 FROM ghcr.io/tientien01/luat-phap-vn-models@sha256:ba572db47541e0da089a26d9c08af3276fb8fe1aa37d0e19b88e85aa232edabf AS models
+# models/lupe.Dockerfile: the fast path's small reranker (decision 0007)
+FROM ghcr.io/tientien01/luat-phap-vn-models@sha256:eca37bc0b47d1785bbef82b01e5313103746b912954bbca58776df1e13f05c90 AS lupe
 # models/match.Dockerfile: violation-record vectors for the agent and /mcp
 FROM ghcr.io/tientien01/luat-phap-vn-models@sha256:d1e36a67d54cf61436a26f31a9eb2aa2d183646bda71b6fbcd442a79c87146c7 AS match
 
@@ -21,6 +23,7 @@ RUN useradd --create-home --uid 10001 app
 COPY --from=build /app/.venv /app/.venv
 COPY --from=models /bge-m3/int8 models/onnx/bge-m3/int8
 COPY --from=models /bge-reranker-v2-m3/int8 models/onnx/bge-reranker-v2-m3/int8
+COPY --from=lupe /lupe/int8 models/onnx/lupe/int8
 # writable: when the records changed since the export, the API encodes and saves
 COPY --from=match --chown=app:app /match data/processed/e
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1
