@@ -110,9 +110,19 @@ this, and no test run covers the mix. On dev, as wired in the API:
 
 Most answers come from the cached model replies of the earlier dev runs, so this checks
 the wiring and adds no new evidence on quality. Runs: `A41-served-agent-dev-20270102T041644Z`,
-`A41-served-fast-dev-20270102T041644Z`. Time and memory on Azure are not measured yet. In the
-shipped image on a laptop (two cores, 4 GB, 6 questions, two runs) lupe takes 0.42 to
-0.43 of bge's time, more than the 0.31 above, and memory peaks at 2.7 GB.
+`A41-served-fast-dev-20270102T041644Z`.
+**Measured on the deployed API** (`bc28b8b`, 2 vCPU, `eval/reports/stages-20270102.json`):
+
+| Azure, `bench_api.py stages` | Before, 2026-12-27 (n = 17) | After, 2027-01-02 (n = 17) |
+|---|---|---|
+| Rerank, mean | 2.19 s (33%) | 0.89 s (18%) |
+| Fast path p50 / p95 / max | 6.5 / 8.0 / 8.3 s | 5.3 / 5.9 / 6.3 s |
+
+Rerank takes 0.41 of its old time, not the 0.31 measured on a laptop. The two days are
+single runs of the same script, and the model calls vary too, so only the rerank row is
+the change's own effect. Understanding the question is now the largest part (2.04 s,
+41%). The agent keeps bge: p50 10.6 s over 6 questions, no fallback. Memory peaked at
+2.6 GB of 4 GB.
 
 Runs: `A41-test-20270102T025046Z`, `A41-lupe-test-20270102T031155Z`,
 `A41-distill-2-test-20270102T032808Z` (with the verdict, `m10-choice.json`).

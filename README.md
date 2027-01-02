@@ -60,7 +60,8 @@ in how many candidates are reranked.
   0.92, up from 0.62 before period comparison was added (paired +0.31
   [+0.08, +0.54], n = 13).
 - **Latency on Azure** (2 vCPU, CPU-only models): warm p95 cut from 15.8 s
-  to 7.7 s by reranking fewer candidates (20 questions). The agent's p95 is
+  to 7.7 s by reranking fewer candidates (20 questions), then to 5.9 s with a
+  smaller reranker for simple questions (17 questions). The agent's p95 is
   19.1 s (11 questions).
 - **Ablation:** 12 configurations, each adding one step, with paired
   bootstrap tests. Some steps did *not* help (BM25 hurt colloquial

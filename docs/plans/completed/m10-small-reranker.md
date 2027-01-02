@@ -4,10 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active. Steps 1 and 2 are done, and step 5 for the ready-made finalist, lupe.
-Steps 3 to 5 are done; seed 2 is the trained finalist. The test ran once per
-finalist: by the frozen rule bge stays. Open: the user's choice under "Needs your
-input", then the PR.
+Completed 2027-01-02, PR #44 (`bc28b8b`), deployed.
 
 ## Outcome
 
@@ -441,11 +438,7 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 - [x] 4. Distillation, 3 seeds, dev comparison. Finalist: seed 2.
 - [x] 5. Finalists through the full system on dev; thresholds and pool fixed:
   lupe 0.9 and 0.9, seed 2 0.6 and 0.6, pool 10 for both.
-- [ ] 6. Pre-registered test run, results, model image, PR, deploy, model card.
-  Done: test run, results, serving code for decision 0007, card draft, lupe image
-  pushed and pinned in the `Dockerfile`, shipped image run under 2 cores and 4 GB.
-  Open, each needs an OK: merge (deploys the API), HuggingFace. After the deploy: read
-  rerank time and memory on Azure.
+- [x] 6. Pre-registered test run, results, model image, PR, deploy, model card.
 
 ## Decisions
 
@@ -489,6 +482,9 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 
 - 2027-01-02: The user approved pushing the lupe image to GHCR, pushing the branch and
   opening the PR to `main`. Merge and deploy are not covered.
+
+- 2027-01-02: The user approved the merge of PR #44 (deploys the API) and publishing
+  seed 2.
 
 ## Discoveries
 
@@ -540,7 +536,7 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
   it is a combination picked after seeing the test, so not a pre-registered result. (c) a small model everywhere, after more
   evidence: several runs of F on dev or more F questions. Recommend (b).
   Blocks: model image, deploy.
-- [ ] 2027-01-02: Publish seed 2 on HuggingFace? Card draft: `models/distill-card.md`.
+- [x] 2027-01-02: Publish seed 2 on HuggingFace? Answered 2027-01-02: yes. Card draft: `models/distill-card.md`.
   Recommend yes, as an experiment with its limits stated. Blocks: nothing.
 - [x] 2026-12-28: Approve this plan? Answered 2026-12-28: steps 1 and 2.
 - [x] 2026-12-28: After the table, what next? Answered 2026-12-28: run lupe
@@ -568,4 +564,13 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 
 ## Result
 
-Not started.
+- **Outcome partly met.** The goal was one small reranker proven not measurably worse. By
+  the frozen rule no model qualified; the user chose a split (decision 0007): lupe for
+  simple questions, bge for the agent.
+- On Azure rerank fell from 2.19 s to 0.89 s (0.41, target at most 0.50), fast path p95
+  from 8.0 s to 5.9 s. Three live questions answered correctly after the deploy.
+- The distilled model is public:
+  [vn-traffic-law-reranker-small](https://huggingface.co/tientien123/vn-traffic-law-reranker-small).
+  It ranks better than its start model on dev; no gain in answers was seen.
+- Next, if speed matters again: the call that understands the question (2.04 s, 41%).
+  Before one small model serves everything: more group F questions.

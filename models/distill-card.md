@@ -26,11 +26,12 @@ Both are Apache-2.0.
 ```python
 from sentence_transformers import CrossEncoder
 
-model = CrossEncoder("<owner>/<name>", max_length=1024)
+model = CrossEncoder("tientien123/vn-traffic-law-reranker-small", max_length=1024)
 scores = model.predict([("vượt đèn đỏ xe máy phạt bao nhiêu", "<provision text>")])
 ```
 
 Scores are not on bge's scale: a refusal threshold tuned for bge does not carry over.
+`onnx/model_int8.onnx` is the int8 export used for the results below.
 
 ## Results
 

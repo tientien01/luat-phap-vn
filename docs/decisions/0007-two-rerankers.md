@@ -36,21 +36,19 @@ by the agent) do not prove them non-inferior. Every other check passed
 
 Positive:
 
-- About 1.2 to 1.5 s less per fast-path answer. Inferred, not measured on Azure: lupe
-  takes 0.31 of bge's time on a Windows laptop and 0.42 to 0.43 in the shipped Linux
-  image on two cores (6 questions, two runs).
+- 1.3 s less rerank per fast-path answer on Azure: 0.89 s against 2.19 s (17 questions
+  each, 2027-01-02 and 2026-12-27).
 - On test, lupe's fast path gave bge's verdict on all 63 fines of groups A and B and
   refused all 11 of group E.
 
 Tradeoffs:
 
-- A second model in memory and in the image (142 MB, plus a 34 MB tokenizer). The
-  shipped image peaks at 2.7 GB of the 4 GB, pipeline and agent context loaded, no asks.
+- A second model in memory and in the image (142 MB, plus a 34 MB tokenizer). Memory
+  on Azure peaked at 2.6 GB of 4 GB.
 - On test lupe missed the citation of one rule question that bge found (D009) and found
   one that bge missed (B057).
 - Two score scales: each threshold belongs to one model.
 
 ## Follow-Up
 
-- Read the rerank time and the memory on Azure after the deploy.
 - More group F questions before one small model serves everything.
