@@ -298,6 +298,15 @@ same as in the bge and lupe runs, so the three compare question by question. Run
 - **On F one question lost and one gained already misses the margin**, so the test
   (also 40 questions) can end in "keep bge" with equal accuracy. Known before the run.
 
+#### int8 against fp32 for seed 2, 2027-01-02 (dev, measured)
+
+On the candidates the system reranks (6,970 pairs), the int8 score is off by 0.16 or
+less for 95% of pairs and by 0.50 at most. **The ranking does depend on the export:**
+the first passage changes for 9 of 176 fast-path questions and 12 of 228 agent
+lookups. Its quality does not: the right one is first in 142 against 144 (fp32) of
+154 questions, and 175 against 173 of 228 lookups. The answers were not rerun with
+fp32. Every result here is for int8, the export that would be served.
+
 ### Step 6. One test run, then ship
 
 Commit model, thresholds, pool and analysis script first. Then one test run per
@@ -325,6 +334,8 @@ rule before the script was seen. What the four lines above leave open is fixed h
   weights by name.
 - "Beats" in line 4 is more right answers on A to C plus F; a tie takes the
   ready-made model. It picks a model and proves no difference.
+- The runs may differ only in the reranker and its thresholds, and hold the whole test
+  split; the script refuses anything else.
 - A run with an infrastructure error gives no verdict. A run that stops half way is
   started again in full; a finished one is never repeated.
 
@@ -445,6 +456,11 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 
 ## Discoveries
 
+- 2027-01-02, Codex skeptic on the test protocol, before any test run: 6 findings, all
+  confirmed and fixed with tests. The main ones: a tool's backend failure counted as an
+  ordinary answer and not an infrastructure error; the choice script accepted dev runs,
+  incomplete runs, and other thresholds or models; a finalist could be rerun with
+  `--allow-test-rerun`; an unscored group E question raised the refusal rate.
 - 2027-01-02: `tt_run.sh` also refuses a worktree that holds the tracked
   `.env.example`. Way around: leave it out with a sparse checkout.
 

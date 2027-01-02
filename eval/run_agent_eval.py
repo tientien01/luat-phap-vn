@@ -174,6 +174,20 @@ class AgentSystem:
         return usd
 
 
+def _infra_error(res: "AgentResult") -> str | None:
+    """The model or a tool's backend failed: the trial says nothing about the
+    configuration, even when the agent went on and answered."""
+    from luatgt.agent.tools import INTERNAL_ERROR
+
+    if res.fallback_reason == "llm_error":
+        return "llm_error"
+    broken = any(
+        m.get("role") == "tool" and INTERNAL_ERROR in str(m.get("content") or "")
+        for m in res.messages
+    )
+    return "tool_error" if broken else None
+
+
 def agent_info(
     sample: Sample, res: "AgentResult", roles: Mapping[str, str]
 ) -> dict[str, Any]:
@@ -183,7 +197,7 @@ def agent_info(
         "route": "agent",
         "status": res.status,
         "fallback_reason": res.fallback_reason,
-        "infra_error": "llm_error" if res.fallback_reason == "llm_error" else None,
+        "infra_error": _infra_error(res),
         "tool_steps": res.tool_steps,
         "tool_errors": sum(
             s.kind == "tool" and s.status not in ("ok", "not_found") for s in res.steps
@@ -421,6 +435,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     subset = args.ids is not None or args.groups is not None
     if test and (args.repeat != 1 or subset or ablated):
         print("--repeat, --ids, --groups, ablations: dev only (§11.4, Q6 A)",
+              file=sys.stderr)  # fmt: skip
+        return 1
+    if test and args.reranker is not None and args.allow_test_rerun:
+        print("--allow-test-rerun: a finalist runs on test once (plan M10 step 6)",
               file=sys.stderr)  # fmt: skip
         return 1
     if args.repeat < 1:

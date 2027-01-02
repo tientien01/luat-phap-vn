@@ -24,7 +24,12 @@ if not __package__:  # run as a script: make the repo root importable
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from eval.compare import _load
-from eval.metrics.ci import cluster_paired_bootstrap_diff, provision_clusters
+from eval.metrics.ci import (
+    cluster_paired_bootstrap_diff,
+    paired_bootstrap_diff,
+    provision_clusters,
+)
+from eval.run_agent_eval import CANDIDATE_THRESHOLDS
 from eval.schema import load_samples
 from luatgt.ingest.fetch import utf8_stdio
 
@@ -34,6 +39,12 @@ MARGIN = -0.05
 MIN_REFUSAL = 0.90
 MAX_TIME_RATIO = 0.50
 TIMES = Path("eval/reports/M10-distill-dev-20270102/time.json")
+SERVED_THRESHOLDS = (0.5, 0.5)  # bge: fast path refusal, agent's unlike rows
+SAME = (
+    "commit", "dataset_sha256", "current", "driver", "writer", "chat_model",
+    "agent_prompt_version", "qu_prompt_version", "prefill_date", "force_finish",
+    "rerank_pool", "budget_steps",
+)  # fmt: skip
 Rows = Mapping[str, Mapping[str, Any]]  # question id -> results.jsonl row
 
 
@@ -53,12 +64,12 @@ def _against(
         raise ValueError(f"{metric} on {groups}: the runs score different questions")
     ids = sorted(a)
     cluster = provision_clusters([(i, gold[i]) for i in ids])
+    x, y = [a[i] for i in ids], [b[i] for i in ids]
+    # the lower end of a 90% interval is the one-sided 95% bound
     diff, low, high = cluster_paired_bootstrap_diff(
-        [a[i] for i in ids],
-        [b[i] for i in ids],
-        [cluster[i] for i in ids],
-        level=0.90,  # its lower end is the one-sided 95% bound
+        x, y, [cluster[i] for i in ids], level=0.90
     )
+    _, *per_question = paired_bootstrap_diff(x, y, level=0.90)
     return {
         "n": len(ids),
         "clusters": len(set(cluster.values())),
@@ -66,6 +77,7 @@ def _against(
         "base": sum(b.values()) / len(ids),
         "diff": diff,
         "ci": [low, high],
+        "ci_per_question": per_question,
     }
 
 
@@ -91,8 +103,10 @@ def choose(
         fine = _against(rows, base, gold, "ABC", "fine_accuracy")
         total = _against(rows, base, gold, "F", "total_fine_accuracy")
         refused = _values(rows, "E", "refusal_correct")
-        if not refused:
-            raise ValueError(f"{name}: no group E question is scored")
+        if not refused or len(refused) != sum(
+            r["category"] == "E" for r in rows.values()
+        ):
+            raise ValueError(f"{name}: a group E question has no score")
         refusal = sum(refused.values()) / len(refused)
         checks = {
             "fine": fine["ci"][0] > MARGIN,
@@ -121,38 +135,55 @@ def choose(
     return {"chosen": chosen, "candidates": out}
 
 
+def check_runs(
+    records: Mapping[str, Mapping[str, Any]],
+    rows: Mapping[str, Rows],
+    wanted: set[str],
+    timed: Mapping[str, str],
+) -> None:
+    """Refuse runs that differ in more than the reranker and its thresholds, or
+    that are not the whole test split. `timed`: weights the speed was measured on."""
+    base = records.get(REFERENCE)
+    if base is None:
+        raise ValueError(f"{REFERENCE} is missing")
+    for name, record in records.items():
+        served = name == REFERENCE
+        want = {
+            "config": "A41" if served else f"A41-{name}",
+            "split": "test",
+            "dirty": False,
+            "reranker": timed.get(name),
+            **{k: base.get(k) for k in SAME},
+        }
+        want["refuse_below"], want["unlike_below"] = (
+            SERVED_THRESHOLDS if served else CANDIDATE_THRESHOLDS[name]
+        )
+        for key, value in want.items():
+            if record.get(key) != value:
+                raise ValueError(f"{name}: {key} is {record.get(key)}, not {value}")
+        if rows[name].keys() != wanted:
+            raise ValueError(f"{name}: not exactly the questions of the test split")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     utf8_stdio()
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("runs", nargs="+", metavar="NAME=DIR")
+    p.add_argument("runs", nargs=3, metavar="NAME=DIR")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--times", type=Path, default=TIMES)
     args = p.parse_args(argv)
     dirs = {k: Path(v) for k, _, v in (r.partition("=") for r in args.runs)}
     loaded = {k: _load(d) for k, d in dirs.items()}
     times = json.loads(args.times.read_text(encoding="utf-8"))
-    if REFERENCE not in loaded:
-        print(f"{REFERENCE}=DIR is missing", file=sys.stderr)
-        return 1
-    base = loaded[REFERENCE][0]
-    for name, (record, _) in loaded.items():
-        config = "A41" if name == REFERENCE else f"A41-{name}"
-        if record.get("config") != config:
-            print(f"{name}: the folder holds {record.get('config')}", file=sys.stderr)
-            return 1
-        for key in ("commit", "dataset_sha256", "split", "current", "rerank_pool"):
-            if record.get(key) != base.get(key):
-                print(f"{name} vs {REFERENCE}: {key} differs", file=sys.stderr)
-                return 1
-        # the speed must be that of the weights the run used
-        if record.get("reranker") != times["names"].get(name):
-            print(f"{name}: timed other weights", file=sys.stderr)
-            return 1
-    gold = {s.id: s.gold_provision_ids for s in load_samples(Path(base["dataset"]))}
+    records = {k: record for k, (record, _) in loaded.items()}
     rows = {k: {r["id"]: r for r in rs} for k, (_, rs) in loaded.items()}
+    samples = load_samples(Path(records[REFERENCE]["dataset"]))
+    wanted = {s.id for s in samples if s.split == "test"}
+    check_runs(records, rows, wanted, times["names"])
+    gold = {s.id: s.gold_provision_ids for s in samples}
     ratios = {n: times["models"][n]["ratio"] for n in CANDIDATES}
     out = choose(rows, gold, ratios)
-    out["runs"] = {k: record["run_id"] for k, (record, _) in loaded.items()}
+    out["runs"] = {k: record["run_id"] for k, record in records.items()}
     text = json.dumps(out, ensure_ascii=False, indent=1) + "\n"
     args.out.write_text(text, encoding="utf-8", newline="\n")
     print(text)

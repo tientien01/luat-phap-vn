@@ -744,6 +744,9 @@ def _hint(exc: ValidationError) -> str:
     return "; ".join(parts)
 
 
+INTERNAL_ERROR = "internal error; retry later or answer without this tool"
+
+
 def call(
     ctx: ToolContext, name: str, args: object, tools: Mapping[str, Tool] = TOOLS
 ) -> Envelope:
@@ -769,7 +772,7 @@ def call(
         return fn(ctx, parsed)
     except Exception:  # a backend failure (DB, models) must not reach a client
         log.exception("tool %s failed", name)
-        return error("internal error; retry later or answer without this tool")
+        return error(INTERNAL_ERROR)
 
 
 def openai_tools() -> list[dict[str, Any]]:
