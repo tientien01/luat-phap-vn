@@ -1,7 +1,7 @@
 """Acceptance tests for the leakage guard of the M10 training data
 (`eval/rerank_data.py`).
 
-Source: docs/plans/active/m10-small-reranker.md "Step 3. Training data" (leakage
+Source: docs/plans/completed/m10-small-reranker.md "Step 3. Training data" (leakage
 guard) and docs/product/evaluation.md 11.4; a provision family is that of
 `eval.split.clause_key`, "the same act" that of
 word-set Jaccard as in `luatgt.generation.favorable._overlap`, at the thresholds of

@@ -1,0 +1,630 @@
+[
+ {
+  "id": "A001",
+  "seconds": 5.72,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "f83fedc964314756b970015fbe626579",
+  "steps": [],
+  "timings": {
+   "verify": 0.005,
+   "generate": 1.632,
+   "rerank": 1.149,
+   "retrieve": 0.213,
+   "understand": 2.552
+  }
+ },
+ {
+  "id": "A009",
+  "seconds": 3.19,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "c03c7cee2d41402b89c4c5133f21e260",
+  "steps": [],
+  "timings": {
+   "verify": 0.002,
+   "generate": 0.645,
+   "rerank": 0.605,
+   "retrieve": 0.145,
+   "understand": 1.625
+  }
+ },
+ {
+  "id": "A019",
+  "seconds": 5.78,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "69ca3d1c40b14123ac4e137f2b4ce68b",
+  "steps": [],
+  "timings": {
+   "retry": 1.44,
+   "verify": 0.007,
+   "generate": 1.075,
+   "rerank": 1.262,
+   "retrieve": 0.147,
+   "understand": 1.663
+  }
+ },
+ {
+  "id": "A030",
+  "seconds": 4.91,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "d3ed80b3694542c39dd91dbd87abbbd0",
+  "steps": [],
+  "timings": {
+   "verify": 0.004,
+   "generate": 1.488,
+   "rerank": 1.305,
+   "retrieve": 0.184,
+   "understand": 1.754
+  }
+ },
+ {
+  "id": "A039",
+  "seconds": 5.61,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "4b70399798eb41aea427272a7b104fef",
+  "steps": [],
+  "timings": {
+   "verify": 0.004,
+   "generate": 1.725,
+   "rerank": 1.13,
+   "retrieve": 0.119,
+   "understand": 2.334
+  }
+ },
+ {
+  "id": "A049",
+  "seconds": 4.4,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "56c6a775447a489891c2ec31e12b881f",
+  "steps": [],
+  "timings": {
+   "verify": 0.002,
+   "generate": 0.702,
+   "rerank": 0.72,
+   "retrieve": 0.19,
+   "understand": 2.636
+  }
+ },
+ {
+  "id": "A058",
+  "seconds": 4.63,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "18af737140f640638c04b7a408002536",
+  "steps": [],
+  "timings": {
+   "verify": 0.003,
+   "generate": 1.638,
+   "rerank": 0.907,
+   "retrieve": 0.11,
+   "understand": 1.824
+  }
+ },
+ {
+  "id": "B009",
+  "seconds": 5.45,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "f4ec72b1e6924acc9dcc9868544e1820",
+  "steps": [],
+  "timings": {
+   "verify": 0.002,
+   "generate": 1.976,
+   "rerank": 0.823,
+   "retrieve": 0.151,
+   "understand": 2.344
+  }
+ },
+ {
+  "id": "B019",
+  "seconds": 6.35,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "29c212f3976048f6b1f7a9a2d97d325a",
+  "steps": [],
+  "timings": {
+   "verify": 0.003,
+   "generate": 2.529,
+   "rerank": 0.916,
+   "retrieve": 0.449,
+   "understand": 2.299
+  }
+ },
+ {
+  "id": "B027",
+  "seconds": 5.33,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "10835519fb1b4ed4b3930940d6515c71",
+  "steps": [],
+  "timings": {
+   "verify": 0.003,
+   "generate": 1.537,
+   "rerank": 0.935,
+   "retrieve": 0.235,
+   "understand": 2.455
+  }
+ },
+ {
+  "id": "B038",
+  "seconds": 9.54,
+  "route": "agent",
+  "fallback_reason": null,
+  "trace_id": "4fcfe35a5906431ba8c53295138c18ce",
+  "steps": [
+   {
+    "tool": "resolve_date",
+    "args": {
+     "question": "Ngày 26/09/2016, nếu tôi điều khiển xe mô tô đi thành đoàn gây cản trở giao thông mà không có giấy phép thì bị phạt bao nhiêu tiền?"
+    },
+    "status": "ok",
+    "ms": 1
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "đi thành đoàn gây cản trở giao thông",
+      "không có giấy phép lái xe"
+     ],
+     "vehicle_type": "motorbike",
+     "as_of": "2016-09-26",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 2276
+   },
+   {
+    "tool": "compute_total_fine",
+    "args": {
+     "result_ids": [
+      "viol:46/2016/NĐ-CP#D6.K4.đ@2016-08-01:motorbike",
+      "viol:46/2016/NĐ-CP#D21.K5.a@2016-08-01:motorbike"
+     ],
+     "as_of": "2016-09-26"
+    },
+    "status": "ok",
+    "ms": 1
+   }
+  ]
+ },
+ {
+  "id": "A061",
+  "seconds": 4.12,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "a26ad35d153c46299b6b984dbbe9f076",
+  "steps": [],
+  "timings": {
+   "verify": 0.002,
+   "generate": 0.887,
+   "rerank": 0.633,
+   "retrieve": 0.155,
+   "understand": 2.274
+  }
+ },
+ {
+  "id": "A071",
+  "seconds": 4.71,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "9b08b485b4974e55a6225fe9f1e2f257",
+  "steps": [],
+  "timings": {
+   "verify": 0.007,
+   "generate": 1.828,
+   "rerank": 0.773,
+   "retrieve": 0.197,
+   "understand": 1.758
+  }
+ },
+ {
+  "id": "A080",
+  "seconds": 5.79,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "3fdbf9a3711446f48cd19e3670e8a773",
+  "steps": [],
+  "timings": {
+   "verify": 0.004,
+   "generate": 2.382,
+   "rerank": 0.751,
+   "retrieve": 0.194,
+   "understand": 2.325
+  }
+ },
+ {
+  "id": "A089",
+  "seconds": 9.58,
+  "route": "agent",
+  "fallback_reason": null,
+  "trace_id": "706a698a849e44f78fc176757d543d09",
+  "steps": [
+   {
+    "tool": "resolve_date",
+    "args": {
+     "question": "Người điều khiển xe mô tô không chấp hành hiệu lệnh của đèn tín hiệu giao thông hoặc chở theo từ 03 người trở lên mà gây tai nạn giao thông thì bị phạt bao nhiêu?"
+    },
+    "status": "ok",
+    "ms": 1
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "không chấp hành hiệu lệnh của đèn tín hiệu giao thông gây tai nạn giao thông"
+     ],
+     "vehicle_type": "motorbike",
+     "as_of": "2027-01-02",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 1505
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "chở theo từ 03 người trở lên trên xe mô tô gây tai nạn giao thông"
+     ],
+     "vehicle_type": "motorbike",
+     "as_of": "2027-01-02",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 1449
+   },
+   {
+    "tool": "compute_total_fine",
+    "args": {
+     "result_ids": [
+      "viol:168/2024/NĐ-CP#D7.K10.b@2025-01-01:motorbike",
+      "viol:168/2024/NĐ-CP#D7.K10.b@2025-01-01:motorbike"
+     ],
+     "as_of": "2027-01-02"
+    },
+    "status": "error",
+    "ms": 0
+   }
+  ]
+ },
+ {
+  "id": "A102",
+  "seconds": 5.3,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "b90ddb38baba443a8341b57c700a1f18",
+  "steps": [],
+  "timings": {
+   "retry": 1.196,
+   "verify": 0.006,
+   "generate": 1.495,
+   "rerank": 0.755,
+   "retrieve": 0.168,
+   "understand": 1.537
+  }
+ },
+ {
+  "id": "B051",
+  "seconds": 5.36,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "b2dd02ec275146c0a81fea9dfb4d809b",
+  "steps": [],
+  "timings": {
+   "verify": 0.004,
+   "generate": 2.439,
+   "rerank": 0.901,
+   "retrieve": 0.166,
+   "understand": 1.712
+  }
+ },
+ {
+  "id": "B059",
+  "seconds": 3.91,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "d117912323654ad69cf3be2c525e4f87",
+  "steps": [],
+  "timings": {
+   "verify": 0.002,
+   "generate": 1.43,
+   "rerank": 0.705,
+   "retrieve": 0.177,
+   "understand": 1.452
+  }
+ },
+ {
+  "id": "B069",
+  "seconds": 11.77,
+  "route": "agent",
+  "fallback_reason": null,
+  "trace_id": "0f65a9f37c90466babdfaa1f72ce651b",
+  "steps": [
+   {
+    "tool": "resolve_date",
+    "args": {
+     "question": "Ngày 08/12/2022, nếu tôi dừng xe ô tô không sát lề đường hoặc dừng xe ở nơi có biển cấm dừng xe thì sẽ bị phạt bao nhiêu?"
+    },
+    "status": "ok",
+    "ms": 1
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "dừng xe không sát lề đường",
+      "dừng xe tại nơi có biển cấm dừng xe"
+     ],
+     "vehicle_type": "car",
+     "as_of": "2022-12-08",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 3132
+   },
+   {
+    "tool": "compute_total_fine",
+    "args": {
+     "result_ids": [
+      "viol:100/2019/NĐ-CP#D5.K2.h@2022-01-01:car",
+      "viol:100/2019/NĐ-CP#D5.K2.h@2022-01-01:car"
+     ],
+     "as_of": "2022-12-08"
+    },
+    "status": "error",
+    "ms": 0
+   },
+   {
+    "tool": "compute_total_fine",
+    "args": {
+     "result_ids": [
+      "viol:100/2019/NĐ-CP#D5.K2.h@2022-01-01:car"
+     ],
+     "as_of": "2022-12-08"
+    },
+    "status": "ok",
+    "ms": 0
+   }
+  ]
+ },
+ {
+  "id": "B079",
+  "seconds": 4.98,
+  "route": "fast",
+  "fallback_reason": null,
+  "trace_id": "81987bbe06e641b6a47f8154d4e21855",
+  "steps": [],
+  "timings": {
+   "verify": 0.004,
+   "generate": 1.608,
+   "rerank": 0.817,
+   "retrieve": 0.193,
+   "understand": 2.189
+  }
+ },
+ {
+  "id": "C003",
+  "seconds": 16.83,
+  "route": "agent",
+  "fallback_reason": null,
+  "trace_id": "103f8f143820470c8c6a10dceaef229e",
+  "steps": [
+   {
+    "tool": "resolve_date",
+    "args": {
+     "question": "Từ năm 2020 tới giờ, xe đạp, xe đạp máy hay xe thô sơ dừng đỗ ngay phần đường xe chạy ngoài đô thị ở chỗ có lề đường thì tiền phạt thay đổi sao?"
+    },
+    "status": "ok",
+    "ms": 1
+   },
+   {
+    "tool": "get_provision",
+    "args": {
+     "ref": "D8.K2.a",
+     "as_of": "2027-01-02"
+    },
+    "status": "error",
+    "ms": 0
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "dừng xe, đỗ xe ngay phần đường xe chạy ở ngoài đô thị nơi có lề đường"
+     ],
+     "vehicle_type": "bicycle",
+     "as_of": "2020-01-01",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 1380
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "dừng xe, đỗ xe ngay phần đường xe chạy ở ngoài đô thị nơi có lề đường"
+     ],
+     "vehicle_type": "bicycle",
+     "as_of": "2022-01-01",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 1382
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "dừng xe, đỗ xe ngay phần đường xe chạy ở ngoài đô thị nơi có lề đường"
+     ],
+     "vehicle_type": "bicycle",
+     "as_of": "2024-01-01",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 1445
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "dừng xe, đỗ xe ngay phần đường xe chạy ở ngoài đô thị nơi có lề đường"
+     ],
+     "vehicle_type": "bicycle",
+     "as_of": "2027-01-02",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 1335
+   },
+   {
+    "tool": "get_provision",
+    "args": {
+     "ref": "điểm đ khoản 1 Điều 8 Nghị định 100/2019/NĐ-CP",
+     "as_of": "2020-01-01"
+    },
+    "status": "ok",
+    "ms": 560
+   },
+   {
+    "tool": "get_provision",
+    "args": {
+     "ref": "điểm đ khoản 1 Điều 9 Nghị định 168/2024/NĐ-CP",
+     "as_of": "2027-01-02"
+    },
+    "status": "ok",
+    "ms": 6
+   }
+  ]
+ },
+ {
+  "id": "C036",
+  "seconds": 11.61,
+  "route": "agent",
+  "fallback_reason": null,
+  "trace_id": "496da934f29f4ebbb7381cec28fae444",
+  "steps": [
+   {
+    "tool": "resolve_date",
+    "args": {
+     "question": "Mức phạt đối với người điều khiển xe ô tô có liên quan trực tiếp đến vụ tai nạn giao thông mà không dừng lại, không giữ nguyên hiện trường, không trợ giúp người bị nạn đã thay đổi như thế nào qua các thời kỳ?"
+    },
+    "status": "ok",
+    "ms": 2
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "không dừng lại, không giữ nguyên hiện trường, không trợ giúp người bị nạn khi liên quan trực tiếp đến vụ tai nạn giao thông"
+     ],
+     "vehicle_type": "car",
+     "as_of": "2016-08-01",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 1520
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "không dừng lại, không giữ nguyên hiện trường, không trợ giúp người bị nạn khi liên quan trực tiếp đến vụ tai nạn giao thông"
+     ],
+     "vehicle_type": "car",
+     "as_of": "2020-01-01",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 1641
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "không dừng lại, không giữ nguyên hiện trường, không trợ giúp người bị nạn khi liên quan trực tiếp đến vụ tai nạn giao thông"
+     ],
+     "vehicle_type": "car",
+     "as_of": "2025-01-01",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 1807
+   }
+  ]
+ },
+ {
+  "id": "F019",
+  "seconds": 8.92,
+  "route": "agent",
+  "fallback_reason": null,
+  "trace_id": "a7a989e7c4834a828a9fa2db40cb3096",
+  "steps": [
+   {
+    "tool": "resolve_date",
+    "args": {
+     "question": "Xe máy của tôi bị phạt vì không có giấy đăng ký xe và lắp đèn chiếu sáng phía sau vào ngày 13/12/2024 thì tổng tiền phạt là bao nhiêu?"
+    },
+    "status": "ok",
+    "ms": 1
+   },
+   {
+    "tool": "lookup_violation",
+    "args": {
+     "behaviors": [
+      "không có giấy đăng ký xe",
+      "lắp đèn chiếu sáng phía sau"
+     ],
+     "vehicle_type": "motorbike",
+     "as_of": "2024-12-13",
+     "limit": 5,
+     "response_format": "concise"
+    },
+    "status": "ok",
+    "ms": 2335
+   },
+   {
+    "tool": "compute_total_fine",
+    "args": {
+     "result_ids": [
+      "viol:168/2024/NĐ-CP:D7.K3.a@2024-12-13",
+      "viol:168/2024/NĐ-CP:D7.K2.d@2024-12-13"
+     ],
+     "as_of": "2024-12-13"
+    },
+    "status": "not_found",
+    "ms": 0
+   },
+   {
+    "tool": "compute_total_fine",
+    "args": {
+     "result_ids": [
+      "viol:100/2019/NĐ-CP#D17.K2.a@2022-01-01:motorbike",
+      "viol:100/2019/NĐ-CP#D17.K1.h@2020-01-01:motorbike"
+     ],
+     "as_of": "2024-12-13"
+    },
+    "status": "ok",
+    "ms": 0
+   }
+  ]
+ }
+]

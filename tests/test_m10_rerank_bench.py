@@ -1,6 +1,6 @@
 """Acceptance tests for the M10 offline reranker benchmark (`eval/rerank_bench.py`).
 
-Source: docs/plans/active/m10-small-reranker.md "Step 1. Offline ranking benchmark"
+Source: docs/plans/completed/m10-small-reranker.md "Step 1. Offline ranking benchmark"
 and docs/product/evaluation.md 11.2 and 11.4; Recall@k, MRR and the cluster
 bootstrap are those of eval/metrics/retrieval.py and eval/metrics/ci.py.
 No models, no network.
