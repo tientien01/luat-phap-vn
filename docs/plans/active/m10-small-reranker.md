@@ -442,6 +442,10 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 - [x] 5. Finalists through the full system on dev; thresholds and pool fixed:
   lupe 0.9 and 0.9, seed 2 0.6 and 0.6, pool 10 for both.
 - [ ] 6. Pre-registered test run, results, model image, PR, deploy, model card.
+  Done: test run, results, serving code for decision 0007, card draft. Open, each
+  needs an OK: push `models/lupe.Dockerfile`'s image; **then pin its digest in the
+  `Dockerfile` (stage plus `COPY` to `models/onnx/lupe/int8`), before any merge: the API
+  does not start without that model**; push and PR; deploy; HuggingFace.
 
 ## Decisions
 
@@ -477,6 +481,12 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 - 2027-01-02 (auto): how "beats" and the reference are read in step 6, see "Frozen
   before the test run"; fixed before any test run, so the numbers cannot steer it.
 
+- 2027-01-02: The user chose (b), lupe on the fast path and bge in the agent: about
+  1.5 s less per answer, the same verdicts on the 63 fines of A and B, against 142 MB more
+  and a mix picked after the test, which must be stated. Improve step by step later.
+  Record: `docs/decisions/0007-two-rerankers.md`. Push, PR, deploy and publishing seed 2
+  still wait for an OK.
+
 ## Discoveries
 
 - 2027-01-02, Codex skeptic on the test protocol, before any test run: 6 findings, all
@@ -493,6 +503,10 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
   launcher marked the answer "unchecked" for the order of its last lines). Corrected:
   lupe's "near miss", the power claim, "training did not improve the answers", and the
   costs of option (b).
+- 2027-01-02, first dev run of the served mix: group F fell from 37 to 35 of 40. Both
+  questions (F032, F035) were agent fallbacks answered by lupe. Questions routed to the
+  agent now keep bge on every path, and F is 37 again. Found beside it: the API's agent
+  would have searched provisions with lupe whenever `/mcp` is on.
 - 2027-01-02: `tt_run.sh` also refuses a worktree that holds the tracked
   `.env.example`. Way around: leave it out with a sparse checkout.
 
@@ -514,7 +528,7 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 
 ## Needs your input
 
-- [ ] 2027-01-02: What should the API serve? (a) bge everywhere, as the rule says;
+- [x] 2027-01-02: What should the API serve? Answered 2027-01-02: (b). (a) bge everywhere, as the rule says;
   close M10. (b) lupe on the fast path only, bge in the agent. On test lupe's fast
   path gave bge's verdict on all 63 fines of A and B and refused all of E; it lost one
   citation (D009) and gained one (B057). Saves about 1.5 s of a 6.5 s answer

@@ -139,7 +139,7 @@ class AgentSystem:
             return Answer(gen.text, _hits(gen), info)
 
         def fallback(q: str, c: date, a: date | None) -> Generated:
-            got: Generated = self.pipeline.answer(q, c, as_of=a, query=query)
+            got: Generated = self.pipeline.for_agent.answer(q, c, as_of=a, query=query)
             return got
 
         message = [{"role": "user", "content": sample.question}]
@@ -336,7 +336,13 @@ def trials(repeats: Sequence[Sequence[Result]]) -> dict[str, list[bool | None]]:
 # answerable question's top score is 0.99 or more, wrong comparison row 0.80
 # (C028). distill-2: answerable 0.784 or more, the two lowest of group E 0.338 and
 # 0.439; the wrong comparison row 0.513, the lowest right one counted 0.799
-CANDIDATE_THRESHOLDS = {"lupe": (0.9, 0.9), "distill-2": (0.6, 0.6)}
+# `served` (decision 0007): lupe on the fast path, bge in the agent
+SERVED = "served"
+CANDIDATE_THRESHOLDS = {
+    "lupe": (0.9, 0.9),
+    "distill-2": (0.6, 0.6),
+    SERVED: (0.9, 0.5),
+}
 
 
 def build_e12(
@@ -351,8 +357,12 @@ def build_e12(
     fast path inside the system is the baseline it is compared with.
     `candidate`: another reranker (plan M10), with its own refusal threshold."""
     from eval.baselines.b1 import BgeM3Embedder
-    from eval.baselines.e import E10_RERANK_WITH, MAX_SEQ_LENGTH, E
-    from luatgt.api.main import REFUSE_BELOW
+    from eval.baselines.e import (
+        E10_RERANK_WITH,
+        E12_REFUSE_BELOW,
+        MAX_SEQ_LENGTH,
+        E,
+    )
     from luatgt.ingest.extract import load_violations
     from luatgt.ingest.index import load_chunks
     from luatgt.ingest.subject import with_subjects
@@ -370,18 +380,19 @@ def build_e12(
         if onnx
         else BgeReranker()
     )
-    refuse_below = REFUSE_BELOW  # as `/api/ask` and every E12 run
+    refuse_below = E12_REFUSE_BELOW
     if candidate is not None:
         from eval.rerank_bench import load_model
 
-        inner = load_model(candidate, None)
+        bge = inner
+        inner = load_model("lupe" if candidate == SERVED else candidate, None)
         refuse_below = CANDIDATE_THRESHOLDS[candidate][0]
     records = load_violations(violations)
     if not records:
         raise SystemExit(f"{violations}: no violation records")
     chunks = load_chunks(enc.count_tokens, corpus)
     records = with_subjects(records, chunks)  # as the API's pipeline
-    return E(
+    e12 = E(
         "E12",
         chat,
         enc,
@@ -399,6 +410,11 @@ def build_e12(
         rerank_with=E10_RERANK_WITH,
         rerank_pool=None,
     )
+    if candidate == SERVED:
+        cache = caches / "e" / "rerank-cache-agent.json"
+        e12.pipeline.agent_reranker = CachedReranker(bge, cache)
+        e12.pipeline.agent_refuse_below = E12_REFUSE_BELOW
+    return e12
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -440,6 +456,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     if test and args.reranker is not None and args.allow_test_rerun:
         print("--allow-test-rerun: a finalist runs on test once (plan M10 step 6)",
+              file=sys.stderr)  # fmt: skip
+        return 1
+    if test and args.reranker == SERVED:
+        print("--reranker served: chosen after the test run, dev only (decision 0007)",
               file=sys.stderr)  # fmt: skip
         return 1
     if args.reranker is not None and args.onnx != "int8":
@@ -528,7 +548,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         agent = Agent(
             ctx,
             model(driver_role),
-            e12.pipeline.answer,
+            e12.pipeline.for_agent.answer,
             writer=model(writer_role) if writer_role else None,
             prefill_date=not args.no_prefill_date,
             force_finish=not args.no_force_finish,
@@ -555,6 +575,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "prefill_date": not args.no_prefill_date,
         "force_finish": not args.no_force_finish,
         "reranker": e12.pipeline.reranker.name,
+        "agent_reranker": (e12.pipeline.agent_reranker or e12.pipeline.reranker).name,
         "refuse_below": e12.pipeline.refuse_below,
         "unlike_below": guard.UNLIKE_BELOW,
         "rerank_pool": e12.pipeline.rerank_pool,

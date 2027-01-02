@@ -5,8 +5,9 @@ Brackets are the M5 steps (E6, E7), off unless configured."""
 
 import time
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
+from functools import cached_property
 
 from luatgt.generation import Passage
 from luatgt.generation.accident import (
@@ -102,6 +103,10 @@ class Pipeline:
     rerank_with: str = "question"
     compare_period: bool = False  # E11: undated comparison spans the corpus
     rerank_pool: int | None = None  # rerank only the top N fused hits (CPU cost)
+    # the agent's and /mcp's reranker when it is not `reranker`, with the refusal
+    # threshold of its own score scale (decision 0007); read through `for_agent`
+    agent_reranker: Reranker | None = None
+    agent_refuse_below: float | None = None
     _record_index: Bm25 | None = field(default=None, init=False, repr=False)
     _article_vehicle: dict[str, str] | None = field(
         default=None, init=False, repr=False
@@ -117,6 +122,21 @@ class Pipeline:
             raise ValueError(f"rerank_pool must be >= k_context ({self.k_context})")
         if self.records:
             prepare(self.records)  # A9 note: tokenize at build, not per request
+
+    @cached_property
+    def for_agent(self) -> "Pipeline":
+        """This pipeline with the agent's reranker, for its tools and for every
+        question routed to it that the fast path answers instead. Built once:
+        the record index is not made again per request."""
+        if self.agent_reranker is None:
+            return self
+        return replace(
+            self,
+            reranker=self.agent_reranker,
+            refuse_below=self.agent_refuse_below,
+            agent_reranker=None,
+            agent_refuse_below=None,
+        )
 
     def _vehicle_ok(self, vehicle: str | None) -> Callable[[Chunk], bool]:
         """Chunk test: an Article of the chunk is `vehicle`'s or names none."""

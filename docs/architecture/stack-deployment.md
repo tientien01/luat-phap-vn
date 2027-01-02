@@ -14,7 +14,7 @@
 | DB | PostgreSQL 16 + pgvector | One DB for temporal metadata, relations and vectors |
 | BM25 | `bm25s` + `pyvi` (word segmentation) | Small corpus (a few thousand chunks), in-memory suffices |
 | Embedding | `BAAI/bge-m3` (1024-dim), served as **ONNX int8** | Multilingual, good on Vietnamese; int8 cuts RAM ~2GB → ~0.6GB for CPU serving. Compare with 1–2 Vietnamese models |
-| Reranker | `BAAI/bge-reranker-v2-m3`, served as **ONNX int8** | Multilingual cross-encoder; rerank top ~20 only to bound CPU latency |
+| Reranker | Fast path: `syntriq/lupe-multilingual-reranker-small`; agent and `/mcp`: `BAAI/bge-reranker-v2-m3`; both served as **ONNX int8** | Multilingual cross-encoders; the small one is about 3 times faster, the agent keeps bge until more evidence (decision 0007). Rerank top 10 (agent 20) only to bound CPU latency |
 | LLM | **Azure OpenAI via Microsoft Foundry**, behind `llm/` abstraction | Billed to Azure credit. Small/cheap chat model for query understanding; stronger chat model for generation. Exact models chosen from what the subscription/region offers |
 | Observability | **Langfuse Cloud** (Hobby, free) | Self-hosted Langfuse v3 needs ClickHouse + Redis; too heavy for the budget |
 | Eval | **DeepEval** as harness (custom metrics + G-Eval + pytest-style tests); telemetry disabled, no Confident AI cloud upload | One framework for deterministic and LLM-judged metrics; reasons per score; native CI fit (see §11.5) |

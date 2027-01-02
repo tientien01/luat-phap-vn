@@ -108,8 +108,8 @@ flowchart LR
   finish falls back to the pipeline.
 - **MCP server:** the same tools work from any MCP client over stdio
   ([recorded session and client config](docs/mcp-demo.md)).
-- **Serving on a budget:** embedder and reranker run as int8 ONNX on CPU
-  (peak RAM 5.3 GB → 2.1 GB) in a container that scales to zero.
+- **Serving on a budget:** embedder and rerankers run as int8 ONNX on CPU
+  (peak RAM 5.3 GB → 2.1 GB, measured with one reranker) in a container that scales to zero.
 
 Design details: [SPEC.md](SPEC.md) ·
 [architecture](docs/architecture/overview.md) ·
@@ -121,7 +121,7 @@ Design details: [SPEC.md](SPEC.md) ·
 | Area | Tools |
 |---|---|
 | Backend | Python 3.12, FastAPI (SSE streaming), uv |
-| Retrieval | PostgreSQL + pgvector, bm25s, `BAAI/bge-m3`, `BAAI/bge-reranker-v2-m3`, ONNX Runtime (int8) |
+| Retrieval | PostgreSQL + pgvector, bm25s, `BAAI/bge-m3`, `lupe-multilingual-reranker-small` (pipeline), `BAAI/bge-reranker-v2-m3` (agent), ONNX Runtime (int8) |
 | LLM | Azure OpenAI `gpt-4.1` (query understanding, answers, agent), `gpt-4.1-mini` (evaluation judge) |
 | Agent tools | Model Context Protocol (MCP) Python SDK, stdio and Streamable HTTP |
 | Frontend | React, TypeScript, Vite, Vitest, Playwright |

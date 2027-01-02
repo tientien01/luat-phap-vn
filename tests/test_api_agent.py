@@ -838,3 +838,27 @@ def test_a_real_run_cites_the_looked_up_provision() -> None:
 
     assert [c["provision_id"] for c in body["citations"]] == [LIGHT_PID]
     assert body["rows"]
+
+
+# --- two rerankers (decision 0007) ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("intent", "script", "enabled", "uses_agent_pipeline"),
+    [
+        ("fine_lookup", OK_SCRIPT, True, False),  # a simple question: the small model
+        ("multi_violation", FALLBACK_SCRIPTS["rejected"], True, True),
+        ("multi_violation", OK_SCRIPT, False, True),  # the agent is switched off
+    ],
+)
+def test_a_routed_question_never_falls_back_to_the_small_reranker(
+    intent: str, script: list[Any], enabled: bool, uses_agent_pipeline: bool
+) -> None:
+    fast, own = Pipe(intent), Pipe(intent)
+    fast.for_agent = own  # type: ignore[attr-defined]
+    rig = Rig().start(script)
+    with client_for(rig.agent, fast, agent_enabled=enabled) as client:
+        assert client.post("/api/ask", json=ASK).status_code == 200
+    assert (len(fast.calls), len(own.calls)) == (
+        (0, 1) if uses_agent_pipeline else (1, 0)
+    )

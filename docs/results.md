@@ -98,6 +98,21 @@ Lower bound: one-sided 95%, resampling clusters of questions that share a provis
 - The reference gives 32 of 40 on F; the M9a run had 34 with an older prompt. Runs
   differ by this much.
 
+**What is served instead (decision 0007, chosen after these results): lupe for simple
+questions, bge for every question routed to the agent.** The rule above did not choose
+this, and no test run covers the mix. On dev, as wired in the API:
+
+| Dev | bge everywhere | Served mix |
+|---|---|---|
+| Fine accuracy A, B (n = 71, 57) | 70, 54 | 70, 55 |
+| Fine accuracy C (n = 27) / total F (n = 40) | 26 / 37 | 26 / 37 |
+| Refusal E (n = 21) | 21 | 21 |
+
+Most answers come from the cached model replies of the earlier dev runs, so this checks
+the wiring and adds no new evidence on quality. Runs: `A41-served-agent-dev-20270102T041644Z`,
+`A41-served-fast-dev-20270102T041644Z`. Time and memory on Azure are not measured yet; on
+a laptop, loading everything peaks at 2.1 GB.
+
 Runs: `A41-test-20270102T025046Z`, `A41-lupe-test-20270102T031155Z`,
 `A41-distill-2-test-20270102T032808Z` (with the verdict, `m10-choice.json`).
 

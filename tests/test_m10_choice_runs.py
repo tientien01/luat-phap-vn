@@ -109,3 +109,19 @@ def test_a_finalist_runs_with_int8_models_only(
     argv = ["--config", "A41", "--split", "dev", "--reranker", "lupe"]
     assert run_agent_eval.main([*argv, "--onnx", "fp32"]) == 1
     assert "int8 only" in capsys.readouterr().err
+
+
+def test_the_served_mix_never_runs_on_test(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    argv = ["--config", "A41", "--split", "test", "--reranker", "served"]
+    assert run_agent_eval.main(argv) == 1
+    assert "dev only" in capsys.readouterr().err
+
+
+def test_the_served_mix_uses_the_thresholds_the_api_serves() -> None:
+    from luatgt.agent import guard
+    from luatgt.api import main as api
+
+    served = run_agent_eval.CANDIDATE_THRESHOLDS[run_agent_eval.SERVED]
+    assert served == (api.REFUSE_BELOW, guard.UNLIKE_BELOW)

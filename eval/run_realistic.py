@@ -85,9 +85,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     pipeline = build_pipeline(chat)
     assert pipeline.reranker is not None
     pipeline.reranker = CachedReranker(pipeline.reranker, cache / "rerank.json")
+    assert pipeline.agent_reranker is not None
+    pipeline.agent_reranker = CachedReranker(
+        pipeline.agent_reranker, cache / "rerank-agent.json"
+    )
     driver: Any = CachedToolChat(model, cache / "agent.json")
     ctx = pipeline_context(pipeline, offline_history(), args.today)
-    agent = Agent(ctx, driver, pipeline.answer)
+    agent = Agent(ctx, driver, pipeline.for_agent.answer)
 
     def billed() -> float:
         usage = model.usage
@@ -113,7 +117,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             def fallback(
                 t: str, c: date, a: date | None, query: qu.Query = query
             ) -> Generated:
-                return pipeline.answer(t, c, as_of=a, query=query)
+                return pipeline.for_agent.answer(t, c, as_of=a, query=query)
 
             res = agent.run(
                 [{"role": "user", "content": text}], args.today, None,

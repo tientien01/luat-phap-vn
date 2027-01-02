@@ -1,6 +1,7 @@
 """Real ToolContext parts (plan M9a step 2): Pipeline.rank, behavior matching,
 offline history."""
 
+import dataclasses
 import json
 from collections.abc import Collection, Sequence
 from datetime import date
@@ -8,8 +9,14 @@ from pathlib import Path
 from typing import cast
 
 import numpy as np
+import pytest
 
-from luatgt.agent.backends import behavior_matcher, offline_history
+from luatgt.agent import backends
+from luatgt.agent.backends import (
+    behavior_matcher,
+    offline_history,
+    pipeline_context,
+)
 from luatgt.generation.citations import REFUSAL
 from luatgt.generation.generate import Pipeline
 from luatgt.ingest.extract import Violation
@@ -126,3 +133,39 @@ def test_offline_history_reads_consolidated_versions(tmp_path: Path) -> None:
     assert rows is not None
     assert [r["content"] for r in rows] == ["cũ", "mới"]
     assert history(f"{NEW}#D99") is None
+
+
+class Named(Reverse):
+    def __init__(self, name: str) -> None:
+        self.name, self.calls = name, 0
+
+    def score(self, query: str, texts: Sequence[str]) -> list[float]:
+        self.calls += 1
+        return super().score(query, texts)
+
+
+@pytest.mark.parametrize("split", [True, False])
+def test_the_agent_uses_its_own_reranker_when_it_has_one(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, split: bool
+) -> None:
+    # decision 0007: a small model on the fast path, bge in the agent and /mcp
+    monkeypatch.setattr(backends, "MATCH_CACHE", tmp_path / "absent")
+    fast, agent = Named("small"), Named("bge")
+    pipeline = _pipeline(fast)
+    pipeline.dense.embedder = Vectors()
+    pipeline.records = [_violation(f"{NEW}#D6.K1", "vượt đèn đỏ")]
+    pipeline.earliest = date(2020, 1, 1)
+    pipeline.agent_reranker = agent if split else None
+    ctx = pipeline_context(pipeline, lambda _: None)
+    day = date(2025, 6, 1)
+    assert ctx.match is not None and ctx.search is not None
+    ctx.match("vượt đèn đỏ", pipeline.records, 1)
+    ctx.search("vượt đèn đỏ", (day, day), None, 2)
+    assert (fast.calls, agent.calls) == ((0, 2) if split else (2, 0))
+    pipeline.refuse_below, pipeline.agent_refuse_below = 0.9, 0.5
+    if split:  # each threshold stays with its model's score scale
+        fresh = dataclasses.replace(pipeline)
+        assert (fresh.refuse_below, fresh.for_agent.refuse_below) == (0.9, 0.5)
+        assert fresh.for_agent is fresh.for_agent  # no new index per request
+    pipeline.rank("vượt đèn đỏ", (day, day), None, 2)  # the pipeline keeps its own
+    assert (fast.calls, agent.calls) == ((1, 2) if split else (3, 0))

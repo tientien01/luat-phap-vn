@@ -50,7 +50,12 @@ from luatgt.retrieval import query_understanding as qu
 log = logging.getLogger("luatgt.api")
 
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-REFUSE_BELOW = 0.5  # E7 threshold picked on dev (plan M5 Decisions)
+# The fast path's reranker and its refusal threshold go together: every model has
+# its own score scale (0.9 picked on dev for lupe, plan M10 step 5; bge had 0.5).
+FAST_RERANKER = Path("models/onnx/lupe/int8")
+REFUSE_BELOW = 0.9
+AGENT_RERANKER = Path("models/onnx/bge-reranker-v2-m3/int8")  # decision 0007
+AGENT_REFUSE_BELOW = 0.5  # on bge's scale (E7, plan M5 Decisions)
 
 
 class AskRequest(BaseModel):
@@ -193,7 +198,9 @@ def build_pipeline(chat: ChatModel | None = None) -> Pipeline:
         bm25=Bm25(texts),
         temporal=True,
         graph=graph,
-        reranker=OnnxReranker(Path("models/onnx/bge-reranker-v2-m3/int8")),
+        reranker=OnnxReranker(FAST_RERANKER),
+        agent_reranker=OnnxReranker(AGENT_RERANKER),
+        agent_refuse_below=AGENT_REFUSE_BELOW,
         records=records,
         understand_chat=chat,
         corpus_ids=ids,
@@ -392,7 +399,7 @@ def _load_contexts(app: FastAPI, reader: Any, deployment: str) -> None:
     )
 
     def load() -> None:
-        pipeline = app.state.pipeline
+        pipeline = getattr(app.state.pipeline, "for_agent", app.state.pipeline)
         try:
             mcp_ctx = None
             if reader is not None:
@@ -618,6 +625,8 @@ def create_app(
         router understands the question once and sends `ROUTED` intents to
         the agent (§17.2), the rest to the fast path with that same query."""
         app_pipeline = request.app.state.pipeline
+        # routed questions keep the agent's reranker, also when it cannot answer
+        agent_pipeline = getattr(app_pipeline, "for_agent", app_pipeline)
         known = getattr(app_pipeline, "corpus_ids", None)
         started = time.perf_counter()
         hooks: dict[str, Any] = {}
@@ -650,8 +659,10 @@ def create_app(
 
             return {**hooks, "on_token": token, "on_retry": retry}
 
-        def fast(note: dict[str, Any], noted: bool = False) -> dict[str, Any]:
-            gen: Generated = app_pipeline.answer(
+        def fast(
+            note: dict[str, Any], noted: bool = False, routed: bool = False
+        ) -> dict[str, Any]:
+            gen: Generated = (agent_pipeline if routed else app_pipeline).answer(
                 question, current, as_of=as_of, **(noted_hooks() if noted else hooks)
             )
             d = trace_details(gen, time.perf_counter() - started)
@@ -668,12 +679,12 @@ def create_app(
             assert reason is not None
             # agent switched off: the fast path is the product, not a stand-in
             noted = reason == "warming_up"
-            got = fast({"route": "fallback", "fallback_reason": reason}, noted)
+            got = fast({"route": "fallback", "fallback_reason": reason}, noted, True)
             out = fast_response(got["gen"], current, trace_id, known, reason, noted)
             return out, got["details"], None
 
         def fallback(q: str, c: date, a: date | None) -> Generated:
-            result: Generated = app_pipeline.answer(q, c, as_of=a, **noted_hooks())
+            result: Generated = agent_pipeline.answer(q, c, as_of=a, **noted_hooks())
             return result
 
         spend_agent(request)

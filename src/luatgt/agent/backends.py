@@ -54,7 +54,7 @@ def behavior_matcher(
 
 
 def pipeline_search(pipeline: Pipeline) -> Search:
-    """`search_provisions` over the fast path's chunks, filters and reranker."""
+    """`search_provisions` over the fast path's chunks and filters."""
 
     def search(
         query: str, period: Period, vehicle: str | None, limit: int
@@ -95,8 +95,9 @@ MATCH_CACHE = Path("data/processed/e")  # cached record vectors, when present
 def pipeline_context(
     pipeline: Pipeline, history: History, today: date | None = None
 ) -> ToolContext:
-    """A `ToolContext` over a loaded pipeline: its records, corpus ids,
-    embedder and reranker; `history` gives provision versions."""
+    """A `ToolContext` over a loaded pipeline: its records, corpus ids, embedder
+    and the agent's reranker; `history` gives provision versions."""
+    pipeline = pipeline.for_agent
     records = list(pipeline.records or [])
     if not records or pipeline.earliest is None:
         raise ValueError("the pipeline has no violation records or corpus dates")

@@ -17,3 +17,4 @@ documents here as real choices are accepted, then index them in this file.
 - [0004 One router and a smaller plugin set](0004-plugin-set.md)
 - [0005 Own agent loop instead of an agent framework](0005-custom-agent-loop.md)
 - [0006 Codex as test-author and skeptic](0006-codex-roles.md)
+- [0007 A small reranker for the fast path, bge for the agent](0007-two-rerankers.md)

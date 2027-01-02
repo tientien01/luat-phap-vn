@@ -1,7 +1,8 @@
 # SPEC — Temporal-aware Vietnamese Traffic Law RAG
 
 > Working name: **LuatGT-RAG**
-> Status: Draft v0.39 · Updated: 2026-12-28
+> Status: Draft v0.40 · Updated: 2027-01-02
+> Changelog v0.40: the fast path reranks with a smaller model, the agent and `/mcp` keep bge; chosen by the user after the M10 test run, not by its rule (§8.1, §11.3, decision 0007).
 > Changelog v0.39: no points are deducted from a rider without a licence; a Clause that fines a listed act "mà gây tai nạn giao thông" replaces that act's own fine and points and is never added to it (§17.3).
 > Changelog v0.38: one IP gets 40 asks a day instead of 20; the 100 daily units shared by all clients do not change, so neither does the worst-case cost (§8.4).
 > Changelog v0.37: comparisons over time on the agent path: without a date in the question `resolve_date` returns the whole corpus range and each decree's first day; code adds the same-worded versions of an accepted row, sends back rows that do not match the act, asks once about a period left out, and says in the answer which period is still not covered (§17.3).

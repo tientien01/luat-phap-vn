@@ -34,6 +34,14 @@ prompts, so they never land in a file or in PowerShell history.
    docker push $m   # prints "digest: sha256:..."
    ```
 
+   The fast path's small reranker (decision 0007) is an image of its own:
+
+   ```powershell
+   $l = "ghcr.io/tientien01/luat-phap-vn-models:lupe-int8-v1"
+   docker build -f models/lupe.Dockerfile --label "org.opencontainers.image.source=https://github.com/tientien01/luat-phap-vn" -t $l .
+   docker push $l
+   ```
+
    Same for the violation-record vectors (step 2b; after every change of
    `data/processed/violations.jsonl`, together with step 6). The file name is
    a hash of the records: run `uv run python scripts/mcp_demo.py` once to
