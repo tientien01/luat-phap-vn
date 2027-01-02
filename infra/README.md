@@ -34,7 +34,8 @@ prompts, so they never land in a file or in PowerShell history.
    docker push $m   # prints "digest: sha256:..."
    ```
 
-   The fast path's small reranker (decision 0007) is an image of its own:
+   The fast path's small reranker (decision 0007) is an image of its own; export it
+   first with `uv run --group embed --group ingest python models/export_rerankers.py lupe`:
 
    ```powershell
    $l = "ghcr.io/tientien01/luat-phap-vn-models:lupe-int8-v1"

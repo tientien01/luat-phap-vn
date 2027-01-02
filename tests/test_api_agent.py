@@ -862,3 +862,38 @@ def test_a_routed_question_never_falls_back_to_the_small_reranker(
     assert (len(fast.calls), len(own.calls)) == (
         (0, 1) if uses_agent_pipeline else (1, 0)
     )
+
+
+@pytest.mark.parametrize("mcp_on", [True, False])
+def test_the_served_agent_is_built_on_the_agent_pipeline(
+    monkeypatch: pytest.MonkeyPatch, mcp_on: bool
+) -> None:
+    # search, matching and the default fallback; `/mcp` on takes another branch
+    from types import SimpleNamespace
+
+    from luatgt import llm
+    from luatgt.agent import backends
+    from luatgt.api import main as api
+
+    fast, own = Pipe(), Pipe()
+    fast.for_agent = own  # type: ignore[attr-defined]
+    given: list[Any] = []
+
+    def record(result: Any) -> Any:
+        return lambda pipeline, *_: given.append(pipeline) or result
+
+    for name in ("pipeline_context", "served_context"):
+        monkeypatch.setattr(backends, name, record(make_ctx()))
+    monkeypatch.setattr(backends, "pipeline_search", record(None))
+    monkeypatch.setattr(llm, "AzureChat", lambda _: FakeToolChat([]))
+    built: list[Any] = []
+    monkeypatch.setattr(api, "Agent", lambda *args: built.append(args) or "agent")
+    monkeypatch.setattr(
+        api.threading, "Thread", lambda target, **_: SimpleNamespace(start=target)
+    )
+    store = SimpleNamespace(history=lambda _: None)
+    app: Any = SimpleNamespace(state=SimpleNamespace(pipeline=fast, store=store))
+    api._load_contexts(app, object() if mcp_on else None, "gpt")
+    assert app.state.agent == "agent"
+    assert given and all(p is own for p in given)
+    assert built[0][2] == own.answer

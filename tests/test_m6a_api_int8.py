@@ -153,3 +153,4 @@ def test_api_preserves_e9_pipeline_defaults() -> None:
     assert pipeline.vehicle_filter is True
     assert pipeline.retrieve_with == "both"
     assert pipeline.refuse_below == 0.9  # lupe's scale (decision 0007)
+    assert pipeline.for_agent.refuse_below == 0.5  # bge's

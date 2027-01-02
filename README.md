@@ -139,6 +139,7 @@ into `data/raw/`, then run the ingest steps under "Reproduce" in
 ```bash
 uv sync
 uv run --group embed --group ingest python models/export_onnx.py  # once: int8 models
+uv run --group embed --group ingest python models/export_rerankers.py lupe  # once: the small reranker
 docker compose up -d db                                           # DB_PORT=5434 if 5432 is taken
 DATABASE_URL=postgresql://luatgt:luatgt@127.0.0.1:5432/luatgt uv run python -m luatgt.db.load
 docker compose up -d --build api                                  # http://127.0.0.1:8000
