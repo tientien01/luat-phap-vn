@@ -41,6 +41,7 @@ from eval.run_eval import (
     RESAMPLES,
     SEED,
     Result,
+    _corpus_sha256,
     _dirty,
     _git,
     _tested_before,
@@ -441,6 +442,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("--allow-test-rerun: a finalist runs on test once (plan M10 step 6)",
               file=sys.stderr)  # fmt: skip
         return 1
+    if args.reranker is not None and args.onnx != "int8":
+        print("--reranker: int8 only, the other models would differ in precision",
+              file=sys.stderr)  # fmt: skip
+        return 1
     if args.repeat < 1:
         print("--repeat: at least 1", file=sys.stderr)
         return 1
@@ -557,6 +562,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "repeat": args.repeat,
         "dataset": args.dataset.as_posix(),
         "dataset_sha256": sha,
+        "corpus_sha256": _corpus_sha256(args.corpus),
+        "violations_sha256": hashlib.sha256(args.violations.read_bytes()).hexdigest(),
+        "onnx": args.onnx,
         "current": current.isoformat(),
         "resamples": RESAMPLES,
         "seed": SEED,

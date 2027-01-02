@@ -62,8 +62,9 @@ through the whole system on the 145 v3 test questions: lupe
 trained it on bge's scores. The rule, the thresholds and the script
 (`eval/rerank_choice.py`) were committed before the runs.
 
-**Result: bge stays. Both small models answer as well as it in this test, at a third
-of the rerank time, but 40 questions with totals are too few to prove it.**
+**Result: bge stays. Both small models scored about the same as it in this test, at a
+third of the rerank time, but the 40 questions with totals do not prove them
+non-inferior.**
 
 | Test, one run each (2027-01-02, `ededb24`) | bge (served) | lupe | seed 2 | Rule |
 |---|---|---|---|---|
@@ -76,17 +77,23 @@ of the rerank time, but 40 questions with totals are too few to prove it.**
 
 Lower bound: one-sided 95%, resampling clusters of questions that share a provision.
 
-- **The group F check cannot decide with one run of 40 questions.** Three repeats of
-  one and the same bge configuration on dev, compared with each other by the same
-  rule, fail it in 3 of 6 directions. So "not proven" is not "worse".
+- **The group F check has little power with one run of 40 questions.** Three repeats
+  of one bge configuration on dev (an older prompt: 38, 36 and 37 right) fail the same
+  rule against each other once per pair, in the direction of the lower score. So "not
+  proven" is not "worse". Three pairs illustrate this; they do not measure the power.
+- Lupe's bound looks like a near miss but is not: it depends on the random draws
+  (1,000, fixed seed). With 200,000 draws it is −0.061, seed 2's −0.111.
 - Every A to C question got the same verdict from all three models. On F, 7
   questions differ between lupe and bge and 5 between seed 2 and bge, in both directions.
-- **Training improved the ranking, not the answers.** On dev, seed 2 puts the right
+- **Training improved the ranking; no gain in the answers was seen.** Seed 2 and lupe
+  both have 33 of 40 on F but differ on 4 questions, so they are not shown to be equal
+  either. On dev, seed 2 puts the right
   passage first for 0.916 of 155 questions, lupe 0.871, bge 0.923. All have it in
   the top 5 for 0.987, and the answer model reads all five. Seed 2 was the best of 3
   seeds on that split; their mean is 0.905.
 - Seed 2 refused one answerable question that the others answered, wrongly (A047).
-  Both small models lose one of 18 rule questions (D) in citation recall.
+  Both small models miss the citation of one of 18 rule questions (D009) that bge
+  finds; lupe finds one in group B that bge misses (B057).
 - Time is a ratio from 8 questions on a laptop with 2 threads, not from Azure.
 - The reference gives 32 of 40 on F; the M9a run had 34 with an older prompt. Runs
   differ by this much.

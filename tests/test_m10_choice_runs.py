@@ -45,6 +45,9 @@ def test_runs_that_differ_only_in_the_reranker_are_accepted() -> None:
         ("driver", "another-model"),
         ("chat_model", "another-model"),
         ("commit", "another"),
+        ("corpus_sha256", "another"),
+        ("violations_sha256", "another"),
+        ("onnx", "fp32"),
         ("refuse_below", 0.5),
         ("unlike_below", 0.5),
         ("reranker", "lupe@other-weights"),
@@ -98,3 +101,11 @@ def test_a_finalist_cannot_be_rerun_on_test(
     argv += ["--allow-test-rerun", "--reports", str(tmp_path)]
     assert run_agent_eval.main(argv) == 1
     assert "once" in capsys.readouterr().err
+
+
+def test_a_finalist_runs_with_int8_models_only(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    argv = ["--config", "A41", "--split", "dev", "--reranker", "lupe"]
+    assert run_agent_eval.main([*argv, "--onnx", "fp32"]) == 1
+    assert "int8 only" in capsys.readouterr().err

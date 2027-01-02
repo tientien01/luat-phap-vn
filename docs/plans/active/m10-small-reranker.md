@@ -208,6 +208,10 @@ in `eval/reports/M10-train-data-20261228/run.json`).
   questions. The first build failed it (18 passages held a test answer inside a
   longer text), hence `drop_copies`.
 
+- Found in review, 2027-01-02: the negatives that bge scores as high as the source were
+  not removed, only whole questions whose source ranks badly (32). MarginMSE learns
+  the gap and not the label, so harmless as far as reasoned, not measured.
+
 ### Step 4. Distillation
 
 - Student: the best small model from step 2, already a reranker, so it starts
@@ -352,11 +356,11 @@ rule before the script was seen. What the four lines above leave open is fixed h
 | Rerank time against bge | 1.00 | 0.31 | 0.30 | at most 0.50: both |
 
 **Verdict: bge.** No run had an infrastructure error. Details and limits:
-`docs/results.md`, "Smaller reranker". Lupe misses the F margin by 0.001; the rule was
-not touched and nothing was run again. The same bge configuration against itself
-(three dev repeats, `A41-dev-20261225T065810Z`) fails the F check in 3 of 6
-directions, so this check had little power from the start; that should have been
-computed before the run.
+`docs/results.md`, "Smaller reranker". The rule was not touched and nothing was run again.
+Lupe's bound is no near miss: with 200,000 draws instead of 1,000 it is −0.061. One
+bge configuration against itself (three dev repeats, `A41-dev-20261225T065810Z`, an
+older prompt) fails the F check once in each of the three pairs, so the check had little
+power from the start; that should have been looked at before the run.
 
 Then, each with the user's OK: push the model image, open the PR, deploy,
 publish on HuggingFace. Production rerank time is read from the Langfuse stage
@@ -480,6 +484,15 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
   ordinary answer and not an infrastructure error; the choice script accepted dev runs,
   incomplete runs, and other thresholds or models; a finalist could be rerun with
   `--allow-test-rerun`; an unscored group E question raised the refusal rate.
+- 2027-01-02, Claude Sonnet on the branch code: nothing high or medium; the served API
+  behaves as on `main`; no test question in the training rows. Fixed: a run now
+  records the hashes of the corpus and the violation records and the ONNX precision,
+  and the choice script compares them. The three test runs predate that; the files'
+  dates show no change since 2026-12-28, and all three used the int8 default.
+- 2027-01-02, Codex on the conclusions: 5 findings, all recomputed and right (the
+  launcher marked the answer "unchecked" for the order of its last lines). Corrected:
+  lupe's "near miss", the power claim, "training did not improve the answers", and the
+  costs of option (b).
 - 2027-01-02: `tt_run.sh` also refuses a worktree that holds the tracked
   `.env.example`. Way around: leave it out with a sparse checkout.
 
@@ -502,10 +515,12 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 ## Needs your input
 
 - [ ] 2027-01-02: What should the API serve? (a) bge everywhere, as the rule says;
-  close M10. (b) lupe on the fast path only, bge in the agent: group F is then
-  untouched and every other check passed on test. Saves about 1.5 s of a 6.5 s answer
-  (inferred: 0.31 of 2.19 s), costs a second model in memory (142 MB file), and is a
-  combination picked after seeing the test. (c) a small model everywhere, after more
+  close M10. (b) lupe on the fast path only, bge in the agent. On test lupe's fast
+  path gave bge's verdict on all 63 fines of A and B and refused all of E; it lost one
+  citation (D009) and gained one (B057). Saves about 1.5 s of a 6.5 s answer
+  (inferred: 0.31 of 2.19 s). Costs: a second model in memory (142 MB file); the agent
+  still meets lupe when it falls back to the fast path (3 of 53 questions with bge); and
+  it is a combination picked after seeing the test, so not a pre-registered result. (c) a small model everywhere, after more
   evidence: several runs of F on dev or more F questions. Recommend (b).
   Blocks: model image, deploy.
 - [ ] 2027-01-02: Publish seed 2 on HuggingFace? Card draft: `models/distill-card.md`.

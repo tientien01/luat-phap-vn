@@ -41,7 +41,7 @@ MAX_TIME_RATIO = 0.50
 TIMES = Path("eval/reports/M10-distill-dev-20270102/time.json")
 SERVED_THRESHOLDS = (0.5, 0.5)  # bge: fast path refusal, agent's unlike rows
 SAME = (
-    "commit", "dataset_sha256", "current", "driver", "writer", "chat_model",
+    "commit", "dataset_sha256", "corpus_sha256", "violations_sha256", "onnx", "current", "driver", "writer", "chat_model",
     "agent_prompt_version", "qu_prompt_version", "prefill_date", "force_finish",
     "rerank_pool", "budget_steps",
 )  # fmt: skip

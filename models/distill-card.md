@@ -48,8 +48,8 @@ This is the best of 3 seeds, picked on the same split; the mean of the seeds is 
 In a complete question-answering system on the test split (one run each), it gave the
 same fine accuracy as bge (74 of 76) and 33 against 32 of 40 correct totals.
 **That does not prove it equal to bge:** the 40 totals miss the margin set before the
-run (lower bound −0.10, needed above −0.05). Lupe without our training did as well in
-that test, so the better ranking did not turn into better answers.
+run (lower bound −0.10, needed above −0.05). Lupe without our training also had 74 and
+33, so no gain in the answers was seen.
 
 ## Training
 
