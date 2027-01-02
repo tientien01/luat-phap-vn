@@ -5,8 +5,9 @@ Date: 2026-12-28
 ## Status
 
 Active. Steps 1 and 2 are done, and step 5 for the ready-made finalist, lupe.
-Steps 3 to 5 are done; seed 2 is the trained finalist. Next: the one test
-run per finalist (step 6), with the rule as frozen under "Frozen before the test run".
+Steps 3 to 5 are done; seed 2 is the trained finalist. The test ran once per
+finalist: by the frozen rule bge stays. Open: the user's choice under "Needs your
+input", then the PR.
 
 ## Outcome
 
@@ -339,6 +340,24 @@ rule before the script was seen. What the four lines above leave open is fixed h
 - A run with an infrastructure error gives no verdict. A run that stops half way is
   started again in full; a finished one is never repeated.
 
+#### Result, 2027-01-02 (test, measured)
+
+| Test, one run each (2027-01-02, `ededb24`) | bge (served) | lupe | seed 2 | Rule |
+|---|---|---|---|---|
+| Fine accuracy, A to C (n=76) | 0.974 | 0.974 | 0.974 | |
+| minus bge, lower bound | | 0.000 | 0.000 | above −0.05: both meet it |
+| Total fine accuracy, F (n=40) | 32 right | 33 right | 33 right | |
+| minus bge, lower bound | | +0.025, **−0.051** | +0.025, **−0.104** | above −0.05: **neither** |
+| Refusal, E (n=11) | 1.00 | 1.00 | 1.00 | at least 0.90: both |
+| Rerank time against bge | 1.00 | 0.31 | 0.30 | at most 0.50: both |
+
+**Verdict: bge.** No run had an infrastructure error. Details and limits:
+`docs/results.md`, "Smaller reranker". Lupe misses the F margin by 0.001; the rule was
+not touched and nothing was run again. The same bge configuration against itself
+(three dev repeats, `A41-dev-20261225T065810Z`) fails the F check in 3 of 6
+directions, so this check had little power from the start; that should have been
+computed before the run.
+
 Then, each with the user's OK: push the model image, open the PR, deploy,
 publish on HuggingFace. Production rerank time is read from the Langfuse stage
 timings of normal use, so measuring does not spend the web quota.
@@ -482,6 +501,15 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 
 ## Needs your input
 
+- [ ] 2027-01-02: What should the API serve? (a) bge everywhere, as the rule says;
+  close M10. (b) lupe on the fast path only, bge in the agent: group F is then
+  untouched and every other check passed on test. Saves about 1.5 s of a 6.5 s answer
+  (inferred: 0.31 of 2.19 s), costs a second model in memory (142 MB file), and is a
+  combination picked after seeing the test. (c) a small model everywhere, after more
+  evidence: several runs of F on dev or more F questions. Recommend (b).
+  Blocks: model image, deploy.
+- [ ] 2027-01-02: Publish seed 2 on HuggingFace? Card draft: `models/distill-card.md`.
+  Recommend yes, as an experiment with its limits stated. Blocks: nothing.
 - [x] 2026-12-28: Approve this plan? Answered 2026-12-28: steps 1 and 2.
 - [x] 2026-12-28: After the table, what next? Answered 2026-12-28: run lupe
   through the full system on dev first.

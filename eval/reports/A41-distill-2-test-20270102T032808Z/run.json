@@ -1,0 +1,63 @@
+{
+ "run_id": "A41-distill-2-test-20270102T032808Z",
+ "config": "A41-distill-2",
+ "split": "test",
+ "commit": "ededb24eeb05f3d509f768f6144a66048ff165c5",
+ "dirty": false,
+ "driver": "answer-main",
+ "writer": null,
+ "chat_model": "answer-main",
+ "agent_prompt_version": "agent-v10",
+ "qu_prompt_version": "qu-v2",
+ "prefill_date": true,
+ "force_finish": true,
+ "reranker": "data/processed/rerank/kaggle/out/seed-2@5dffab004479581a258bf10f02cadffd2c9bbe5f#max1024#onnx-int8-pc",
+ "refuse_below": 0.6,
+ "unlike_below": 0.6,
+ "rerank_pool": 10,
+ "budget_steps": 8,
+ "repeat": 1,
+ "dataset": "eval/data/luatgt-temporalqa-v3.jsonl",
+ "dataset_sha256": "39a3f80e669a0306c588ea290aee5ddb540eeb5279320bbb7da7c50ac21bf2a6",
+ "current": "2026-12-23",
+ "resamples": 1000,
+ "seed": 0,
+ "system": {
+  "router_accuracy": 1.0,
+  "agent_questions": 53,
+  "fallback_rate": 0.03773584905660377,
+  "fallback_reasons": {
+   "rejected": 2
+  },
+  "infra_errors": 0,
+  "forced_finish_share": 0.018867924528301886,
+  "blocked_numbers": 8,
+  "tool_steps_mean": 3.811320754716981,
+  "tool_errors": 2,
+  "failure_classes": {
+   "finish_rejected": 2,
+   "gold_not_in_candidates": 3,
+   "not_picked": 2
+  },
+  "usd_total": 1.4908,
+  "usd_per_agent_question": 0.01811,
+  "latency": {
+   "fast": {
+    "p50": 4.958,
+    "p95": 6.847,
+    "n": 92
+   },
+   "agent": {
+    "p50": 9.055,
+    "p95": 12.804,
+    "n": 53
+   }
+  },
+  "agent_stages_mean": {
+   "llm": 4.491,
+   "tool": 2.784,
+   "check": 0.003,
+   "fallback": 0.281
+  }
+ }
+}

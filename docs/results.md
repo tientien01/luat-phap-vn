@@ -54,6 +54,46 @@ has 23%. With no rerank at all the p95 of these answers would be 5.4 s, so that 
 the most a smaller reranker can save. An earlier run on 7 questions gave a p95 of
 8.6 s and the same 33%.
 
+## Smaller reranker (M10, 2027-01-02)
+
+Could a model a quarter of the size replace `bge-reranker-v2-m3`? Two finalists ran
+through the whole system on the 145 v3 test questions: lupe
+(`lupe-multilingual-reranker-small`, ready-made, 141M) and seed 2, lupe after we
+trained it on bge's scores. The rule, the thresholds and the script
+(`eval/rerank_choice.py`) were committed before the runs.
+
+**Result: bge stays. Both small models answer as well as it in this test, at a third
+of the rerank time, but 40 questions with totals are too few to prove it.**
+
+| Test, one run each (2027-01-02, `ededb24`) | bge (served) | lupe | seed 2 | Rule |
+|---|---|---|---|---|
+| Fine accuracy, A to C (n=76) | 0.974 | 0.974 | 0.974 | |
+| minus bge, lower bound | | 0.000 | 0.000 | above −0.05: both meet it |
+| Total fine accuracy, F (n=40) | 32 right | 33 right | 33 right | |
+| minus bge, lower bound | | +0.025, **−0.051** | +0.025, **−0.104** | above −0.05: **neither** |
+| Refusal, E (n=11) | 1.00 | 1.00 | 1.00 | at least 0.90: both |
+| Rerank time against bge | 1.00 | 0.31 | 0.30 | at most 0.50: both |
+
+Lower bound: one-sided 95%, resampling clusters of questions that share a provision.
+
+- **The group F check cannot decide with one run of 40 questions.** Three repeats of
+  one and the same bge configuration on dev, compared with each other by the same
+  rule, fail it in 3 of 6 directions. So "not proven" is not "worse".
+- Every A to C question got the same verdict from all three models. On F, 7
+  questions differ between lupe and bge and 5 between seed 2 and bge, in both directions.
+- **Training improved the ranking, not the answers.** On dev, seed 2 puts the right
+  passage first for 0.916 of 155 questions, lupe 0.871, bge 0.923. All have it in
+  the top 5 for 0.987, and the answer model reads all five. Seed 2 was the best of 3
+  seeds on that split; their mean is 0.905.
+- Seed 2 refused one answerable question that the others answered, wrongly (A047).
+  Both small models lose one of 18 rule questions (D) in citation recall.
+- Time is a ratio from 8 questions on a laptop with 2 threads, not from Azure.
+- The reference gives 32 of 40 on F; the M9a run had 34 with an older prompt. Runs
+  differ by this much.
+
+Runs: `A41-test-20270102T025046Z`, `A41-lupe-test-20270102T031155Z`,
+`A41-distill-2-test-20270102T032808Z` (with the verdict, `m10-choice.json`).
+
 ## Realistic questions (2026-12-28)
 
 40 questions worded the way people type them, written by a subagent that saw no

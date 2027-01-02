@@ -1,0 +1,94 @@
+{
+ "chosen": "bge",
+ "candidates": {
+  "lupe": {
+   "fine": {
+    "n": 76,
+    "clusters": 62,
+    "run": 0.9736842105263158,
+    "base": 0.9736842105263158,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "ci_per_question": [
+     0.0,
+     0.0
+    ]
+   },
+   "total": {
+    "n": 40,
+    "clusters": 21,
+    "run": 0.825,
+    "base": 0.8,
+    "diff": 0.025,
+    "ci": [
+     -0.051349527665317155,
+     0.08571428571428572
+    ],
+    "ci_per_question": [
+     -0.075,
+     0.125
+    ]
+   },
+   "refusal": 1.0,
+   "time_ratio": 0.311,
+   "right": 107,
+   "checks": {
+    "fine": true,
+    "total": false,
+    "refusal": true,
+    "time": true
+   },
+   "passes": false
+  },
+  "distill-2": {
+   "fine": {
+    "n": 76,
+    "clusters": 62,
+    "run": 0.9736842105263158,
+    "base": 0.9736842105263158,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "ci_per_question": [
+     0.0,
+     0.0
+    ]
+   },
+   "total": {
+    "n": 40,
+    "clusters": 21,
+    "run": 0.825,
+    "base": 0.8,
+    "diff": 0.025,
+    "ci": [
+     -0.10353901996370238,
+     0.10531914893617016
+    ],
+    "ci_per_question": [
+     -0.05,
+     0.10124999999999887
+    ]
+   },
+   "refusal": 1.0,
+   "time_ratio": 0.303,
+   "right": 107,
+   "checks": {
+    "fine": true,
+    "total": false,
+    "refusal": true,
+    "time": true
+   },
+   "passes": false
+  }
+ },
+ "runs": {
+  "bge": "A41-test-20270102T025046Z",
+  "lupe": "A41-lupe-test-20270102T031155Z",
+  "distill-2": "A41-distill-2-test-20270102T032808Z"
+ }
+}
