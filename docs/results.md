@@ -110,8 +110,9 @@ this, and no test run covers the mix. On dev, as wired in the API:
 
 Most answers come from the cached model replies of the earlier dev runs, so this checks
 the wiring and adds no new evidence on quality. Runs: `A41-served-agent-dev-20270102T041644Z`,
-`A41-served-fast-dev-20270102T041644Z`. Time and memory on Azure are not measured yet; on
-a laptop, loading everything peaks at 2.1 GB.
+`A41-served-fast-dev-20270102T041644Z`. Time and memory on Azure are not measured yet. In the
+shipped image on a laptop (two cores, 4 GB, 6 questions, two runs) lupe takes 0.42 to
+0.43 of bge's time, more than the 0.31 above, and memory peaks at 2.7 GB.
 
 Runs: `A41-test-20270102T025046Z`, `A41-lupe-test-20270102T031155Z`,
 `A41-distill-2-test-20270102T032808Z` (with the verdict, `m10-choice.json`).

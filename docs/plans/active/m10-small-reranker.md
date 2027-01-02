@@ -442,10 +442,10 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
 - [x] 5. Finalists through the full system on dev; thresholds and pool fixed:
   lupe 0.9 and 0.9, seed 2 0.6 and 0.6, pool 10 for both.
 - [ ] 6. Pre-registered test run, results, model image, PR, deploy, model card.
-  Done: test run, results, serving code for decision 0007, card draft. Open, each
-  needs an OK: push `models/lupe.Dockerfile`'s image; **then pin its digest in the
-  `Dockerfile` (stage plus `COPY` to `models/onnx/lupe/int8`), before any merge: the API
-  does not start without that model**; push and PR; deploy; HuggingFace.
+  Done: test run, results, serving code for decision 0007, card draft, lupe image
+  pushed and pinned in the `Dockerfile`, shipped image run under 2 cores and 4 GB.
+  Open, each needs an OK: merge (deploys the API), HuggingFace. After the deploy: read
+  rerank time and memory on Azure.
 
 ## Decisions
 
@@ -486,6 +486,9 @@ The export was tried with lupe's own files as a stand-in seed: same int8 scores.
   and a mix picked after the test, which must be stated. Improve step by step later.
   Record: `docs/decisions/0007-two-rerankers.md`. Push, PR, deploy and publishing seed 2
   still wait for an OK.
+
+- 2027-01-02: The user approved pushing the lupe image to GHCR, pushing the branch and
+  opening the PR to `main`. Merge and deploy are not covered.
 
 ## Discoveries
 
